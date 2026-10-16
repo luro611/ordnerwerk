@@ -18,3 +18,14 @@ Package.resolved
 *.zip
 *.log
 .env
+
+# PyInstaller-Bau-Reste (entstehen beim Bauen der .app, gehören nicht ins Git)
+dist/
+*.toc
+*.pyz
+base_library.zip
+localpycs/
+warn-*.txt
+xref-*.html
+*.pkg
+/rsync Backup Manager

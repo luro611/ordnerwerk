@@ -35,7 +35,14 @@ macOS-Schlüsselbund, nie in Dateien.
 
 ## Technik
 
-- **SwiftUI** (Apples eigene Technik), gebaut mit **Xcode**.
+- **Ausgangspunkt:** Es gibt schon eine erste Version in Python mit Tkinter
+  (`rsync_gui_app.py`, als Mac-App gebaut mit PyInstaller über
+  `rsync Backup Manager.spec`). Darauf bauen wir auf.
+- **Aussehen:** gleiche Designsprache wie MediaDB, also dieselben Farben und
+  dieselben Schriften (Archivo, Inter, Geist Mono, Instrument Serif).
+  Maßgeblich ist `mediadb/static/style.css`.
+- **Offen:** Bleibt es bei Tkinter, und wir gleichen nur Farben und Schriften an?
+  Oder wird es eine kleine lokale Web-App wie MediaDB?
 - Nutzt das auf dem Mac vorhandene `rsync` (bzw. ein neueres per Homebrew).
 - Zeitplan über **launchd**, Mitteilungen über die macOS-Mitteilungszentrale.
 - Einstellungen und Verlauf lokal auf dem Mac.
@@ -58,7 +65,7 @@ Oberfläche von Anfang an auf **Deutsch und Englisch**.
 
 ## Schritte (grob)
 
-1. Grundgerüst: leeres SwiftUI-Projekt, Fenster mit Auftragsliste. → 0.1.0
+1. Vorhandenes Programm im MediaDB-Design, Aufträge speichern. → 0.1.0
 2. Aufträge anlegen/bearbeiten und per Klick starten (lokal + externe Platte).
 3. SSH-Ziele (NAS, Server).
 4. Verlauf und Protokolle.
