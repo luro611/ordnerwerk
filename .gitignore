@@ -29,3 +29,6 @@ warn-*.txt
 xref-*.html
 *.pkg
 /rsync Backup Manager
+
+# Claude Code (lokal)
+.claude/settings.local.json

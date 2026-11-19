@@ -1,0 +1,28 @@
+# rsync Backup Manager
+
+Native Mac-App (Swift/SwiftUI), mit der Lutz Backups über rsync einrichten, planen, überwachen und wiederherstellen kann, ohne Befehle im Terminal. Modular gebaut wie ein „Schweizer Taschenmesser“: jede Funktion ist ein eigener Baustein.
+
+## Stand
+
+- **Phase:** Planung. Vor der Freigabe durch Lutz keinen Anwendungscode schreiben.
+- Plan: [PROJEKTPLAN.md](PROJEKTPLAN.md) (Funktionen, Ziele, Technik, Schritte, offene Fragen).
+- `rsync_gui_app.py`, `rsync Backup Manager.spec` und `rsync_icon.icns` sind die alte Python/Tkinter-Version. Nur als Vorlage, nicht weiterentwickeln. Die PyInstaller-Bau-Reste im Ordner sind in `.gitignore`.
+- Xcode ist installiert, `xcode-select` zeigt aber noch auf die Command Line Tools (Stand 19.11.2026). Umstellen muss Lutz selbst (Passwort).
+
+## Projekt-Eckdaten
+
+- **GitHub:** [`luro611/rsync-backup-manager`](https://github.com/luro611/rsync-backup-manager), privat bis zum Release. Nicht Codeberg.
+- **Lizenz:** GPL-3.0.
+- **Versionen:** 0.x (Start 0.1.0) bis zum öffentlichen Release, dann 1.0.0.
+- **Sprache der Oberfläche:** Deutsch und Englisch.
+- **Kein Apple-Entwicklerkonto:** Die App wird unnotarisiert weitergegeben. Das nicht wieder ansprechen.
+
+## Designsprache
+
+Wie lurohome.de und MediaDB, maßgeblich `/Users/luro/Documents/Projekte/Webseiten/lurohome/src/style.css` (Farben hell und dunkel, Haarlinien, Radien 2 px, Terrakotta nur als Akzent). Schriften in der App als OTF aus `lurohome/src/fonts/otf/` einbetten (Instrument Serif, Inter, Archivo, Geist Mono), nie die variablen TTF. Marke luro: Siegel kompakt und Wortmarke lu*ro* mit Link zu https://lurohome.de (siehe globale CLAUDE.md).
+
+## Regeln
+
+- Keine Zugangsdaten, SSH-Schlüssel oder privaten Pfade/Daten im Repository. Passwörter nur im macOS-Schlüsselbund.
+- Löschende rsync-Läufe (`--delete`) nur mit Probelauf-Angebot und ausdrücklicher Bestätigung.
+- Nichts pushen, ohne Lutz zu fragen.

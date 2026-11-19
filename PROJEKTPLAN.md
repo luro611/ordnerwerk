@@ -33,19 +33,31 @@ Ein Mac-Programm, mit dem man Backups über **rsync** bequem einrichten, planen,
 Für SSH-Ziele werden SSH-Schlüssel genutzt; Passwörter landen höchstens im
 macOS-Schlüsselbund, nie in Dateien.
 
-## Technik
+## Technik (Entscheidung von Lutz: native Mac-App)
 
-- **Ausgangspunkt:** Es gibt schon eine erste Version in Python mit Tkinter
-  (`rsync_gui_app.py`, als Mac-App gebaut mit PyInstaller über
-  `rsync Backup Manager.spec`). Darauf bauen wir auf.
-- **Aussehen:** gleiche Designsprache wie MediaDB, also dieselben Farben und
-  dieselben Schriften (Archivo, Inter, Geist Mono, Instrument Serif).
-  Maßgeblich ist `mediadb/static/style.css`.
-- **Offen:** Bleibt es bei Tkinter, und wir gleichen nur Farben und Schriften an?
-  Oder wird es eine kleine lokale Web-App wie MediaDB?
+- **Swift und SwiftUI**, gebaut mit **Xcode**. Kein Python, keine Web-App.
+- **Modular, wie ein „Schweizer Taschenmesser“:** Jede Funktion (Aufträge,
+  Zeitplan, Verlauf, Wiederherstellen, später weitere Werkzeuge) ist ein eigener
+  Baustein, der für sich funktioniert und sich später erweitern lässt.
+- **Altes Programm als Vorlage:** `rsync_gui_app.py` (Python/Tkinter, gebaut mit
+  PyInstaller über `rsync Backup Manager.spec`) bleibt nur zum Nachschauen im
+  Repo. Daraus übernehmen wir die Ideen: drei Modi (Probelauf, Kopie, exakte
+  Kopie mit `--delete` und Sicherheitsabfrage), rsync-Pfad testen, Fortschritt.
 - Nutzt das auf dem Mac vorhandene `rsync` (bzw. ein neueres per Homebrew).
 - Zeitplan über **launchd**, Mitteilungen über die macOS-Mitteilungszentrale.
 - Einstellungen und Verlauf lokal auf dem Mac.
+- **Kein Apple-Entwicklerkonto:** Die App wird unnotarisiert weitergegeben.
+
+## Aussehen
+
+- Designsprache von lurohome.de und MediaDB, maßgeblich
+  `Webseiten/lurohome/src/style.css`: Farben hell und dunkel, ruhig, viel
+  Weißraum, Haarlinien, kleine Radien, Terrakotta nur als Akzent.
+- Schriften: Instrument Serif (Überschriften), Inter (Text), Archivo
+  (Beschriftungen, Knöpfe), Geist Mono (Pfade, Protokolle). In der App als
+  OTF aus `lurohome/src/fonts/otf/` eingebettet.
+- Marke luro: Siegel kompakt (z. B. im Info-Fenster oder auf der Startseite)
+  und Wortmarke lu*ro* mit Link zu lurohome.de.
 
 ## Sprache
 
@@ -53,7 +65,8 @@ Oberfläche von Anfang an auf **Deutsch und Englisch**.
 
 ## Veröffentlichung
 
-- Öffentlich auf **Codeberg** unter `luro61` (Repo legt Lutz im Web an).
+- **GitHub:** `luro611/rsync-backup-manager`, privat bis zum Release.
+  Nicht Codeberg.
 - Lizenz: **GPL-3.0** (wie MediaDB).
 - Kontakt: info@lurohome.de
 
@@ -65,7 +78,8 @@ Oberfläche von Anfang an auf **Deutsch und Englisch**.
 
 ## Schritte (grob)
 
-1. Vorhandenes Programm im MediaDB-Design, Aufträge speichern. → 0.1.0
+1. Grundgerüst: Xcode-Projekt, Fenster mit Seitenleiste für die Bausteine,
+   Design (Farben, Schriften, luro), ein Auftrag mit Probelauf. → 0.1.0
 2. Aufträge anlegen/bearbeiten und per Klick starten (lokal + externe Platte).
 3. SSH-Ziele (NAS, Server).
 4. Verlauf und Protokolle.
@@ -77,4 +91,8 @@ Oberfläche von Anfang an auf **Deutsch und Englisch**.
 
 - Soll es mehrere Versionen eines Backups geben (z. B. „Stand von gestern,
   letzter Woche“), oder reicht ein Spiegel des aktuellen Stands?
-- Mindest-macOS-Version?
+- Mindest-macOS-Version? (Vorschlag: macOS 15 oder neuer)
+- Welche Bausteine gehören außer den vier oben noch ins „Taschenmesser“?
+- Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die
+  Command Line Tools. Einmalig nötig (Lutz, mit Passwort):
+  `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
