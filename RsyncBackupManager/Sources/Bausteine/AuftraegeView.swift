@@ -4,19 +4,30 @@ import AppKit
 struct AuftraegeView: View {
     @Environment(AuftragsSpeicher.self) private var speicher
     @State private var auswahl: Auftrag.ID?
-    @State private var runner = RsyncRunner()
+    @State private var steuerung = VergleichsSteuerung()
     @State private var rsyncInfo: Result<RsyncInfo, RsyncFehler>?
     @AppStorage("rsyncPfad") private var rsyncPfad: String = ""
-    @State private var meldung: LocalizedStringKey?
+    @State private var reiter: Reiter = .neu
+    @State private var suche = ""
+    @State private var sortiereNachGroesse = false
+    @State private var pruefung: VergleichsSteuerung.ExaktPruefung?
+    @State private var zeigeBestaetigung = false
+
+    enum Reiter: Hashable { case neu, geaendert, nurImZiel, protokoll }
 
     var body: some View {
         HStack(spacing: 0) {
-            liste
-                .frame(width: 220)
+            liste.frame(width: 220)
             Rectangle().fill(Theme.line).frame(width: 1)
             detail
         }
         .task { await rsyncPruefen() }
+        .onChange(of: auswahl) { _, _ in suche = "" }
+    }
+
+    private var info: RsyncInfo? {
+        if case .success(let i)? = rsyncInfo { return i }
+        return nil
     }
 
     // MARK: Liste
@@ -79,60 +90,208 @@ struct AuftraegeView: View {
     }
 
     private func auftragsFormular(_ auftrag: Binding<Auftrag>) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+        let a = auftrag.wrappedValue
+        let gueltig = steuerung.vergleichGueltig(a, rsync: info)
+        let frei = !steuerung.laeuft && info != nil
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
                     Eyebrow("eyebrow.baustein")
                     AkzentTitel(lead: "heading.auftraege.lead", accent: "heading.auftraege.accent")
                 }
 
-                feld("job.name") {
-                    TextField("", text: auftrag.name).luroFeld()
-                }
-                feld("job.source") {
-                    pfadFeld(auftrag.quelle)
-                }
-                feld("job.dest") {
-                    pfadFeld(auftrag.ziel)
+                feld("job.name") { TextField("", text: auftrag.name).luroFeld() }
+                feld("job.source") { pfadFeld(auftrag.quelle) }
+                feld("job.dest") { pfadFeld(auftrag.ziel) }
+
+                DisclosureGroup {
+                    VStack(alignment: .leading, spacing: 6) {
+                        TextEditor(text: auftrag.ausnahmen)
+                            .font(AppFont.mono(11))
+                            .scrollContentBackground(.hidden)
+                            .frame(height: 90)
+                            .padding(6)
+                            .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))
+                            .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
+                        Text("job.exclude.hint").font(AppFont.text(11)).foregroundStyle(Theme.muted)
+                    }
+                    .padding(.top, 6)
+                } label: {
+                    Text("job.exclude").font(AppFont.label(12)).foregroundStyle(Theme.muted)
                 }
 
                 rsyncZeile
 
                 HStack(spacing: 10) {
-                    Button("run.dryrun") { probelauf(auftrag.wrappedValue) }
+                    Button("run.compare") { if let i = info { steuerung.vergleichen(a, rsync: i) } }
                         .buttonStyle(LuroKnopfStil(primaer: true))
-                        .disabled(runner.laeuft || !rsyncBereit)
-                    Button("run.cancel") { runner.abbrechen() }
+                        .disabled(!frei)
+                    Button("run.copy") { if let i = info { steuerung.kopieren(a, rsync: i) } }
                         .buttonStyle(LuroKnopfStil())
-                        .disabled(!runner.laeuft)
+                        .disabled(!frei || !gueltig)
+                    Button("run.exact") { exaktPruefen(a) }
+                        .buttonStyle(LuroKnopfStil())
+                        .disabled(!frei || !gueltig)
+                    Button("run.cancel") { steuerung.abbrechen() }
+                        .buttonStyle(LuroKnopfStil())
+                        .disabled(!steuerung.laeuft)
                     Spacer()
                     statusText
                 }
                 Text("run.hint").font(AppFont.text(12)).foregroundStyle(Theme.muted)
-                if let meldung {
-                    Text(meldung).font(AppFont.text(12)).foregroundStyle(Theme.accentStrong)
+
+                if let m = steuerung.meldung {
+                    Text(m)
+                        .font(AppFont.text(12, weight: .medium))
+                        .foregroundStyle(Theme.accentStrong)
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.accent, lineWidth: 1))
                 }
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Eyebrow("log.title")
-                    ScrollView {
-                        Text(runner.protokoll.isEmpty ? " " : runner.protokoll)
-                            .font(AppFont.mono(11))
-                            .foregroundStyle(Theme.ink)
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(12)
+                if let p = steuerung.runner.fortschritt, steuerung.laeuft {
+                    ProgressView(value: p) {
+                        if let g = steuerung.runner.geschwindigkeit {
+                            Text(g).font(AppFont.mono(11)).foregroundStyle(Theme.muted)
+                        }
                     }
-                    .frame(minHeight: 220)
-                    .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))
-                    .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
+                    .tint(Theme.accent)
                 }
+
+                ergebnis
             }
             .padding(32)
-            .frame(maxWidth: 820, alignment: .leading)
+            .frame(maxWidth: 900, alignment: .leading)
         }
         .frame(maxWidth: .infinity)
+        .sheet(isPresented: $zeigeBestaetigung) {
+            if let p = pruefung {
+                ExaktBestaetigung(auftrag: a, pruefung: p) {
+                    zeigeBestaetigung = false
+                    if let i = info { steuerung.exakteKopie(a, rsync: i) }
+                } abbrechen: {
+                    zeigeBestaetigung = false
+                }
+            }
+        }
     }
+
+    // MARK: Ergebnis
+
+    private var alle: [VergleichsEintrag] { steuerung.runner.eintraege }
+    private func zahl(_ z: VergleichsEintrag.Zustand) -> Int { alle.filter { $0.zustand == z }.count }
+
+    private var ergebnis: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 18) {
+                reiterKnopf(.neu, "tab.new", zahl(.neu))
+                reiterKnopf(.geaendert, "tab.changed", zahl(.geaendert))
+                reiterKnopf(.nurImZiel, "tab.onlytarget", zahl(.nurImZiel))
+                reiterKnopf(.protokoll, "tab.log", nil)
+                Spacer()
+                if reiter != .protokoll {
+                    TextField("search", text: $suche).luroFeld().frame(width: 180)
+                    Picker("", selection: $sortiereNachGroesse) {
+                        Text("sort.path").tag(false)
+                        Text("sort.size").tag(true)
+                    }
+                    .pickerStyle(.menu).labelsHidden().frame(width: 90)
+                }
+            }
+            Rectangle().fill(Theme.line).frame(height: 1)
+
+            if reiter == .protokoll {
+                ScrollView {
+                    Text(steuerung.runner.protokoll.isEmpty ? " " : steuerung.runner.protokoll)
+                        .font(AppFont.mono(11)).foregroundStyle(Theme.ink)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                }
+                .frame(minHeight: 260, maxHeight: 420)
+                .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))
+                .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
+            } else {
+                eintragsListe
+            }
+            summe
+        }
+    }
+
+    private func reiterKnopf(_ r: Reiter, _ titel: LocalizedStringKey, _ n: Int?) -> some View {
+        Button { reiter = r } label: {
+            HStack(spacing: 6) {
+                Text(titel).font(AppFont.label(13, weight: reiter == r ? .semibold : .medium))
+                if let n { Text("\(n)").font(AppFont.mono(11)).foregroundStyle(Theme.muted) }
+            }
+            .foregroundStyle(reiter == r ? Theme.accent : Theme.ink)
+            .padding(.bottom, 4)
+            .overlay(alignment: .bottom) { Rectangle().fill(reiter == r ? Theme.accent : .clear).frame(height: 2) }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private static let maxZeilen = 3000
+
+    private var gefiltert: [VergleichsEintrag] {
+        let z: VergleichsEintrag.Zustand = switch reiter { case .neu: .neu; case .geaendert: .geaendert; default: .nurImZiel }
+        var l = alle.filter { $0.zustand == z }
+        if !suche.isEmpty { l = l.filter { $0.pfad.localizedCaseInsensitiveContains(suche) } }
+        l.sort { sortiereNachGroesse ? ($0.groesse ?? 0) > ($1.groesse ?? 0) : $0.pfad.localizedStandardCompare($1.pfad) == .orderedAscending }
+        return l
+    }
+
+    private var eintragsListe: some View {
+        let l = gefiltert
+        return VStack(alignment: .leading, spacing: 0) {
+            if l.isEmpty {
+                Text(alle.isEmpty ? "list.empty.none" : "list.empty.filter")
+                    .font(AppFont.text(12)).foregroundStyle(Theme.muted).padding(12)
+            }
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(l.prefix(Self.maxZeilen)) { e in
+                        HStack(spacing: 10) {
+                            Image(systemName: e.art == .ordner ? "folder" : (e.art == .link ? "link" : "doc"))
+                                .foregroundStyle(Theme.muted).frame(width: 16)
+                            Text(e.pfad).font(AppFont.mono(11)).foregroundStyle(Theme.ink)
+                                .lineLimit(1).truncationMode(.middle)
+                            Spacer()
+                            if let g = e.groesse, e.art != .ordner {
+                                Text(ByteCountFormatter.string(fromByteCount: g, countStyle: .file))
+                                    .font(AppFont.mono(11)).foregroundStyle(Theme.muted)
+                            }
+                        }
+                        .padding(.horizontal, 12).padding(.vertical, 5)
+                        Rectangle().fill(Theme.line.opacity(0.5)).frame(height: 0.5)
+                    }
+                    if l.count > Self.maxZeilen {
+                        Text("list.more \(l.count - Self.maxZeilen)").font(AppFont.text(11))
+                            .foregroundStyle(Theme.muted).padding(10)
+                    }
+                }
+            }
+            .frame(minHeight: 200, maxHeight: 380)
+        }
+        .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))
+        .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
+    }
+
+    private var summe: some View {
+        let bytes = alle.filter { $0.zustand == .neu || $0.zustand == .geaendert }.compactMap(\.groesse).reduce(0, +)
+        let nurEig = zahl(.nurEigenschaften)
+        return VStack(alignment: .leading, spacing: 3) {
+            if !alle.isEmpty {
+                Text("sum.line \(zahl(.neu)) \(zahl(.geaendert)) \(zahl(.nurImZiel)) \(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))")
+                    .font(AppFont.mono(11, medium: true)).foregroundStyle(Theme.ink)
+            }
+            if nurEig > 0 {
+                Text("sum.props \(nurEig)").font(AppFont.text(11)).foregroundStyle(Theme.muted)
+            }
+        }
+    }
+
+    // MARK: Felder
 
     private func feld<Inhalt: View>(_ titel: LocalizedStringKey, @ViewBuilder _ inhalt: () -> Inhalt) -> some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -143,30 +302,20 @@ struct AuftraegeView: View {
 
     private func pfadFeld(_ text: Binding<String>) -> some View {
         HStack(spacing: 8) {
-            TextField("", text: text)
-                .font(AppFont.mono(12))
-                .luroFeld()
+            TextField("", text: text).font(AppFont.mono(12)).luroFeld()
             Button("job.choose") { if let p = ordnerWaehlen() { text.wrappedValue = p } }
                 .buttonStyle(LuroKnopfStil())
         }
-    }
-
-    // MARK: rsync
-
-    private var rsyncBereit: Bool {
-        if case .success = rsyncInfo { return true }
-        return false
     }
 
     private var rsyncZeile: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text("rsync").font(AppFont.label(12)).foregroundStyle(Theme.muted)
             switch rsyncInfo {
-            case .success(let info):
+            case .success(let i):
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(info.pfad) · \(info.versionsZeile)")
-                        .font(AppFont.mono(11)).foregroundStyle(Theme.ink)
-                    if info.art == .openrsync {
+                    Text("\(i.pfad) · \(i.versionsZeile)").font(AppFont.mono(11)).foregroundStyle(Theme.ink)
+                    if i.art == .openrsync {
                         Text("rsync.old").font(AppFont.text(11)).foregroundStyle(Theme.accentStrong)
                     }
                 }
@@ -178,43 +327,46 @@ struct AuftraegeView: View {
                 Text("…").foregroundStyle(Theme.muted)
             }
             Spacer()
-            Button("rsync.test") { Task { await rsyncPruefen() } }
-                .buttonStyle(LuroKnopfStil())
+            Button("rsync.test") { Task { await rsyncPruefen() } }.buttonStyle(LuroKnopfStil())
         }
     }
 
     private var statusText: some View {
-        Group {
-            switch runner.zustand {
+        let n = alle.count
+        return Group {
+            switch steuerung.runner.zustand {
             case .bereit: Text("run.status.idle")
-            case .laeuft: Text("run.status.running \(runner.eintraege)")
-            case .fertig: Text("run.status.done \(runner.eintraege)")
+            case .laeuft: Text("run.status.running \(n)")
+            case .fertig: Text("run.status.done \(n)")
             case .fehler(let c): Text("run.status.failed \(Int(c))")
             case .abgebrochen: Text("run.status.cancelled")
             case .nichtGestartet(let t): Text(t)
             }
         }
-        .font(AppFont.label(12))
-        .foregroundStyle(Theme.muted)
+        .font(AppFont.label(12)).foregroundStyle(Theme.muted)
+    }
+
+    // MARK: Aktionen
+
+    private func exaktPruefen(_ a: Auftrag) {
+        guard let i = info else { return }
+        Task {
+            let p = await steuerung.pruefeExakt(a, rsync: i)
+            if !p.vergleichGueltig {
+                steuerung.melde(tr("err.stale"))
+            } else if let v = p.verstoesse.first {
+                steuerung.melde(VergleichsSteuerung.text(fuer: v))
+            } else {
+                pruefung = p
+                zeigeBestaetigung = true
+            }
+        }
     }
 
     private func rsyncPruefen() async {
         let pfad = rsyncPfad.isEmpty ? (RsyncLocator.bevorzugterPfad() ?? "/usr/bin/rsync") : rsyncPfad
         rsyncInfo = await RsyncLocator.pruefen(pfad: pfad)
     }
-
-    private func probelauf(_ a: Auftrag) {
-        meldung = nil
-        guard !a.quelle.isEmpty, !a.ziel.isEmpty else { meldung = "err.nopaths"; return }
-        var istOrdner: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: a.quelle, isDirectory: &istOrdner), istOrdner.boolValue else {
-            meldung = "err.sourcenotdir"; return
-        }
-        guard case .success(let info)? = rsyncInfo else { return }
-        runner.starte(rsync: info.pfad, argumente: RsyncArguments.probelauf(quelle: a.quelle, ziel: a.ziel))
-    }
-
-    // MARK: Hilfen
 
     private func neu() {
         let a = speicher.neuerAuftrag(name: String(localized: "job.new"))
@@ -233,5 +385,47 @@ struct AuftraegeView: View {
         panel.canCreateDirectories = true
         panel.allowsMultipleSelection = false
         return panel.runModal() == .OK ? panel.url?.path : nil
+    }
+}
+
+/// Bestätigungsfenster vor der Exakten Kopie.
+struct ExaktBestaetigung: View {
+    let auftrag: Auftrag
+    let pruefung: VergleichsSteuerung.ExaktPruefung
+    let start: () -> Void
+    let abbrechen: () -> Void
+    @State private var eingabe = ""
+
+    private var bereit: Bool { !pruefung.tippenNoetig || eingabe == String(localized: "confirm.word") }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            AkzentTitel(lead: "confirm.lead", accent: "confirm.accent", size: 30)
+            Text("confirm.text \(pruefung.loeschungen)").font(AppFont.text(13)).foregroundStyle(Theme.ink)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("job.source").font(AppFont.label(11)).foregroundStyle(Theme.muted)
+                Text(auftrag.quelle).font(AppFont.mono(11)).foregroundStyle(Theme.ink)
+                Text("job.dest").font(AppFont.label(11)).foregroundStyle(Theme.muted).padding(.top, 4)
+                Text(auftrag.ziel).font(AppFont.mono(11)).foregroundStyle(Theme.ink)
+            }
+            Text("confirm.trash").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+            if pruefung.tippenNoetig {
+                Text("confirm.type \(pruefung.zielEintraege)").font(AppFont.text(12, weight: .medium))
+                    .foregroundStyle(Theme.accentStrong)
+                TextField("", text: $eingabe).luroFeld()
+            }
+            HStack {
+                Spacer()
+                Button("run.cancel", action: abbrechen)
+                    .buttonStyle(LuroKnopfStil(primaer: true))
+                    .keyboardShortcut(.defaultAction)
+                Button("confirm.go", action: start)
+                    .buttonStyle(LuroKnopfStil())
+                    .disabled(!bereit)
+            }
+        }
+        .padding(28)
+        .frame(width: 480)
+        .background(Theme.bg)
     }
 }

@@ -7,12 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		022583A85AC923CE1CA00D71 /* ItemizeParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = E251B779131B9459525FC1A6 /* ItemizeParser.swift */; };
 		0E099657BB6A93ABFB5DE1FB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4CABD08B3B2BBC26C5EED1F0 /* Assets.xcassets */; };
 		1F9C3CE5887A7F8A13543C48 /* Komponenten.swift in Sources */ = {isa = PBXBuildFile; fileRef = 601EDB17D942C9B44D3D3B87 /* Komponenten.swift */; };
 		2AFAC39F8E9FD510030C58EC /* RsyncBackupManagerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 950A3BE616404109DB8AAB5D /* RsyncBackupManagerApp.swift */; };
+		3217D549FD104B577E019541 /* Notbremse.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8CBC6796B0D123A312C1B81 /* Notbremse.swift */; };
 		331493BC58777A37540372FB /* Archivo-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 17E14D4291233E22893415C8 /* Archivo-Regular.otf */; };
 		40A0E672BD9480A51DE7BEF0 /* GeistMono-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = CCDEC31EF1254492E5D5AA55 /* GeistMono-Regular.otf */; };
+		45262991A9466CC32C8CB37C /* DurchlaufTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF4ADCCC02AA76E2508B3A64 /* DurchlaufTests.swift */; };
 		4720C4A19D8A938BFA873A1C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52E0E9326CF021C2D835394C /* ContentView.swift */; };
+		55751ED96B2A63163B7066E7 /* Ausnahmen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B40455E81B1542E22DA0CA /* Ausnahmen.swift */; };
 		5B270CBD57D129FA239A87E0 /* Inter-SemiBold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 653471DEE198956103189109 /* Inter-SemiBold.otf */; };
 		6AE830F1926470646AF7A741 /* Inter-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = AC3299E77E61AE4D148A6685 /* Inter-Regular.otf */; };
 		793F37CF622519D5483B814C /* Inter-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = 61D4A2A01DB4BE1822C676AB /* Inter-Medium.otf */; };
@@ -30,6 +34,7 @@
 		DC52030E74ACE143E1A6964C /* Auftrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8B2B4DC331DAA52836300E4 /* Auftrag.swift */; };
 		DF113F93477937D563D38E39 /* OFL-Archivo.txt in Resources */ = {isa = PBXBuildFile; fileRef = 6AA22A1E33D9D5E3E75A31FA /* OFL-Archivo.txt */; };
 		E3A78FF78FDFA38FFB0BFA0D /* InstrumentSerif-Italic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 9F97C7B37B9F7CA6B1684412 /* InstrumentSerif-Italic.otf */; };
+		E5EF854ED69B7F75D5D0699E /* VergleichsSteuerung.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBC755410E6554D02BB69A65 /* VergleichsSteuerung.swift */; };
 		E67F2059F91126D96A156FBB /* InstrumentSerif-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 315237015FDCCA8650CC84B7 /* InstrumentSerif-Regular.otf */; };
 		EEACCE4306606C7FDF7130B3 /* OFL-GeistMono.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7540452200AD5078F727C76A /* OFL-GeistMono.txt */; };
 		F28C0A4B1D746F8D93EB9BF9 /* RsyncRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DCE261B2A6A871913E215C6 /* RsyncRunner.swift */; };
@@ -75,10 +80,15 @@
 		AA9F638CD261323F231E1DAF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		AC3299E77E61AE4D148A6685 /* Inter-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Regular.otf"; sourceTree = "<group>"; };
 		B383A3A86B1DD0B1AB618378 /* Inter-Italic.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Italic.otf"; sourceTree = "<group>"; };
+		BF4ADCCC02AA76E2508B3A64 /* DurchlaufTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DurchlaufTests.swift; sourceTree = "<group>"; };
 		CCDEC31EF1254492E5D5AA55 /* GeistMono-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GeistMono-Regular.otf"; sourceTree = "<group>"; };
 		D8B2B4DC331DAA52836300E4 /* Auftrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Auftrag.swift; sourceTree = "<group>"; };
+		D8CBC6796B0D123A312C1B81 /* Notbremse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notbremse.swift; sourceTree = "<group>"; };
+		DBC755410E6554D02BB69A65 /* VergleichsSteuerung.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VergleichsSteuerung.swift; sourceTree = "<group>"; };
 		DD18EF5EEE4D05E24D260100 /* RsyncArguments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RsyncArguments.swift; sourceTree = "<group>"; };
 		DF437EDE8FCB4D044C27A407 /* RsyncBackupManagerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RsyncBackupManagerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E251B779131B9459525FC1A6 /* ItemizeParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemizeParser.swift; sourceTree = "<group>"; };
+		F6B40455E81B1542E22DA0CA /* Ausnahmen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ausnahmen.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -99,6 +109,7 @@
 				76EF26F30522C237E18D2E1C /* AuftraegeView.swift */,
 				D8B2B4DC331DAA52836300E4 /* Auftrag.swift */,
 				4EEDBBE1F1D3F5A0B744DCE9 /* Baustein.swift */,
+				DBC755410E6554D02BB69A65 /* VergleichsSteuerung.swift */,
 			);
 			path = Bausteine;
 			sourceTree = "<group>";
@@ -138,6 +149,7 @@
 		5D753A06A966589E604B8304 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				BF4ADCCC02AA76E2508B3A64 /* DurchlaufTests.swift */,
 				19C0AAFA842F60A1CA64BC6D /* RsyncTests.swift */,
 			);
 			path = Tests;
@@ -175,6 +187,9 @@
 		C4CA5DE6E818C8FF1D3F66F5 /* Rsync */ = {
 			isa = PBXGroup;
 			children = (
+				F6B40455E81B1542E22DA0CA /* Ausnahmen.swift */,
+				E251B779131B9459525FC1A6 /* ItemizeParser.swift */,
+				D8CBC6796B0D123A312C1B81 /* Notbremse.swift */,
 				DD18EF5EEE4D05E24D260100 /* RsyncArguments.swift */,
 				733E67663630F66F24BE549B /* RsyncInfo.swift */,
 				2DCE261B2A6A871913E215C6 /* RsyncRunner.swift */,
@@ -302,6 +317,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				45262991A9466CC32C8CB37C /* DurchlaufTests.swift in Sources */,
 				D3C6DE99AD82341180F802BC /* RsyncTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -312,14 +328,18 @@
 			files = (
 				FFE0305DE535DF10903A8C31 /* AuftraegeView.swift in Sources */,
 				DC52030E74ACE143E1A6964C /* Auftrag.swift in Sources */,
+				55751ED96B2A63163B7066E7 /* Ausnahmen.swift in Sources */,
 				B88610ECB8160BCA270742E5 /* Baustein.swift in Sources */,
 				4720C4A19D8A938BFA873A1C /* ContentView.swift in Sources */,
+				022583A85AC923CE1CA00D71 /* ItemizeParser.swift in Sources */,
 				1F9C3CE5887A7F8A13543C48 /* Komponenten.swift in Sources */,
+				3217D549FD104B577E019541 /* Notbremse.swift in Sources */,
 				B1A449B7B4C9B1EA2EEF8D17 /* RsyncArguments.swift in Sources */,
 				2AFAC39F8E9FD510030C58EC /* RsyncBackupManagerApp.swift in Sources */,
 				CBD1322F3ADF1538B678063A /* RsyncInfo.swift in Sources */,
 				F28C0A4B1D746F8D93EB9BF9 /* RsyncRunner.swift in Sources */,
 				C08A1CC4961F09D87AFF94A2 /* Theme.swift in Sources */,
+				E5EF854ED69B7F75D5D0699E /* VergleichsSteuerung.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

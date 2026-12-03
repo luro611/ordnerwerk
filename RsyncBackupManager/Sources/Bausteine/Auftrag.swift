@@ -6,6 +6,26 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
     var name: String
     var quelle: String = ""
     var ziel: String = ""
+    /// Ein Muster pro Zeile.
+    var ausnahmen: String = Ausnahmen.standardText
+
+    init(id: UUID = UUID(), name: String, quelle: String = "", ziel: String = "", ausnahmen: String = Ausnahmen.standardText) {
+        self.id = id
+        self.name = name
+        self.quelle = quelle
+        self.ziel = ziel
+        self.ausnahmen = ausnahmen
+    }
+
+    /// Aufträge aus 0.1.0 haben keine Ausnahmen; sie bekommen die Voreinstellung.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        quelle = try c.decodeIfPresent(String.self, forKey: .quelle) ?? ""
+        ziel = try c.decodeIfPresent(String.self, forKey: .ziel) ?? ""
+        ausnahmen = try c.decodeIfPresent(String.self, forKey: .ausnahmen) ?? Ausnahmen.standardText
+    }
 }
 
 /// Speichert die Aufträge lokal als JSON (Application Support).
@@ -13,9 +33,11 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
 @Observable
 final class AuftragsSpeicher {
     var auftraege: [Auftrag] = [] {
-        didSet { if auftraege != oldValue { speichern() } }
+        didSet { if auftraege != oldValue, !ladefehler { speichern() } }
     }
 
+    /// Konnte die Datei nicht gelesen werden, wird sie nie überschrieben.
+    private(set) var ladefehler = false
     private let datei: URL
 
     init(datei: URL = AuftragsSpeicher.standardDatei) {
@@ -39,9 +61,17 @@ final class AuftragsSpeicher {
     }
 
     private func laden() {
-        guard let daten = try? Data(contentsOf: datei),
-              let gelesen = try? JSONDecoder().decode([Auftrag].self, from: daten) else { return }
-        auftraege = gelesen
+        guard let daten = try? Data(contentsOf: datei) else { return }
+        do {
+            auftraege = try JSONDecoder().decode([Auftrag].self, from: daten)
+        } catch {
+            // Datei vorhanden, aber nicht lesbar: Kopie sichern und nicht überschreiben.
+            ladefehler = true
+            let sicherung = datei.appendingPathExtension("bak")
+            try? FileManager.default.removeItem(at: sicherung)
+            try? FileManager.default.copyItem(at: datei, to: sicherung)
+            NSLog("Aufträge nicht lesbar, Sicherung unter \(sicherung.path): \(error)")
+        }
     }
 
     private func speichern() {

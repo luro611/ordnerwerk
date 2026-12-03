@@ -1,0 +1,185 @@
+import Foundation
+import Observation
+
+/// Verbindet Auftrag, rsync und Sicherheitsprüfungen: vergleichen → kopieren / exakt kopieren.
+@MainActor
+@Observable
+final class VergleichsSteuerung {
+    enum LaufArt { case vergleich, kopie, exakteKopie }
+
+    struct ExaktPruefung: Equatable {
+        var verstoesse: [Notbremse.Verstoss]
+        var vergleichGueltig: Bool
+        var loeschungen: Int
+        var zielEintraege: Int
+        var tippenNoetig: Bool
+        var erlaubt: Bool { verstoesse.isEmpty && vergleichGueltig }
+    }
+
+    let runner = RsyncRunner()
+    private(set) var stand: VergleichsStand?
+    private(set) var laufArt: LaufArt?
+    private(set) var meldung: String?
+
+    private var startSchluessel: VergleichsSchluessel?
+    private var laufAuftrag: Auftrag?
+
+    init() {
+        runner.nachLauf = { [weak self] code, abgebrochen in
+            self?.laufBeendet(code: code, abgebrochen: abgebrochen)
+        }
+    }
+
+    var laeuft: Bool { runner.laeuft }
+
+    func meldungLoeschen() { meldung = nil }
+    func melde(_ text: String) { meldung = text }
+
+    // MARK: Vergleichen
+
+    func vergleichen(_ a: Auftrag, rsync: RsyncInfo) {
+        meldung = nil
+        guard let ausnahmen = lese(a) else { return }
+        let eingabe = eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)
+        guard let args = baue(.vergleich, eingabe) else { return }
+        guard istOrdner(a.quelle) else { meldung = tr("err.sourcenotdir"); return }
+        stand = nil
+        startSchluessel = VergleichsSchluessel.erstellen(quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, rsync: rsync)
+        laufArt = .vergleich
+        laufAuftrag = a
+        runner.starte(rsync: rsync, argumente: args)
+    }
+
+    /// Gilt der letzte Vergleich noch für genau diese Eingaben?
+    func vergleichGueltig(_ a: Auftrag, rsync: RsyncInfo?) -> Bool {
+        guard let stand, let rsync, let ausnahmen = try? Ausnahmen.lesen(a.ausnahmen) else { return false }
+        let jetzt = VergleichsSchluessel.erstellen(quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, rsync: rsync)
+        return stand.istGueltig(fuer: jetzt)
+    }
+
+    // MARK: Kopieren (ohne Löschen)
+
+    func kopieren(_ a: Auftrag, rsync: RsyncInfo) {
+        meldung = nil
+        guard vergleichGueltig(a, rsync: rsync) else { meldung = tr("err.stale"); return }
+        guard let ausnahmen = lese(a) else { return }
+        guard let args = baue(.kopie, eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)) else { return }
+        do { try Notbremse.markiere(ziel: a.ziel, auftragsID: a.id) }
+        catch { meldung = tr("err.marker") + " " + error.localizedDescription; return }
+        starteEchtenLauf(.kopie, a, rsync, args)
+    }
+
+    // MARK: Exakte Kopie (mit --delete)
+
+    func pruefeExakt(_ a: Auftrag, rsync: RsyncInfo) async -> ExaktPruefung {
+        let ausnahmen = (try? Ausnahmen.lesen(a.ausnahmen)) ?? []
+        var verstoesse = Notbremse.pruefeExakteKopie(quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, auftragsID: a.id)
+        if rsync.art == .openrsync { verstoesse.insert(.rsyncZuAlt, at: 0) }
+        let loeschungen = stand?.loeschungen ?? 0
+        let ziel = a.ziel
+        let eintraege = await Task.detached { Notbremse.zaehleZielEintraege(ziel: ziel, ausnahmen: ausnahmen) }.value
+        return ExaktPruefung(
+            verstoesse: verstoesse,
+            vergleichGueltig: vergleichGueltig(a, rsync: rsync),
+            loeschungen: loeschungen,
+            zielEintraege: eintraege,
+            tippenNoetig: Notbremse.erfordertTippen(loeschungen: loeschungen, zielEintraege: eintraege)
+        )
+    }
+
+    func exakteKopie(_ a: Auftrag, rsync: RsyncInfo) {
+        meldung = nil
+        guard vergleichGueltig(a, rsync: rsync), let stand else { meldung = tr("err.stale"); return }
+        guard let ausnahmen = lese(a) else { return }
+        // Sicherheitsprüfung direkt vor dem Start noch einmal, nicht nur beim Vergleich.
+        var verstoesse = Notbremse.pruefeExakteKopie(quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, auftragsID: a.id)
+        if rsync.art == .openrsync { verstoesse.insert(.rsyncZuAlt, at: 0) }
+        guard verstoesse.isEmpty else { meldung = Self.text(fuer: verstoesse.first!); return }
+        guard let args = baue(.exakteKopie(maxLoeschungen: stand.loeschungen), eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)) else { return }
+        starteEchtenLauf(.exakteKopie, a, rsync, args)
+    }
+
+    func abbrechen() { runner.abbrechen() }
+
+    // MARK: Intern
+
+    private func starteEchtenLauf(_ art: LaufArt, _ a: Auftrag, _ rsync: RsyncInfo, _ args: [String]) {
+        laufArt = art
+        laufAuftrag = a
+        startSchluessel = nil
+        runner.starte(rsync: rsync, argumente: args)
+    }
+
+    private func laufBeendet(code: Int32, abgebrochen: Bool) {
+        guard let art = laufArt else { return }
+        switch art {
+        case .vergleich:
+            if let schluessel = startSchluessel, !abgebrochen {
+                let loeschungen = runner.eintraege.filter { $0.zustand == .nurImZiel }.count
+                stand = VergleichsStand(schluessel: schluessel, zeitpunkt: Date(), exitCode: code, loeschungen: loeschungen)
+                if code != 0 { meldung = tr("err.compare") + " (rsync \(code))" }
+            }
+        case .kopie, .exakteKopie:
+            stand = nil   // Ziel hat sich geändert: neu vergleichen
+            if code == 25 { meldung = tr("err.maxdelete") }
+            else if code != 0 && !abgebrochen { meldung = tr("err.run") + " (rsync \(code))" }
+            speichereProtokoll()
+        }
+    }
+
+    private func speichereProtokoll() {
+        guard let a = laufAuftrag else { return }
+        let ordner = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("RsyncBackupManager/Protokolle")
+        try? FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
+        let datei = ordner.appendingPathComponent("\(Self.stempel())_\(a.id.uuidString.prefix(8)).log")
+        try? runner.protokoll.write(to: datei, atomically: true, encoding: .utf8)
+    }
+
+    private func lese(_ a: Auftrag) -> [String]? {
+        do { return try Ausnahmen.lesen(a.ausnahmen) }
+        catch Ausnahmen.Fehler.ungueltig(let z) { meldung = tr("err.exclude") + " " + z; return nil }
+        catch { meldung = error.localizedDescription; return nil }
+    }
+
+    private func eingabeFuer(_ a: Auftrag, ausnahmen: [String], rsync: RsyncInfo) -> RsyncArguments.Eingabe {
+        RsyncArguments.Eingabe(
+            quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen,
+            gesamtfortschritt: rsync.kannGesamtfortschritt, art: rsync.art, papierkorbStempel: Self.stempel()
+        )
+    }
+
+    private func baue(_ modus: RsyncArguments.Modus, _ e: RsyncArguments.Eingabe) -> [String]? {
+        do { return try RsyncArguments.bauen(modus, e) }
+        catch RsyncArguments.Fehler.leererPfad { meldung = tr("err.nopaths") }
+        catch { meldung = tr("err.absolute") }
+        return nil
+    }
+
+    private func istOrdner(_ pfad: String) -> Bool {
+        var d: ObjCBool = false
+        return FileManager.default.fileExists(atPath: pfad, isDirectory: &d) && d.boolValue
+    }
+
+    static func stempel() -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd_HHmmss"
+        return f.string(from: Date())
+    }
+
+    static func text(fuer v: Notbremse.Verstoss) -> String {
+        switch v {
+        case .pfadUngueltig: tr("verstoss.pfad")
+        case .zielGesperrt: tr("verstoss.ziel")
+        case .gleicherOrdner: tr("verstoss.gleich")
+        case .ineinander: tr("verstoss.ineinander")
+        case .quelleNichtLesbar: tr("verstoss.lesbar")
+        case .quelleLeer: tr("verstoss.leer")
+        case .markierungFehlt: tr("verstoss.marker")
+        case .rsyncZuAlt: tr("verstoss.oldrsync")
+        }
+    }
+}
+
+func tr(_ key: String.LocalizationValue) -> String { String(localized: key) }

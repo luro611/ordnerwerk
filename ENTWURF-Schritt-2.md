@@ -132,3 +132,15 @@ Opus hat den Entwurf geprüft und beide rsync-Programme ausprobiert. Eingearbeit
     Papierkorb übersteht den zweiten Lauf; Typwechsel Datei↔Ordner; Dateinamen mit
     Leerzeichen, `\#012`, ` -> `; Durchlauf mit **beiden** rsync-Programmen;
     Abbruch mitten in der Exakten Kopie löscht nichts.
+
+## Beim Bauen gefunden (04.12.2026)
+
+- **openrsync ignoriert `--delete`, wenn `--backup` gesetzt ist:** kein Löschen, und
+  auch keine „nur im Ziel“-Zeilen im Vergleich. Darum: **Exakte Kopie nur mit dem
+  echten rsync 3.x** (Homebrew). Mit dem alten macOS-rsync sind Vergleichen und
+  Kopieren möglich, die Exakte Kopie ist gesperrt mit Hinweis `brew install rsync`.
+  Im Vergleich mit openrsync steht kein `--backup`, damit „nur im Ziel“ stimmt.
+- Gebaut: Parser, Argumente, Notbremsen, Fingerabdruck, Steuerung, Oberfläche
+  (Reiter, Listen, Bestätigungsfenster). 34 Tests, davon echte Läufe mit beiden rsync.
+- Noch offen: Abbruch mitten in der Exakten Kopie als automatischer Test,
+  Aufräumen des Papierkorbs, Ansehen der Oberfläche durch Lutz.
