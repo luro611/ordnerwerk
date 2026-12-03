@@ -1,0 +1,58 @@
+name: RsyncBackupManager
+options:
+  bundleIdPrefix: de.lurohome
+  deploymentTarget:
+    macOS: "15.0"
+  developmentLanguage: de
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_APP_SANDBOX: NO
+    ENABLE_HARDENED_RUNTIME: NO
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGNING_ALLOWED: YES
+    DEVELOPMENT_TEAM: ""
+targets:
+  RsyncBackupManager:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources
+      - path: Resources
+    info:
+      path: Resources/Info.plist
+      properties:
+        CFBundleName: rsync Backup Manager
+        CFBundleDisplayName: rsync Backup Manager
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en]
+        LSApplicationCategoryType: public.app-category.utilities
+        NSHumanReadableCopyright: "GPL-3.0 · luro · lurohome.de"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.lurohome.RsyncBackupManager
+        PRODUCT_NAME: rsync Backup Manager
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+  RsyncBackupManagerTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests]
+    dependencies:
+      - target: RsyncBackupManager
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: de.lurohome.RsyncBackupManagerTests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/rsync Backup Manager.app/Contents/MacOS/rsync Backup Manager"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  RsyncBackupManager:
+    build:
+      targets:
+        RsyncBackupManager: all
+    test:
+      targets: [RsyncBackupManagerTests]
