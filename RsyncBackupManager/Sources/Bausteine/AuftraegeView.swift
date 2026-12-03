@@ -22,7 +22,7 @@ struct AuftraegeView: View {
             detail
         }
         .task { await rsyncPruefen() }
-        .onChange(of: auswahl) { _, _ in suche = "" }
+        .onChange(of: auswahl) { _, _ in suche = ""; steuerung.zuruecksetzen() }
     }
 
     private var info: RsyncInfo? {
@@ -91,7 +91,6 @@ struct AuftraegeView: View {
 
     private func auftragsFormular(_ auftrag: Binding<Auftrag>) -> some View {
         let a = auftrag.wrappedValue
-        let gueltig = steuerung.vergleichGueltig(a, rsync: info)
         let frei = !steuerung.laeuft && info != nil
         return ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -122,6 +121,9 @@ struct AuftraegeView: View {
 
                 rsyncZeile
 
+                // Alle 20 s neu prüfen, damit ein abgelaufener Vergleich die Knöpfe sperrt.
+                TimelineView(.periodic(from: .now, by: 20)) { _ in
+                    let gueltig = steuerung.vergleichGueltig(a, rsync: info)
                 HStack(spacing: 10) {
                     Button("run.compare") { if let i = info { steuerung.vergleichen(a, rsync: i) } }
                         .buttonStyle(LuroKnopfStil(primaer: true))
@@ -137,6 +139,7 @@ struct AuftraegeView: View {
                         .disabled(!steuerung.laeuft)
                     Spacer()
                     statusText
+                }
                 }
                 Text("run.hint").font(AppFont.text(12)).foregroundStyle(Theme.muted)
 
@@ -179,7 +182,7 @@ struct AuftraegeView: View {
     // MARK: Ergebnis
 
     private var alle: [VergleichsEintrag] { steuerung.runner.eintraege }
-    private func zahl(_ z: VergleichsEintrag.Zustand) -> Int { alle.filter { $0.zustand == z }.count }
+    private func zahl(_ z: VergleichsEintrag.Zustand) -> Int { steuerung.runner.zaehler[z] ?? 0 }
 
     private var ergebnis: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -278,7 +281,7 @@ struct AuftraegeView: View {
     }
 
     private var summe: some View {
-        let bytes = alle.filter { $0.zustand == .neu || $0.zustand == .geaendert }.compactMap(\.groesse).reduce(0, +)
+        let bytes = steuerung.runner.uebertragungsBytes
         let nurEig = zahl(.nurEigenschaften)
         return VStack(alignment: .leading, spacing: 3) {
             if !alle.isEmpty {

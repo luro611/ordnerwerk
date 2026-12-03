@@ -117,8 +117,8 @@ import Foundation
         let runner = RsyncRunner()
         let code = try await laufen(runner, rsync, .vergleich, q: q, z: z)
         #expect(code != 0, "Vergleich mit Fehler darf nicht als sauber gelten")
-        let stand = VergleichsStand(schluessel: VergleichsSchluessel(quelle: "a", ziel: "b", ausnahmen: [], rsyncPfad: pfad, rsyncArt: rsync.art, quelleVolume: nil, zielVolume: nil),
-                                    zeitpunkt: Date(), exitCode: code, loeschungen: 0)
+        let stand = VergleichsStand(schluessel: VergleichsSchluessel(auftragsID: UUID(), quelle: "a", ziel: "b", ausnahmen: [], rsyncPfad: pfad, rsyncArt: rsync.art, quelleVolume: nil, zielVolume: nil),
+                                    zeitpunkt: Date(), exitCode: code, loeschPfade: [])
         #expect(!stand.istGueltig(fuer: stand.schluessel))
     }
 }

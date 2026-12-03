@@ -184,16 +184,16 @@ private func eingabe(_ q: String = "/q", _ z: String = "/z", _ a: [String] = [])
         #expect(Notbremse.erfordertTippen(loeschungen: 10, zielEintraege: 10))
     }
     @Test func fingerabdruck() {
-        let s = VergleichsSchluessel(quelle: "/a", ziel: "/b", ausnahmen: ["x"], rsyncPfad: "/r", rsyncArt: .rsync, quelleVolume: "U1", zielVolume: "U2")
+        let s = VergleichsSchluessel(auftragsID: UUID(), quelle: "/a", ziel: "/b", ausnahmen: ["x"], rsyncPfad: "/r", rsyncArt: .rsync, quelleVolume: "U1", zielVolume: "U2")
         let jetzt = Date()
-        let stand = VergleichsStand(schluessel: s, zeitpunkt: jetzt, exitCode: 0, loeschungen: 1)
+        let stand = VergleichsStand(schluessel: s, zeitpunkt: jetzt, exitCode: 0, loeschPfade: ["x"])
         #expect(stand.istGueltig(fuer: s, jetzt: jetzt))
         var andere = s; andere.ausnahmen = []
         #expect(!stand.istGueltig(fuer: andere, jetzt: jetzt))
         var anderesLW = s; anderesLW.zielVolume = "U3"
         #expect(!stand.istGueltig(fuer: anderesLW, jetzt: jetzt))
         #expect(!stand.istGueltig(fuer: s, jetzt: jetzt.addingTimeInterval(16 * 60)))
-        #expect(!VergleichsStand(schluessel: s, zeitpunkt: jetzt, exitCode: 23, loeschungen: 0).istGueltig(fuer: s, jetzt: jetzt))
+        #expect(!VergleichsStand(schluessel: s, zeitpunkt: jetzt, exitCode: 23, loeschPfade: []).istGueltig(fuer: s, jetzt: jetzt))
     }
 }
 
@@ -241,5 +241,53 @@ private func eingabe(_ q: String = "/q", _ z: String = "/z", _ a: [String] = [])
         _ = s.neuerAuftrag(name: "Neu")
         #expect(try String(contentsOf: url, encoding: .utf8) == "kaputt")
         #expect(FileManager.default.fileExists(atPath: url.appendingPathExtension("bak").path))
+    }
+}
+
+@Suite struct NotbremseNachPruefungTests {
+    private func temp() throws -> URL {
+        let u = FileManager.default.temporaryDirectory.appendingPathComponent("rbm-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
+        return u
+    }
+    @Test func zaehlungZiehtAusnahmenInDerTiefeAbUndFolgtKeinenLinks() throws {
+        let t = try temp(), fm = FileManager.default
+        let z = t.appendingPathComponent("z"), fremd = t.appendingPathComponent("fremd")
+        try fm.createDirectory(at: z.appendingPathComponent("a/Caches"), withIntermediateDirectories: true)
+        try fm.createDirectory(at: fremd, withIntermediateDirectories: true)
+        for i in 0..<5 { try "x".write(to: fremd.appendingPathComponent("f\(i)"), atomically: true, encoding: .utf8) }
+        try "x".write(to: z.appendingPathComponent("a/Caches/c1"), atomically: true, encoding: .utf8)
+        try "x".write(to: z.appendingPathComponent("a/.DS_Store"), atomically: true, encoding: .utf8)
+        try "x".write(to: z.appendingPathComponent("a/echt.txt"), atomically: true, encoding: .utf8)
+        try fm.createSymbolicLink(at: z.appendingPathComponent("link"), withDestinationURL: fremd)
+        // Zählt: a, a/echt.txt, link = 3 (Caches, c1, .DS_Store ausgenommen; Link nicht gefolgt)
+        #expect(Notbremse.zaehleZielEintraege(ziel: z.path, ausnahmen: ["Caches", ".DS_Store"]) == 3)
+    }
+    @Test func weitereGesperrteZiele() {
+        for z in ["/var", "/private", "/tmp", "/opt/homebrew", "/Users/Shared", "/Users/anderer", "/Users/anderer/Documents"] {
+            #expect(Notbremse.istZielGesperrt(z, home: "/Users/tester"), "\(z)")
+        }
+    }
+    @Test func kopiePruefung() throws {
+        let t = try temp()
+        let z = t.appendingPathComponent("q/z")
+        try FileManager.default.createDirectory(at: z, withIntermediateDirectories: true)
+        #expect(Notbremse.pruefeKopie(quelle: t.appendingPathComponent("q").path, ziel: z.path) == [.ineinander])
+        #expect(Notbremse.pruefeKopie(quelle: z.path, ziel: z.path) == [.gleicherOrdner])
+        #expect(Notbremse.pruefeKopie(quelle: "", ziel: z.path) == [.pfadUngueltig])
+        #expect(Notbremse.pruefeKopie(quelle: z.path, ziel: t.appendingPathComponent("anders").path).isEmpty)
+    }
+    @Test func andererAuftragMachtVergleichUngueltig() {
+        let a = VergleichsSchluessel(auftragsID: UUID(), quelle: "/a", ziel: "/b", ausnahmen: [], rsyncPfad: "/r", rsyncArt: .rsync, quelleVolume: nil, zielVolume: nil)
+        var b = a; b.auftragsID = UUID()
+        let stand = VergleichsStand(schluessel: a, zeitpunkt: Date(), exitCode: 0, loeschPfade: [])
+        #expect(stand.istGueltig(fuer: a))
+        #expect(!stand.istGueltig(fuer: b))
+    }
+    @Test func keinPartialImmer() throws {
+        for m in [RsyncArguments.Modus.vergleich, .kopie, .exakteKopie(maxLoeschungen: 1)] {
+            let a = try RsyncArguments.bauen(m, .init(quelle: "/q", ziel: "/z", ausnahmen: [], papierkorbStempel: "T"))
+            #expect(!a.contains { $0.hasPrefix("--partial") })
+        }
     }
 }

@@ -5,7 +5,7 @@ import Observation
 @MainActor
 @Observable
 final class VergleichsSteuerung {
-    enum LaufArt { case vergleich, kopie, exakteKopie }
+    enum LaufArt { case vergleich, vorpruefung, kopie, exakteKopie }
 
     struct ExaktPruefung: Equatable {
         var verstoesse: [Notbremse.Verstoss]
@@ -22,6 +22,9 @@ final class VergleichsSteuerung {
     private(set) var meldung: String?
 
     private var startSchluessel: VergleichsSchluessel?
+    private var startZeit = Date()
+    /// Exakte Kopie wartet auf den Prüflauf direkt vor dem Start.
+    private var wartende: (auftrag: Auftrag, rsync: RsyncInfo, args: [String], erwartet: Set<String>)?
     private var laufAuftrag: Auftrag?
 
     init() {
@@ -44,7 +47,8 @@ final class VergleichsSteuerung {
         guard let args = baue(.vergleich, eingabe) else { return }
         guard istOrdner(a.quelle) else { meldung = tr("err.sourcenotdir"); return }
         stand = nil
-        startSchluessel = VergleichsSchluessel.erstellen(quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, rsync: rsync)
+        startZeit = Date()
+        startSchluessel = VergleichsSchluessel.erstellen(auftragsID: a.id, quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, rsync: rsync)
         laufArt = .vergleich
         laufAuftrag = a
         runner.starte(rsync: rsync, argumente: args)
@@ -53,7 +57,7 @@ final class VergleichsSteuerung {
     /// Gilt der letzte Vergleich noch für genau diese Eingaben?
     func vergleichGueltig(_ a: Auftrag, rsync: RsyncInfo?) -> Bool {
         guard let stand, let rsync, let ausnahmen = try? Ausnahmen.lesen(a.ausnahmen) else { return false }
-        let jetzt = VergleichsSchluessel.erstellen(quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, rsync: rsync)
+        let jetzt = VergleichsSchluessel.erstellen(auftragsID: a.id, quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, rsync: rsync)
         return stand.istGueltig(fuer: jetzt)
     }
 
@@ -64,6 +68,7 @@ final class VergleichsSteuerung {
         guard vergleichGueltig(a, rsync: rsync) else { meldung = tr("err.stale"); return }
         guard let ausnahmen = lese(a) else { return }
         guard let args = baue(.kopie, eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)) else { return }
+        if let v = Notbremse.pruefeKopie(quelle: a.quelle, ziel: a.ziel).first { meldung = Self.text(fuer: v); return }
         do { try Notbremse.markiere(ziel: a.ziel, auftragsID: a.id) }
         catch { meldung = tr("err.marker") + " " + error.localizedDescription; return }
         starteEchtenLauf(.kopie, a, rsync, args)
@@ -95,8 +100,25 @@ final class VergleichsSteuerung {
         var verstoesse = Notbremse.pruefeExakteKopie(quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, auftragsID: a.id)
         if rsync.art == .openrsync { verstoesse.insert(.rsyncZuAlt, at: 0) }
         guard verstoesse.isEmpty else { meldung = Self.text(fuer: verstoesse.first!); return }
-        guard let args = baue(.exakteKopie(maxLoeschungen: stand.loeschungen), eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)) else { return }
-        starteEchtenLauf(.exakteKopie, a, rsync, args)
+        let eingabe = eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)
+        guard let args = baue(.exakteKopie(maxLoeschungen: stand.loeschungen), eingabe),
+              let pruefArgs = baue(.vergleich, eingabe) else { return }
+        // Prüflauf direkt vor dem Löschen: Die Löschliste muss genau die sein, die Lutz gesehen hat.
+        wartende = (a, rsync, args, stand.loeschPfade)
+        laufArt = .vorpruefung
+        laufAuftrag = a
+        startSchluessel = nil
+        runner.starte(rsync: rsync, argumente: pruefArgs)
+    }
+
+    /// Wechsel des Auftrags: Liste, Protokoll und Vergleich des vorigen Auftrags verschwinden.
+    func zuruecksetzen() {
+        guard !laeuft else { return }
+        runner.zuruecksetzen()
+        stand = nil
+        meldung = nil
+        laufArt = nil
+        wartende = nil
     }
 
     func abbrechen() { runner.abbrechen() }
@@ -115,9 +137,20 @@ final class VergleichsSteuerung {
         switch art {
         case .vergleich:
             if let schluessel = startSchluessel, !abgebrochen {
-                let loeschungen = runner.eintraege.filter { $0.zustand == .nurImZiel }.count
-                stand = VergleichsStand(schluessel: schluessel, zeitpunkt: Date(), exitCode: code, loeschungen: loeschungen)
+                let pfade = Set(runner.eintraege.filter { $0.zustand == .nurImZiel }.map(\.pfad))
+                // Zeitpunkt = Start des Vergleichs, nicht sein Ende.
+                stand = VergleichsStand(schluessel: schluessel, zeitpunkt: startZeit, exitCode: code, loeschPfade: pfade)
                 if code != 0 { meldung = tr("err.compare") + " (rsync \(code))" }
+            }
+        case .vorpruefung:
+            guard let w = wartende else { return }
+            wartende = nil
+            let jetzt = Set(runner.eintraege.filter { $0.zustand == .nurImZiel }.map(\.pfad))
+            if code == 0, !abgebrochen, jetzt == w.erwartet {
+                starteEchtenLauf(.exakteKopie, w.auftrag, w.rsync, w.args)
+            } else {
+                stand = nil
+                if !abgebrochen { meldung = tr("err.changed") }
             }
         case .kopie, .exakteKopie:
             stand = nil   // Ziel hat sich geändert: neu vergleichen

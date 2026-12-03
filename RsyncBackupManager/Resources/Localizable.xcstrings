@@ -977,13 +977,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Ziel hat sich seit dem Vergleich geändert. Es wurde nichts gelöscht. Bitte neu vergleichen."
+            "value": "Löschen wurde gestoppt, weil sich das Ziel seit dem Vergleich geändert hat. Einzelne Dateien können schon im Ordner .rbm-papierkorb liegen. Bitte neu vergleichen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The target changed since the comparison. Nothing was deleted. Please compare again."
+            "value": "Deleting was stopped because the destination changed since the comparison. Some files may already be in the .rbm-papierkorb folder. Please compare again."
           }
         }
       }
@@ -1307,6 +1307,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Exact copy needs the real rsync 3.x (trash and safe deletion). The old macOS rsync is not enough: brew install rsync"
+          }
+        }
+      }
+    },
+    "err.changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Löschliste hat sich seit dem Vergleich geändert. Es wurde nichts gelöscht. Bitte das neue Ergebnis ansehen und neu vergleichen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The deletion list changed since the comparison. Nothing was deleted. Please review the new result and compare again."
           }
         }
       }

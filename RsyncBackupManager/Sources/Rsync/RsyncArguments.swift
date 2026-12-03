@@ -35,7 +35,8 @@ enum RsyncArguments {
         let zielBasis = ohneSchraegstrich(e.ziel)
         if e.art == .openrsync, case .exakteKopie = modus { throw Fehler.exakteKopieBrauchtRsync3 }
 
-        var a = ["-a", "--partial", "--stats", ItemizeParser.outFormat]
+        // Kein --partial: ein Abbruch darf keine halbe Datei als „gute“ Datei im Ziel zurücklassen.
+        var a = ["-a", "--stats", ItemizeParser.outFormat]
         switch modus {
         case .vergleich:
             a += ["--dry-run", "--delete", "--delete-delay"]

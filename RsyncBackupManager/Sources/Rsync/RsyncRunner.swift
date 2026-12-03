@@ -30,6 +30,9 @@ final class RsyncRunner {
     private(set) var fortschritt: Double?
     private(set) var geschwindigkeit: String?
     private(set) var exitCode: Int32?
+    private(set) var zaehler: [VergleichsEintrag.Zustand: Int] = [:]
+    private(set) var uebertragungsBytes: Int64 = 0
+    private var protokollLaenge = 0
 
     /// Wird nach jedem Lauf gerufen: (Exit-Code, abgebrochen?).
     @ObservationIgnored var nachLauf: ((Int32, Bool) -> Void)?
@@ -46,6 +49,9 @@ final class RsyncRunner {
         guard !laeuft else { return }
         art = rsync.art
         protokoll = RsyncArguments.anzeige(rsync: rsync.pfad, argumente: argumente) + "\n\n"
+        protokollLaenge = protokoll.utf8.count
+        zaehler = [:]
+        uebertragungsBytes = 0
         eintraege = []
         fehlerZeilen = []
         fortschritt = nil
@@ -80,6 +86,21 @@ final class RsyncRunner {
         }
     }
 
+    /// Leert Liste und Protokoll (z. B. beim Wechsel des Auftrags); nur wenn nichts läuft.
+    func zuruecksetzen() {
+        guard !laeuft else { return }
+        zustand = .bereit
+        protokoll = ""
+        protokollLaenge = 0
+        eintraege = []
+        fehlerZeilen = []
+        zaehler = [:]
+        uebertragungsBytes = 0
+        fortschritt = nil
+        geschwindigkeit = nil
+        exitCode = nil
+    }
+
     func abbrechen() {
         guard laeuft, let h = huelle else { return }
         wurdeAbgebrochen = true
@@ -102,19 +123,27 @@ final class RsyncRunner {
         for zeile in zeilen {
             if istFehler {
                 fehlerZeilen.append(zeile)
-                protokoll += zeile + "\n"
+                anhaengen(zeile)
             } else if let e = ItemizeParser.lesen(zeile: zeile, art: art, nummer: nummer) {
                 nummer += 1
                 neu.append(e)
-                protokoll += zeile + "\n"
+                zaehler[e.zustand, default: 0] += 1
+                if e.zustand == .neu || e.zustand == .geaendert { uebertragungsBytes += e.groesse ?? 0 }
+                anhaengen(zeile)
             } else if !leseFortschritt(zeile) {
-                protokoll += zeile + "\n"
+                anhaengen(zeile)
             }
         }
         if !neu.isEmpty { eintraege.append(contentsOf: neu) }
-        if protokoll.count > Self.maxZeichen {
+        if protokollLaenge > Self.maxZeichen {
             protokoll = "…\n" + String(protokoll.suffix(Self.maxZeichen / 2))
+            protokollLaenge = protokoll.utf8.count
         }
+    }
+
+    private func anhaengen(_ zeile: String) {
+        protokoll += zeile + "\n"
+        protokollLaenge += zeile.utf8.count + 1
     }
 
     /// `--info=progress2`: „  1,234  45%  12.3MB/s  0:00:12 (xfr#3, to-chk=…)“

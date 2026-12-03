@@ -22,7 +22,9 @@ enum Notbremse {
         return p.lowercased()
     }
 
-    private static let systemOrdner = ["/system", "/usr", "/bin", "/sbin", "/etc", "/library", "/applications", "/cores", "/users", "/volumes"]
+    private static let systemOrdner = ["/system", "/usr", "/bin", "/sbin", "/etc", "/library", "/applications", "/cores", "/opt", "/users", "/volumes"]
+    /// Nur genau diese Pfade (darunter liegen z. B. die Temp-Ordner und Programme der App).
+    private static let nurGenau = ["/private", "/var", "/private/var", "/tmp", "/private/tmp", "/private/etc"]
 
     static func istZielGesperrt(_ ziel: String, home: String = NSHomeDirectory()) -> Bool {
         let z = normalisiere(ziel)
@@ -30,7 +32,10 @@ enum Notbremse {
         if z == "/" || z == h { return true }
         if (z as NSString).deletingLastPathComponent == h { return true }       // ~/Documents usw.
         if systemOrdner.contains(where: { z == $0 || z.hasPrefix($0 + "/") && $0 != "/users" && $0 != "/volumes" }) { return true }
-        if z == "/users" || z == "/volumes" { return true }
+        if z == "/users" || z == "/volumes" || nurGenau.contains(z) { return true }
+        // Home-Ordner aller Benutzer und ihre direkten Unterordner (/Users/x, /Users/x/Documents, /Users/Shared)
+        let benutzer = z.split(separator: "/")
+        if benutzer.first == "users", benutzer.count <= 3 { return true }
         // Wurzel eines Laufwerks: /Volumes/Name
         let teile = z.split(separator: "/")
         if teile.count == 2, teile[0] == "volumes" { return true }
@@ -68,6 +73,18 @@ enum Notbremse {
         return v
     }
 
+    /// Vor „Kopieren“: gleicher Ordner oder ineinander würde das Ziel bei jedem Lauf wachsen lassen.
+    static func pruefeKopie(quelle: String, ziel: String) -> [Verstoss] {
+        do {
+            try RsyncArguments.pruefePfad(quelle)
+            try RsyncArguments.pruefePfad(ziel)
+        } catch { return [.pfadUngueltig] }
+        let q = normalisiere(quelle), z = normalisiere(ziel)
+        if q == z { return [.gleicherOrdner] }
+        if q.hasPrefix(z + "/") || z.hasPrefix(q + "/") || z == "/" || q == "/" { return [.ineinander] }
+        return []
+    }
+
     /// Legt die Markierung im Ziel an (beim „Kopieren“). Das Ziel wird bei Bedarf erstellt.
     static func markiere(ziel: String, auftragsID: UUID, fm: FileManager = .default) throws {
         try fm.createDirectory(atPath: ziel, withIntermediateDirectories: true)
@@ -75,16 +92,18 @@ enum Notbremse {
     }
 
     /// Einträge im Ziel ohne Ausnahmen und interne Namen: Grundzahl für „mehr als die Hälfte“.
+    /// Ausnahmen werden auf jeder Ebene abgezogen, Symlinks zählen als ein Eintrag (nie folgen).
     static func zaehleZielEintraege(ziel: String, ausnahmen: [String], fm: FileManager = .default) -> Int {
-        guard let namen = try? fm.contentsOfDirectory(atPath: ziel) else { return 0 }
+        guard let e = fm.enumerator(at: URL(fileURLWithPath: ziel), includingPropertiesForKeys: [.isSymbolicLinkKey], options: []) else { return 0 }
         var summe = 0
-        for name in namen where !Ausnahmen.istAusgenommen(name: name, muster: ausnahmen) {
+        for case let url as URL in e {
+            if Ausnahmen.istAusgenommen(name: url.lastPathComponent, muster: ausnahmen) {
+                e.skipDescendants()
+                continue
+            }
             summe += 1
-            var istOrdner: ObjCBool = false
-            let voll = ziel + "/" + name
-            if fm.fileExists(atPath: voll, isDirectory: &istOrdner), istOrdner.boolValue,
-               let e = fm.enumerator(atPath: voll) {
-                for _ in e { summe += 1 }
+            if (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true {
+                e.skipDescendants()
             }
         }
         return summe
@@ -99,6 +118,7 @@ enum Notbremse {
 
 /// Fingerabdruck eines Vergleichs: Die Exakte Kopie ist nur gültig, wenn er noch passt.
 struct VergleichsSchluessel: Equatable, Sendable {
+    var auftragsID: UUID
     var quelle: String
     var ziel: String
     var ausnahmen: [String]
@@ -107,9 +127,9 @@ struct VergleichsSchluessel: Equatable, Sendable {
     var quelleVolume: String?
     var zielVolume: String?
 
-    static func erstellen(quelle: String, ziel: String, ausnahmen: [String], rsync: RsyncInfo) -> VergleichsSchluessel {
+    static func erstellen(auftragsID: UUID, quelle: String, ziel: String, ausnahmen: [String], rsync: RsyncInfo) -> VergleichsSchluessel {
         VergleichsSchluessel(
-            quelle: Notbremse.normalisiere(quelle), ziel: Notbremse.normalisiere(ziel),
+            auftragsID: auftragsID, quelle: Notbremse.normalisiere(quelle), ziel: Notbremse.normalisiere(ziel),
             ausnahmen: ausnahmen, rsyncPfad: rsync.pfad, rsyncArt: rsync.art,
             quelleVolume: volume(quelle), zielVolume: volume(ziel)
         )
@@ -126,7 +146,9 @@ struct VergleichsStand: Equatable, Sendable {
     let schluessel: VergleichsSchluessel
     let zeitpunkt: Date
     let exitCode: Int32
-    let loeschungen: Int
+    /// Genau diese Pfade würde die Exakte Kopie löschen (nicht nur ihre Zahl).
+    let loeschPfade: Set<String>
+    var loeschungen: Int { loeschPfade.count }
 
     func istGueltig(fuer aktuell: VergleichsSchluessel, jetzt: Date = Date()) -> Bool {
         exitCode == 0 && schluessel == aktuell && jetzt.timeIntervalSince(zeitpunkt) <= Self.hoechstalter
