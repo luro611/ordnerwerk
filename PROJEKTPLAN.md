@@ -80,7 +80,8 @@ Oberfläche von Anfang an auf **Deutsch und Englisch**.
 
 1. Grundgerüst: Xcode-Projekt, Fenster mit Seitenleiste für die Bausteine,
    Design (Farben, Schriften, luro), ein Auftrag mit Probelauf. → 0.1.0
-2. Aufträge anlegen/bearbeiten und per Klick starten (lokal + externe Platte).
+2. **Ordner vergleichen** (wichtigster Baustein, Umfang mit Lutz klären).
+2b. Aufträge anlegen/bearbeiten und per Klick starten (lokal + externe Platte).
 3. SSH-Ziele (NAS, Server).
 4. Verlauf und Protokolle.
 5. Zeitplan über launchd, Mitteilungen bei Fehlern.
@@ -100,8 +101,15 @@ Oberfläche von Anfang an auf **Deutsch und Englisch**.
   Später denkbar, noch nicht beschlossen: Speicherplatz-Übersicht, Ordner
   abgleichen (beide Richtungen).
 
+- **Wichtigster Baustein: Ordner vergleichen** (Lutz, 03.12.2026). Er ist der
+  Kern der App, nicht ein Zusatz. Schritt 2 ist deshalb „Ordner vergleichen“;
+  Kopieren, SSH, Zeitplan, Verlauf und Wiederherstellen folgen danach.
+  Der Probelauf aus 0.1.0 (rsync `--dry-run --itemize-changes`) ist dafür die Grundlage.
+
 ## Offene Fragen
 
+- Was genau soll „Ordner vergleichen“ können? (Fragen an Lutz am 03.12.2026
+  gestellt: was wird verglichen, wie sieht das Ergebnis aus, was passiert danach.)
 - Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die
   Command Line Tools (geprüft 03.12.2026). Einmalig nötig (Lutz, mit Passwort):
   `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
