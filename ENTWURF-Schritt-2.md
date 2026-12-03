@@ -87,3 +87,48 @@ wird als `--exclude` übergeben, nie als zusammengesetzter Befehl).
 Mehrere Stände (`--link-dest`), SSH-Ziele, Zeitplan, Verlauf-Ansicht,
 Wiederherstellen, Prüfsummen-Vergleich (`--checksum`) – letzterer eventuell als
 Schalter in 0.3.0.
+
+## Änderungen nach der Opus-Prüfung (03.12.2026)
+
+Opus hat den Entwurf geprüft und beide rsync-Programme ausprobiert. Eingearbeitet:
+
+1. **`--max-delete=<Zahl aus dem Vergleich>`** beim echten Lauf. Ändert sich das
+   Ziel nach dem Vergleich, bricht rsync ab (Exit 25) und die App meldet
+   „Ziel hat sich geändert, bitte neu vergleichen“. Gibt es nichts zu löschen,
+   wird `--delete` gar nicht übergeben (`--max-delete=0` ist bei rsync mehrdeutig).
+2. **Papierkorb statt endgültig löschen:** `--backup --backup-dir=<Ziel>/.rbm-papierkorb/<Datum>`
+   bei Kopie und Exakter Kopie (auch überschriebene Dateien landen dort).
+   `.rbm-papierkorb/` ist vom Löschen ausgenommen. `--delete-delay`, damit ein
+   Abbruch nichts gelöscht hinterlässt. Aufräumen des Papierkorbs kommt später.
+3. **Vergleich mit Fehler (Exit ≠ 0) sperrt die Exakte Kopie** und zeigt oben
+   einen deutlichen Hinweis (z. B. fehlender Festplattenvollzugriff).
+4. **Nur absolute Pfade**, leerer Pfad wird abgelehnt (in `RsyncArguments` selbst);
+   Pfade mit `:` am Anfang werden nie als SSH-Ziel gedeutet.
+5. **Notbremsen** prüfen aufgelöste Pfade (Symlinks, Groß/Klein, Firmlink
+   `/System/Volumes/Data`). Gesperrt als Ziel der Exakten Kopie: `/`, Systemordner,
+   Home, direkte Unterordner von Home, Wurzel eines Laufwerks `/Volumes/X`.
+   **Markierungsdatei `.rbm-ziel`** (enthält die Auftrags-ID): wird beim ersten
+   „Kopieren“ ins Ziel gelegt; ohne passende Markierung keine Exakte Kopie.
+6. **Ausnahmen werden geprüft:** Zeilen trimmen, Zeilen mit Regel-Vorsilben
+   (`+ `, `- `, `!`, `P `, `R `, `H `, `S `, `:`) ablehnen, nie `--delete-excluded`.
+   Ausnahmen gehören in den Fingerabdruck des Vergleichs.
+7. **Fingerabdruck des Vergleichs:** aufgelöste Pfade, Ausnahmen, rsync-Pfad und
+   -Art, Laufwerks-UUID von Quelle und Ziel, Exit-Code 0, Höchstalter 15 Minuten.
+   Vergleich und Lauf bauen ihre Argumente aus derselben Funktion.
+8. **„Quelle leer“** zählt nach Anwendung der Ausnahmen. Würde alles oder mehr als
+   die Hälfte der Einträge im Ziel gelöscht (Grundzahl: Einträge im Ziel ohne
+   Ausnahmen), muss Lutz das Wort **LÖSCHEN** eintippen.
+9. **Aufträge aus 0.1.0 bleiben erhalten:** eigenes Decoding mit Standardwerten,
+   Sicherung (`.bak`) vor dem Überschreiben, Test mit JSON aus 0.1.0.
+10. **Parser am Zeilenstrom**, nicht am (gekürzten) Protokoll. stdout und stderr
+    getrennt. Ausgabe über `--out-format=%i|%l|%n` (liefert auch die Größe).
+    Löschzeilen: rsync 3.x `*deleting  |0|name`, openrsync `*deleting ` + Name
+    (10 Zeichen fest, nie trimmen). `\#ooo`-Folgen im Namen werden dekodiert.
+    Die Art (rsync/openrsync) kommt aus `RsyncInfo`, nicht aus Raten.
+    Zeilen nur mit Eigenschaften (`.f...p`) bekommen einen eigenen Hinweis,
+    nicht „Geändert“. Zählung „Dateien und Einträge“ statt „Ordner“ bei Löschzeilen.
+11. **Tests ergänzt:** Notbremsen mit Symlink, Groß/Klein, Firmlink, leer, relativ,
+    `~`, Doppelpunkt; Ausnahmen `+ x`, `!`, `" x"`; Exit 23 sperrt; Exit 25;
+    Papierkorb übersteht den zweiten Lauf; Typwechsel Datei↔Ordner; Dateinamen mit
+    Leerzeichen, `\#012`, ` -> `; Durchlauf mit **beiden** rsync-Programmen;
+    Abbruch mitten in der Exakten Kopie löscht nichts.
