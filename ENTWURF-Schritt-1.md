@@ -43,6 +43,29 @@ als **Probelauf** (rsync `--dry-run`) ausführen kann. Mehr nicht.
 - Tests: Argumente-Bau für rsync, Speichern/Laden der Aufträge.
 - Keine Zugangsdaten und keine privaten Pfade im Repository.
 
+## Was die Analyse der alten Python-Version ergab (03.12.2026)
+
+`rsync_gui_app.py` ist ein Fenster für genau einen Lauf ohne Speichern.
+Übernommen wird: die drei Modi, Prüfungen vor dem Start (Quelle ist Ordner,
+rsync-Pfad existiert), doppelte Bestätigung bei `--delete`, rsync-Test mit
+`--version`, Befehlszeile im Protokoll, Fortschritt aus der Ausgabe lesen.
+Nicht übernommen / anders gemacht:
+
+- **`--inplace` weglassen.** Die alte Version nutzt `-aP --stats --inplace`.
+  `--inplace` zerstört bei Backups mit mehreren Ständen (`--link-dest`) die
+  Hardlinks und lässt halbe Dateien im Ziel liegen. Die neue App nutzt
+  stattdessen `-a --partial --stats --itemize-changes`.
+- **Fortschritt:** Die alte Version zeigt nur den Prozentwert der aktuellen
+  Datei. Neu: Gesamtfortschritt (`--info=progress2`, nur mit Homebrew-rsync) und
+  Dateizähler.
+- **rsync-Auswahl:** Auf diesem Mac ist `/usr/bin/rsync` das alte *openrsync*
+  (Protokoll 29, „2.6.9“), `/opt/homebrew/bin/rsync` das echte rsync 3.x. Die App
+  bevorzugt Homebrew-rsync, zeigt Typ und Version und weist beim alten darauf hin.
+- **Bug der alten Version:** `root.after(0, label.config, text=…)` ist ungültig,
+  die Prozent-Beschriftung wird nie aktualisiert.
+- Keine Emojis in der Oberfläche, Farben und Schriften nach lurohome statt
+  blau/rot/Arial.
+
 ## Reihenfolge beim Bauen
 
 1. Xcode-Projekt, Ordnerstruktur, Schriften und Farben.
