@@ -113,6 +113,11 @@ final class VergleichsSteuerung {
 
     /// Wechsel des Auftrags: Liste, Protokoll und Vergleich des vorigen Auftrags verschwinden.
     func zuruecksetzen() {
+        if laufArt == .vorpruefung {
+            // Auftragswechsel mitten im Prüflauf: Der echte Lauf darf nicht mehr folgen.
+            wartende = nil
+            runner.abbrechen()
+        }
         guard !laeuft else { return }
         runner.zuruecksetzen()
         stand = nil
@@ -138,13 +143,14 @@ final class VergleichsSteuerung {
         case .vergleich:
             if let schluessel = startSchluessel, !abgebrochen {
                 let pfade = Set(runner.eintraege.filter { $0.zustand == .nurImZiel }.map(\.pfad))
-                // Zeitpunkt = Start des Vergleichs, nicht sein Ende.
-                stand = VergleichsStand(schluessel: schluessel, zeitpunkt: startZeit, exitCode: code, loeschPfade: pfade)
+                // Alter zählt ab dem Ende des Vergleichs; vor dem Löschen läuft ohnehin ein Prüflauf.
+                stand = VergleichsStand(schluessel: schluessel, zeitpunkt: Date(), exitCode: code, loeschPfade: pfade)
                 if code != 0 { meldung = tr("err.compare") + " (rsync \(code))" }
             }
         case .vorpruefung:
             guard let w = wartende else { return }
             wartende = nil
+            guard laufAuftrag?.id == w.auftrag.id else { return }
             let jetzt = Set(runner.eintraege.filter { $0.zustand == .nurImZiel }.map(\.pfad))
             if code == 0, !abgebrochen, jetzt == w.erwartet {
                 starteEchtenLauf(.exakteKopie, w.auftrag, w.rsync, w.args)

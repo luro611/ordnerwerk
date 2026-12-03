@@ -37,7 +37,7 @@ struct AuftraegeView: View {
             HStack {
                 Eyebrow("nav.auftraege")
                 Spacer()
-                Button { neu() } label: { Image(systemName: "plus") }
+                Button { if !steuerung.laeuft { neu() } } label: { Image(systemName: "plus") }
                     .buttonStyle(.plain)
                     .foregroundStyle(Theme.accent)
                     .help(Text("job.new"))
@@ -47,7 +47,7 @@ struct AuftraegeView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(speicher.auftraege) { a in
-                        Button { auswahl = a.id } label: {
+                        Button { if !steuerung.laeuft { auswahl = a.id } } label: {
                             Text(a.name.isEmpty ? String(localized: "job.untitled") : a.name)
                                 .font(AppFont.text(13, weight: auswahl == a.id ? .medium : .regular))
                                 .foregroundStyle(Theme.ink)
@@ -59,6 +59,7 @@ struct AuftraegeView: View {
                         .buttonStyle(.plain)
                         .contextMenu {
                             Button("job.delete", role: .destructive) { loeschen(a.id) }
+                                .disabled(steuerung.laeuft)
                         }
                     }
                 }
@@ -377,6 +378,7 @@ struct AuftraegeView: View {
     }
 
     private func loeschen(_ id: Auftrag.ID) {
+        guard !steuerung.laeuft else { return }
         speicher.loeschen(id)
         if auswahl == id { auswahl = nil }
     }

@@ -291,3 +291,10 @@ private func eingabe(_ q: String = "/q", _ z: String = "/z", _ a: [String] = [])
         }
     }
 }
+
+@Suite struct AusnahmenMusterMitSchraegstrich {
+    @Test func letzterTeilWirdGeprueft() {
+        #expect(Ausnahmen.istAusgenommen(name: "build", muster: ["Projekt/build"]))
+        #expect(!Ausnahmen.istAusgenommen(name: "src", muster: ["Projekt/build"]))
+    }
+}

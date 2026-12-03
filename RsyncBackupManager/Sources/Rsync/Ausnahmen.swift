@@ -40,7 +40,9 @@ enum Ausnahmen {
         var m = muster
         if m.hasPrefix("/") { m.removeFirst() }
         if m.hasSuffix("/") { m.removeLast() }
-        if m.contains("/") { return false }
+        // Muster mit „/“ in der Mitte: nur nach dem letzten Teil prüfen. Das nimmt eher zu viel aus
+        // (Grundzahl kleiner, „LÖSCHEN tippen“ eher verlangt), nie zu wenig.
+        if let letzter = m.split(separator: "/").last, m.contains("/") { m = String(letzter) }
         return fnmatch(m, name, 0) == 0
     }
 
