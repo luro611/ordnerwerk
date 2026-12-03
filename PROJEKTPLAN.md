@@ -87,12 +87,22 @@ Oberfläche von Anfang an auf **Deutsch und Englisch**.
 6. Wiederherstellen.
 7. Englische Übersetzung prüfen, Anleitung schreiben → 1.0.0
 
+## Entscheidungen (Lutz, 03.12.2026)
+
+- **Mehrere Stände:** Ja. Backups behalten mehrere Stände (z. B. „gestern“,
+  „letzte Woche“) mit rsync `--link-dest`; unveränderte Dateien kosten keinen
+  Extra-Platz. Das Ziel braucht Hardlinks (NAS und Server ja, exFAT-Platte nein).
+  Die App warnt, wenn ein Ziel das nicht kann. Ab Schritt 2 eingeplant, im
+  Grundgerüst (0.1.0) noch nicht.
+- **Mindest-macOS:** macOS 15 oder neuer.
+- **Weitere Bausteine** (neben Aufträge, Zeitplan, Verlauf, Wiederherstellen):
+  **Ordner vergleichen** und **Backup prüfen** (Stichprobe mit Prüfsummen).
+  Später denkbar, noch nicht beschlossen: Speicherplatz-Übersicht, Ordner
+  abgleichen (beide Richtungen).
+
 ## Offene Fragen
 
-- Soll es mehrere Versionen eines Backups geben (z. B. „Stand von gestern,
-  letzter Woche“), oder reicht ein Spiegel des aktuellen Stands?
-- Mindest-macOS-Version? (Vorschlag: macOS 15 oder neuer)
-- Welche Bausteine gehören außer den vier oben noch ins „Taschenmesser“?
 - Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die
-  Command Line Tools. Einmalig nötig (Lutz, mit Passwort):
+  Command Line Tools (geprüft 03.12.2026). Einmalig nötig (Lutz, mit Passwort):
   `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
+  Nötig erst zum Bauen, nicht für den Entwurf.
