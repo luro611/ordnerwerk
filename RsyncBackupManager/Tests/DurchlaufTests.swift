@@ -121,4 +121,30 @@ import Foundation
                                     zeitpunkt: Date(), exitCode: code, loeschPfade: [])
         #expect(!stand.istGueltig(fuer: stand.schluessel))
     }
+
+    /// Abbruch mitten in der Exakten Kopie: Wegen `--delete-delay` wird erst am Ende gelöscht,
+    /// ein früher Abbruch lässt alles „nur im Ziel“ stehen.
+    @Test func abbruchMitteninExakterKopieLoeschtNichts() async throws {
+        let rsync = try await info("/opt/homebrew/bin/rsync")
+        let (q, z) = try aufbau()
+        // Große (dünn besetzte) Datei, damit der Lauf lange genug dauert, um ihn abzubrechen.
+        let gross = q.appendingPathComponent("gross.bin")
+        FileManager.default.createFile(atPath: gross.path, contents: nil)
+        let h = try FileHandle(forWritingTo: gross)
+        try h.truncate(atOffset: 4_000_000_000)
+        try h.close()
+        try Notbremse.markiere(ziel: z.path, auftragsID: UUID())
+        let runner = RsyncRunner()
+        let args = try RsyncArguments.bauen(.exakteKopie(maxLoeschungen: 5), .init(
+            quelle: q.path, ziel: z.path, ausnahmen: Ausnahmen.standard,
+            gesamtfortschritt: rsync.kannGesamtfortschritt, art: rsync.art, papierkorbStempel: "T1"))
+        runner.starte(rsync: rsync, argumente: args)
+        try await Task.sleep(for: .milliseconds(300))
+        runner.abbrechen()
+        for _ in 0..<200 where runner.laeuft { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(runner.zustand == .abgebrochen, "Der Lauf war zu schnell fertig, Test nicht aussagekräftig")
+        #expect(existiert(z.appendingPathComponent("alt/o.txt")))
+        #expect(existiert(z.appendingPathComponent(" Leer ü.txt")))
+        try? FileManager.default.removeItem(at: q.deletingLastPathComponent())
+    }
 }

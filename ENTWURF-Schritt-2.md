@@ -146,5 +146,5 @@ Opus hat den Entwurf geprüft und beide rsync-Programme ausprobiert. Eingearbeit
   mit Größe, Aufräumen „älter als 7/30/90 Tage“ oder „alle“, mit Bestätigung. Gelöscht
   wird nur mit passender Markierung `.rbm-ziel`, nur echte Ordner mit Stempelnamen direkt
   im Papierkorb, nie über Links, nie in gesperrten Zielen. 9 Tests.
-- Noch offen: Abbruch mitten in der Exakten Kopie als automatischer Test,
+- Abbruch mitten in der Exakten Kopie ist als Test abgedeckt. Noch offen:
   Ansehen der Oberfläche durch Lutz.
