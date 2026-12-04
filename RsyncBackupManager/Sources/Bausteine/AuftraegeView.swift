@@ -12,6 +12,7 @@ struct AuftraegeView: View {
     @State private var sortiereNachGroesse = false
     @State private var pruefung: VergleichsSteuerung.ExaktPruefung?
     @State private var zeigeBestaetigung = false
+    @State private var zeigePapierkorb = false
 
     enum Reiter: Hashable { case neu, geaendert, nurImZiel, protokoll }
 
@@ -143,6 +144,12 @@ struct AuftraegeView: View {
                 }
                 }
                 Text("run.hint").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                HStack {
+                    Button("trash.button") { zeigePapierkorb = true }
+                        .buttonStyle(LuroKnopfStil())
+                        .disabled(!frei || a.ziel.isEmpty)
+                    Spacer()
+                }
 
                 if let m = steuerung.meldung {
                     Text(m)
@@ -168,6 +175,9 @@ struct AuftraegeView: View {
             .frame(maxWidth: 900, alignment: .leading)
         }
         .frame(maxWidth: .infinity)
+        .sheet(isPresented: $zeigePapierkorb) {
+            PapierkorbAnsicht(auftrag: a) { zeigePapierkorb = false }
+        }
         .sheet(isPresented: $zeigeBestaetigung) {
             if let p = pruefung {
                 ExaktBestaetigung(auftrag: a, pruefung: p) {
@@ -432,5 +442,130 @@ struct ExaktBestaetigung: View {
         .padding(28)
         .frame(width: 480)
         .background(Theme.bg)
+    }
+}
+
+/// Papierkorb eines Ziels ansehen und aufräumen (nur mit passender Markierung, nach Bestätigung).
+struct PapierkorbAnsicht: View {
+    let auftrag: Auftrag
+    let schliessen: () -> Void
+    @State private var staende: [Papierkorb.Stand] = []
+    @State private var geladen = false
+    @State private var wahl: Wahl = .tage30
+    @State private var fragen = false
+    @State private var arbeitet = false
+    @State private var hinweis: String?
+
+    enum Wahl: Hashable { case tage7, tage30, tage90, alle
+        var tage: Int? { switch self { case .tage7: 7; case .tage30: 30; case .tage90: 90; case .alle: nil } }
+    }
+
+    private func betroffen(_ jetzt: Date = Date()) -> [Papierkorb.Stand] {
+        guard let t = wahl.tage else { return staende }
+        let grenze = jetzt.addingTimeInterval(-Double(t) * 86_400)
+        return staende.filter { $0.datum < grenze }
+    }
+
+    private func groesse(_ l: [Papierkorb.Stand]) -> String {
+        ByteCountFormatter.string(fromByteCount: l.reduce(0) { $0 + $1.bytes }, countStyle: .file)
+    }
+
+    var body: some View {
+        let b = betroffen()
+        return VStack(alignment: .leading, spacing: 14) {
+            AkzentTitel(lead: "trash.lead", accent: "trash.accent", size: 30)
+            Text("trash.hint").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+            Text(auftrag.ziel).font(AppFont.mono(11)).foregroundStyle(Theme.ink)
+
+            if !geladen {
+                ProgressView().controlSize(.small)
+            } else if staende.isEmpty {
+                Text("trash.empty").font(AppFont.text(13)).foregroundStyle(Theme.muted)
+            } else {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(staende) { s in
+                            HStack {
+                                Text(s.name).font(AppFont.mono(11)).foregroundStyle(Theme.ink)
+                                Spacer()
+                                Text("trash.items \(s.eintraege) \(ByteCountFormatter.string(fromByteCount: s.bytes, countStyle: .file))")
+                                    .font(AppFont.mono(11)).foregroundStyle(Theme.muted)
+                            }
+                            .padding(.horizontal, 10).padding(.vertical, 5)
+                            Rectangle().fill(Theme.line.opacity(0.5)).frame(height: 0.5)
+                        }
+                    }
+                }
+                .frame(minHeight: 80, maxHeight: 220)
+                .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))
+                .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
+                Text("trash.total \(staende.count) \(groesse(staende))")
+                    .font(AppFont.mono(11, medium: true)).foregroundStyle(Theme.ink)
+
+                HStack {
+                    Text("trash.older").font(AppFont.label(12)).foregroundStyle(Theme.muted)
+                    Picker("", selection: $wahl) {
+                        Text("trash.d7").tag(Wahl.tage7)
+                        Text("trash.d30").tag(Wahl.tage30)
+                        Text("trash.d90").tag(Wahl.tage90)
+                        Text("trash.all").tag(Wahl.alle)
+                    }
+                    .pickerStyle(.menu).labelsHidden().frame(width: 140)
+                }
+            }
+
+            if let h = hinweis {
+                Text(h).font(AppFont.text(12, weight: .medium)).foregroundStyle(Theme.accentStrong)
+            }
+
+            HStack {
+                Spacer()
+                Button("trash.close", action: schliessen)
+                    .buttonStyle(LuroKnopfStil(primaer: true))
+                    .keyboardShortcut(.defaultAction)
+                Button("trash.clean") {
+                    if b.isEmpty { hinweis = tr("trash.nothing") } else { hinweis = nil; fragen = true }
+                }
+                .buttonStyle(LuroKnopfStil())
+                .disabled(!geladen || staende.isEmpty || arbeitet)
+            }
+        }
+        .padding(28)
+        .frame(width: 520)
+        .background(Theme.bg)
+        .task { await laden() }
+        .confirmationDialog(Text("trash.confirm.title"), isPresented: $fragen, titleVisibility: .visible) {
+            Button("trash.confirm.go", role: .destructive) { Task { await aufraeumen() } }
+            Button("run.cancel", role: .cancel) {}
+        } message: {
+            Text("trash.confirm.msg \(b.count) \(groesse(b))")
+        }
+    }
+
+    private func laden() async {
+        let ziel = auftrag.ziel
+        staende = await Task.detached { Papierkorb.auflisten(ziel: ziel) }.value
+        geladen = true
+    }
+
+    private func aufraeumen() async {
+        arbeitet = true
+        defer { arbeitet = false }
+        let ziel = auftrag.ziel, id = auftrag.id, tage = wahl.tage
+        let r = await Task.detached { Result { try Papierkorb.aufraeumen(ziel: ziel, auftragsID: id, aelterAlsTage: tage) } }.value
+        switch r {
+        case .success(let e):
+            var t = tr("trash.done \(e.geloescht) \(ByteCountFormatter.string(fromByteCount: e.bytes, countStyle: .file))")
+            if !e.fehler.isEmpty { t += "\n" + tr("trash.err.failed") + " " + e.fehler.joined(separator: "; ") }
+            hinweis = t
+        case .failure(let f):
+            switch f as? Papierkorb.Fehler {
+            case .markierungFehlt: hinweis = tr("trash.err.marker")
+            case .zielGesperrt: hinweis = tr("trash.err.target")
+            case .pfadUngueltig: hinweis = tr("trash.err.path")
+            case .keinOrdner, nil: hinweis = tr("trash.empty")
+            }
+        }
+        await laden()
     }
 }

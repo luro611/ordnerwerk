@@ -142,5 +142,9 @@ Opus hat den Entwurf geprüft und beide rsync-Programme ausprobiert. Eingearbeit
   Im Vergleich mit openrsync steht kein `--backup`, damit „nur im Ziel“ stimmt.
 - Gebaut: Parser, Argumente, Notbremsen, Fingerabdruck, Steuerung, Oberfläche
   (Reiter, Listen, Bestätigungsfenster). 34 Tests, davon echte Läufe mit beiden rsync.
+- Papierkorb aufräumen (04.12.2026): Knopf „Papierkorb …“ im Auftrag, Liste der Stände
+  mit Größe, Aufräumen „älter als 7/30/90 Tage“ oder „alle“, mit Bestätigung. Gelöscht
+  wird nur mit passender Markierung `.rbm-ziel`, nur echte Ordner mit Stempelnamen direkt
+  im Papierkorb, nie über Links, nie in gesperrten Zielen. 9 Tests.
 - Noch offen: Abbruch mitten in der Exakten Kopie als automatischer Test,
-  Aufräumen des Papierkorbs, Ansehen der Oberfläche durch Lutz.
+  Ansehen der Oberfläche durch Lutz.

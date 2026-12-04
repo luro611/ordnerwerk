@@ -98,7 +98,7 @@ Oberfläche von Anfang an auf **Deutsch und Englisch**.
   Grundgerüst (0.1.0) noch nicht.
 - **Mindest-macOS:** macOS 15 oder neuer.
 - **Weitere Bausteine** (neben Aufträge, Zeitplan, Verlauf, Wiederherstellen):
-  **Ordner vergleichen** und **Backup prüfen** (Stichprobe mit Prüfsummen).
+  **Backup prüfen** (Stichprobe mit Prüfsummen).
   Später denkbar, noch nicht beschlossen: Speicherplatz-Übersicht, Ordner
   abgleichen (beide Richtungen).
 

@@ -200,12 +200,7 @@ final class VergleichsSteuerung {
         return FileManager.default.fileExists(atPath: pfad, isDirectory: &d) && d.boolValue
     }
 
-    static func stempel() -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd_HHmmss"
-        return f.string(from: Date())
-    }
+    static func stempel() -> String { Papierkorb.stempel() }
 
     static func text(fuer v: Notbremse.Verstoss) -> String {
         switch v {
