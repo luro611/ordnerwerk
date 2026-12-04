@@ -1718,6 +1718,23 @@
           }
         }
       }
+    },
+    "trash.err.unreachable": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel nicht erreichbar (Laufwerk nicht angesteckt oder Ordner fehlt). Der Papierkorb kann nicht angezeigt werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destination not reachable (drive not connected or folder missing). The trash cannot be shown."
+          }
+        }
+      }
     }
   }
 }

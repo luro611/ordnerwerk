@@ -455,6 +455,9 @@ struct PapierkorbAnsicht: View {
     @State private var fragen = false
     @State private var arbeitet = false
     @State private var hinweis: String?
+    @State private var erreichbar = true
+    /// Was der Nutzer im Dialog bestätigt hat; nur das wird gelöscht.
+    @State private var bestaetigt: [Papierkorb.Stand] = []
 
     enum Wahl: Hashable { case tage7, tage30, tage90, alle
         var tage: Int? { switch self { case .tage7: 7; case .tage30: 30; case .tage90: 90; case .alle: nil } }
@@ -479,6 +482,8 @@ struct PapierkorbAnsicht: View {
 
             if !geladen {
                 ProgressView().controlSize(.small)
+            } else if !erreichbar {
+                Text("trash.err.unreachable").font(AppFont.text(13)).foregroundStyle(Theme.accentStrong)
             } else if staende.isEmpty {
                 Text("trash.empty").font(AppFont.text(13)).foregroundStyle(Theme.muted)
             } else {
@@ -523,8 +528,9 @@ struct PapierkorbAnsicht: View {
                 Button("trash.close", action: schliessen)
                     .buttonStyle(LuroKnopfStil(primaer: true))
                     .keyboardShortcut(.defaultAction)
+                    .disabled(arbeitet)
                 Button("trash.clean") {
-                    if b.isEmpty { hinweis = tr("trash.nothing") } else { hinweis = nil; fragen = true }
+                    if b.isEmpty { hinweis = tr("trash.nothing") } else { hinweis = nil; bestaetigt = b; fragen = true }
                 }
                 .buttonStyle(LuroKnopfStil())
                 .disabled(!geladen || staende.isEmpty || arbeitet)
@@ -538,13 +544,15 @@ struct PapierkorbAnsicht: View {
             Button("trash.confirm.go", role: .destructive) { Task { await aufraeumen() } }
             Button("run.cancel", role: .cancel) {}
         } message: {
-            Text("trash.confirm.msg \(b.count) \(groesse(b))")
+            Text("trash.confirm.msg \(bestaetigt.count) \(groesse(bestaetigt))")
         }
     }
 
     private func laden() async {
         let ziel = auftrag.ziel
-        staende = await Task.detached { Papierkorb.auflisten(ziel: ziel) }.value
+        let (liste, da) = await Task.detached { (Papierkorb.auflisten(ziel: ziel), Papierkorb.zielErreichbar(ziel)) }.value
+        staende = liste
+        erreichbar = da
         geladen = true
     }
 
@@ -552,7 +560,8 @@ struct PapierkorbAnsicht: View {
         arbeitet = true
         defer { arbeitet = false }
         let ziel = auftrag.ziel, id = auftrag.id, tage = wahl.tage
-        let r = await Task.detached { Result { try Papierkorb.aufraeumen(ziel: ziel, auftragsID: id, aelterAlsTage: tage) } }.value
+        let namen = Set(bestaetigt.map(\.name))
+        let r = await Task.detached { Result { try Papierkorb.aufraeumen(ziel: ziel, auftragsID: id, aelterAlsTage: tage, nurNamen: namen) } }.value
         switch r {
         case .success(let e):
             var t = tr("trash.done \(e.geloescht) \(ByteCountFormatter.string(fromByteCount: e.bytes, countStyle: .file))")

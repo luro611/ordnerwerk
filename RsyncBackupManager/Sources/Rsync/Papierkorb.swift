@@ -26,23 +26,38 @@ enum Papierkorb {
         case keinOrdner
     }
 
+    /// Neue Stempel: UTC mit angehängtem „Z“ (unabhängig von Zeitzone und Sommerzeit).
     static let stempelFormat = "yyyy-MM-dd_HHmmss"
-
-    private static func formatter() -> DateFormatter {
+    /// Ältere Stempel ohne „Z“ sind lokale Zeit und werden weiter gelesen.
+    private static func neuerFormatter(utc: Bool) -> DateFormatter {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
+        f.calendar = Calendar(identifier: .gregorian)
+        f.isLenient = false
         f.dateFormat = stempelFormat
+        if utc { f.timeZone = TimeZone(identifier: "UTC") }
         return f
     }
+    // DateFormatter ist seit macOS 10.9 thread-sicher; einmal anlegen statt je Aufruf.
+    nonisolated(unsafe) private static let utcFormatter = neuerFormatter(utc: true)
+    nonisolated(unsafe) private static let lokalFormatter = neuerFormatter(utc: false)
 
-    /// Name des Stands für einen Lauf, z. B. „2026-12-03_235000“.
-    static func stempel(_ datum: Date = Date()) -> String { formatter().string(from: datum) }
+    /// Name des Stands für einen Lauf, z. B. „2026-12-03_235000Z“.
+    static func stempel(_ datum: Date = Date()) -> String { utcFormatter.string(from: datum) + "Z" }
 
-    /// Datum aus dem Ordnernamen; `nil`, wenn der Name kein Stempel ist.
+    /// Datum aus dem Ordnernamen; `nil`, wenn der Name kein Stempel ist oder kein echtes Datum.
     static func datum(vonName name: String) -> Date? {
-        guard name.count == 17,
-              name.range(of: #"^\d{4}-\d{2}-\d{2}_\d{6}$"#, options: .regularExpression) != nil else { return nil }
-        return formatter().date(from: name)
+        let utc = name.hasSuffix("Z")
+        let kern = utc ? String(name.dropLast()) : name
+        guard kern.count == 17,
+              kern.range(of: #"^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{6}$"#, options: .regularExpression) != nil else { return nil }
+        let f = utc ? utcFormatter : lokalFormatter
+        guard let d = f.date(from: kern) else {
+            // Lokale Zeit in einer Sommerzeit-Lücke: als UTC lesen, damit der Stand nicht unsichtbar bleibt.
+            return utc ? nil : utcFormatter.date(from: kern)
+        }
+        // Ungültige Daten (Monat 13 …) lehnen, auch wenn der Formatter großzügig rechnet.
+        return f.string(from: d) == kern ? d : nil
     }
 
     private static func istEchterOrdner(_ pfad: String, fm: FileManager) -> Bool {
@@ -52,6 +67,12 @@ enum Papierkorb {
 
     private static func ordnerPfad(_ ziel: String) -> String {
         RsyncArguments.ohneSchraegstrich(ziel) + "/" + Ausnahmen.papierkorb
+    }
+
+    /// Ziel ist ein vorhandener Ordner (sonst: nicht eingehängt oder falscher Pfad).
+    static func zielErreichbar(_ ziel: String, fm: FileManager = .default) -> Bool {
+        var d: ObjCBool = false
+        return ziel.hasPrefix("/") && fm.fileExists(atPath: ziel, isDirectory: &d) && d.boolValue
     }
 
     /// Alle Stände im Papierkorb, neueste zuerst. Kein Papierkorb oder Symlink statt Ordner: leere Liste.
@@ -83,8 +104,9 @@ enum Papierkorb {
     }
 
     /// Räumt auf. `aelterAlsTage == nil` heißt: alle Stände. Sonst nur Stände, deren Stempel älter ist.
+    /// `nurNamen`: nur diese Stände (was der Nutzer bestätigt hat); später entstandene bleiben.
     static func aufraeumen(
-        ziel: String, auftragsID: UUID, aelterAlsTage: Int?,
+        ziel: String, auftragsID: UUID, aelterAlsTage: Int?, nurNamen: Set<String>? = nil,
         jetzt: Date = Date(), home: String = NSHomeDirectory(), fm: FileManager = .default
     ) throws -> Ergebnis {
         do { try RsyncArguments.pruefePfad(ziel) } catch { throw Fehler.pfadUngueltig }
@@ -97,6 +119,7 @@ enum Papierkorb {
 
         var ergebnis = Ergebnis()
         for stand in auflisten(ziel: ziel, fm: fm) {
+            if let n = nurNamen, !n.contains(stand.name) { continue }
             if let tage = aelterAlsTage {
                 let grenze = jetzt.addingTimeInterval(-Double(tage) * 86_400)
                 guard stand.datum < grenze else { continue }
@@ -121,10 +144,10 @@ enum Papierkorb {
             for case let url as URL in e {
                 let w = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
                 if w?.isSymbolicLink == true { e.skipDescendants(); continue }
-                if w?.isDirectory == true { try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path) }
+                if w?.isDirectory == true { _ = lchmod(url.path, 0o755) }
             }
         }
-        try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: pfad)
+        _ = lchmod(pfad, 0o755)   // folgt keinem Link, auch wenn der Pfad inzwischen einer wäre
         try fm.removeItem(atPath: pfad)   // löscht Links selbst, folgt ihnen nicht
     }
 }
