@@ -11,7 +11,7 @@ Native Mac-App (Swift/SwiftUI), früher „rsync Backup Manager“, dann „Spie
 
 ## Projekt-Eckdaten
 
-- **GitHub:** [`luro611/spiegelwerk`](https://github.com/luro611/spiegelwerk) (öffentlich; Umbenennung zu `ordnerwerk` steht aus, bis Lutz sie freigibt). Nicht Codeberg.
+- **GitHub:** [`luro611/ordnerwerk`](https://github.com/luro611/ordnerwerk) (öffentlich, umbenannt am 05.12.2026). Nicht Codeberg.
 - **Lizenz:** GPL-3.0.
 - **Versionen:** 0.x (Start 0.1.0) bis zum öffentlichen Release, dann 1.0.0.
 - **Sprache der Oberfläche:** Deutsch, Englisch, Französisch, Spanisch, Italienisch (wie MediaDB; folgt der Systemsprache).

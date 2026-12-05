@@ -8,7 +8,7 @@ Ordnerwerk ist ein Werkzeugkasten für deine Ordner. Der Baustein **Aufträge** 
 
 ## 1. Installieren
 
-1. Lade `Ordnerwerk-0.4.0.zip` von der [Release-Seite](https://github.com/luro611/spiegelwerk/releases/latest) oder von [lurohome.de](https://lurohome.de).
+1. Lade `Ordnerwerk-0.4.0.zip` von der [Release-Seite](https://github.com/luro611/ordnerwerk/releases/latest) oder von [lurohome.de](https://lurohome.de).
 2. Doppelklick auf die ZIP-Datei entpackt sie. Es entsteht `Ordnerwerk.app`.
 3. Ziehe die App in den Ordner **Programme**.
 4. **Erster Start:** Die App ist nicht von Apple „notarisiert“ (dafür braucht es ein Entwicklerkonto, das es hier nicht gibt). Deshalb zeigt macOS eine Warnung. So öffnest du sie trotzdem:
@@ -165,7 +165,7 @@ Aufträge, Protokolle und das Rückgängig-Protokoll des Zusammenführens liegen
 - **„Dieses Ziel ist gesperrt“:** einen Unterordner als Ziel nehmen.
 - **„Löschen wurde gestoppt …“:** das Ziel hat sich seit dem Vergleich geändert. Neu vergleichen.
 
-Fragen oder Fehler: [GitHub-Issues](https://github.com/luro611/spiegelwerk/issues) oder info(at)lurohome.de.
+Fragen oder Fehler: [GitHub-Issues](https://github.com/luro611/ordnerwerk/issues) oder info(at)lurohome.de.
 
 ## Lizenz
 

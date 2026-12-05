@@ -14,7 +14,7 @@ Schritt für Schritt für Einsteiger (Installieren, erster Auftrag, Vergleichen,
 
 ## Download
 
-Fertige App: [Releases](https://github.com/luro611/spiegelwerk/releases/latest).
+Fertige App: [Releases](https://github.com/luro611/ordnerwerk/releases/latest).
 
 ## Bauen
 

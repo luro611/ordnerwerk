@@ -65,7 +65,7 @@ Oberfläche von Anfang an auf **Deutsch und Englisch**.
 
 ## Veröffentlichung
 
-- **GitHub:** `luro611/spiegelwerk` (öffentlich); Umbenennung zu `luro611/ordnerwerk` steht aus (Freigabe durch Lutz).
+- **GitHub:** `luro611/ordnerwerk` (öffentlich, umbenannt am 05.12.2026, alte Adresse leitet GitHub um).
   Nicht Codeberg.
 - Lizenz: **GPL-3.0** (wie MediaDB).
 - Kontakt: info@lurohome.de
