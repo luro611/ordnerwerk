@@ -17,7 +17,7 @@ struct CommanderView: View {
             }
             Rectangle().fill(Theme.line).frame(height: 1)
             meldungen
-            tastenzeile
+            CommanderFLeiste(steuerung: s)
         }
         .background(Theme.bg)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hoehe = $0 }
@@ -33,6 +33,8 @@ struct CommanderView: View {
         }
         .sheet(isPresented: $s.verlaufOffen, onDismiss: { s.fokusZurueck() }) { CommanderVerlaufBlatt(steuerung: s) }
         .sheet(isPresented: $s.wiederanlaufOffen, onDismiss: { s.fokusZurueck() }) { CommanderWiederanlaufBlatt(steuerung: s) }
+        .sheet(item: $s.oeffnenFrage, onDismiss: { s.fokusZurueck() }) { f in CommanderOeffnenFrageBlatt(steuerung: s, frage: f) }
+        .sheet(item: $s.info, onDismiss: { s.fokusZurueck() }) { i in CommanderInfoBlatt(steuerung: s, info: i) }
         .sheet(isPresented: $s.detailsOffen) { if let b = s.bericht { CommanderDetailsBlatt(steuerung: s, bericht: b) } }
         .focusedSceneValue(\.commanderSteuerung, s)
     }
@@ -68,13 +70,6 @@ struct CommanderView: View {
             Button("cmd.verlauf.knopf") { s.verlaufOeffnen() }.buttonStyle(LuroKnopfStil())
         }
         .padding(.horizontal, 20).padding(.vertical, 10)
-    }
-
-    private var tastenzeile: some View {
-        Text("cmd.tasten")
-            .font(AppFont.mono(10)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.tail)
-            .padding(.horizontal, 20).frame(maxWidth: .infinity, alignment: .leading).frame(height: 26)
-            .background(Theme.surface)
     }
 }
 

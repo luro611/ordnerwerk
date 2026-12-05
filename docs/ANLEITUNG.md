@@ -4,7 +4,7 @@
 
 Für Einsteiger, Schritt für Schritt. Stand: Version 0.4.1.
 
-Ordnerwerk ist ein Werkzeugkasten für deine Ordner. Der Baustein **Aufträge** (früher „Spiegelwerk“) kopiert einen Ordner (die **Quelle**) in einen anderen Ordner (das **Ziel**), zum Beispiel von deinem Mac auf eine externe Festplatte. Dazu kommen **Duplikate** (gleiche Dateien finden) und **Ordner zusammenführen** (alle Dateien aus Unterordnern in einen Ordner). Im Hintergrund arbeitet für das Kopieren rsync, das die App mitbringt. Du brauchst kein Terminal.
+Ordnerwerk ist ein Werkzeugkasten für deine Ordner. Der Baustein **Aufträge** (früher „Spiegelwerk“) kopiert einen Ordner (die **Quelle**) in einen anderen Ordner (das **Ziel**), zum Beispiel von deinem Mac auf eine externe Festplatte. Dazu kommen **Duplikate** (gleiche Dateien finden), **Ordner zusammenführen** (alle Dateien aus Unterordnern in einen Ordner) und der **Commander** (zwei Ordner nebeneinander zum Kopieren, Verschieben und Aufräumen). Im Hintergrund arbeitet für das Kopieren rsync, das die App mitbringt. Du brauchst kein Terminal.
 
 ## 1. Installieren
 
@@ -142,34 +142,115 @@ Der Baustein **Ordner zusammenführen** holt alle Dateien aus den Unterordnern (
 
 ![Bestätigung](bilder/11-zusammenfuehren-bestaetigen.png)
 
-7. Danach siehst du das Ergebnis. **Rückgängig** schiebt alle Dateien an ihren alten Platz zurück, soweit sie noch da sind. Das Protokoll dafür liegt im Datenordner (Abschnitt 14).
+7. Danach siehst du das Ergebnis. **Rückgängig** schiebt alle Dateien an ihren alten Platz zurück, soweit sie noch da sind. Das Protokoll dafür liegt im Datenordner (Abschnitt 15).
 
 ![Ergebnis mit Rückgängig](bilder/12-zusammenfuehren-fertig.png)
 
-## 10. Wie sicher ist das?
+## 10. Commander: zwei Ordner nebeneinander
+
+Der Baustein **Commander** zeigt zwei Ordner nebeneinander (links und rechts), wie die klassischen Zwei-Fenster-Dateimanager. Du kopierst, verschiebst, benennst um, legst Ordner an und räumst auf, am liebsten mit der Tastatur. Die Maus geht auch. Der Commander verändert nur, was du ausdrücklich bestätigst, und **löscht nie etwas endgültig**.
+
+### Der Aufbau
+
+- Oben in jedem Panel stehen **Ort** (Ordner-Symbol: Benutzerordner, Schreibtisch, Laufwerke, zuletzt besucht), **Zurück/Vor** und der **Pfad**. Mit **⌘L** tippst du einen Pfad ein.
+- In der Mitte die Liste mit **Name, Größe, Geändert**. Ein Klick auf die Spaltenüberschrift sortiert. Ordner stehen zuerst. Das **aktive** Panel hat oben eine Terrakotta-Linie.
+- Unter dem Panel zeigt eine Zeile, wie viele Einträge **markiert** sind und wie viel Platz frei ist. Darunter steht die **Leiste mit den Funktionstasten** (F2 bis F10). Jede Zelle ist anklickbar und grau, wenn der Befehl gerade nicht geht.
+
+> Auf Mac-Tastaturen sind F-Tasten oft Helligkeit und Lautstärke. Halte **fn** dazu (zum Beispiel **fn+F5**), oder stelle in den Systemeinstellungen unter Tastatur ein, dass F-Tasten Standardtasten sind. Alle Befehle stehen auch im Menü **Commander** in der Menüleiste.
+
+### Bewegen und markieren
+
+| Taste | Wirkung |
+|---|---|
+| **↑ ↓**, **Pos1**, **Ende**, **Bild↑/↓** | Cursor bewegen |
+| **Tab** | Zum anderen Panel wechseln |
+| **Enter** (oder Doppelklick) | Ordner betreten; auf einer Datei: öffnen |
+| **⌘↓** / **⌘↑** oder **Rück** | Ordner betreten (auch Pakete wie `.app`) / eine Ebene nach oben |
+| **⌘[** / **⌘]** | Zurück / Vor im Verlauf des Panels |
+| **Leertaste** | Eintrag markieren, Cursor eine Zeile weiter |
+| **⇧↑ / ⇧↓** | Bereich markieren |
+| **⌘A**, **\***, **+**, **−** | Alle markieren, Markierung umkehren, nach Muster markieren (`*.jpg`), Markierung nach Muster aufheben |
+| **⌘⇧.** | Versteckte Dateien zeigen |
+| **⌥⌘1 … ⌥⌘4** | Sortieren nach Name, Endung, Größe, Datum |
+| **⌘R** | Neu einlesen |
+
+**Schnellsuche:** Tippe einfach los. Der Cursor springt zum ersten Eintrag, der so beginnt. Solange du tippst (bis etwa eineinhalb Sekunden Pause), sind **Leertaste, +, − und \*** Zeichen der Suche („Mein Foto“) und lösen nichts aus. Auch Tottasten (´ + e) und Eingabemethoden für Japanisch oder Chinesisch funktionieren. **Esc** beendet die Suche. Buchstaben lösen nie einen Befehl aus.
+
+Befehle wirken auf die **markierten** Einträge des aktiven Panels, und wenn nichts markiert ist, auf den Eintrag unter dem Cursor. Die Markierung gilt nur für den Ordner, den du gerade siehst.
+
+### Ansehen, Öffnen, Info
+
+- **F3 (Ansehen, auch ⌘Y)** zeigt eine Datei in der **Schnellansicht** des Macs (wie Leertaste im Finder). Bei einem **Ordner** öffnet F3 das **Info-Blatt** und rechnet die **Ordnergröße** aus. Das kann bei großen Ordnern dauern; **Abbrechen** beendet die Rechnung und zeigt den Zwischenstand. Eingebundene Laufwerke im Ordner werden nicht mitgezählt, Links nicht verfolgt.
+- **F4 (Öffnen)** und **Enter** auf einer Datei öffnen sie mit dem Programm, das der Mac dafür vorsieht. **Programme** (`.app`, Installer, ausführbare Dateien) und **Skripte** (zum Beispiel `.sh`, `.py`, `.command`) öffnet der Commander **nur nach Rückfrage**. Der Standardknopf ist dort **Abbrechen**, und die Rückfrage reagiert erst nach einem Moment, damit ein schnelles „F4, Enter“ nie etwas startet.
+- **Rechtsklick** auf einen Eintrag öffnet das **Kontextmenü**: Öffnen, Ansehen, in das andere Panel kopieren oder verschieben, Umbenennen, In den Papierkorb, **Im Finder zeigen**, **Pfad kopieren**, **Informationen**. Wer auf einen nicht markierten Eintrag klickt, hebt die übrige Markierung auf, damit das Menü genau auf das wirkt, was du angeklickt hast.
+
+### Kopieren und Verschieben (F5, F6)
+
+1. Markiere Einträge im aktiven Panel. Das **andere Panel** ist das Ziel (du kannst den Zielpfad im Blatt ändern).
+2. **F5** kopiert, **F6** verschiebt. Es erscheint ein **Bestätigungsblatt** mit den Namen, der Anzahl und der Größe. Erst **Enter** oder der Knopf startet. Das Blatt reagiert in den ersten Momenten nicht auf Enter, und eine gehaltene Taste bestätigt nie.
+3. **Gleiche Namen am Ziel** sind **Konflikte**. Das Blatt führt sie auf. Wähle je Eintrag **Überspringen** (Standard), **Beide behalten** (die neue Datei heißt „Name 2“) oder **Ersetzen**. Ordner mit gleichem Namen werden zusammengeführt; ein Ordner wird nie durch eine Datei ersetzt.
+4. Ein Fortschrittsblatt zeigt den Lauf. **Abbrechen** beendet sauber: was fertig ist, bleibt fertig, der laufende Eintrag wird verworfen.
+5. Danach steht unter den Panels eine Karte mit dem Ergebnis und dem Knopf **Rückgängig**.
+
+Verschieben auf demselben Laufwerk benennt nur um. Zwischen **zwei Laufwerken** wird erst kopiert, die Kopie geprüft und auf die Platte geschrieben, und **erst dann** kommt das Original in den Papierkorb. Bricht etwas ab, bleibt das Original unberührt.
+
+**Drag-and-drop:** Du kannst markierte Zeilen auf das andere Panel oder auf einen Ordner ziehen. Das kopiert (mit **⌘** gedrückt: Verschieben) und öffnet immer dasselbe Bestätigungsblatt, nie sofortiges Ausführen. Nach außen, zum Beispiel in den Finder, gibt der Commander nur Kopien ab.
+
+### Ersetzen
+
+**Ersetzen** ist die einzige Wahl, die eine vorhandene Datei am Ziel verdrängt. Die alte Datei geht dabei **zuerst in den Papierkorb**, dann wird die neue an ihre Stelle gesetzt, und der Commander merkt sich, wo die alte liegt. „**Alle ersetzen**“ fragt ein zweites Mal nach, mit der Zahl. Ersetzen ist gesperrt, wenn das Laufwerk keinen Papierkorb hat (zum Beispiel manche USB-Sticks und Netzlaufwerke), und für **dieselbe Datei** sowie bei **Datei gegen Ordner**. Standard bleibt immer Überspringen.
+
+### Umbenennen, Ordner anlegen, Papierkorb (F2, F7, F8)
+
+- **F2** (oder **⇧F6**) benennt den Eintrag unter dem Cursor um. Es wird nie etwas ersetzt; ist der Name belegt oder ungültig (leer, mit `/` oder `:`), sagt das Blatt es sofort.
+- **F7** legt einen Ordner im Ordner des aktiven Panels an.
+- **F8** legt die markierten Einträge in den **Papierkorb des Macs**. Das Blatt nennt Namen, Anzahl und Größe. Einen endgültigen Löschbefehl gibt es im Commander nicht. Im Papierkorb selbst ist F8 gesperrt; Dateien **herausholen** geht dort mit Kopieren (F5).
+- Der **Papierkorb** wird dabei vom Mac verwaltet. Ordnerwerk kann nicht zusagen, dass die Funktion „Zurücklegen“ im Finder funktioniert. Der Weg zurück ist **Rückgängig** im Commander, das sich den Ort im Papierkorb merkt. Wurde der Papierkorb inzwischen geleert, steht das dort: „nicht mehr zurückholbar“.
+
+### Rückgängig (F10, ⌘Z) und Verlauf
+
+- **F10** und **⌘Z** nehmen die **letzte Aktion dieser Sitzung** zurück, also seit du Ordnerwerk gestartet hast. Danach fragt der Commander nach. In einem Textfeld (Pfad, Name) gilt ⌘Z wie gewohnt für den Text.
+- Ältere Aktionen stehen im **Verlauf** (Knopf oben rechts, oder Menü **Commander → Verlauf**). Dort nimmst du sie einzeln zurück. Der Verlauf hält die letzten 50 Aktionen, nicht älter als 30 Tage.
+- Rückgängig geht **rückwärts** in der Reihenfolge der Aktion und **überschreibt nie**: Ist der alte Platz belegt oder wurde die Datei inzwischen geändert, bleibt der Eintrag stehen und wird als „nicht zurückgenommen“ gemeldet. Eine kopierte Datei geht dabei in den Papierkorb, die Quelle bleibt. Bei „ersetzt“ kommt die alte Datei aus dem Papierkorb zurück.
+- Bricht der Mac oder die App mitten in einer Aktion ab, erscheint beim nächsten Start ein Hinweis **„Unterbrochene Aktion“**. Der Commander ordnet ein, was passiert ist, und bietet nur sichere Schritte an (Reste in den Papierkorb legen, Ersetzen fertigstellen oder die alte Fassung zurückholen). Er tut nichts von selbst.
+
+### Vergleichen (F9)
+
+**F9** vergleicht den Ordner des aktiven Panels mit dem des anderen und **markiert** die Unterschiede: neue, geänderte oder nur hier vorhandene Dateien (Menü **Commander → Vergleichen**). Gleich große Dateien lassen sich auf Wunsch mit Prüfsumme vergleichen. Der Vergleich ändert nichts.
+
+### Sicherheitsregeln
+
+- Es läuft immer nur **eine** verändernde Aktion. Auch die anderen Bausteine starten nicht, solange eine läuft.
+- **Geschützt** sind Systemordner (`/System`, `/Library`, `/Applications` selbst, der Benutzerordner selbst, `~/Library` und Ähnliche) und die **Wurzel jedes Laufwerks**: Diese Einträge verschiebt, benennt und löscht der Commander nie. Inhalte in `/Applications`, `/Library` und `~/Library` verändert er nur nach einer zusätzlichen Warnung. Im **Inneren eines Pakets** (`.app` und Ähnliches) ist nichts veränderbar.
+- Verknüpfungen (Symlinks) werden **nie verfolgt**: Der Commander arbeitet mit dem Link selbst. Eingebundene Laufwerke innerhalb eines Ordners werden nicht betreten.
+- Vor dem Verändern prüft der Commander noch einmal, ob die Quelle unverändert ist. Sonst überspringt er den Eintrag und nennt den Grund im Bericht.
+- Beendest du Ordnerwerk mit **⌘Q** mitten in einem Lauf, fragt die App und bricht sauber ab.
+- Der Commander braucht keine Administratorrechte. Fehlt der **Festplattenvollzugriff**, zeigt das Panel eine Karte mit dem Weg zu den Einstellungen (Abschnitt 2).
+
+## 11. Wie sicher ist das?
 
 - Ordnerwerk arbeitet nur **von der Quelle zum Ziel**. Die Quelle wird nie verändert.
 - Alle Löschvorgänge sind begrenzt und gehen zuerst in den Papierkorb im Ziel.
 - **Duplikate** und leere Ordner beim **Zusammenführen** gehen nur in den Papierkorb des Macs, nie endgültig gelöscht. Beides zeigt vorher eine Vorschau und fragt nach.
 - Trotzdem gilt wie bei jedem Backup: **Eine einzige Kopie ist kein Backup.** Halte ein zweites Backup an einem anderen Ort und prüfe ab und zu, ob sich Dateien wirklich zurückholen lassen.
 
-## 11. Das rsync in der App
+## 12. Das rsync in der App
 
 Ordnerwerk bringt **rsync 3.5.2** mit. Im Auftrag siehst du Pfad und Version, daneben „mitgeliefert“. Der Knopf **Testen** prüft es. Du musst nichts installieren. Auf Macs, die rsync in den Einstellungen anders eingetragen haben, kannst du den Pfad leeren, dann nimmt die App wieder das eigene.
 
-## 12. Was noch nicht geht
+## 13. Was noch nicht geht
 
 Im Menü stehen schon **Zeitplan**, **Verlauf**, **Wiederherstellen**, **Ordner vergleichen** und **Backup prüfen**. Sie kommen in späteren Versionen („Kommt in einer späteren Version“). Auch Ziele auf Servern per SSH folgen später. Den Stand findest du im [Projektplan](../PROJEKTPLAN.md).
 
-## 13. Einstellungen und Sprache
+## 14. Einstellungen und Sprache
 
 Im Menü **Ordnerwerk → Einstellungen …** (oder mit **⌘,**) öffnet sich ein kleines Fenster. Dort wählst du die **Sprache**: Systemsprache (Standard), Deutsch, English, Français, Español oder Italiano. Die Systemsprache folgt der Sprache deines Macs. Die neue Sprache gilt nach einem Neustart; dafür gibt es im Fenster den Knopf **Jetzt neu starten**. Deine Aufträge und Daten bleiben dabei unverändert. Einen rsync-Pfad musst du nicht einstellen, rsync ist in der App eingebaut.
 
-## 14. Wo liegen meine Daten?
+## 15. Wo liegen meine Daten?
 
 Aufträge, Protokolle und das Rückgängig-Protokoll des Zusammenführens liegen unter `~/Library/Application Support/Ordnerwerk/`. Passwörter oder Zugangsdaten speichert die App nicht.
 
-## 15. Hilfe und Fehler
+## 16. Hilfe und Fehler
 
 - **„Bitte zuerst vergleichen …“:** Vorschau fehlt oder ist älter als 15 Minuten. Neu vergleichen.
 - **„Der Vergleich hatte Fehler, die Exakte Kopie ist gesperrt“:** meist fehlt der Festplattenvollzugriff (Abschnitt 2).

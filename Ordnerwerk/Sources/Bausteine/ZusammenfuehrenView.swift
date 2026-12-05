@@ -59,11 +59,10 @@ struct ZusammenfuehrenView: View {
                 }
                 HStack(spacing: 16) {
                     Text("merge.rule").font(AppFont.label(12, weight: .semibold)).foregroundStyle(Theme.muted)
-                    Picker("", selection: Bindable(s).regel) {
-                        Text("merge.rule.rename").tag(Zusammenfuehren.Konfliktregel.umbenennen)
-                        Text("merge.rule.skip").tag(Zusammenfuehren.Konfliktregel.ueberspringen)
-                    }
-                    .pickerStyle(.segmented).labelsHidden().frame(width: 280)
+                    LuroUmschalter(auswahl: Bindable(s).regel,
+                                   optionen: [(Zusammenfuehren.Konfliktregel.umbenennen, "merge.rule.rename"),
+                                              (Zusammenfuehren.Konfliktregel.ueberspringen, "merge.rule.skip")])
+                        .frame(width: 280)
                     Spacer(minLength: 0)
                 }
                 HStack(spacing: 20) {

@@ -24,6 +24,20 @@ struct OrdnerwerkApp: App {
                 InfoMenueKnopf()
             }
             CommandMenu("nav.commander") {
+                Button("cmd.menu.ansehen") { commander?.ansehen() }
+                    .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF3FunctionKey)!)), modifiers: [])
+                    .disabled(commander == nil || commander?.blattOffen == true)
+                Button("cmd.menu.oeffnen") { commander?.oeffnen() }
+                    .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF4FunctionKey)!)), modifiers: [])
+                    .disabled(commander == nil || commander?.blattOffen == true)
+                Button("cmd.menu.info") { commander?.infoOeffnen() }
+                    .keyboardShortcut("i", modifiers: .command)
+                    .disabled(commander == nil || commander?.blattOffen == true)
+                Button("cmd.menu.finder") { commander?.imFinderZeigen() }
+                    .disabled(commander == nil)
+                Button("cmd.menu.pfadkopieren") { commander?.pfadKopieren() }
+                    .disabled(commander == nil)
+                Divider()
                 Button("cmd.menu.kopieren") { commander?.kopierenVorbereiten() }
                     .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF5FunctionKey)!)), modifiers: [])
                     .disabled(commander == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil)

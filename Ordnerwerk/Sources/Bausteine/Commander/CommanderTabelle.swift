@@ -1,9 +1,10 @@
 import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
+import Quartz
 
 /// Befehle, die die Tabelle an die Steuerung meldet (Tastatur und Maus).
-enum CommanderBefehl {
+enum CommanderBefehl: Equatable {
     case panelWechseln
     case betreten(zeile: Int)
     case betretenAuchPaket(zeile: Int)
@@ -24,6 +25,10 @@ enum CommanderBefehl {
     case umbenennen                                 // F2, ⇧F6
     case ordnerAnlegen                              // F7
     case vergleichen                                // F9
+    case ansehen                                    // F3, ⌘Y: Schnellansicht, bei Ordnern Info mit Größe
+    case oeffnen                                    // F4, Enter auf Dateien: Standard-App (Programme nur nach Rückfrage)
+    case info                                       // Kontextmenü, ⌘I
+    case imFinder, pfadKopieren                     // Kontextmenü
 }
 
 /// Die Panelliste: `NSTableView` mit eigenen, selbst gezeichneten Zeilen (Gate G1, 10.8/10.9).
@@ -46,25 +51,10 @@ final class CommanderTabelle: NSTableView {
 
     override func keyDown(with event: NSEvent) {
         let mods = event.modifierFlags.intersection([.command, .option, .control, .shift])
-        let zeichen = event.characters ?? ""
-        let reine = mods.subtracting(.shift).isEmpty   // ohne Befehls-, Wahl-, Control-Taste
         let zeile = max(0, selectedRow)
 
+        // Cursorbewegung: Pfeile, Pos1/Ende, Bild↑/↓ (Schnellsuche endet).
         switch event.keyCode {
-        case 48: befehl(.panelWechseln); return                                 // Tab
-        case 96 where mods.isEmpty: letzteSuche = 0; befehl(.kopieren); return  // F5
-        case 97 where mods.isEmpty: letzteSuche = 0; befehl(.verschieben); return // F6
-        case 97 where mods == .shift: letzteSuche = 0; befehl(.umbenennen); return // ⇧F6
-        case 120 where mods.isEmpty: letzteSuche = 0; befehl(.umbenennen); return // F2
-        case 98 where mods.isEmpty: letzteSuche = 0; befehl(.ordnerAnlegen); return // F7
-        case 101 where mods.isEmpty: letzteSuche = 0; befehl(.vergleichen); return // F9
-        case 100 where mods.isEmpty: letzteSuche = 0; befehl(.papierkorb); return // F8
-        case 109 where mods.isEmpty: letzteSuche = 0; befehl(.rueckgaengig); return // F10
-        case 36, 76:                                                            // Return, Enter
-            if mods.isEmpty { letzteSuche = 0; befehl(.betreten(zeile: zeile)); return }
-        case 51, 117:                                                           // Rück: nach oben, außer in der Schnellsuche
-            if event.keyCode == 51, reine, !sucheLaeuft { befehl(.hoch); return }
-        case 53: letzteSuche = 0; super.keyDown(with: event); return            // Esc beendet die Suche
         case 126, 125:                                                          // ↑ ↓
             letzteSuche = 0
             if mods == .shift {
@@ -72,6 +62,7 @@ final class CommanderTabelle: NSTableView {
                 befehl(.bereich(bis: ziel)); selectRowIndexes([ziel], byExtendingSelection: false); scrollRowToVisible(ziel); return
             }
             if mods.contains(.command) { return }                               // ⌘↑/⌘↓ laufen über performKeyEquivalent
+            super.keyDown(with: event); return
         case 115, 119, 116, 121:                                                // Pos1, Ende, Bild↑, Bild↓
             letzteSuche = 0
             let sicht = max(1, rows(in: visibleRect).length - 1)
@@ -86,44 +77,84 @@ final class CommanderTabelle: NSTableView {
         default: break
         }
 
-        // Befehlszeichen nur, wenn keine Schnellsuche läuft; sonst sind sie Zeichen der Suche („Mein Foto“).
-        if reine && !sucheLaeuft {
-            switch zeichen {
-            case " ": befehl(.markierenUndWeiter); return
-            case "*": befehl(.umkehren); return
-            case "+": befehl(.musterMarkieren); return
-            case "-": befehl(.musterAufheben); return
-            default: break
-            }
+        // Alles andere entscheidet die reine Funktion (10.9): Wiederholung, Schnellsuche, Befehlszeichen.
+        switch CommanderTasten.deute(keyCode: event.keyCode, mods: mods, zeichen: event.characters ?? "", zeile: zeile,
+                                     wiederholung: event.isARepeat, sucheLaeuft: sucheLaeuft) {
+        case .ignorieren: return
+        case .befehl(let b, let beendet):
+            if beendet { letzteSuche = 0 }
+            befehl(b)
+        case .beendeSuche:
+            letzteSuche = 0
+            super.keyDown(with: event)
+        case .system(let sucheZeichen):
+            if sucheZeichen { letzteSuche = ProcessInfo.processInfo.systemUptime }
+            super.keyDown(with: event)      // Schnellsuche mit Tottasten und Eingabemethoden: macht das System
         }
-        if reine, let z = zeichen.unicodeScalars.first, z.value >= 0x20, z.value != 0x7f, !(0xf700...0xf8ff).contains(z.value) {
-            letzteSuche = ProcessInfo.processInfo.systemUptime
-        }
-        super.keyDown(with: event)   // Schnellsuche mit Tottasten und Eingabemethoden: macht das System
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         guard window?.firstResponder === self else { return super.performKeyEquivalent(with: event) }
-        let mods = event.modifierFlags.intersection([.command, .option, .control, .shift])
         let zeile = max(0, selectedRow)
-        if mods == .command {
-            switch event.keyCode {
-            case 125: befehl(.betretenAuchPaket(zeile: zeile)); return true     // ⌘↓
-            case 126: befehl(.hoch); return true                                // ⌘↑
-            case 33: befehl(.zurueck); return true                              // ⌘[
-            case 30: befehl(.vor); return true                                  // ⌘]
-            case 37: befehl(.pfadEingeben); return true                         // ⌘L
-            case 15: befehl(.aktualisieren); return true                        // ⌘R
-            case 6: befehl(.rueckgaengig); return true                          // ⌘Z (nur hier, nie in Textfeldern)
-            default: break
-            }
-        }
-        if mods == [.command, .shift], event.charactersIgnoringModifiers == "." { befehl(.versteckteUmschalten); return true }
-        if mods == [.command, .option] {
-            let spalten: [UInt16: Commander.Spalte] = [18: .name, 19: .endung, 20: .groesse, 21: .datum]  // ⌥⌘1…4
-            if let s = spalten[event.keyCode] { befehl(.sortieren(s)); return true }
+        // Die Kürzel stehen in `CommanderKuerzel.tabelle` (dort gegen Systemkürzel geprüft). ⌘Z gilt nur hier, nie in Textfeldern.
+        if let k = CommanderKuerzel.finde(keyCode: event.keyCode, mods: event.modifierFlags,
+                                          zeichenOhneMods: event.charactersIgnoringModifiers) {
+            befehl(k.befehl(zeile)); return true
         }
         return super.performKeyEquivalent(with: event)
+    }
+
+    // MARK: Kontextmenü (Rechtsklick)
+
+    /// Liefert die Menüpunkte zur angeklickten Zeile; setzt die Steuerung.
+    var kontextPunkte: (Int) -> [CommanderKontextmenue.Punkt] = { _ in [] }
+    /// Vor dem Menü: Zeile zum Cursor machen. Gehört sie nicht zur Markierung, wird die Markierung aufgehoben, damit das
+    /// Menü auf genau das wirkt, worauf geklickt wurde (nie auf unsichtbar andere markierte Einträge).
+    var vorKontextmenue: (Int) -> Void = { _ in }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let z = row(at: convert(event.locationInWindow, from: nil))
+        guard z >= 0 else { return nil }
+        window?.makeFirstResponder(self)
+        selectRowIndexes([z], byExtendingSelection: false)
+        vorKontextmenue(z)
+        let punkte = kontextPunkte(z)
+        guard !punkte.isEmpty else { return nil }
+        let m = NSMenu()
+        m.autoenablesItems = false
+        for p in punkte {
+            if p.istTrenner { m.addItem(.separator()); continue }
+            let i = NSMenuItem(title: NSLocalizedString(p.titel, comment: ""), action: #selector(kontextAktion(_:)), keyEquivalent: "")
+            i.target = self
+            i.isEnabled = p.aktiv
+            if let s = p.symbol { i.image = NSImage(systemSymbolName: s, accessibilityDescription: nil) }
+            i.representedObject = BefehlBox(p.befehl!)
+            m.addItem(i)
+        }
+        return m
+    }
+
+    @objc private func kontextAktion(_ item: NSMenuItem) {
+        if let b = (item.representedObject as? BefehlBox)?.befehl { befehl(b) }
+    }
+
+    private final class BefehlBox: NSObject {
+        let befehl: CommanderBefehl
+        init(_ b: CommanderBefehl) { befehl = b }
+    }
+
+    // MARK: Schnellansicht (Quick Look)
+
+    /// Quelle der Vorschau-Einträge; wird beim Öffnen der Schnellansicht gesetzt.
+    weak var schnellblickQuelle: (any QLPreviewPanelDataSource & QLPreviewPanelDelegate)?
+    override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { true }
+    override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) {
+        panel.dataSource = schnellblickQuelle
+        panel.delegate = schnellblickQuelle
+    }
+    override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
+        panel.dataSource = nil
+        panel.delegate = nil
     }
 
     /// Die Ziehquelle erlaubt **nur Kopieren**, im Programm und nach außen (10.11 „Drag“): Finder und andere Programme

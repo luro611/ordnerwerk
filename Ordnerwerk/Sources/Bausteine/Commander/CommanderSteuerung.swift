@@ -37,6 +37,15 @@ final class CommanderSteuerung {
     /// Journal der **letzten** Aktion seit dem Start der App, falls sie sich zurücknehmen lässt (⌘Z, F10; E5, 10.9).
     var letzteAktion: URL?
     /// Alle Journale, die diese Sitzung geschrieben hat (der Verlauf kennzeichnet sie).
+    // MARK: Schritt 8: Ansehen, Öffnen, Info, Ordnergröße
+    /// Rückfrage vor dem Öffnen eines Programms oder Skripts.
+    var oeffnenFrage: CommanderOeffnenFrage?
+    /// Info-Blatt (Name, Art, Größe, Zeiten, Rechte, bei Ordnern die berechnete Größe).
+    var info: CommanderInfoAnfrage?
+    /// Steigt, wenn die Schnellansicht (Quick Look) des aktiven Panels umgeschaltet werden soll.
+    private(set) var schnellblickZaehler = 0
+    func schnellblickUmschalten() { schnellblickZaehler += 1 }
+    @ObservationIgnored let oeffner: any CommanderOeffner
     @ObservationIgnored var sitzungsJournale: Set<URL> = []
     var verlaufOffen = false
     var verlauf: [CommanderVerlauf.Eintrag] = []
@@ -70,8 +79,10 @@ final class CommanderSteuerung {
     init(defaults: UserDefaults = .standard, volumes: VolumeAuskunft = SystemVolumeAuskunft(),
          umgebung: @escaping () -> CommanderSchutz.Umgebung = { CommanderSchutz.Umgebung.system() },
          dateisystem: CommanderDateisystem = SystemDateisystem(),
-         journalOrdner: URL = Commander.Journal.standardOrdner) {
+         journalOrdner: URL = Commander.Journal.standardOrdner,
+         oeffner: any CommanderOeffner = SystemOeffner()) {
         self.defaults = defaults
+        self.oeffner = oeffner
         fs = dateisystem
         volumen = volumes
         umgebungQuelle = umgebung
@@ -154,7 +165,8 @@ final class CommanderSteuerung {
         let p = panel(seite)
         switch b {
         case .panelWechseln: wechsle()
-        case .betreten(let z): p.betrete(zeile: z)
+        case .betreten(let z):
+            if oeffnetAlsDatei(p, zeile: z) { oeffnen(von: seite, zeile: z) } else { p.betrete(zeile: z) }
         case .betretenAuchPaket(let z): p.betreteAuchPaket(zeile: z)
         case .hoch: p.hoch()
         case .zurueck: p.zurueck()
@@ -177,6 +189,11 @@ final class CommanderSteuerung {
         case .umbenennen: umbenennenVorbereiten(von: seite)
         case .ordnerAnlegen: ordnerAnlegenVorbereiten(von: seite)
         case .vergleichen: vergleichen(.standard)
+        case .ansehen: ansehen(von: seite)
+        case .oeffnen: oeffnen(von: seite)
+        case .info: infoOeffnen(von: seite)
+        case .imFinder: imFinderZeigen(von: seite)
+        case .pfadKopieren: pfadKopieren(von: seite)
         }
     }
 

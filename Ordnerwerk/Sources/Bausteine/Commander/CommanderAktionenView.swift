@@ -52,7 +52,7 @@ struct CommanderAnfrageBlatt: View {
     /// Gehaltene Tasten (Wiederholung) bestätigen nie (10.9): Enter und Leertaste mit `isRepeat` werden verschluckt.
     private func sperreWiederholung() {
         wiederholungsFalle = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in
-            e.isARepeat && [36, 76, 49].contains(e.keyCode) ? nil : e
+            CommanderTasten.blattVerschluckt(keyCode: e.keyCode, wiederholung: e.isARepeat) ? nil : e
         }
     }
 

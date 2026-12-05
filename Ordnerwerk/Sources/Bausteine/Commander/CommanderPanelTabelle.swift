@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import Quartz
 
 /// Brücke zwischen SwiftUI und der `NSTableView` eines Panels.
 struct CommanderPanelTabelle: NSViewRepresentable {
@@ -40,6 +41,9 @@ struct CommanderPanelTabelle: NSViewRepresentable {
         let seite = panel.seite
         tabelle.befehl = { [weak steuerung] b in steuerung?.fuehreAus(b, in: seite) }
         tabelle.wirdAktiv = { [weak steuerung] in steuerung?.aktiviere(seite) }
+        tabelle.kontextPunkte = { [weak steuerung] z in steuerung?.kontextPunkte(seite: seite, zeile: z) ?? [] }
+        tabelle.vorKontextmenue = { [weak steuerung] z in steuerung?.vorKontextmenue(seite: seite, zeile: z) }
+        tabelle.schnellblickQuelle = context.coordinator
         k.tabelle = tabelle
 
         let scroll = NSScrollView()
@@ -58,6 +62,11 @@ struct CommanderPanelTabelle: NSViewRepresentable {
         // Diese Werte lesen, damit SwiftUI bei Änderung wieder hierher kommt.
         let stand = panel.stand, markStand = panel.markStand, aktiv = steuerung.aktiv, fokus = steuerung.fokusZaehler
         k.aktualisiere(stand: stand, markStand: markStand, aktiv: aktiv == panel.seite)
+        let blick = steuerung.schnellblickZaehler
+        if aktiv == panel.seite, blick != k.letzterSchnellblick {
+            k.letzterSchnellblick = blick
+            k.schaltSchnellblickUm()
+        }
         if aktiv == panel.seite, fokus != k.letzterFokus, let t = k.tabelle {
             k.letzterFokus = fokus
             DispatchQueue.main.async { if t.window?.firstResponder !== t { t.window?.makeFirstResponder(t) } }
@@ -65,15 +74,35 @@ struct CommanderPanelTabelle: NSViewRepresentable {
     }
 
     @MainActor
-    final class Koordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate {
+    final class Koordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate, QLPreviewPanelDataSource, QLPreviewPanelDelegate {
         let panel: CommanderPanel
         let steuerung: CommanderSteuerung
         weak var tabelle: CommanderTabelle?
         var letzterStand = -1, letzterMarkStand = -1, letzterFokus = -1
+        var letzterSchnellblick = 0
         var panelAktiv = true
         private var synchronisiert = false
 
         init(panel: CommanderPanel, steuerung: CommanderSteuerung) { self.panel = panel; self.steuerung = steuerung }
+
+        // MARK: Schnellansicht (Quick Look, F3 und ⌘Y)
+
+        /// Zeigt oder schließt die Schnellansicht für den Eintrag unter dem Cursor.
+        func schaltSchnellblickUm() {
+            guard let t = tabelle, let bild = QLPreviewPanel.shared() else { return }
+            t.window?.makeFirstResponder(t)
+            if QLPreviewPanel.sharedPreviewPanelExists(), bild.isVisible { bild.orderOut(nil); return }
+            guard steuerung.schnellblickURL() != nil else { return }
+            bild.makeKeyAndOrderFront(nil)
+            bild.reloadData()
+        }
+
+        nonisolated func numberOfPreviewItems(in panel: QLPreviewPanel!) -> Int {
+            MainActor.assumeIsolated { steuerung.schnellblickURL() == nil ? 0 : 1 }
+        }
+        nonisolated func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> (any QLPreviewItem)! {
+            MainActor.assumeIsolated { steuerung.schnellblickURL() as NSURL? }
+        }
 
         func aktualisiere(stand: Int, markStand: Int, aktiv: Bool) {
             guard let t = tabelle else { return }
@@ -136,7 +165,10 @@ struct CommanderPanelTabelle: NSViewRepresentable {
         func tableViewSelectionDidChange(_ notification: Notification) {
             guard !synchronisiert, let t = tabelle else { return }
             let z = t.selectedRow
-            if z >= 0, z != panel.cursor { panel.cursor = z }
+            if z >= 0, z != panel.cursor {
+                panel.cursor = z
+                if QLPreviewPanel.sharedPreviewPanelExists(), QLPreviewPanel.shared().isVisible { QLPreviewPanel.shared().reloadData() }
+            }
             // Eine Cursorbewegung ohne Umschalt-Taste beendet einen laufenden Bereich.
             if !NSEvent.modifierFlags.contains(.shift) { panel.endeBereich() }
         }
