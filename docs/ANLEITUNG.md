@@ -21,9 +21,17 @@ Voraussetzung: macOS 15 oder neuer, Apple Silicon oder Intel.
 
 ## 2. Zugriff auf deine Ordner erlauben
 
-macOS schützt Ordner wie Dokumente, Schreibtisch, externe Laufwerke und Netzwerklaufwerke. Beim ersten Zugriff fragt es, ob Ordnerwerk darauf zugreifen darf. Antworte mit **Erlauben**.
+macOS schützt Ordner wie Dokumente, Schreibtisch, externe Laufwerke und Netzwerklaufwerke und fragt je Bereich, ob Ordnerwerk darauf zugreifen darf. Das kann bei jedem neuen Laufwerk wieder kommen.
 
-Wenn der Vergleich Fehler meldet („nicht lesbar“) oder Ordner leer wirken: Systemeinstellungen → **Datenschutz & Sicherheit** → **Festplattenvollzugriff** → Ordnerwerk einschalten, dann die App neu starten. Für Backups des ganzen Home-Ordners oder geschützter Bereiche ist das nötig.
+**Empfehlung: Gib Ordnerwerk einmal den Festplattenvollzugriff.** Dann fragt macOS nicht mehr nach, und Ordnerwerk darf alle Ordner und Laufwerke lesen und beschreiben, die du als Quelle oder Ziel wählst. Ordnerwerk arbeitet nur mit den Ordnern, die du in einem Auftrag einträgst.
+
+1. Systemeinstellungen öffnen → **Datenschutz & Sicherheit** → **Festplattenvollzugriff**.
+2. Auf **+** klicken, `Ordnerwerk` aus „Programme“ wählen (oder den Schalter bei Ordnerwerk einschalten, falls es schon in der Liste steht). Das Passwort oder Touch ID bestätigen.
+3. Ordnerwerk beenden und neu starten. macOS verlangt das, damit die Freigabe wirkt.
+
+Ohne Festplattenvollzugriff geht es auch: Antworte bei jeder Abfrage mit **Erlauben**. Dann kann es aber vorkommen, dass der Vergleich Fehler meldet („nicht lesbar“) oder Ordner leer wirken. Der Festplattenvollzugriff behebt das.
+
+Hinweis: Ordnerwerk ist nicht notarisiert (siehe Abschnitt 1). Nach einem Update kann macOS die Freigabe deshalb vergessen. Fragt die App wieder nach Zugriff, schalte den Festplattenvollzugriff für Ordnerwerk aus und wieder ein, oder entferne den Eintrag mit **−** und füge ihn neu hinzu.
 
 ## 3. Der erste Auftrag
 
