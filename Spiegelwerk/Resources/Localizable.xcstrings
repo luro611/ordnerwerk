@@ -1769,6 +1769,23 @@
           }
         }
       }
+    },
+    "list.running": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Lauf ist noch nicht fertig. Die Liste erscheint am Ende. Oben siehst du, wie viele Einträge es bisher sind."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The run is not finished yet. The list appears at the end. The counter above shows how many entries there are so far."
+          }
+        }
+      }
     }
   }
 }

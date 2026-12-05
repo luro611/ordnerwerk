@@ -10,6 +10,7 @@ struct AuftraegeView: View {
     @State private var reiter: Reiter = .neu
     @State private var suche = ""
     @State private var sortiereNachGroesse = false
+    @State private var zwischenspeicher = ListenZwischenspeicher()
     @State private var pruefung: VergleichsSteuerung.ExaktPruefung?
     @State private var zeigeBestaetigung = false
     @State private var zeigePapierkorb = false
@@ -249,13 +250,23 @@ struct AuftraegeView: View {
 
     private var gefiltert: [VergleichsEintrag] {
         let z: VergleichsEintrag.Zustand = switch reiter { case .neu: .neu; case .geaendert: .geaendert; default: .nurImZiel }
-        var l = alle.filter { $0.zustand == z }
-        if !suche.isEmpty { l = l.filter { $0.pfad.localizedCaseInsensitiveContains(suche) } }
-        l.sort { sortiereNachGroesse ? ($0.groesse ?? 0) > ($1.groesse ?? 0) : $0.pfad.localizedStandardCompare($1.pfad) == .orderedAscending }
-        return l
+        let k = ListenZwischenspeicher.Schluessel(stand: steuerung.runner.stand, zustand: z, suche: suche, nachGroesse: sortiereNachGroesse)
+        return zwischenspeicher.liste(k) { alle }
     }
 
     private var eintragsListe: some View {
+        // Während des Laufs wird nichts gefiltert und sortiert (bei 100.000 Einträgen würde das jeden Zwischenstand bremsen).
+        if steuerung.laeuft {
+            return AnyView(Text("list.running")
+                .font(AppFont.text(12)).foregroundStyle(Theme.muted).padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))
+                .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1)))
+        }
+        return AnyView(fertigeListe)
+    }
+
+    private var fertigeListe: some View {
         let l = gefiltert
         return VStack(alignment: .leading, spacing: 0) {
             if l.isEmpty {

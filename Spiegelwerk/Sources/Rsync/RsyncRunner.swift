@@ -32,6 +32,8 @@ final class RsyncRunner {
     private(set) var exitCode: Int32?
     private(set) var zaehler: [VergleichsEintrag.Zustand: Int] = [:]
     private(set) var uebertragungsBytes: Int64 = 0
+    /// Zählt jede Änderung der Liste hoch (Schlüssel für den Zwischenspeicher der Ansicht).
+    private(set) var stand = 0
     private var protokollLaenge = 0
 
     /// Wird nach jedem Lauf gerufen: (Exit-Code, abgebrochen?).
@@ -58,6 +60,7 @@ final class RsyncRunner {
         geschwindigkeit = nil
         exitCode = nil
         nummer = 0
+        stand += 1
         wurdeAbgebrochen = false
 
         let h = ProzessHuelle()
@@ -107,6 +110,7 @@ final class RsyncRunner {
         fortschritt = nil
         geschwindigkeit = nil
         exitCode = nil
+        stand += 1
     }
 
     func abbrechen() {
@@ -142,7 +146,7 @@ final class RsyncRunner {
                 anhaengen(zeile)
             }
         }
-        if !neu.isEmpty { eintraege.append(contentsOf: neu) }
+        if !neu.isEmpty { eintraege.append(contentsOf: neu); stand += 1 }
         if protokollLaenge > Self.maxZeichen {
             protokoll = "…\n" + String(protokoll.suffix(Self.maxZeichen / 2))
             protokollLaenge = protokoll.utf8.count
