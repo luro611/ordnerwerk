@@ -2,9 +2,11 @@ import Testing
 import Foundation
 @testable import rsync_Backup_Manager
 
-/// Echte Läufe in Temp-Ordnern, mit beiden rsync-Programmen dieses Macs.
+/// Echte Läufe in Temp-Ordnern, mit dem mitgelieferten rsync und den rsync-Programmen dieses Macs.
 @MainActor @Suite struct DurchlaufTests {
-    nonisolated static let programme = ["/opt/homebrew/bin/rsync", "/usr/bin/rsync"]
+    nonisolated static let programme: [String] =
+        (Bundle.main.url(forResource: "rsync", withExtension: nil).map { [$0.path] } ?? [])
+        + ["/opt/homebrew/bin/rsync", "/usr/bin/rsync"]
 
     private func info(_ pfad: String) async throws -> RsyncInfo {
         try #require(try? await RsyncLocator.pruefen(pfad: pfad).get())

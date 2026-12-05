@@ -28,6 +28,7 @@
 		B1A449B7B4C9B1EA2EEF8D17 /* RsyncArguments.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD18EF5EEE4D05E24D260100 /* RsyncArguments.swift */; };
 		B296794525E220913932DAE7 /* Archivo-SemiBold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 621D9B5D285FFE1488232DBB /* Archivo-SemiBold.otf */; };
 		B3674A6E714A2E33A037BD3E /* OFL-InstrumentSerif.txt in Resources */ = {isa = PBXBuildFile; fileRef = 25FC47DBBBB7079B56787A1A /* OFL-InstrumentSerif.txt */; };
+		B7E9BD00E05A9142DDA1C901 /* MitgeliefertesRsyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23B1C570F8C31499D24E1B59 /* MitgeliefertesRsyncTests.swift */; };
 		B88610ECB8160BCA270742E5 /* Baustein.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EEDBBE1F1D3F5A0B744DCE9 /* Baustein.swift */; };
 		C08A1CC4961F09D87AFF94A2 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B01681406D7232213067BCA /* Theme.swift */; };
 		C838BD6CF6989627F8E0CEFA /* Papierkorb.swift in Sources */ = {isa = PBXBuildFile; fileRef = E71C54D964A54FE577B652EE /* Papierkorb.swift */; };
@@ -59,6 +60,7 @@
 		17E14D4291233E22893415C8 /* Archivo-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Archivo-Regular.otf"; sourceTree = "<group>"; };
 		19C0AAFA842F60A1CA64BC6D /* RsyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RsyncTests.swift; sourceTree = "<group>"; };
 		1ED0AA2B5CB53B7DD4EFFE76 /* PapierkorbTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PapierkorbTests.swift; sourceTree = "<group>"; };
+		23B1C570F8C31499D24E1B59 /* MitgeliefertesRsyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MitgeliefertesRsyncTests.swift; sourceTree = "<group>"; };
 		25FC47DBBBB7079B56787A1A /* OFL-InstrumentSerif.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-InstrumentSerif.txt"; sourceTree = "<group>"; };
 		2C93F71FEB2051A629BB2864 /* RsyncBackupManager.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RsyncBackupManager.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DCE261B2A6A871913E215C6 /* RsyncRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RsyncRunner.swift; sourceTree = "<group>"; };
@@ -154,6 +156,7 @@
 			isa = PBXGroup;
 			children = (
 				BF4ADCCC02AA76E2508B3A64 /* DurchlaufTests.swift */,
+				23B1C570F8C31499D24E1B59 /* MitgeliefertesRsyncTests.swift */,
 				1ED0AA2B5CB53B7DD4EFFE76 /* PapierkorbTests.swift */,
 				19C0AAFA842F60A1CA64BC6D /* RsyncTests.swift */,
 			);
@@ -220,6 +223,7 @@
 			buildConfigurationList = CC5A0DAC6B519FF7FA8A94AF /* Build configuration list for PBXNativeTarget "RsyncBackupManager" */;
 			buildPhases = (
 				F773E5F367FF277386D3FAAD /* Sources */,
+				C3957D4F6553B13F8A9E86E7 /* rsync ins Paket kopieren und signieren */,
 				3F8D1567DE0EAB64F0791050 /* Resources */,
 			);
 			buildRules = (
@@ -318,12 +322,35 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		C3957D4F6553B13F8A9E86E7 /* rsync ins Paket kopieren und signieren */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "rsync ins Paket kopieren und signieren";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nRES=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\nmkdir -p \"$RES\"\ncp -f \"$SRCROOT/../Vendor/rsync/rsync\" \"$RES/rsync\"\ncp -f \"$SRCROOT/../Vendor/rsync/COPYING\" \"$RES/rsync-COPYING.txt\"\n/usr/bin/codesign --force --sign - \"$RES/rsync\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		B84C5821248003D421AFBC3B /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				45262991A9466CC32C8CB37C /* DurchlaufTests.swift in Sources */,
+				B7E9BD00E05A9142DDA1C901 /* MitgeliefertesRsyncTests.swift in Sources */,
 				4DD88F20C98C733C20F2267C /* PapierkorbTests.swift in Sources */,
 				D3C6DE99AD82341180F802BC /* RsyncTests.swift in Sources */,
 			);

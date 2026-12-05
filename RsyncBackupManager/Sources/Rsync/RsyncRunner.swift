@@ -63,6 +63,14 @@ final class RsyncRunner {
         let h = ProzessHuelle()
         h.prozess.executableURL = URL(fileURLWithPath: rsync.pfad)
         h.prozess.arguments = argumente
+        // Ohne UTF-8-Ortseinstellung (so startet eine Mac-App) schreibt rsync 3.5.2 Umlaute in
+        // zerlegter Form (u + ¨) als `\#210` in die Ausgabe. Mit UTF-8 kommen die Namen unverändert.
+        // (openrsync braucht das nicht und verhält sich damit anders, dort bleibt die Umgebung wie sie ist.)
+        if rsync.art == .rsync {
+            var umgebung = ProcessInfo.processInfo.environment
+            umgebung["LC_ALL"] = "en_US.UTF-8"
+            h.prozess.environment = umgebung
+        }
         h.prozess.standardOutput = h.ausgabe
         h.prozess.standardError = h.fehler
         do {

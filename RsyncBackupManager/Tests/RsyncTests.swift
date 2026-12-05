@@ -202,9 +202,18 @@ private func eingabe(_ q: String = "/q", _ z: String = "/z", _ a: [String] = [])
         #expect(RsyncInfo.art(fuerVersionsAusgabe: "openrsync: protocol version 29") == .openrsync)
         #expect(RsyncInfo.art(fuerVersionsAusgabe: "rsync  version 3.4.1  protocol version 32") == .rsync)
     }
-    @Test func bevorzugtHomebrew() {
-        #expect(RsyncLocator.bevorzugterPfad { _ in true } == "/opt/homebrew/bin/rsync")
-        #expect(RsyncLocator.bevorzugterPfad { $0 == "/usr/bin/rsync" } == "/usr/bin/rsync")
+    @Test func reihenfolgeMitgeliefertHomebrewSystem() {
+        let paket = "/App/Contents/Resources/rsync"
+        // Alles da: das mitgelieferte gewinnt.
+        #expect(RsyncLocator.bevorzugterPfad(mitgeliefert: paket, existiert: { _ in true }, istRsync3: { _ in true }) == paket)
+        // Ohne mitgeliefertes: Homebrew, wenn es rsync 3.x ist.
+        #expect(RsyncLocator.bevorzugterPfad(mitgeliefert: nil, existiert: { _ in true }, istRsync3: { _ in true }) == "/opt/homebrew/bin/rsync")
+        // Mitgeliefertes nicht ausführbar: Homebrew.
+        #expect(RsyncLocator.bevorzugterPfad(mitgeliefert: paket, existiert: { $0 != paket }, istRsync3: { _ in true }) == "/opt/homebrew/bin/rsync")
+        // Homebrew-Ort mit altem rsync wird übersprungen.
+        #expect(RsyncLocator.bevorzugterPfad(mitgeliefert: nil, existiert: { _ in true }, istRsync3: { _ in false }) == "/usr/bin/rsync")
+        #expect(RsyncLocator.bevorzugterPfad(mitgeliefert: nil, existiert: { $0 == "/usr/bin/rsync" }, istRsync3: { _ in false }) == "/usr/bin/rsync")
+        #expect(RsyncLocator.bevorzugterPfad(mitgeliefert: nil, existiert: { _ in false }, istRsync3: { _ in true }) == nil)
     }
 }
 

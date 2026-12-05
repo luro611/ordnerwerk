@@ -66,6 +66,7 @@ struct InfoView: View {
                 .multilineTextAlignment(.center)
             Text("v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") · GPL-3.0")
                 .font(AppFont.mono(11)).foregroundStyle(Theme.muted)
+            Text("about.rsync \(RsyncLocator.mitgeliefertVersion)").font(AppFont.text(11)).foregroundStyle(Theme.muted)
             Wortmarke(size: 24)
         }
         .padding(36)

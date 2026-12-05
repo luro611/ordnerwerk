@@ -31,6 +31,16 @@ targets:
         CFBundleLocalizations: [de, en]
         LSApplicationCategoryType: public.app-category.utilities
         NSHumanReadableCopyright: "GPL-3.0 · luro · lurohome.de"
+    postCompileScripts:
+      - name: rsync ins Paket kopieren und signieren
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          RES="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+          mkdir -p "$RES"
+          cp -f "$SRCROOT/../Vendor/rsync/rsync" "$RES/rsync"
+          cp -f "$SRCROOT/../Vendor/rsync/COPYING" "$RES/rsync-COPYING.txt"
+          /usr/bin/codesign --force --sign - "$RES/rsync"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.lurohome.RsyncBackupManager

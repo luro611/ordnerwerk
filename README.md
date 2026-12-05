@@ -16,7 +16,13 @@ xcodegen generate
 xcodebuild -project RsyncBackupManager.xcodeproj -scheme RsyncBackupManager -derivedDataPath build build
 ```
 
-Die App ist unnotarisiert; beim ersten Start per Rechtsklick „Öffnen“. Empfohlen: echtes rsync 3.x (`brew install rsync`), das mitgelieferte macOS-rsync ist das alte openrsync.
+Die App ist unnotarisiert; beim ersten Start per Rechtsklick „Öffnen“.
+
+## Enthaltene Software
+
+Die App bringt **rsync 3.5.2** mit (`Contents/Resources/rsync`, universell für Apple Silicon und Intel), damit sie nicht vom rsync des Macs abhängt (das ist seit macOS 15 das eingeschränkte openrsync). rsync steht unter **GPL-3.0**, wie diese App. Der unveränderte Quelltext, die Signatur, der Lizenztext und die Bauanleitung liegen in [`Vendor/rsync/`](Vendor/rsync/QUELLE.md); nachbauen mit `Tools/build-rsync.sh`. Quelle: <https://rsync.samba.org>. Wer die App ohne den Quelltext erhalten hat, bekommt ihn auf Anfrage an info(at)lurohome.de.
+
+In den Einstellungen lässt sich ein anderer rsync-Pfad eintragen; ohne Eintrag nimmt die App das mitgelieferte, dann Homebrew-rsync (nur 3.x), zuletzt `/usr/bin/rsync`.
 
 **Lizenz:** GPL-3.0, siehe [LICENSE](LICENSE).
 

@@ -329,6 +329,9 @@ struct AuftraegeView: View {
             case .success(let i):
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(i.pfad) · \(i.versionsZeile)").font(AppFont.mono(11)).foregroundStyle(Theme.ink)
+                    if i.istMitgeliefert {
+                        Text("rsync.bundled").font(AppFont.text(11)).foregroundStyle(Theme.muted)
+                    }
                     if i.art == .openrsync {
                         Text("rsync.old").font(AppFont.text(11)).foregroundStyle(Theme.accentStrong)
                     }
