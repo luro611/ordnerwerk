@@ -31,23 +31,13 @@ struct ContentView: View {
 
             Eyebrow("sidebar.bausteine").padding(.horizontal, 20).padding(.bottom, 8)
 
-            ForEach(Baustein.allCases) { b in
-                Button { auswahl = b } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: b.symbol).frame(width: 18)
-                            .foregroundStyle(auswahl == b ? Theme.accent : Theme.muted)
-                        Text(b.titel).font(AppFont.label(13, weight: auswahl == b ? .semibold : .medium))
-                            .foregroundStyle(b.verfuegbar ? Theme.ink : Theme.muted)
-                        Spacer()
-                    }
-                    .padding(.horizontal, 20).padding(.vertical, 8)
-                    .background(auswahl == b ? Theme.soft : Color.clear)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+            ForEach(Baustein.allCases.filter { $0 != .commander }) { b in
+                eintrag(b)
             }
 
             Spacer()
+            Rectangle().fill(Theme.line).frame(height: 1)
+            eintrag(.commander)
             Rectangle().fill(Theme.line).frame(height: 1)
             HStack {
                 Text("v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
@@ -58,6 +48,22 @@ struct ContentView: View {
             .padding(.horizontal, 20).padding(.vertical, 14)
         }
         .background(Theme.surface)
+    }
+
+    private func eintrag(_ b: Baustein) -> some View {
+        Button { auswahl = b } label: {
+            HStack(spacing: 10) {
+                Image(systemName: b.symbol).frame(width: 18)
+                    .foregroundStyle(auswahl == b ? Theme.accent : Theme.muted)
+                Text(b.titel).font(AppFont.label(13, weight: auswahl == b ? .semibold : .medium))
+                    .foregroundStyle(b.verfuegbar ? Theme.ink : Theme.muted)
+                Spacer()
+            }
+            .padding(.horizontal, 20).padding(.vertical, 8)
+            .background(auswahl == b ? Theme.soft : Color.clear)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

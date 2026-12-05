@@ -23,7 +23,7 @@ struct LuroUmschalter<Wert: Hashable>: View {
             }
         }
         .background(Theme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: Theme.radius))
-        .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
+        .clipShape(Capsule())
+        .overlay(Capsule().stroke(Theme.line, lineWidth: 1))
     }
 }

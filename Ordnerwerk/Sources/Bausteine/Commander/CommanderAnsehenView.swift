@@ -9,13 +9,11 @@ struct CommanderFLeiste: View {
     let steuerung: CommanderSteuerung
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(CommanderFTaste.allCases.enumerated()), id: \.element) { i, t in
-                if i > 0 { Rectangle().fill(Theme.line).frame(width: 1) }
-                zelle(t)
-            }
+        HStack(spacing: 6) {
+            ForEach(CommanderFTaste.allCases, id: \.self) { t in zelle(t) }
         }
-        .frame(height: 36)
+        .padding(.horizontal, 8).padding(.vertical, 6)
+        .frame(height: 58)
         .background(Theme.surface)
     }
 
@@ -23,13 +21,15 @@ struct CommanderFLeiste: View {
         let an = steuerung.istMoeglich(t)
         return Button { steuerung.fuehreAus(t.befehl, in: steuerung.aktiv) } label: {
             // Taste über der Beschriftung: so passt auch „Umbenennen“ oder „Verschieben“ in die schmale Zelle (Mindestfenster).
-            VStack(spacing: 1) {
-                Text(verbatim: t.taste).font(AppFont.mono(9, medium: true)).foregroundStyle(an ? Theme.accent : Theme.muted)
-                Text(LocalizedStringKey(t.kurz)).font(AppFont.label(11)).foregroundStyle(an ? Theme.ink : Theme.muted)
-                    .lineLimit(1).minimumScaleFactor(0.9).padding(.horizontal, 4)
+            VStack(spacing: 2) {
+                Text(verbatim: t.taste).font(AppFont.mono(13, medium: true)).foregroundStyle(an ? Theme.accent : Theme.muted)
+                Text(LocalizedStringKey(t.kurz)).font(AppFont.label(13, weight: .medium)).foregroundStyle(an ? Theme.ink : Theme.muted)
+                    .lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal, 4)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .contentShape(Rectangle())
+            .background(Capsule().fill(an ? Theme.bg : Color.clear))
+            .overlay(Capsule().stroke(Theme.line, lineWidth: 1))
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .disabled(!an)

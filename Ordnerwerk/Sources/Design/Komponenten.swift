@@ -50,7 +50,7 @@ struct Siegel: View {
     }
 }
 
-/// Knopf im Stil der Seite: Haarlinie, 2 px Radius, Archivo.
+/// Knopf im Stil der Seite: Haarlinie, runde Kapselform (Apple-Stil, Entscheidung von Lutz 06.12.2026), Archivo.
 struct LuroKnopfStil: ButtonStyle {
     var primaer = false
     @Environment(\.isEnabled) private var isEnabled
@@ -64,11 +64,11 @@ struct LuroKnopfStil: ButtonStyle {
             .padding(.vertical, 7)
             .foregroundStyle(primaer ? Color.white : Theme.ink)
             .background(
-                RoundedRectangle(cornerRadius: Theme.radius)
+                Capsule()
                     .fill(primaer ? (configuration.isPressed ? Theme.accentStrong : Theme.accent) : Theme.surface)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: Theme.radius)
+                Capsule()
                     .stroke(primaer ? Color.clear : Theme.line, lineWidth: 1)
             )
             .opacity(isEnabled ? 1 : 0.45)
