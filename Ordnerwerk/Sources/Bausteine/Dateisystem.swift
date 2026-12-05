@@ -29,6 +29,14 @@ struct DateiStat: Sendable, Equatable {
     }
 }
 
+/// Löst Symlinks und „..“ auf (`realpath`). Nötig, damit Pfade aus dem Enumerator und der Auswahl vergleichbar sind
+/// (`standardizedFileURL` macht aus „/private/var“ ein „/var“ und passt dann nicht mehr zum Enumerator).
+func echterPfad(_ url: URL) -> String {
+    guard let r = realpath(url.path, nil) else { return url.standardizedFileURL.path }
+    defer { free(r) }
+    return String(cString: r)
+}
+
 /// SHA-256 streamend: liest in 1-MiB-Stücken, nie die ganze Datei im Speicher.
 enum Pruefsumme {
     static let stueck = 1 << 20

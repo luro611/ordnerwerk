@@ -11,6 +11,7 @@ struct ContentView: View {
                 switch auswahl {
                 case .auftraege: AuftraegeView()
                 case .duplikate: DuplikateView()
+                case .zusammenfuehren: ZusammenfuehrenView()
                 default: BausteinPlatzhalter(baustein: auswahl)
                 }
             }
