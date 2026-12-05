@@ -113,3 +113,15 @@ struct SystemVolumeAuskunft: VolumeAuskunft {
                 bit(VOL_CAPABILITIES_FORMAT, UInt32(VOL_CAP_FMT_CASE_SENSITIVE)))
     }
 }
+
+extension VolumeAuskunft {
+    /// Das heute eingebundene Volume mit dieser UUID (O2: erst über die UUID finden, dann dessen heutiges `st_dev` nehmen).
+    /// `nil` = nicht angeschlossen. Nur additiv; bestehende Auskünfte bleiben unverändert.
+    func volume(mitUUID uuid: String) -> VolumeFaehigkeiten? {
+        for m in mountpunkte() {
+            let f = faehigkeiten(fuer: m)
+            if f.volumeUUID == uuid { return f }
+        }
+        return nil
+    }
+}
