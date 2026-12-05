@@ -42,7 +42,7 @@ extension Commander {
 
     enum UebersprungenGrund: String, Codable, Sendable {
         case geschuetzt, systembereich, paket, papierkorb, nichtGefunden, sonderdatei, keinZugriff
-        case mountpunkt, mountpunktImOrdner, keinPapierkorb, konflikt, dieselbeDatei, identisch, artPasstNicht
+        case mountpunkt, mountpunktImOrdner, keinPapierkorb, konflikt, dieselbeDatei, identisch, artPasstNicht, nurInICloud
     }
 
     struct Uebersprungen: Codable, Sendable, Equatable {
@@ -157,6 +157,9 @@ extension Commander {
         var journalOrdner: URL = Journal.standardOrdner
         /// Prüfsumme auch beim Kopieren (Option, Frage 4). Beim Verschieben immer.
         var pruefsummeBeimKopieren = false
+        /// E4: Dateien, die nur in iCloud liegen, werden beim Kopieren heruntergeladen. Ohne diese Zustimmung (Bestätigung)
+        /// werden sie übersprungen. Schritt 3: Standard an, die Bestätigung nennt die Anzahl und Größe.
+        var iCloudLaden = true
     }
 }
 
@@ -434,6 +437,12 @@ enum CommanderPlaner {
                                      wurzel: Int, oberster: Bool, wurzelKennung: Commander.Kennung) throws {
         if c.abbruch() { throw Commander.DateiFehler.abgebrochen }
         let verschieben = c.e.aktion == .verschieben
+        let laedt = !(verschieben && c.gleichesVolume)     // `rename` lädt nichts herunter
+        if k.artWert == .datei, k.nurInICloud, laedt, !c.e.iCloudLaden {
+            ueberspringen(&b, q, .nurInICloud, wurzel: wurzel)
+            if verschieben { b.quelleBleibt[wurzel] = .nurInICloud }
+            return
+        }
         let schluessel = Commander.namensSchluessel(name, volume: c.zielVolume)
         let vorhanden = geladen(&b, zf, c.fs, c.zielVolume)[schluessel]
         let schonGeplant = b.geplant[zf, default: []].contains(schluessel)
@@ -517,7 +526,7 @@ enum CommanderPlaner {
         case .datei, .symlink:
             if k.artWert == .symlink { b.links += 1; if c.fs.linkZeigtInsLeere(q) { b.linksInsLeere += 1 } }
             if k.nlink > 1 && k.artWert == .datei { b.hardlinks += 1 }
-            if k.nurInICloud { b.iCloudDateien += 1; b.iCloudBytes += k.groesse }
+            if k.nurInICloud && laedt && k.artWert == .datei { b.iCloudDateien += 1; b.iCloudBytes += k.groesse }
             if verschieben && c.gleichesVolume {
                 zug(&b, .verschiebenGleich, quelle: q, ziel: zielP, wurzel: wurzel, oberster: oberster, quellKennung: k,
                     quellEltern: qEltern, zielEltern: zfk, entscheidung: entscheidung)

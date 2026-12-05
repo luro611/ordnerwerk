@@ -22,9 +22,12 @@ final class ZusammenfuehrenSteuerung {
 
     private let speicher: Zusammenfuehren.ProtokollSpeicher
     private let papierkorb: Zusammenfuehren.Papierkorb
+    @ObservationIgnored private let sperre: AktionsSperrenHalter
 
     init(speicher: Zusammenfuehren.ProtokollSpeicher = .standard,
-         papierkorb: @escaping Zusammenfuehren.Papierkorb = Zusammenfuehren.systemPapierkorb) {
+         papierkorb: @escaping Zusammenfuehren.Papierkorb = Zusammenfuehren.systemPapierkorb,
+         sperreOrdner: URL = Commander.Journal.standardOrdner) {
+        self.sperre = AktionsSperrenHalter(ordner: sperreOrdner)
         self.speicher = speicher
         self.papierkorb = papierkorb
         letztesLaden()
@@ -79,6 +82,8 @@ final class ZusammenfuehrenSteuerung {
         guard fragtNach, let v = vorschau,
               let ok = v.bestaetigen(angezeigteAnzahl: v.zuege.count) else { return }
         fragtNach = false
+        // App-weite Aktionssperre (10.15 O7): läuft anderswo schon eine verändernde Aktion, startet nichts.
+        guard sperre.nehmen(grund: "Ordnerwerk Zusammenführen") else { meldung = AktionsSperrenHalter.meldung; return }
         arbeitet = true
         let speicher = speicher, papierkorb = papierkorb
         Task { [weak self] in
@@ -86,6 +91,7 @@ final class ZusammenfuehrenSteuerung {
                 Zusammenfuehren.ausfuehren(v, bestaetigung: ok, speicher: speicher, papierkorb: papierkorb)
             }.value
             guard let self else { return }
+            self.sperre.freigeben()
             self.arbeitet = false
             self.bericht = b
             self.vorschau = nil
@@ -97,11 +103,13 @@ final class ZusammenfuehrenSteuerung {
 
     func rueckgaengig() {
         guard let p = letztes, !arbeitet else { return }
+        guard sperre.nehmen(grund: "Ordnerwerk Zusammenführen") else { meldung = AktionsSperrenHalter.meldung; return }
         arbeitet = true
         let speicher = speicher
         Task { [weak self] in
             let b = await Task.detached(priority: .userInitiated) { Zusammenfuehren.rueckgaengig(p, speicher: speicher) }.value
             guard let self else { return }
+            self.sperre.freigeben()
             self.arbeitet = false
             self.rueckgaengigBericht = b
             self.bericht = nil

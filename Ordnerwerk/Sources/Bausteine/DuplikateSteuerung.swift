@@ -21,10 +21,13 @@ final class DuplikateSteuerung {
     private(set) var abgebrochen = false
 
     private var task: Task<Void, Never>?
+    @ObservationIgnored private let sperre: AktionsSperrenHalter
     private var abbruchZeichen: Abbruchzeichen?
     private var gruppenNachId: [Int: Duplikate.Gruppe] = [:]
 
     var laeuft: Bool { zustand == .sucht }
+
+    init(sperreOrdner: URL = Commander.Journal.standardOrdner) { sperre = AktionsSperrenHalter(ordner: sperreOrdner) }
 
     // MARK: Suche
 
@@ -151,6 +154,8 @@ final class DuplikateSteuerung {
     func bestaetigen() {
         guard let plan = anfrage,
               let ok = plan.bestaetigen(angezeigteAnzahl: plan.anzahl, angezeigteBytes: plan.bytes) else { return }
+        // App-weite Aktionssperre (10.15 O7): läuft anderswo schon eine verändernde Aktion, startet nichts.
+        guard sperre.nehmen(grund: "Ordnerwerk Duplikate") else { anfrage = nil; meldung = AktionsSperrenHalter.meldung; return }
         anfrage = nil
         zustand = .sucht
         fortschritt = nil
@@ -158,6 +163,7 @@ final class DuplikateSteuerung {
             let b = await Task.detached(priority: .userInitiated) {
                 DuplikatPapierkorb.ausfuehren(plan: plan, bestaetigung: ok)
             }.value
+            self?.sperre.freigeben()
             self?.nachPapierkorb(b)
         }
     }

@@ -5,7 +5,7 @@ import Darwin
 /// Dateisystem für die Tests von Schritt S: echtes Dateisystem im Temp-Ordner, **simulierter Papierkorb** (ein Ordner im
 /// Tempbaum, der Papierkorb des Nutzers bleibt unberührt) und Fehlerinjektion an **jedem verändernden Aufruf**.
 final class TestDS: CommanderDateisystem, @unchecked Sendable {
-    let echt = SystemDateisystem()
+    let echt: SystemDateisystem
     let papierkorbPfad: Commander.Pfad
     private let lock = NSLock()
     private(set) var zaehler = 0
@@ -26,7 +26,8 @@ final class TestDS: CommanderDateisystem, @unchecked Sendable {
     /// Nach `trashItem` zusätzlich „ausgeleert“ (Datei im Papierkorb ist weg).
     var kopierVerzoegerung: (@Sendable () -> Void)?
 
-    init(papierkorb: String) {
+    init(papierkorb: String, klonen: Bool = true) {
+        echt = SystemDateisystem(klonen: klonen)
         papierkorbPfad = Commander.Pfad(papierkorb)
         try? FileManager.default.createDirectory(atPath: papierkorb, withIntermediateDirectories: true)
     }
@@ -48,7 +49,13 @@ final class TestDS: CommanderDateisystem, @unchecked Sendable {
     }
 
     // Lesen
-    func kennung(_ p: Commander.Pfad) throws -> Commander.Kennung? { try echt.kennung(p) }
+    /// Zusätzliche Flags je Pfad (z. B. „nur in iCloud“), damit Tests Dateien simulieren können, die es nicht anzulegen gibt.
+    var kennungFlags: [Commander.Pfad: UInt32] = [:]
+    func kennung(_ p: Commander.Pfad) throws -> Commander.Kennung? {
+        var k = try echt.kennung(p)
+        if let f = kennungFlags[p] { k?.flags |= f }
+        return k
+    }
     func eintraege(in ordner: Commander.Pfad) throws -> [Commander.OrdnerEintrag] { try echt.eintraege(in: ordner) }
     func linkInhalt(_ p: Commander.Pfad) throws -> [UInt8] { try echt.linkInhalt(p) }
     func linkZeigtInsLeere(_ p: Commander.Pfad) -> Bool { echt.linkZeigtInsLeere(p) }
@@ -66,9 +73,10 @@ final class TestDS: CommanderDateisystem, @unchecked Sendable {
         try schritt("ordnerAnlegen") { try echt.ordnerAnlegen(p, modus: modus, eltern: eltern) }
     }
     func zwischendateiKopieren(von q: Commander.Pfad, erwartet: Commander.Kennung, nach tmp: Commander.Pfad,
-                               elternZiel: Commander.Kennung?, abbruch: @escaping @Sendable () -> Bool) throws -> Commander.Kennung {
+                               elternZiel: Commander.Kennung?, abbruch: @escaping @Sendable () -> Bool,
+                               bytes: @escaping @Sendable (Int64) -> Void) throws -> Commander.Kennung {
         try schritt("zwischendateiKopieren") {
-            try echt.zwischendateiKopieren(von: q, erwartet: erwartet, nach: tmp, elternZiel: elternZiel, abbruch: abbruch)
+            try echt.zwischendateiKopieren(von: q, erwartet: erwartet, nach: tmp, elternZiel: elternZiel, abbruch: abbruch, bytes: bytes)
         }
     }
     func linkAnlegen(inhalt: [UInt8], an p: Commander.Pfad, eltern: Commander.Kennung?) throws {
@@ -136,14 +144,14 @@ final class SWelt {
     /// Inhalte, die nie ganz verschwinden dürfen.
     var inhalte: Set<String> = []
 
-    init(zweiVolumes: Bool = false) throws {
+    init(zweiVolumes: Bool = false, klonen: Bool = true) throws {
         b = try TestBaum()
         src = try b.ordner("src")
         dst = try b.ordner("dst")
         _ = try b.ordner("trash")
         _ = try b.ordner("home")
         journal = URL(fileURLWithPath: b.p("journal"))
-        ds = TestDS(papierkorb: b.p("trash"))
+        ds = TestDS(papierkorb: b.p("trash"), klonen: klonen)
         vol = zweiVolumes ? SimVolumes.zwei(b.p("src"), b.p("dst")) : SimVolumes.ein(b.pfad)
         // Papierkorb zählt zum Quellvolume (gleicher Baum): bei zwei Volumes gehört er dem Quellvolume nicht, ist aber nur Ablage.
         umgebung = CommanderSchutz.Umgebung(home: b.p("home"), datenordner: b.p("home/Library/Application Support/Ordnerwerk"), mountpunkte: [])

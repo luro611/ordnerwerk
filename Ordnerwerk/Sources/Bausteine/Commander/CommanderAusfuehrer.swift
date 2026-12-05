@@ -13,8 +13,19 @@ struct CommanderAusfuehrer: Sendable {
         /// Tests setzen hier eine eigene Senke (Schreibfehler, Sync-Beobachtung).
         var senke: (@Sendable (URL) throws -> Commander.JournalSenke)? = nil
         var fortschritt: (@Sendable (_ erledigt: Int, _ gesamt: Int) -> Void)? = nil
+        /// Ausführlicher Fortschritt (Einträge, Bytes, aktueller Name), höchstens zehnmal je Sekunde und am Ende.
+        var detail: (@Sendable (Fortschritt) -> Void)? = nil
         /// Sperre nicht nehmen (nur wenn der Aufrufer sie schon hält).
         var sperreSchon = false
+    }
+
+    /// Fortschritt eines Kopierlaufs: Einträge (Dateien und Links) und Bytes, auch innerhalb einer großen Datei.
+    struct Fortschritt: Sendable, Equatable {
+        var eintraegeErledigt = 0
+        var eintraegeGesamt = 0
+        var bytesErledigt: Int64 = 0
+        var bytesGesamt: Int64 = 0
+        var aktuell = ""
     }
 
     enum ZugErgebnis: Equatable, Sendable {
@@ -98,11 +109,32 @@ struct CommanderAusfuehrer: Sendable {
         var tmpKennung: [Commander.Pfad: Commander.Kennung] = [:]
         var erzeugteOrdner: [Commander.Pfad: Commander.Kennung] = [:]
         var unsauber: [Int: String] = [:]
+        var fort = Fortschritt()
+        var bytesFertig: Int64 = 0
+        var letzteMeldung = Date.distantPast
 
         init(plan: Commander.Plan, fs: CommanderDateisystem, volumes: VolumeAuskunft, optionen: Optionen,
              journal: Commander.JournalSchreiber, url: URL) {
             self.plan = plan; self.fs = fs; self.volumes = volumes; self.o = optionen; self.journal = journal
             bericht = Bericht(journal: url)
+            for z in plan.zuege where z.art == .kopieren || z.art == .linkKopieren {
+                fort.eintraegeGesamt += 1
+                if z.entscheidung != .ueberspringen { fort.bytesGesamt += z.quellKennung?.groesse ?? 0 }
+            }
+        }
+
+        /// Bytes innerhalb der laufenden Datei (aus dem Kopier-Rückruf).
+        func dateiBytes(_ b: Int64) {
+            fort.bytesErledigt = bytesFertig + b
+            melde(erzwingen: false)
+        }
+
+        func melde(erzwingen: Bool) {
+            guard let d = o.detail else { return }
+            let jetzt = Date()
+            guard erzwingen || jetzt.timeIntervalSince(letzteMeldung) >= 0.1 else { return }
+            letzteMeldung = jetzt
+            d(fort)
         }
 
         // MARK: Hauptschleife
@@ -117,10 +149,20 @@ struct CommanderAusfuehrer: Sendable {
                     for rest in plan.zuege where bericht.ergebnisse[rest.nr] == nil { bericht.ergebnisse[rest.nr] = .nichtAusgefuehrt }
                     break
                 }
+                if z.art == .kopieren || z.art == .linkKopieren {
+                    fort.aktuell = String(decoding: z.quelle?.name ?? [], as: UTF8.self)
+                    melde(erzwingen: false)
+                }
                 do {
                     let r = try ausfuehren(z)
                     bericht.ergebnisse[z.nr] = r
                     bewerte(z, r)
+                    if z.art == .kopieren || z.art == .linkKopieren {
+                        fort.eintraegeErledigt += 1
+                        if r == .erledigt || r == .identisch { bytesFertig += z.quellKennung?.groesse ?? 0 }
+                        fort.bytesErledigt = bytesFertig
+                        melde(erzwingen: false)
+                    }
                 } catch let a as Commander.SimulierterAbsturz {
                     throw a                                   // Prozess „stirbt“: nichts mehr aufräumen oder schreiben
                 } catch is Commander.JournalFehler {
@@ -149,6 +191,8 @@ struct CommanderAusfuehrer: Sendable {
             bericht.ende = ende
             bericht.erledigtVonGesamt = (erledigt, gesamt)
             bericht.quelleBleibt = unsauber
+            fort.bytesErledigt = bytesFertig
+            melde(erzwingen: true)
             var z = Commander.JournalZeile(t: "ende")
             z.ergebnis = ende.rawValue
             do { try journal.fest(z) } catch { bericht.ende = .fehler }
@@ -303,7 +347,8 @@ struct CommanderAusfuehrer: Sendable {
             try absicht(z, "tmp", ["tmp": tmp, "ziel": ziel, "quelle": q], [("quelle", q, qk)])
             let tk: Commander.Kennung
             do {
-                tk = try fs.zwischendateiKopieren(von: q, erwartet: qk, nach: tmp, elternZiel: eltern, abbruch: o.abbruch)
+                tk = try fs.zwischendateiKopieren(von: q, erwartet: qk, nach: tmp, elternZiel: eltern, abbruch: o.abbruch,
+                                                  bytes: { [weak self] b in self?.dateiBytes(b) })
             } catch let a as Commander.SimulierterAbsturz { throw a }
             catch Commander.DateiFehler.quelleGeaendert {
                 try verwerfen(tmp)

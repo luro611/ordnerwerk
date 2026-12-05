@@ -33,8 +33,10 @@ protocol CommanderDateisystem: Sendable {
     /// Legt die Zwischendatei neu an (`O_CREAT | O_EXCL | O_NOFOLLOW`, `0600`), kopiert Daten und erweiterte Attribute
     /// (**ohne** Rechte, ACL, Flags, Zeiten: die kommen erst nach dem `rename`, 10.4/O4) und `fsync`t sie.
     /// Prüft die Quelle am offenen Deskriptor gegen `erwartet`. Gibt die Kennung der Zwischendatei zurück.
+    /// `bytes` meldet den Fortschritt innerhalb der Datei (bereits geschriebene Bytes).
     func zwischendateiKopieren(von q: Commander.Pfad, erwartet: Commander.Kennung, nach tmp: Commander.Pfad,
-                               elternZiel: Commander.Kennung?, abbruch: @escaping @Sendable () -> Bool) throws -> Commander.Kennung
+                               elternZiel: Commander.Kennung?, abbruch: @escaping @Sendable () -> Bool,
+                               bytes: @escaping @Sendable (Int64) -> Void) throws -> Commander.Kennung
     func linkAnlegen(inhalt: [UInt8], an p: Commander.Pfad, eltern: Commander.Kennung?) throws
     func umbenennen(von: Commander.Pfad, nach: Commander.Pfad, modus: Commander.Umbenennen,
                     elternVon: Commander.Kennung?, elternNach: Commander.Kennung?) throws
@@ -72,7 +74,9 @@ extension Commander {
 
 /// Die echte Schnittstelle. Der Papierkorb ist hier der des Systems; Tests setzen einen eigenen davor.
 struct SystemDateisystem: CommanderDateisystem {
-    init() {}
+    /// Klonen auf demselben APFS-Volume (Standard an); Tests schalten es ab, um den Kopierweg `fcopyfile` zu prüfen.
+    var klonenErlaubt = true
+    init(klonen: Bool = true) { klonenErlaubt = klonen }
 
     private func sys(_ code: Int32 = errno) -> Commander.DateiFehler { .sys(code) }
 
@@ -195,7 +199,8 @@ struct SystemDateisystem: CommanderDateisystem {
     }
 
     func zwischendateiKopieren(von q: Commander.Pfad, erwartet: Commander.Kennung, nach tmp: Commander.Pfad,
-                               elternZiel: Commander.Kennung?, abbruch: @escaping @Sendable () -> Bool) throws -> Commander.Kennung {
+                               elternZiel: Commander.Kennung?, abbruch: @escaping @Sendable () -> Bool,
+                               bytes: @escaping @Sendable (Int64) -> Void) throws -> Commander.Kennung {
         let src = q.mitC { open($0, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC) }
         if src < 0 { throw sys() }
         defer { close(src) }
@@ -203,22 +208,36 @@ struct SystemDateisystem: CommanderDateisystem {
         if fstat(src, &ss) != 0 { throw sys() }
         let k = Commander.Kennung(stat: ss)
         guard k.artWert == .datei, k.gleich(wie: erwartet) else { throw Commander.DateiFehler.quelleGeaendert }
+        // E4: Die Datei war im Plan nicht „nur in iCloud“, ist es jetzt aber. Das Lesen würde sie stillschweigend herunterladen.
+        if k.nurInICloud && !erwartet.nurInICloud { throw Commander.DateiFehler.quelleGeaendert }
 
         let elternFd = try oeffneEltern(tmp, erwartet: elternZiel)
         defer { close(elternFd) }
+
+        // Gleiches APFS-Volume: Klon statt Kopie (sofort, kein zusätzlicher Platz). `fcopyfile` kann nicht klonen (10.15).
+        var es = stat()
+        if klonenErlaubt, fstat(elternFd, &es) == 0, es.st_dev == ss.st_dev, Self.klonbar(k),
+           let klon = try klonen(src: src, elternFd: elternFd, name: nameC(tmp)) {
+            bytes(klon.groesse)
+            return klon
+        }
         let dst = openat(elternFd, nameC(tmp), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
         if dst < 0 { throw sys() }
         defer { close(dst) }
 
         let state = copyfile_state_alloc()
         defer { copyfile_state_free(state) }
-        let kontext = KopierKontext(abbruch)
-        let rueckruf: copyfile_callback_t = { was, stufe, _, _, _, ctx in
+        let kontext = KopierKontext(abbruch, bytes)
+        let rueckruf: copyfile_callback_t = { was, stufe, state, _, _, ctx in
             guard let ctx else { return COPYFILE_CONTINUE }
             let k = Unmanaged<KopierKontext>.fromOpaque(ctx).takeUnretainedValue()
-            if was == COPYFILE_COPY_DATA && stufe == COPYFILE_PROGRESS && k.abbruch() {
-                k.abgebrochen = true
-                return COPYFILE_QUIT
+            if was == COPYFILE_COPY_DATA && stufe == COPYFILE_PROGRESS {
+                if k.abbruch() {
+                    k.abgebrochen = true
+                    return COPYFILE_QUIT
+                }
+                var kopiert: off_t = 0
+                if let state, copyfile_state_get(state, UInt32(COPYFILE_STATE_COPIED), &kopiert) == 0 { k.bytes(Int64(kopiert)) }
             }
             return COPYFILE_CONTINUE
         }
@@ -236,8 +255,47 @@ struct SystemDateisystem: CommanderDateisystem {
 
     private final class KopierKontext {
         let abbruch: @Sendable () -> Bool
+        let bytes: @Sendable (Int64) -> Void
         var abgebrochen = false
-        init(_ a: @escaping @Sendable () -> Bool) { abbruch = a }
+        init(_ a: @escaping @Sendable () -> Bool, _ b: @escaping @Sendable (Int64) -> Void) { abbruch = a; bytes = b }
+    }
+
+    /// Flags, die ein Klon mitnehmen würde und die die Zwischendatei unumbenennbar machen könnten: dann wird normal kopiert.
+    private static let klonSperrFlags: UInt32 = UInt32(UF_IMMUTABLE | UF_APPEND | SF_IMMUTABLE | SF_APPEND | SF_NOUNLINK | SF_RESTRICTED)
+    /// Nur reguläre Dateien mit Inhalt auf dem Gerät und ohne Sperr-Flags werden geklont.
+    static func klonbar(_ k: Commander.Kennung) -> Bool {
+        k.artWert == .datei && !k.nurInICloud && k.flags & klonSperrFlags == 0
+    }
+
+    /// `fclonefileat` vom **offenen** Quelldeskriptor (kein erneutes Auflösen, `CLONE_NOFOLLOW`; scheitert bei belegtem Namen
+    /// von selbst). Danach sofort so wie eine normale Zwischendatei: `0600`, ohne ACL (Rechte, ACL, Zeiten kommen erst nach
+    /// dem `rename`, 10.4/O4). `nil` = Klon nicht möglich (anderes Dateisystem …), der Aufrufer kopiert normal.
+    private func klonen(src: Int32, elternFd: Int32, name: [CChar]) throws -> Commander.Kennung? {
+        if fclonefileat(src, elternFd, name, UInt32(CLONE_NOFOLLOW)) != 0 {
+            let e = errno
+            if e == EEXIST || e == EACCES || e == EPERM || e == ENOSPC || e == EROFS || e == EDQUOT { throw sys(e) }
+            return nil
+        }
+        let fd = openat(elternFd, name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+        guard fd >= 0 else { let e = errno; unlinkat(elternFd, name, 0); throw sys(e) }
+        defer { close(fd) }
+        if fchmod(fd, 0o600) != 0 { let e = errno; unlinkat(elternFd, name, 0); throw sys(e) }
+        // `fclonefileat` kopiert ACLs nur mit `CLONE_ACL`; das Flag wird bewusst nicht gesetzt (ACL erst nach dem `rename`, O4).
+        var ds = stat()
+        if fstat(fd, &ds) != 0 { let e = errno; unlinkat(elternFd, name, 0); throw sys(e) }
+        if fsync(fd) != 0 { let e = errno; unlinkat(elternFd, name, 0); throw sys(e) }
+        return Commander.Kennung(stat: ds)
+    }
+
+    /// Klon-Kennung einer Datei (`ATTR_CMNEXT_CLONEID`): zwei Dateien mit gleicher Kennung teilen ihre Daten (Testhilfe).
+    static func klonKennung(_ p: Commander.Pfad) -> UInt64? {
+        var al = attrlist()
+        al.bitmapcount = u_short(ATTR_BIT_MAP_COUNT)
+        al.forkattr = attrgroup_t(ATTR_CMNEXT_CLONEID)
+        var puffer = [UInt8](repeating: 0, count: 32)
+        let ok = p.mitC { c in puffer.withUnsafeMutableBytes { getattrlist(c, &al, $0.baseAddress, $0.count, UInt32(FSOPT_ATTR_CMN_EXTENDED | FSOPT_NOFOLLOW)) } } == 0
+        guard ok else { return nil }
+        return puffer.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt64.self) }
     }
 
     func linkAnlegen(inhalt: [UInt8], an p: Commander.Pfad, eltern: Commander.Kennung?) throws {

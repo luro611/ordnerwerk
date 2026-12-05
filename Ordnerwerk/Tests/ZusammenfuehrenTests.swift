@@ -293,7 +293,7 @@ import Foundation
     @Test func nichtsPassiertOhneNachfrageUndBestaetigung() async throws {
         let t = try TempOrdner(), d = try TempOrdner()
         try t.datei("a/1.txt", "1")
-        let s = ZusammenfuehrenSteuerung(speicher: .init(ordner: d.url), papierkorb: try ZusammenfuehrenTests.FalscherKorb().papierkorb)
+        let s = ZusammenfuehrenSteuerung(speicher: .init(ordner: d.url), papierkorb: try ZusammenfuehrenTests.FalscherKorb().papierkorb, sperreOrdner: d.url)
         s.waehleOrdner(t.url)
         s.bestaetigen()                         // ohne Vorschau und Nachfrage: wirkungslos
         s.nachfragen()
@@ -323,7 +323,7 @@ import Foundation
     @Test func aenderungDerEinstellungenVerwirftDieVorschau() async throws {
         let t = try TempOrdner(), d = try TempOrdner()
         try t.datei("a/1.txt", "1")
-        let s = ZusammenfuehrenSteuerung(speicher: .init(ordner: d.url))
+        let s = ZusammenfuehrenSteuerung(speicher: .init(ordner: d.url), sperreOrdner: d.url)
         s.waehleOrdner(t.url)
         s.vorschauErstellen()
         while s.vorschau == nil { try await Task.sleep(for: .milliseconds(20)) }

@@ -15,7 +15,7 @@ import Foundation
         try "a".write(to: q.appendingPathComponent("a.txt"), atomically: true, encoding: .utf8)
         defer { try? fm.removeItem(at: t) }
         let auftrag = Auftrag(name: "T", quelle: q.path, ziel: z.path)
-        let s = VergleichsSteuerung()
+        let s = VergleichsSteuerung(sperreOrdner: t)
 
         #expect(!s.kopieAbgeschlossen)
         s.vergleichen(auftrag, rsync: rsync)

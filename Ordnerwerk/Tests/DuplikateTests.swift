@@ -317,7 +317,7 @@ final class TempOrdner {
 
     @MainActor @Test func steuerungLaesstNieAlleKopienMarkieren() async throws {
         let (t, _) = try aufbau()
-        let s = DuplikateSteuerung()
+        let s = DuplikateSteuerung(sperreOrdner: t.url)
         s.suchen(in: t.url)
         while s.zustand != .fertig { try await Task.sleep(for: .milliseconds(20)) }
         let g = try #require(s.ergebnis?.gruppen.first { $0.dateien.count == 3 })
@@ -348,7 +348,7 @@ final class TempOrdner {
     @MainActor @Test func abbrechenStopptDieSucheWirklich() async throws {
         let t = try TempOrdner()
         for i in 0..<6000 { try t.datei("d\(i % 40)/f\(i).txt", "x\(i)") }
-        let s = DuplikateSteuerung()
+        let s = DuplikateSteuerung(sperreOrdner: t.url)
         s.suchen(in: t.url)
         s.abbrechen()      // der Hintergrund-Task erbt den Abbruch nicht von allein
         while s.zustand == .sucht { try await Task.sleep(for: .milliseconds(20)) }

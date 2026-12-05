@@ -26,8 +26,11 @@ final class VergleichsSteuerung {
     /// Exakte Kopie wartet auf den Prüflauf direkt vor dem Start.
     private var wartende: (auftrag: Auftrag, rsync: RsyncInfo, args: [String], erwartet: Set<String>)?
     private var laufAuftrag: Auftrag?
+    /// App-weite Aktionssperre (10.15 O7): gehalten von der Vorprüfung bis zum Ende des echten Laufs.
+    @ObservationIgnored private let sperre: AktionsSperrenHalter
 
-    init() {
+    init(sperreOrdner: URL = Commander.Journal.standardOrdner) {
+        sperre = AktionsSperrenHalter(ordner: sperreOrdner)
         runner.nachLauf = { [weak self] code, abgebrochen in
             self?.laufBeendet(code: code, abgebrochen: abgebrochen)
         }
@@ -74,8 +77,9 @@ final class VergleichsSteuerung {
         guard let ausnahmen = lese(a) else { return }
         guard let args = baue(.kopie, eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)) else { return }
         if let v = Notbremse.pruefeKopie(quelle: a.quelle, ziel: a.ziel).first { meldung = Self.text(fuer: v); return }
+        guard nimmSperre() else { return }
         do { try Notbremse.markiere(ziel: a.ziel, auftragsID: a.id) }
-        catch { meldung = tr("err.marker") + " " + error.localizedDescription; return }
+        catch { meldung = tr("err.marker") + " " + error.localizedDescription; sperre.freigeben(); return }
         starteEchtenLauf(.kopie, a, rsync, args)
     }
 
@@ -108,12 +112,14 @@ final class VergleichsSteuerung {
         let eingabe = eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)
         guard let args = baue(.exakteKopie(maxLoeschungen: stand.loeschungen), eingabe),
               let pruefArgs = baue(.vergleich, eingabe) else { return }
+        guard nimmSperre() else { return }
         // Prüflauf direkt vor dem Löschen: Die Löschliste muss genau die sein, die Lutz gesehen hat.
         wartende = (a, rsync, args, stand.loeschPfade)
         laufArt = .vorpruefung
         laufAuftrag = a
         startSchluessel = nil
         runner.starte(rsync: rsync, argumente: pruefArgs)
+        gibSperreFreiWennNichtGestartet()
     }
 
     /// Wechsel des Auftrags: Liste, Protokoll und Vergleich des vorigen Auftrags verschwinden.
@@ -140,6 +146,19 @@ final class VergleichsSteuerung {
         laufAuftrag = a
         startSchluessel = nil
         runner.starte(rsync: rsync, argumente: args)
+        gibSperreFreiWennNichtGestartet()
+    }
+
+    /// Nimmt die Sperre für einen verändernden Lauf; sonst Meldung „Es läuft schon eine Aktion.“.
+    func nimmSperre() -> Bool {
+        guard sperre.nehmen(grund: "Ordnerwerk Spiegeln") else { meldung = AktionsSperrenHalter.meldung; return false }
+        return true
+    }
+
+    func gibSperreFrei() { sperre.freigeben() }
+
+    private func gibSperreFreiWennNichtGestartet() {
+        if case .nichtGestartet = runner.zustand { sperre.freigeben() }
     }
 
     private func laufBeendet(code: Int32, abgebrochen: Bool) {
@@ -153,17 +172,19 @@ final class VergleichsSteuerung {
                 if code != 0 { meldung = tr("err.compare") + " (rsync \(code))" }
             }
         case .vorpruefung:
-            guard let w = wartende else { return }
+            guard let w = wartende else { sperre.freigeben(); return }
             wartende = nil
-            guard laufAuftrag?.id == w.auftrag.id else { return }
+            guard laufAuftrag?.id == w.auftrag.id else { sperre.freigeben(); return }
             let jetzt = Set(runner.eintraege.filter { $0.zustand == .nurImZiel }.map(\.pfad))
             if code == 0, !abgebrochen, jetzt == w.erwartet {
                 starteEchtenLauf(.exakteKopie, w.auftrag, w.rsync, w.args)
             } else {
+                sperre.freigeben()
                 stand = nil
                 if !abgebrochen { meldung = tr("err.changed") }
             }
         case .kopie, .exakteKopie:
+            sperre.freigeben()
             stand = nil   // Ziel hat sich geändert: neu vergleichen
             if code == 25 { meldung = tr("err.maxdelete") }
             else if code != 0 && !abgebrochen { meldung = tr("err.run") + " (rsync \(code))" }
