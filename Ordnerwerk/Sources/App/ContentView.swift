@@ -65,7 +65,7 @@ struct ContentView: View {
 struct InfoView: View {
     var body: some View {
         VStack(spacing: 16) {
-            Siegel(size: 160)
+            Siegel(size: 280)
             AkzentTitel(lead: "about.lead", accent: "about.accent", size: 34)
             Text("app.untertitel").font(AppFont.text(13)).foregroundStyle(Theme.muted)
             Text("about.text").font(AppFont.text(12)).foregroundStyle(Theme.muted)
@@ -76,7 +76,7 @@ struct InfoView: View {
             Wortmarke(size: 24)
         }
         .padding(36)
-        .frame(width: 380)
+        .frame(width: 420)
         .background(Theme.bg)
     }
 }

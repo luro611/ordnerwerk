@@ -83,7 +83,7 @@ struct AuftraegeView: View {
 
     private var leer: some View {
         VStack(spacing: 18) {
-            Siegel(size: 140)
+            Siegel(size: 260)
             AkzentTitel(lead: "heading.auftraege.lead", accent: "heading.auftraege.accent", size: 36)
             Text("job.noneselected").font(AppFont.text(13)).foregroundStyle(Theme.muted)
             Button("job.new") { neu() }.buttonStyle(LuroKnopfStil(primaer: true))
