@@ -1,19 +1,19 @@
 # Spiegelwerk: Anleitung
 
-Für Einsteiger, Schritt für Schritt. Stand: Version 0.3.0.
+Für Einsteiger, Schritt für Schritt. Stand: Version 0.3.1.
 
 Spiegelwerk kopiert einen Ordner (die **Quelle**) in einen anderen Ordner (das **Ziel**), zum Beispiel von deinem Mac auf eine externe Festplatte. Im Hintergrund arbeitet rsync, das die App mitbringt. Du brauchst kein Terminal.
 
 ## 1. Installieren
 
-1. Lade `Spiegelwerk-0.3.0.zip` von der [Release-Seite](https://github.com/luro611/spiegelwerk/releases/latest) oder von [lurohome.de](https://lurohome.de).
+1. Lade `Spiegelwerk-0.3.1.zip` von der [Release-Seite](https://github.com/luro611/spiegelwerk/releases/latest) oder von [lurohome.de](https://lurohome.de).
 2. Doppelklick auf die ZIP-Datei entpackt sie. Es entsteht `Spiegelwerk.app`.
 3. Ziehe die App in den Ordner **Programme**.
 4. **Erster Start:** Die App ist nicht von Apple „notarisiert“ (dafür braucht es ein Entwicklerkonto, das es hier nicht gibt). Deshalb zeigt macOS eine Warnung. So öffnest du sie trotzdem:
    - Rechtsklick (oder Control-Klick) auf `Spiegelwerk` in „Programme“ → **Öffnen** → im Fenster noch einmal **Öffnen**.
    - Klappt das nicht: Systemeinstellungen → **Datenschutz & Sicherheit**, nach unten scrollen, bei Spiegelwerk auf **Trotzdem öffnen** klicken.
    - Das ist nur beim ersten Mal nötig.
-5. Optional prüfst du die Datei vor dem Öffnen im Terminal mit `shasum -a 256 Spiegelwerk-0.3.0.zip`. Die Prüfsumme steht auf der Release-Seite.
+5. Optional prüfst du die Datei vor dem Öffnen im Terminal mit `shasum -a 256 Spiegelwerk-0.3.1.zip`. Die Prüfsumme steht auf der Release-Seite.
 
 Voraussetzung: macOS 15 oder neuer, Apple Silicon oder Intel.
 
