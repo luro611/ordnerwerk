@@ -344,4 +344,15 @@ final class TempOrdner {
         s.vorbereiten()
         #expect(s.anfrage == nil)          // nichts markiert → keine Übersicht, keine Aktion
     }
+
+    @MainActor @Test func abbrechenStopptDieSucheWirklich() async throws {
+        let t = try TempOrdner()
+        for i in 0..<6000 { try t.datei("d\(i % 40)/f\(i).txt", "x\(i)") }
+        let s = DuplikateSteuerung()
+        s.suchen(in: t.url)
+        s.abbrechen()      // der Hintergrund-Task erbt den Abbruch nicht von allein
+        while s.zustand == .sucht { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(s.abgebrochen)
+        #expect(s.ergebnis == nil)
+    }
 }

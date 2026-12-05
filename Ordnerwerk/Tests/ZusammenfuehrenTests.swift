@@ -185,6 +185,22 @@ import Foundation
         #expect(Z.rueckgaengig(abgehakt, speicher: sp).zurueck == 0)
     }
 
+    @Test func rueckgaengigBleibtWiederholbarWennPlatzBelegt() throws {
+        let t = try TempOrdner()
+        try t.datei("a/1.txt", "1"); try t.datei("a/3.txt", "3")
+        let (_, _, sp) = try lauf(t, .init(leereOrdnerInPapierkorb: false))
+        try t.datei("a/3.txt", "Besetzer")
+        let r1 = Z.rueckgaengig(try #require(sp.alle().first), speicher: sp)
+        #expect(r1.zurueck == 1 && r1.uebersprungen.map(\.grund) == [.nameVorhanden])
+        let rest = try #require(sp.alle().first)
+        #expect(rest.rueckgaengigAm == nil && rest.zuege.count == 1)
+        try FileManager.default.removeItem(atPath: t.pfad("a/3.txt"))
+        let r2 = Z.rueckgaengig(rest, speicher: sp)
+        #expect(r2.zurueck == 1)
+        #expect(inhalt(t, "a/3.txt") == "3")
+        #expect(try #require(sp.alle().first).rueckgaengigAm != nil)
+    }
+
     @Test func rueckgaengigLaesstGeaenderteFehlendeUndBelegteStehen() throws {
         let t = try TempOrdner()
         try t.datei("a/1.txt", "1"); try t.datei("a/2.txt", "2"); try t.datei("a/3.txt", "3"); try t.datei("a/4.txt", "4")

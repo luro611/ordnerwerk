@@ -221,6 +221,8 @@ enum Zusammenfuehren {
         let fm = FileManager.default
         var p = Protokoll(id: UUID(), datum: Date(), wurzel: v.wurzel, ziel: v.ziel, zuege: [], ordner: [], rueckgaengigAm: nil)
         var uebersprungen: [Uebersprungen] = []
+        // Zwischenstände zeitgesteuert statt alle n Züge: sonst schreibt man bei 100.000 Dateien hunderte Male das ganze Protokoll.
+        var letzteSicherung = ContinuousClock.now
         for z in v.zuege {
             if abbruch() { break }
             // Direkt vor dem Verschieben noch einmal prüfen: Quelle unverändert, Ziel noch frei.
@@ -232,7 +234,10 @@ enum Zusammenfuehren {
             do {
                 try fm.moveItem(atPath: z.von, toPath: z.nach)
                 p.zuege.append(z)
-                if p.zuege.count % 500 == 0 { try? speicher.speichern(p) }
+                if letzteSicherung.duration(to: .now) > .seconds(2) {
+                    try? speicher.speichern(p)
+                    letzteSicherung = .now
+                }
             } catch {
                 uebersprungen.append(.init(pfad: z.von, grund: .fehler))
             }
@@ -296,8 +301,16 @@ enum Zusammenfuehren {
                 b.zurueck += 1
             } catch { b.uebersprungen.append(.init(pfad: z.nach, grund: .fehler)) }
         }
+        // Was nicht zurückging (Platz belegt, Fehler), bleibt im Protokoll, damit „Rückgängig“ später noch einmal geht.
+        // Verschwundene oder veränderte Dateien lassen sich nie zurückholen und fallen heraus.
+        let offen = Set(b.uebersprungen.filter { $0.grund == .nameVorhanden || $0.grund == .fehler }.map(\.pfad))
         var fertig = protokoll
-        fertig.rueckgaengigAm = Date()
+        fertig.zuege = protokoll.zuege.filter { offen.contains($0.nach) }
+        fertig.ordner = protokoll.ordner.filter { o in
+            guard let k = o.papierkorb else { return false }
+            return DateiStat.lese(k)?.art == .ordner && DateiStat.lese(o.von) == nil
+        }
+        if fertig.zuege.isEmpty && fertig.ordner.isEmpty { fertig.rueckgaengigAm = Date(); fertig.zuege = protokoll.zuege; fertig.ordner = protokoll.ordner }
         try? speicher.speichern(fertig)
         return b
     }

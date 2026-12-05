@@ -21,6 +21,7 @@ final class DuplikateSteuerung {
     private(set) var abgebrochen = false
 
     private var task: Task<Void, Never>?
+    private var abbruchZeichen: Abbruchzeichen?
     private var gruppenNachId: [Int: Duplikate.Gruppe] = [:]
 
     var laeuft: Bool { zustand == .sucht }
@@ -40,10 +41,13 @@ final class DuplikateSteuerung {
         markierteAnzahl = 0
         markierteBytes = 0
         gruppenNachId = [:]
+        // `Task.detached` erbt den Abbruch des äußeren Tasks nicht: Das Zeichen reicht ihn an die Suche durch.
+        let zeichen = Abbruchzeichen()
+        abbruchZeichen = zeichen
         task = Task { [weak self] in
             let ausgang = await Task.detached(priority: .userInitiated) { () -> Result<Duplikate.Ergebnis, Error> in
                 do {
-                    return .success(try Duplikate.suche(in: ordner, fortschritt: { f in
+                    return .success(try Duplikate.suche(in: ordner, abbruch: { zeichen.gesetzt || Task.isCancelled }, fortschritt: { f in
                         Task { @MainActor in self?.setzeFortschritt(f) }
                     }))
                 } catch { return .failure(error) }
@@ -57,10 +61,11 @@ final class DuplikateSteuerung {
         if zustand == .sucht { fortschritt = f }
     }
 
-    func abbrechen() { task?.cancel() }
+    func abbrechen() { abbruchZeichen?.setzen(); task?.cancel() }
 
     private func suchEnde(_ ausgang: Result<Duplikate.Ergebnis, Error>) {
         task = nil
+        abbruchZeichen = nil
         fortschritt = nil
         switch ausgang {
         case .success(let e):
@@ -173,4 +178,12 @@ final class DuplikateSteuerung {
         gruppenNachId = Dictionary(uniqueKeysWithValues: e.gruppen.map { ($0.id, $0) })
         standardWaehlen()
     }
+}
+
+/// Schalter, den ein Hintergrund-Task regelmäßig liest (thread-sicher).
+final class Abbruchzeichen: @unchecked Sendable {
+    private let sperre = NSLock()
+    private var wert = false
+    var gesetzt: Bool { sperre.lock(); defer { sperre.unlock() }; return wert }
+    func setzen() { sperre.lock(); wert = true; sperre.unlock() }
 }

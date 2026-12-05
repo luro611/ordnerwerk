@@ -49,7 +49,7 @@ struct ZusammenfuehrenView: View {
             if s.wurzel != nil {
                 HStack(spacing: 10) {
                     Text("merge.target").font(AppFont.label(12, weight: .semibold)).foregroundStyle(Theme.muted)
-                    Button(s.ziel == nil ? "merge.target.same" : "merge.target.other") { s.waehleZiel(ordnerWaehlen()) }
+                    Button(s.ziel == nil ? "merge.target.same" : "merge.target.other") { if let u = ordnerWaehlen() { s.waehleZiel(u) } }
                         .buttonStyle(LuroKnopfStil()).disabled(s.arbeitet)
                     if s.ziel != nil {
                         pfadText(s.ziel?.path)
