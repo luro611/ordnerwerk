@@ -41,6 +41,17 @@ import Foundation
         #expect(worte.allSatisfy { $0 == $0.uppercased() })
     }
 
+    @Test func bestaetigungswortStehtImHinweistext() throws {
+        let k = try katalog()
+        func text(_ schluessel: String, _ sprache: String) -> String {
+            let l = (k[schluessel] as! [String: Any])["localizations"] as! [String: Any]
+            return ((l[sprache] as! [String: Any])["stringUnit"] as! [String: Any])["value"] as! String
+        }
+        for s in Self.sprachen {
+            #expect(text("confirm.type %lld", s).contains(text("confirm.word", s)), "\(s): Hinweis nennt das Wort nicht")
+        }
+    }
+
     @Test func paketEnthaeltAlleSprachen() {
         let vorhanden = Set(Bundle.main.localizations)
         for s in Self.sprachen { #expect(vorhanden.contains(s), "\(s) fehlt im Paket") }
