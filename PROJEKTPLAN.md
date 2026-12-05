@@ -128,9 +128,21 @@ Grundlage: Werbetext auf greenworldsoft.com, nicht die Hilfe. Eingetragene Lück
 
 Vorne liegen wir beim Löschschutz (Prüflauf, Höchstzahl, Papierkorb, Notbremsen).
 
+## Idee: Duplikate auf einer Platte finden (05.12.2026, noch nicht beschlossen)
+
+Idee von Lutz, über die Webseiten-Sitzung eingetragen.
+
+- **Technik:** Dateien nach Größe vorsortieren, dann per Prüfsumme vergleichen, Treffer anzeigen. Löschen nur über den Papierkorb (passt zum Löschschutz). Teilt die Prüfsummen-Logik mit dem geplanten Baustein „Backup prüfen“.
+- **Namensfrage (Lutz entscheidet):** „Spiegelwerk“ meint das Spiegeln von Quelle nach Ziel, ein Duplikate-Finder passt dazu nicht. Drei Wege:
+  1. Name behalten, Baustein anders nennen (z. B. „Doppelgänger“).
+  2. Eigenes kleines Werkzeug mit eigenem Namen und eigener Seite (Empfehlung der Webseiten-Sitzung; passt zur Familien-Entscheidung „eigenständige Werkzeuge statt ein Programm“).
+  3. Alles umbenennen (kostet App, Repo, Seite, Download; nur sinnvoll bei mehreren weiteren Bausteinen).
+- Bis zur Entscheidung bleibt die Projektseite unverändert.
+
 ## Offene Fragen
 
 - Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die
   Command Line Tools (geprüft 03.12.2026). Einmalig nötig (Lutz, mit Passwort):
   `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
   Nötig erst zum Bauen, nicht für den Entwurf.
+- **Duplikate-Finder:** Name und Ort klären (siehe Abschnitt „Idee: Duplikate auf einer Platte finden“).
