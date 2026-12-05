@@ -144,7 +144,19 @@ extension Commander {
         var abgeschnitten = false
         /// Eine Zeile **vor** dem Ende ist unlesbar: alles danach ist unzuverlässig, Wiederanlauf ordnet „unklar“ ein.
         var beschaedigt = false
-        var hatEnde: Bool { zeilen.contains { $0.t == "ende" } }
+        /// Die Aktion ist abgeschlossen: ein `ende` steht da **und** nach dem letzten `ende` ist kein Rückgängig-Schritt
+        /// (`zurueckAbsicht` ohne `zurueckFertig`) offen. Ein Absturz mitten im Rückgängig hält das Journal also offen,
+        /// damit der Wiederanlauf das „Loch“ zeigt (10.10) und die Aufbewahrung es nicht entfernt.
+        var hatEnde: Bool {
+            guard let e = zeilen.lastIndex(where: { $0.t == "ende" }) else { return false }
+            var offen = Set<String>()
+            for z in zeilen[(e + 1)...] {
+                guard let nr = z.nr, let s = z.s else { continue }
+                if z.t == "zurueckAbsicht" { offen.insert("\(nr)/\(s)") }
+                else if z.t == "zurueckFertig" { offen.remove("\(nr)/\(s)") }
+            }
+            return offen.isEmpty
+        }
         var hoechsteNr: Int { zeilen.compactMap(\.nr).max() ?? 0 }
     }
 

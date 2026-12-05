@@ -133,13 +133,30 @@ extension CommanderSteuerung {
         }
         let art: Commander.Aktion = a.aktion == .papierkorb ? .papierkorb : (a.aktion == .verschieben ? .verschieben : .kopieren)
         var e = Commander.PlanEingabe(aktion: art, quellen: gueltig, zielordner: a.ziel)
-        e.standard = a.standard == .ersetzen ? .ueberspringen : a.standard     // Ersetzen kommt erst mit Schritt 5b
-        for (k, v) in a.einzeln where v != .ersetzen { e.entscheidungen[k] = v }
+        // Ersetzen nur, wenn der Planer es für den Eintrag erlaubt (Volume, Dateiart, Aktion); sonst wird daraus „Überspringen“.
+        e.standard = a.standard
+        for (k, v) in a.einzeln { e.entscheidungen[k] = v }
         e.iCloudLaden = a.iCloudLaden
         e.journalOrdner = a.journalOrdner
         let plan = try CommanderPlaner.erstellen(e, fs: fs, volumes: volumes, umgebung: umgebung, abbruch: abbruch)
         return (plan, veraltet)
     }
+
+    /// „Alle ersetzen“: erst die Rückfrage. Gesetzt wird `.ersetzen` für alle erst in `alleErsetzenBestaetigen`.
+    func alleErsetzenFragen() {
+        guard let a = anfrage, a.plan?.ersetzenMoeglich == true else { return }
+        a.alleErsetzenFrage = true
+    }
+
+    func alleErsetzenBestaetigen() {
+        guard let a = anfrage, a.alleErsetzenFrage else { return }
+        a.alleErsetzenFrage = false
+        a.standard = .ersetzen
+        a.einzeln = [:]
+        planNeu()
+    }
+
+    func alleErsetzenAbbrechen() { anfrage?.alleErsetzenFrage = false }
 
     func anfrageVerwerfen() {
         anfrage?.abbruch.setzen()
@@ -194,6 +211,12 @@ extension CommanderSteuerung {
             sitzungsJournale.insert(b.journal)
             letzteAktion = (bericht?.rueckgaengigMoeglich ?? false) ? b.journal : nil     // nur die letzte, nur seit App-Start (E5)
             if let s = quellSeite { panel(s).keineMarkierung() }
+            if b.journalOffen {
+                // Ersetzen blieb zwischen „alte Datei im Papierkorb“ und „neue eingesetzt“ stehen: nichts ist verloren, aber der
+                // Wiederanlauf muss gezeigt werden (zwei Wege, 10.2).
+                hinweisText = tr("cmd.exec.ersetzenoffen")
+                sucheUnterbrochene()
+            }
         case .failure(let e):
             hinweisText = (e as? CommanderSperre.Fehler) == .laeuftSchon ? AktionsSperrenHalter.meldung : CommanderTexte.fehler(e)
         }
@@ -247,6 +270,7 @@ extension CommanderSteuerung {
             }
             switch erg {
             case .erledigt:
+                if z.art == .kopieren && z.entscheidung == .ersetzen { r.ersetzt += 1 }
                 if istEintrag {
                     if plan.aktion == .verschieben && (z.art == .verschiebenGleich || quelleEntfernt.contains(z.wurzel)) { r.verschoben += 1 }
                     else { r.kopiert += 1 }
@@ -345,6 +369,8 @@ enum CommanderTexte {
             return tr("cmd.exec.quellebleibt")
         }
         if t.hasPrefix("Ordner enthält ein eingebundenes Laufwerk") { return tr("cmd.exec.exdevordner") }
+        if t.hasPrefix("Ersetzen ist auf diesem Laufwerk gesperrt") { return tr("cmd.exec.ersetzengesperrt") }
+        if t.hasPrefix("Ziel hat sich geändert") { return tr("cmd.exec.zielgeaendert") }
         return t
     }
 

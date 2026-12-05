@@ -140,11 +140,11 @@ import AppKit
         #expect(w.inhaltErhalten().isEmpty)
     }
 
-    @Test func ersetzenBleibtInSchritt3AusEgalWasGewaehltWird() throws {
+    @Test func ersetzenBleibtOhneFreigabeDesPlanersAusEgalWasGewaehltWird() throws {
         let w = try SWelt()
         try w.datei("src/a.txt", "neu"); try w.datei("dst/a.txt", "alt")
         let p = try w.plan(.kopieren, quellen: [w.b.p("src/a.txt")], ziel: w.dst, entscheidung: .ersetzen)
-        #expect(p.zuege.isEmpty)                              // der Plan verwandelt „ersetzen“ in „überspringen“ (Schalter aus, wie in der App)
+        #expect(p.zuege.isEmpty)                              // der Plan verwandelt „ersetzen“ in „überspringen“ (Freigabe im Planer nicht gesetzt; die App setzt sie seit Schritt 5b über den Schalter)
         #expect(w.lies(w.b.p("dst/a.txt")) == "alt")
     }
 

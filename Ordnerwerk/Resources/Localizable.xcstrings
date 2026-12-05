@@ -12986,6 +12986,461 @@
           }
         }
       }
+    },
+    "cmd.act.entsch.ersetzen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersetzen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplazar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituisci"
+          }
+        }
+      }
+    },
+    "cmd.act.alleersetzen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle: ersetzen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All: replace …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous : remplacer …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos: reemplazar …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti: sostituisci …"
+          }
+        }
+      }
+    },
+    "cmd.act.ersetzen.titel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Dateien ersetzen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace all files?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer tous les fichiers ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Reemplazar todos los archivos?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituire tutti i file?"
+          }
+        }
+      }
+    },
+    "cmd.act.ersetzen.frage %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei %lld Dateien wird die vorhandene Datei am Ziel durch die neue ersetzt. Die alten Dateien kommen in den Papierkorb und bleiben dort, bis er geleert wird."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld existing files at the destination will be replaced by the new ones. The old files go to the Trash and stay there until it is emptied."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld fichiers existants à la destination seront remplacés par les nouveaux. Les anciens fichiers vont à la corbeille et y restent jusqu’à ce qu’elle soit vidée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld archivos existentes en el destino se reemplazarán por los nuevos. Los antiguos van a la papelera y siguen allí hasta que se vacíe."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld file esistenti nella destinazione verranno sostituiti da quelli nuovi. I vecchi file vanno nel cestino e vi restano finché non viene svuotato."
+          }
+        }
+      }
+    },
+    "cmd.act.ersetzen.ja": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle ersetzen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace all"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout remplacer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplazar todos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituisci tutti"
+          }
+        }
+      }
+    },
+    "cmd.act.ersetzen.hinweis %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Dateien werden ersetzt. Die alten Dateien kommen in den Papierkorb."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld files will be replaced. The old files go to the Trash."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld fichiers seront remplacés. Les anciens fichiers vont à la corbeille."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se reemplazarán %lld archivos. Los antiguos van a la papelera."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld file verranno sostituiti. I vecchi file vanno nel cestino."
+          }
+        }
+      }
+    },
+    "cmd.act.ersetzen.gesperrt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersetzen ist hier nicht möglich: Das Zielvolume braucht einen Papierkorb, atomares Anlegen und feste Dateikennungen, und beim Verschieben auf demselben Volume gibt es kein Ersetzen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replacing is not possible here: the destination volume needs a Trash, atomic creation and stable file IDs, and there is no replacing when moving within the same volume."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le remplacement n’est pas possible ici : le volume de destination doit avoir une corbeille, une création atomique et des identifiants de fichier stables, et il n’y a pas de remplacement lors d’un déplacement sur le même volume."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí no se puede reemplazar: el volumen de destino necesita papelera, creación atómica e identificadores de archivo estables, y al mover dentro del mismo volumen no hay reemplazo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui non si può sostituire: il volume di destinazione richiede un cestino, creazione atomica e identificatori di file stabili, e nello spostamento sullo stesso volume non c’è sostituzione."
+          }
+        }
+      }
+    },
+    "cmd.rep.ersetzt %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ersetzt (alte im Papierkorb)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld replaced (old ones in the Trash)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld remplacés (anciens à la corbeille)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld reemplazados (los antiguos en la papelera)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sostituiti (i vecchi nel cestino)"
+          }
+        }
+      }
+    },
+    "cmd.wa.st.halbrueck": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückgängig halb fertig: Ziel fehlt, die alte Fassung liegt als Zwischendatei daneben, die neue im Papierkorb"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo half done: target missing, the old version sits beside it as a temporary file, the new one is in the Trash"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulation à moitié faite : cible absente, l’ancienne version est à côté en fichier temporaire, la nouvelle est à la corbeille"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer a medias: falta el destino, la versión antigua está al lado como archivo temporal y la nueva en la papelera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annullamento a metà: manca la destinazione, la vecchia versione è accanto come file temporaneo, la nuova è nel cestino"
+          }
+        }
+      }
+    },
+    "cmd.wa.rueckfertig": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertigstellen (alte Fassung einsetzen)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish (put the old version in place)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer (remettre l’ancienne version)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminar (colocar la versión antigua)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa (reinserisci la vecchia versione)"
+          }
+        }
+      }
+    },
+    "cmd.exec.ersetzengesperrt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersetzen ist auf diesem Laufwerk gesperrt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replacing is blocked on this volume"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le remplacement est bloqué sur ce volume"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplazar está bloqueado en este volumen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sostituzione è bloccata su questo volume"
+          }
+        }
+      }
+    },
+    "cmd.exec.zielgeaendert": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei am Ziel hat sich geändert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file at the destination has changed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier à la destination a changé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo del destino ha cambiado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file nella destinazione è cambiato"
+          }
+        }
+      }
+    },
+    "cmd.exec.ersetzenoffen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersetzen wurde nicht ganz abgeschlossen. Nichts ist verloren: Die alte Datei liegt im Papierkorb, die neue als Zwischendatei neben dem Ziel. Unter „Unterbrochene Aktion“ gibt es zwei Wege."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replacing was not fully completed. Nothing is lost: the old file is in the Trash, the new one is a temporary file next to the target. “Interrupted action” offers two ways forward."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le remplacement n’a pas été terminé. Rien n’est perdu : l’ancien fichier est à la corbeille, le nouveau est un fichier temporaire à côté de la cible. « Action interrompue » propose deux solutions."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El reemplazo no se completó. No se ha perdido nada: el archivo antiguo está en la papelera y el nuevo es un archivo temporal junto al destino. En «Acción interrumpida» hay dos caminos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sostituzione non è stata completata. Nulla è perso: il vecchio file è nel cestino, il nuovo è un file temporaneo accanto alla destinazione. In «Azione interrotta» ci sono due strade."
+          }
+        }
+      }
     }
   }
 }

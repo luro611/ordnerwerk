@@ -10,6 +10,7 @@ enum CommanderWiederanlauf {
         case nichtBegonnen          // alles wie vorher
         case vollendet              // Ergebnis da, nur `fertig` fehlte
         case halb                   // Ersetzen: Ziel fehlt, alt im Papierkorb, neu als Zwischendatei
+        case halbRueckgaengig       // Rückgängig „ersetzt“: Ziel fehlt, alte Fassung als Zwischendatei, neue im Papierkorb
         case unklar                 // kein Raten
         case nichtAngeschlossen     // Laufwerk nicht eingebunden: nichts tun
         case zwischendatei          // eigene Zwischendatei liegt noch da
@@ -35,6 +36,10 @@ enum CommanderWiederanlauf {
         var tmpKennung: Commander.Kennung?
         var alt: Commander.Pfad?          // Ort der alten Fassung im Papierkorb
         var altKennung: Commander.Kennung
+        /// Im Journal steht für das Weglegen der alten Datei schon `fertig` (sonst trägt der Wiederanlauf es beim Abschluss nach).
+        var altFertigVorhanden = true
+        /// Halbes Rückgängig (10.10): `tmp` ist die **alte** Fassung, die neue liegt im Papierkorb. Nur ein Weg: den Namen füllen.
+        var rueckgaengig = false
     }
 
     enum Angebot: Sendable, Equatable {
@@ -189,13 +194,32 @@ enum CommanderWiederanlauf {
         }
         b.offene.sort { ($0.nr, $0.s) < ($1.nr, $1.s) }
 
+        // Halbes Rückgängig von „ersetzt“ (10.10): Schritt 1 (alte Fassung als Zwischendatei neben das Ziel) und 2 (neue in den
+        // Papierkorb) sind geschehen, Schritt 3 (Zwischendatei auf den Zielnamen) fehlt. Kein Datenverlust, nur ein sichtbares Loch.
+        for (k, z1) in zurueckAbsicht where k.s == "ersetzt.1" {
+            let nr = k.nr
+            guard !zurueckFertig.contains(Schluessel(nr: nr, s: "einsetzen")),
+                  let tmp = z1.pfade?["tmp"], let altK = z1.stats?["objekt"],
+                  let z2 = zurueckAbsicht[Schluessel(nr: nr, s: "ersetzt.2")], let ziel = z2.pfade?["ziel"],
+                  let tk = try? fs.kennung(tmp), tk.artWert == .datei, tk.gleich(wie: altK, inodeZaehlt: true),
+                  (try? fs.kennung(ziel)) == nil else { continue }
+            b.halbe.append(HalbErsetzen(nr: nr, ziel: ziel, tmp: tmp, tmpKennung: tk, alt: nil, altKennung: altK,
+                                        altFertigVorhanden: true, rueckgaengig: true))
+            b.offene.removeAll { $0.nr == nr && $0.rueckgaengig && $0.s.hasPrefix("ersetzt.") }
+            b.offene.append(Einordnung(nr: nr, s: "ersetzt", rueckgaengig: true, status: .halbRueckgaengig,
+                                       hinweis: "Ziel fehlt, alte Fassung als Zwischendatei, neue Fassung im Papierkorb", papierkorb: nil, ergebnisPfad: tmp))
+        }
+
         // Halbes Ersetzen (10.2): alte Datei im Papierkorb, Ziel fehlt, neue liegt als Zwischendatei da.
         var halbeTmp = Set<Commander.Pfad>()
+        for h in b.halbe where h.rueckgaengig { halbeTmp.insert(h.tmp) }
         for (k, ta) in absicht where k.s == "trashAlt" {
             let nr = k.nr
             guard let tmpZeile = tmpAbsichten[nr], let tmp = tmpZeile.pfade?["tmp"], let ziel = ta.pfade?["ziel"], let altK = ta.stats?["alt"] else { continue }
-            let altErledigt = fertig[k] != nil || ordnungen[k]?.status == .vollendet
-            guard altErledigt else { continue }
+            // Ziel fehlt und die neue Fassung liegt als Zwischendatei da: die alte Datei ist **nicht mehr am Ziel**. Ob sie noch
+            // auffindbar ist (Papierkorb geleert?), entscheidet nur, ob „Alte Fassung zurückholen“ angeboten wird. Ohne diese
+            // Einordnung bliebe nur „Zwischendatei in den Papierkorb“, und der Nutzer verlöre den Weg, die neue Fassung einzusetzen.
+            if ordnungen[k]?.status == .nichtAngeschlossen { continue }
             let einsetzenDone = fertig[Schluessel(nr: nr, s: "einsetzen")] != nil
                 || ordnungen[Schluessel(nr: nr, s: "einsetzen")]?.status == .vollendet
             if einsetzenDone { continue }
@@ -205,7 +229,8 @@ enum CommanderWiederanlauf {
                case .gefunden(let p) = CommanderPapierkorb.suchen(kennung: altK, name: ziel.name, gemerkt: nil, aufVolume: o.pfad.eltern,
                                                                     dauerhafteIDs: o.dauerhafteIDs, fs: fs) { pk = p }
             let tmpK = fertig[Schluessel(nr: nr, s: "tmp")]?.stat
-            b.halbe.append(HalbErsetzen(nr: nr, ziel: ziel, tmp: tmp, tmpKennung: tmpK, alt: pk, altKennung: altK))
+            b.halbe.append(HalbErsetzen(nr: nr, ziel: ziel, tmp: tmp, tmpKennung: tmpK, alt: pk, altKennung: altK,
+                                        altFertigVorhanden: fertig[k] != nil))
             halbeTmp.insert(tmp)
             // Der Zustand „halb“ ersetzt die Einzelordnungen dieses Zuges.
             b.offene.removeAll { $0.nr == nr && !$0.rueckgaengig && ($0.s == "trashAlt" || $0.s == "einsetzen" || $0.s == "tmp") }
@@ -228,7 +253,10 @@ enum CommanderWiederanlauf {
         if erledigtes { b.angebote.append(.erledigtesEintragen) }
         if j.zeilen.contains(where: { $0.t == "fertig" }) || erledigtes { b.angebote.append(.rueckgaengigDesErledigten) }
         if !b.zwischendateien.isEmpty { b.angebote.append(.zwischendateienInPapierkorb(b.zwischendateien)) }
-        for h in b.halbe { b.angebote.append(.ersetzenFertigstellen(nr: h.nr)); b.angebote.append(.alteFassungZurueckholen(nr: h.nr)) }
+        for h in b.halbe {
+            b.angebote.append(.ersetzenFertigstellen(nr: h.nr))
+            if !h.rueckgaengig, h.alt != nil { b.angebote.append(.alteFassungZurueckholen(nr: h.nr)) }
+        }
         return b
     }
 
@@ -295,17 +323,39 @@ enum CommanderWiederanlauf {
             return weg
         }
 
-        /// Weg (a) aus 10.2: die Zwischendatei auf den Zielnamen, **nur wenn der Name frei ist**.
+        /// Weg (a) aus 10.2: die Zwischendatei auf den Zielnamen, **nur wenn der Name frei ist** (`RENAME_EXCL`, nie überschreiben).
+        /// Beim halben Rückgängig (10.10) ist die Zwischendatei die alte Fassung; dann wird Schritt 3 des Rückgängig nachgeholt.
         func ersetzenFertigstellen(_ befund: Befund, nr: Int) throws {
             guard let h = befund.halbe.first(where: { $0.nr == nr }) else { throw Fehler.nichtMoeglich("kein halbes Ersetzen") }
             guard try fs.kennung(h.ziel) == nil else { throw Fehler.nichtMoeglich("Zielname ist belegt") }
             guard let tk = try fs.kennung(h.tmp), tk.artWert == .datei else { throw Fehler.nichtMoeglich("Zwischendatei fehlt") }
-            guard let eltern = try fs.kennung(h.ziel.eltern) else { throw Fehler.nichtMoeglich("Zielordner fehlt") }
+            guard let eltern = try fs.kennung(h.ziel.eltern), eltern.istOrdner else { throw Fehler.nichtMoeglich("Zielordner fehlt") }
+            if h.rueckgaengig { guard tk.gleich(wie: h.altKennung, inodeZaehlt: true) else { throw Fehler.nichtMoeglich("Zwischendatei ist nicht die alte Fassung") } }
             let w = try schreiber(befund.url)
+            let v = volumes.faehigkeiten(fuer: h.ziel.eltern.text)
+            if h.rueckgaengig {
+                var a = Commander.JournalZeile(t: "zurueckAbsicht")
+                a.nr = nr; a.s = "ersetzt.3"; a.pfade = ["tmp": h.tmp, "ziel": h.ziel]; a.stats = ["objekt": vol(tk, h.tmp)]
+                try w.fest(a)
+                try fs.umbenennen(von: h.tmp, nach: h.ziel, modus: .exklusiv, elternVon: eltern, elternNach: eltern)
+                try fs.sync(h.ziel.eltern, voll: false)
+                for sub in ["ersetzt.1", "ersetzt.2", "ersetzt.3", "einsetzen", "trashAlt"] {
+                    var f = Commander.JournalZeile(t: "zurueckFertig")
+                    f.nr = nr; f.s = sub
+                    try w.lose(f)
+                }
+                try w.abschliessen()
+                return
+            }
+            // Das Journal kennt das Weglegen der alten Datei noch nicht: nachtragen (vor `einsetzen`, damit Rückgängig es kennt).
+            if !h.altFertigVorhanden {
+                var af = Commander.JournalZeile(t: "fertig")
+                af.nr = nr; af.s = "trashAlt"; af.papierkorb = h.alt
+                try w.lose(af)
+            }
             var a = Commander.JournalZeile(t: "absicht")
             a.nr = nr; a.typ = "kopieren"; a.s = "einsetzen"; a.pfade = ["tmp": h.tmp, "ziel": h.ziel]; a.stats = ["von": vol(tk, h.tmp)]
             try w.fest(a)
-            let v = volumes.faehigkeiten(fuer: h.ziel.eltern.text)
             try fs.umbenennen(von: h.tmp, nach: h.ziel, modus: CommanderPapierkorb.modus(v), elternVon: eltern, elternNach: eltern)
             try fs.sync(h.ziel.eltern, voll: false)
             var f = Commander.JournalZeile(t: "fertig")

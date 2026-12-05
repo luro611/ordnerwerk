@@ -285,6 +285,7 @@ struct CommanderRueckgaengig: Sendable {
             try absicht(neu, sub: "ersetzt.3", ["tmp": tmp, "ziel": zOrt], objekt: (tmp, altK))
             try fs.umbenennen(von: tmp, nach: zOrt, modus: .exklusiv, elternVon: eltern, elternNach: eltern)
             try fs.sync(zOrt.eltern, voll: false)
+            try fertig(neu, sub: "ersetzt.3")
             try fertig(neu, papierkorb: gw.ort)         // markiert „einsetzen“ als zurückgenommen
             try fertig(alt)                             // und „trashAlt“
         }

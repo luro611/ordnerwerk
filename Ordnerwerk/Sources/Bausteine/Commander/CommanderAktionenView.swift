@@ -34,6 +34,14 @@ struct CommanderAnfrageBlatt: View {
         .padding(24).frame(width: 600)
         .background(Theme.bg)
         .onExitCommand { steuerung.anfrageVerwerfen() }
+        .confirmationDialog(Text("cmd.act.ersetzen.titel"), isPresented: Binding(get: { anfrage.alleErsetzenFrage },
+                                                                                  set: { if !$0 { steuerung.alleErsetzenAbbrechen() } }),
+                            titleVisibility: .visible) {
+            Button("cmd.act.ersetzen.ja", role: .destructive) { steuerung.alleErsetzenBestaetigen() }
+            Button("run.cancel", role: .cancel) { steuerung.alleErsetzenAbbrechen() }
+        } message: {
+            Text("cmd.act.ersetzen.frage \(anfrage.plan?.ersetzbareKonflikte ?? 0)")
+        }
         .onAppear { sperreWiederholung() }
         .onDisappear { if let f = wiederholungsFalle { NSEvent.removeMonitor(f); wiederholungsFalle = nil } }
     }
@@ -116,7 +124,7 @@ struct CommanderAnfrageBlatt: View {
         }
     }
 
-    // Konflikte: pro Eintrag „Überspringen“ oder „Beide behalten“ (Ersetzen kommt erst mit Schritt 5b).
+    // Konflikte: pro Eintrag „Überspringen“, „Beide behalten“ und (wo erlaubt) „Ersetzen“. „Alle ersetzen“ fragt ein zweites Mal.
     private func konflikte(_ plan: Commander.Plan) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
@@ -124,6 +132,19 @@ struct CommanderAnfrageBlatt: View {
                 Spacer()
                 Button("cmd.act.alleueberspringen") { setzeAlle(.ueberspringen) }.buttonStyle(LuroKnopfStil())
                 Button("cmd.act.allebehalten") { setzeAlle(.beideBehalten) }.buttonStyle(LuroKnopfStil())
+                if plan.ersetzenMoeglich {
+                    Button("cmd.act.alleersetzen") { steuerung.alleErsetzenFragen() }.buttonStyle(LuroKnopfStil())
+                }
+            }
+            if !plan.ersetzenMoeglich && anfrage.aktion != .papierkorb {
+                Text("cmd.act.ersetzen.gesperrt").font(AppFont.text(11)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            }
+            if plan.ersetzenAnzahl > 0 {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 10)).foregroundStyle(Theme.accent)
+                    Text("cmd.act.ersetzen.hinweis \(plan.ersetzenAnzahl)").font(AppFont.text(12, weight: .medium)).foregroundStyle(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             ScrollView {
                 VStack(spacing: 0) {
@@ -154,6 +175,7 @@ struct CommanderAnfrageBlatt: View {
                 set: { anfrage.einzeln[k.quelle] = $0; steuerung.planNeu() })) {
                 Text("cmd.act.entsch.ueberspringen").tag(Commander.Entscheidung.ueberspringen)
                 Text("cmd.act.entsch.behalten").tag(Commander.Entscheidung.beideBehalten)
+                if k.ersetzenErlaubt { Text("cmd.act.entsch.ersetzen").tag(Commander.Entscheidung.ersetzen) }
             }
             .labelsHidden().pickerStyle(.menu).fixedSize()
         }
@@ -266,6 +288,7 @@ struct CommanderBerichtKarte: View {
         var t = bericht.aktion == .papierkorb ? tr("cmd.rep.weggelegt \(bericht.weggelegt)")
             : (bericht.aktion == .verschieben ? tr("cmd.rep.verschoben \(bericht.verschoben)") : tr("cmd.rep.kopiert \(bericht.kopiert)"))
         if bericht.aktion == .verschieben, bericht.kopiert > 0 { t += " · " + tr("cmd.rep.kopiertbleibt \(bericht.kopiert)") }
+        if bericht.ersetzt > 0 { t += " · " + tr("cmd.rep.ersetzt \(bericht.ersetzt)") }
         if bericht.quelleBleibt > 0 { t += " · " + tr("cmd.rep.quellebleibt \(bericht.quelleBleibt)") }
         if bericht.uebersprungen > 0 { t += " · " + tr("cmd.rep.uebersprungen \(bericht.uebersprungen)") }
         if bericht.fehler > 0 { t += " · " + tr("cmd.rep.fehler \(bericht.fehler)") }

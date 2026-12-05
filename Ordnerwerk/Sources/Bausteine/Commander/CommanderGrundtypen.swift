@@ -117,9 +117,10 @@ extension Commander {
     /// sondern sofort durchgereicht, damit der Zustand wie nach einem echten Absturz liegen bleibt.
     struct SimulierterAbsturz: Error, Equatable, Sendable { var punkt: Int }
 
-    /// Schalter für Ersetzen (Lutz E2): in Version 1 vorhanden, aber bis Schritt 5b aus.
+    /// Schalter für Ersetzen (Lutz E2): in Version 1 vorhanden, seit Schritt 5b an. Gesperrt bleibt Ersetzen trotzdem je Volume
+    /// (ohne Papierkorb, `RENAME_EXCL` oder dauerhafte IDs, E6) und beim Verschieben auf demselben Volume (siehe `CommanderPlaner`).
     enum Schalter {
-        static let ersetzenFreigeschaltet = false
+        static let ersetzenFreigeschaltet = true
     }
 
     /// Schlüssel für Namensvergleiche in der **Vorschau** (10.11, 10.15 O5): nach Eigenschaften des Zielvolumes.

@@ -153,8 +153,8 @@ struct CommanderWiederanlaufBlatt: View {
                 if b.angebote.contains(.rueckgaengigDesErledigten) { knopf(tr("cmd.wa.rueck"), b, .erledigtesZurueck) }
                 if !b.zwischendateien.isEmpty { knopf(tr("cmd.wa.tmp \(b.zwischendateien.count)"), b, .zwischendateien) }
                 ForEach(b.halbe, id: \.nr) { h in
-                    knopf(tr("cmd.wa.fertigstellen"), b, .fertigstellen(nr: h.nr))
-                    if h.alt != nil { knopf(tr("cmd.wa.alte"), b, .alteFassung(nr: h.nr)) }
+                    knopf(tr(h.rueckgaengig ? "cmd.wa.rueckfertig" : "cmd.wa.fertigstellen"), b, .fertigstellen(nr: h.nr))
+                    if h.alt != nil, !h.rueckgaengig { knopf(tr("cmd.wa.alte"), b, .alteFassung(nr: h.nr)) }
                 }
                 knopf(tr("cmd.wa.abschliessen"), b, .abschliessen)
             }

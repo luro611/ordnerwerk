@@ -7,7 +7,7 @@ import Darwin
 /// dieses Laufs (Präfix, UUID, Inode, `unlinkat`, 10.4).
 struct CommanderAusfuehrer: Sendable {
     struct Optionen: Sendable {
-        /// Ersetzen (Lutz E2): bis Schritt 5b aus.
+        /// Ersetzen (Lutz E2): ab Schritt 5b an (Tests schalten es zum Prüfen der Sperre aus).
         var ersetzenErlaubt = Commander.Schalter.ersetzenFreigeschaltet
         var abbruch: @Sendable () -> Bool = { false }
         /// Tests setzen hier eine eigene Senke (Schreibfehler, Sync-Beobachtung).
@@ -63,6 +63,8 @@ struct CommanderAusfuehrer: Sendable {
         /// Papierkorb der Quelle: `wurzel → Ort`.
         var quelleImPapierkorb: [Int: Commander.Pfad] = [:]
         var erledigtVonGesamt: (Int, Int) = (0, 0)
+        /// Das Journal blieb ohne `ende` (Ersetzen unvollständig): beim nächsten Start erscheint die Aktion als unterbrochen.
+        var journalOffen = false
     }
 
     enum Fehler: Error, Equatable, Sendable {
@@ -122,6 +124,10 @@ struct CommanderAusfuehrer: Sendable {
         var tmpKennung: [Commander.Pfad: Commander.Kennung] = [:]
         var erzeugteOrdner: [Commander.Pfad: Commander.Kennung] = [:]
         var unsauber: [Int: String] = [:]
+        /// Ersetzen hat die alte Datei schon in den Papierkorb gelegt, die neue aber noch nicht auf den Zielnamen gesetzt
+        /// (oder es steht aus, ob das gelang). Solange das gilt, bekommt das Journal **kein** `ende`: der Wiederanlauf muss
+        /// den Zustand „halb“ beim nächsten Start zeigen können (10.2).
+        var ersetzenOffen = false
         var fort = Fortschritt()
         var bytesFertig: Int64 = 0
         var letzteMeldung = Date.distantPast
@@ -203,6 +209,12 @@ struct CommanderAusfuehrer: Sendable {
             bericht.quelleBleibt = unsauber
             fort.bytesErledigt = bytesFertig
             melde(erzwingen: true)
+            if ersetzenOffen {
+                // Kein `ende`: das Journal bleibt offen, der Wiederanlauf zeigt „Unterbrochene Aktion“ mit den zwei Wegen.
+                bericht.ende = .fehler
+                bericht.journalOffen = true
+                return bericht
+            }
             var z = Commander.JournalZeile(t: "ende")
             z.ergebnis = ende.rawValue
             do { try journal.fest(z) } catch { bericht.ende = .fehler }
@@ -391,6 +403,7 @@ struct CommanderAusfuehrer: Sendable {
                 }
                 try fs.sync(ziel.eltern, voll: true)
                 try absicht(z, "trashAlt", ["ziel": ziel, "tmp": tmp], [("alt", ziel, alt)])
+                ersetzenOffen = true      // ab hier bis zum Einsetzen: kein `ende`, kein Abbruch (10.2)
                 let gw: CommanderPapierkorb.Weggelegt
                 do { gw = try CommanderPapierkorb.weglegen(ziel, erwartet: alt, fs: fs, volumes: volumes) }
                 catch let a as Commander.SimulierterAbsturz { throw a }
@@ -399,6 +412,7 @@ struct CommanderAusfuehrer: Sendable {
                     eigeneTmp.remove(tmp); bericht.reste.append(tmp)
                     throw Commander.DateiFehler.keinPapierkorbErgebnis
                 } catch {
+                    ersetzenOffen = false
                     try verwerfen(tmp)        // der Papierkorb hat nichts getan, die alte Datei ist unberührt
                     return .fehler("Papierkorb: \(error)")
                 }
@@ -418,6 +432,7 @@ struct CommanderAusfuehrer: Sendable {
                 throw error
             }
             eigeneTmp.remove(tmp)
+            ersetzenOffen = false
             try fs.sync(ziel.eltern, voll: false)
 
             // 5. Rechte, Besitz, Flags, Zeiten, ACL erst jetzt (10.4, O4).

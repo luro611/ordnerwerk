@@ -22,10 +22,13 @@ final class CommanderAnfrage: Identifiable {
     /// Der Ordner des Panels, zu dem eine Eingabe im Zielfeld relativ aufgelöst wird.
     let basisPfad: String
     var zielText: String
-    /// Entscheidung für alle Konflikte, solange keine einzelne gewählt wurde. Schritt 3: nur Überspringen und Beide behalten.
+    /// Entscheidung für alle Konflikte, solange keine einzelne gewählt wurde. `ersetzen` setzt nur die zweite Bestätigung
+    /// (`CommanderSteuerung.alleErsetzenBestaetigen`), nie ein einzelner Klick.
     var standard: Commander.Entscheidung = .ueberspringen
     var einzeln: [Commander.Pfad: Commander.Entscheidung] = [:]
     var iCloudLaden = true
+    /// „Alle ersetzen“ wurde gewählt, die zweite Bestätigung steht aus (zeigt die Rückfrage).
+    var alleErsetzenFrage = false
     /// Panel, aus dem die Quellen stammen (dort wird nach dem Lauf die Markierung gelöscht); `nil` bei einem Drop von außen.
     var quellSeite: CommanderPanel.Seite?
     private(set) var plan: Commander.Plan?
@@ -91,6 +94,8 @@ struct CommanderBericht: Identifiable, Sendable, Equatable {
     var weggelegt = 0
     /// Verschieben: Einträge, deren Quelle entfernt wurde (`rename` oder Papierkorb).
     var verschoben = 0
+    /// Ersetzen: vorhandene Dateien am Ziel, die durch neue ersetzt wurden (die alten liegen im Papierkorb).
+    var ersetzt = 0
     /// Verschieben: Quellen, die stehen blieben (kopiert, aber nicht entfernt, 10.3 Phase C).
     var quelleBleibt = 0
     var uebersprungen = 0

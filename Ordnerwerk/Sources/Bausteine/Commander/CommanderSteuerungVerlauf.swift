@@ -114,6 +114,7 @@ enum CommanderVerlaufTexte {
         case .nichtBegonnen: tr("cmd.wa.st.nichtBegonnen")
         case .vollendet: tr("cmd.wa.st.vollendet")
         case .halb: tr("cmd.wa.st.halb")
+        case .halbRueckgaengig: tr("cmd.wa.st.halbrueck")
         case .unklar: tr("cmd.wa.st.unklar")
         case .nichtAngeschlossen: tr("cmd.wa.st.nichtAngeschlossen")
         case .zwischendatei: tr("cmd.wa.st.zwischendatei")

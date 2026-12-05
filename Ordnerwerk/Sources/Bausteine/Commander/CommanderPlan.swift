@@ -110,6 +110,12 @@ extension Commander {
         var neuBytes: Int64 = 0
         var hash = ""
 
+        /// Wie viele vorhandene Dateien am Ziel ersetzt werden (alte Datei in den Papierkorb, 10.2).
+        var ersetzenAnzahl: Int { zuege.filter { $0.art == .kopieren && $0.entscheidung == .ersetzen }.count }
+        /// Bei mindestens einem Konflikt ist Ersetzen möglich (Schalter, Volume, Dateiart, Aktion).
+        var ersetzenMoeglich: Bool { konflikte.contains { $0.ersetzenErlaubt } }
+        var ersetzbareKonflikte: Int { konflikte.filter { $0.ersetzenErlaubt }.count }
+
         /// Die Anzahl, die die Bestätigung anzeigt: Einträge, nicht die Buchhaltungszüge.
         var anzahl: Int { summen.anzahl }
 
