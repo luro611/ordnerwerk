@@ -209,6 +209,25 @@ import Darwin
         #expect(w.eintrag(w.work + "/a/b/../../../home/Documents").unantastbar)
     }
 
+    /// Opus-Prüfung Schritt 0–2: Fehlt der Teil **vor** „..“, hebt „..“ diesen Teil auf, nicht den dahinter.
+    @Test func punktPunktNachFehlendemTeil() throws {
+        let w = try Welt()
+        try w.b.ordner("work/a")
+        #expect(CommanderSchutz.kanonisieren(w.work + "/gibtsnicht/../a") == w.work + "/a")
+        #expect(CommanderSchutz.kanonisieren(w.work + "/a/x/y/../../neu") == w.work + "/a/neu")
+        #expect(CommanderSchutz.kanonisieren(w.work + "/gibtsnicht/../../work/a/neu") == w.work + "/a/neu")
+        // Nicht vorhandener Umweg in einen Systembereich wird als Systembereich erkannt.
+        let umweg = w.work + "/gibtsnicht" + String(repeating: "/..", count: 40) + "/System/neu"
+        #expect(CommanderSchutz.kanonisieren(umweg) == "/System/neu")
+        #expect(!w.ziel(umweg).alsZielErlaubt)
+    }
+
+    @Test func optIstAlsZielGesperrtSeinInhaltNicht() throws {
+        let w = try Welt()
+        #expect(!w.ziel("/opt").alsZielErlaubt)
+        #expect(!w.ziel("/opt/irgendwas").zielGesperrt)
+    }
+
     @Test func andereGrossKleinschreibungWirdErkannt() throws {
         let w = try Welt()
         // Das Datenvolume ist standardmäßig case-insensitiv; sonst ist der Test sinnlos und wird übersprungen.

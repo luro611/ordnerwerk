@@ -190,10 +190,15 @@ import Foundation
         p.gehe(zu: b.pfad); await warte(p) { p.zustand == .fertig }
         p.cursor = 0
         #expect(p.umschaltenUndWeiter() == 1)          // „..“ ist nicht markierbar, Cursor wandert weiter
+        #expect(p.cursor == 1, "Leertaste setzt den Cursor wirklich eine Zeile weiter")
         #expect(p.markAnzahl == 0)
-        p.cursor = 1
         _ = p.umschaltenUndWeiter()
         #expect(p.markAnzahl == 1)
+        #expect(p.cursor == 2)
+        p.cursor = 4; _ = p.umschaltenUndWeiter()          // „d“ ist die letzte Zeile
+        #expect(p.cursor == 4, "bleibt auf der letzten Zeile stehen")
+        p.umschalten(zeile: 4)                             // zurück auf den Stand davor (nur „a“ markiert)
+        #expect(p.markierte.map(\.name) == ["a"])
         p.cursor = 2; p.bereich(bis: 4)                // b…d
         #expect(p.markierte.map(\.name) == ["a", "b", "c", "d"])
         p.bereich(bis: 3)                              // schrumpft
@@ -210,6 +215,36 @@ import Foundation
         #expect(p.markierte.allSatisfy { !$0.name.hasPrefix(".") })
         p.setzeVersteckte(true); await warte(p) { p.eintragsAnzahl == 5 }
         #expect(p.markAnzahl == 4, "wieder eingeblendet, aber nicht wieder markiert")
+    }
+
+    /// Opus-Prüfung: Enter betritt ein Paket nicht (es ist ein Eintrag), ⌘↓ schon (3.4).
+    @Test func enterBetrittKeinPaketBefehlPfeilSchon() async throws {
+        let b = try TestBaum()
+        try b.ordner("Demo.app/Contents")
+        let p = panel(b)
+        p.gehe(zu: b.pfad); await warte(p) { p.pfad == b.pfad && p.zustand == .fertig }
+        #expect(p.eintrag(zeile: 1)?.name == "Demo.app")
+        p.betrete(zeile: 1)
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(p.pfad == b.pfad, "Enter bleibt im Ordner")
+        p.betreteAuchPaket(zeile: 1)
+        await warte(p) { p.pfad == b.p("Demo.app") && p.zustand == .fertig }
+        #expect(p.pfad == b.p("Demo.app"))
+        #expect(p.einstufung?.imPaket == true, "Inneres eines Pakets ist nur lesbar")
+    }
+
+    /// Opus-Prüfung: Ein überholtes Lesen wird abgebrochen und überschreibt den neuen Ort nicht.
+    @Test func schnellerOrtswechselZeigtDenLetztenOrt() async throws {
+        let b = try TestBaum()
+        for i in 0..<3000 { try b.datei("gross/d\(i)") }
+        try b.datei("klein/x")
+        let p = panel(b)
+        p.gehe(zu: b.p("gross"))
+        p.gehe(zu: b.p("klein"))
+        await warte(p) { p.pfad == b.p("klein") && p.zustand == .fertig }
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(p.pfad == b.p("klein"))
+        #expect(p.eintragsAnzahl == 1)
     }
 
     @Test func markierungUeberlebtNeulesenAberNichtOrtswechsel() async throws {

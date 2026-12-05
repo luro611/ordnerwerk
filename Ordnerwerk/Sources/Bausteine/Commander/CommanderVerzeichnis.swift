@@ -61,8 +61,9 @@ enum CommanderVerzeichnis {
         let returnedCommon = p.loadUnaligned(as: UInt32.self); p += 4 // attribute_set_t: common, vol, dir, file, fork
         let returnedFile = (p + 8).loadUnaligned(as: UInt32.self)   // danach: vol, dir, file, fork
         p += 16
-        let err = p.loadUnaligned(as: UInt32.self); p += 4           // ATTR_CMN_ERROR
-        if err != 0 { return nil }
+        // ATTR_CMN_ERROR: Attribute dieses Eintrags waren nicht lesbar. Der Eintrag bleibt sichtbar (mit Schloss, 3.8),
+        // statt still zu fehlen; nur ohne Namen wird er übergangen.
+        let err = p.loadUnaligned(as: UInt32.self); p += 4
 
         let nameRefStelle = p
         let offset = p.loadUnaligned(as: Int32.self)
@@ -100,7 +101,9 @@ enum CommanderVerzeichnis {
             geraet: geraet,
             modus: returnedCommon & UInt32(ATTR_CMN_ACCESSMASK) != 0 ? UInt16(truncatingIfNeeded: maske) : 0,
             flags: returnedCommon & UInt32(ATTR_CMN_FLAGS) != 0 ? flags : 0)
-        if returnedCommon & UInt32(ATTR_CMN_USERACCESS) != 0 {
+        if err != 0 {
+            e.kannLesen = false
+        } else if returnedCommon & UInt32(ATTR_CMN_USERACCESS) != 0 {
             let lesbar = art == .ordner ? (UInt32(R_OK) | UInt32(X_OK)) : UInt32(R_OK)
             e.kannLesen = zugriff & lesbar == lesbar
         }

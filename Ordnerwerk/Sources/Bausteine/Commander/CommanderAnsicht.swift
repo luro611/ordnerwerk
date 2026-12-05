@@ -100,10 +100,12 @@ struct CommanderHistorie: Sendable, Equatable {
     mutating func zurueck() -> String? { guard kannZurueck else { return nil }; position -= 1; return orte[position] }
     mutating func vor() -> String? { guard kannVor else { return nil }; position += 1; return orte[position] }
     /// Der Ort `pfad` gibt es nicht mehr: aus der Historie nehmen.
+    /// Entfernt **jedes** Vorkommen (ein Ort kann mehrfach in der Historie stehen: A → B → A).
     mutating func entferne(_ pfad: String) {
-        guard let i = orte.firstIndex(of: pfad) else { return }
-        orte.remove(at: i)
-        if position >= i { position = max(-1, position - 1) }
+        while let i = orte.firstIndex(of: pfad) {
+            orte.remove(at: i)
+            if position >= i { position = max(-1, position - 1) }
+        }
         if position < 0 && !orte.isEmpty { position = 0 }
     }
 }

@@ -90,14 +90,17 @@ final class CommanderPanel {
         lade(eltern, cursorAuf: name.map { Commander.rohbytes($0) }, historie: true)
     }
 
-    func betrete(zeile i: Int) {
+    func betrete(zeile i: Int, auchPaket: Bool = false) {
         guard let z = zeile(i) else { return }
         switch z {
         case .hoch: hoch()
         case .eintrag(let e):
             let voll = (pfad == "/" ? "" : pfad) + "/" + e.name
             switch e.art {
-            case .ordner: lade(CommanderSchutz.kanonisieren(voll), cursorAuf: nil, historie: true)
+            case .ordner:
+                // Ein Paket ist ein Eintrag, kein Ordner: Enter betritt es nicht, nur ⌘↓ (3.4).
+                if e.istPaket && !auchPaket { return }
+                lade(CommanderSchutz.kanonisieren(voll), cursorAuf: nil, historie: true)
             case .symlink:
                 // Link auf einen Ordner: dem Link folgen und den aufgelösten Pfad zeigen (nur Ansicht).
                 var s = stat()
@@ -108,7 +111,7 @@ final class CommanderPanel {
     }
 
     /// ⌘↓: betritt auch Pakete (Inneres nur lesbar).
-    func betreteAuchPaket(zeile i: Int) { betrete(zeile: i) }
+    func betreteAuchPaket(zeile i: Int) { betrete(zeile: i, auchPaket: true) }
 
     func zurueck() { if let p = historieSchritt({ $0.zurueck() }) { lade(p, cursorAuf: nil, historie: false) } }
     func vor() { if let p = historieSchritt({ $0.vor() }) { lade(p, cursorAuf: nil, historie: false) } }
@@ -166,7 +169,8 @@ final class CommanderPanel {
         let volumes = self.volumes, umgebung = self.umgebung()
         let alterPfad = pfad
         aufgabe = Task { [weak self] in
-            let ergebnis: Result<Geladen, Commander.LeseFehler> = await Task.detached(priority: .userInitiated) {
+            // `Task.detached` erbt den Abbruch nicht: weiterreichen, damit ein überholtes Lesen (100.000 Einträge) sofort endet.
+            let innen = Task.detached(priority: .userInitiated) { () -> Result<Geladen, Commander.LeseFehler> in
                 do {
                     let mounts = volumes.mountpunkte()
                     let r = try CommanderVerzeichnis.lese(ziel, mountpunkte: mounts)
@@ -180,7 +184,8 @@ final class CommanderPanel {
                                             volume: v, frei: frei))
                 } catch let f as Commander.LeseFehler { return .failure(f) }
                 catch { return .failure(.abgebrochen) }
-            }.value
+            }
+            let ergebnis = await withTaskCancellationHandler { await innen.value } onCancel: { innen.cancel() }
             guard let self, self.generation == meine else { return }
             switch ergebnis {
             case .success(let g):
@@ -248,7 +253,8 @@ final class CommanderPanel {
         let merke = aktuellerName
         let alle = self.alle, sort = sortierung, versteckt = versteckte
         aufgabe = Task { [weak self] in
-            let r = await Task.detached(priority: .userInitiated) { Commander.aufbereiten(alle, sortierung: sort, versteckte: versteckt) }.value
+            let innen = Task.detached(priority: .userInitiated) { Commander.aufbereiten(alle, sortierung: sort, versteckte: versteckt) }
+            let r = await withTaskCancellationHandler { await innen.value } onCancel: { innen.cancel() }
             guard let self, self.generation == meine else { return }
             self.reihenfolge = r
             self.eintragsAnzahl = r.count
@@ -275,7 +281,9 @@ final class CommanderPanel {
     func umschaltenUndWeiter() -> Int {
         if let e = eintrag(zeile: cursor) { markierung.umschalten(e); aktualisiereSumme() }
         bereichAnker = nil; bereichBasis = nil
-        return min(cursor + 1, max(0, zeilenAnzahl - 1))
+        cursor = min(cursor + 1, max(0, zeilenAnzahl - 1))
+        markStand += 1   // die Tabelle übernimmt den neuen Cursor (auch auf „..“, wo sich keine Markierung ändert)
+        return cursor
     }
 
     func umschalten(zeile i: Int) {

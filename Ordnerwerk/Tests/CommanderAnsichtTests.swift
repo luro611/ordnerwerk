@@ -69,4 +69,14 @@ import Foundation
         h.entferne("/p79")
         #expect(h.aktuell == "/p78")
     }
+
+    /// Opus-Prüfung: ein verschwundener Ort fällt überall aus der Historie, nicht nur beim ersten Vorkommen.
+    @Test func historieEntferntJedesVorkommen() {
+        var h = CommanderHistorie()
+        for p in ["/a", "/weg", "/b", "/weg", "/c"] { h.besuche(p) }
+        h.entferne("/weg")
+        #expect(h.orte == ["/a", "/b", "/c"])
+        #expect(h.aktuell == "/c")
+        #expect(h.zurueck() == "/b"); #expect(h.zurueck() == "/a")
+    }
 }

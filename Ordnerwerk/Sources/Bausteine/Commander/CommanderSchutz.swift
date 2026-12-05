@@ -126,7 +126,7 @@ enum CommanderSchutz {
 
         // A2 (als Zielordner gesperrt): Wurzeln und Systembereiche.
         // (Systembereiche wie /System, /usr, /etc, /var stehen in B und sperren dort auch als Ziel, mit Ausnahmen.)
-        t.a2 = [("/", false), ("/Users", false), ("/Volumes", false), ("/dev", true),
+        t.a2 = [("/", false), ("/Users", false), ("/Volumes", false), ("/dev", true), ("/opt", false),
                 (home + "/Library/Mobile Documents", true), (home + "/Library/Keychains", true), (home + "/.ssh", true),
                 ("/Volumes/.timemachine", true), (daten, true),
                 ("/Library/Application Support", false), ("/Library/Preferences", false),
@@ -234,17 +234,21 @@ enum CommanderSchutz {
         var absolut = pfad
         if !absolut.hasPrefix("/") { absolut = FileManager.default.currentDirectoryPath + "/" + absolut }
         var rest: [String] = []
+        // Rückwärts gelesen hebt „..“ den **davorstehenden** Teil auf, nicht den schon gesammelten dahinter.
+        var ueberspringen = 0
         var aktuell = absolut
         while true {
-            if let k = kernelPfad(aktuell) {
+            if ueberspringen == 0, let k = kernelPfad(aktuell) {
                 var ergebnis = k
                 for r in rest.reversed() { ergebnis += (ergebnis == "/" ? "" : "/") + r }
                 return ergebnis
             }
             let (eltern, name) = teilen(aktuell)
-            guard let name, eltern != aktuell else { return rest.reversed().reduce("") { $0 + "/" + $1 } }
-            if name == ".." { if !rest.isEmpty { rest.removeLast() } }
-            else if name != "." && !name.isEmpty { rest.append(name) }
+            guard let name, eltern != aktuell else { return "/" + rest.reversed().joined(separator: "/") }
+            if name == ".." { ueberspringen += 1 }
+            else if name == "." || name.isEmpty {}
+            else if ueberspringen > 0 { ueberspringen -= 1 }
+            else { rest.append(name) }
             aktuell = eltern
             if aktuell == "/" && kernelPfad("/") == nil { return "/" + rest.reversed().joined(separator: "/") }
         }

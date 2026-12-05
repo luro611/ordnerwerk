@@ -99,7 +99,8 @@ final class CommanderSteuerung {
         let p = panel(seite)
         switch b {
         case .panelWechseln: wechsle()
-        case .betreten(let z), .betretenAuchPaket(let z): p.betrete(zeile: z)
+        case .betreten(let z): p.betrete(zeile: z)
+        case .betretenAuchPaket(let z): p.betreteAuchPaket(zeile: z)
         case .hoch: p.hoch()
         case .zurueck: p.zurueck()
         case .vor: p.vor()
