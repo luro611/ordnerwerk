@@ -49,6 +49,18 @@ import AppKit
         #expect(Commander.Oeffnen.einstufen(pfad: b.p("fehlt")) == .nichtOeffenbar)
     }
 
+    /// Opus-Prüfung 6–8: Eine ausführbare Datei ohne Endung und ohne „#!“ startet macOS im Terminal (die Shell führt sie aus).
+    /// Sie darf nie ohne Rückfrage geöffnet werden. Ohne Ausführen-Bit bleibt sie ein gewöhnliches Dokument.
+    @Test func ausfuehrbareDateiOhneEndungFragtVorDemOeffnen() throws {
+        let b = try TestBaum()
+        try b.datei("befehle", "echo hallo\n"); chmod(b.p("befehle"), 0o755)
+        try b.datei("nurlesen", "echo hallo\n"); chmod(b.p("nurlesen"), 0o644)
+        try b.link("zumBefehl", auf: b.p("befehle"))
+        #expect(Commander.Oeffnen.einstufen(pfad: b.p("befehle")) == .skript)
+        #expect(Commander.Oeffnen.einstufen(pfad: b.p("zumBefehl")) == .skript, "auch über einen Link")
+        #expect(Commander.Oeffnen.einstufen(pfad: b.p("nurlesen")) == .normal)
+    }
+
     @Test func infoLiestOhneLinksZuFolgen() throws {
         let b = try TestBaum()
         try b.datei("a.txt", "12345")

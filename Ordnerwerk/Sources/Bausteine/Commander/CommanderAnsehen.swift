@@ -1,6 +1,7 @@
 import Foundation
 import AppKit
 import Darwin
+import UniformTypeIdentifiers
 
 /// Schritt 8: Ansehen und Öffnen, Info, Ordnergröße. Reine Logik, **nichts davon verändert Dateien**.
 /// (Öffnen startet höchstens die Standard-App; Programme und Skripte nur nach Rückfrage, 3.4/Entwurf 1.1 „F4“.)
@@ -44,11 +45,20 @@ extension Commander {
                 let k = kopf(pfad)
                 if k.starts(with: [0x23, 0x21]) { return .skript }          // „#!“
                 if istMachO(k) { return .programm }
-                // Ein gesetztes Ausführen-Bit allein macht noch kein Programm (auf FAT/exFAT hat jede Datei es).
+                // Ein gesetztes Ausführen-Bit allein macht noch kein Programm (auf FAT/exFAT hat jede Datei es), wohl aber zusammen
+                // mit dem Typ „Unix-Programm“: Eine ausführbare Datei ohne Endung öffnet macOS im Terminal und führt sie aus, auch
+                // ohne „#!“ (die Shell liest sie dann als Skript). Darum dort Rückfrage wie bei Skripten.
+                if s.st_mode & 0o111 != 0, endung.isEmpty || istUnixProgrammTyp(pfad) { return .skript }
                 return .normal
             default:
                 return .nichtOeffenbar
             }
+        }
+
+        /// Sieht Launch Services die Datei als ausführbares Unix-Programm (`public.unix-executable`)?
+        private static func istUnixProgrammTyp(_ pfad: String) -> Bool {
+            guard let t = try? URL(fileURLWithPath: pfad).resourceValues(forKeys: [.contentTypeKey]).contentType else { return false }
+            return t.conforms(to: .unixExecutable)
         }
 
         private static func istPaket(_ pfad: String) -> Bool {
