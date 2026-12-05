@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Spiegelwerk
+@testable import Ordnerwerk
 
 /// Das rsync im gebauten App-Paket: da, ausführbar, universell, richtige Version, keine Fremdbibliotheken.
 @Suite struct MitgeliefertesRsyncTests {

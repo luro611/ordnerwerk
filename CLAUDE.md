@@ -1,6 +1,6 @@
-# Spiegelwerk
+# Ordnerwerk
 
-Native Mac-App (Swift/SwiftUI), früher „rsync Backup Manager“, umbenannt am 05.12.2026 in **Spiegelwerk** (passt zu Lenkwerk). Sie nutzt rsync (mitgeliefert, 3.5.2), das nur erwähnt wird, nicht im Namen steht. Damit Lutz Backups über rsync einrichten, planen, überwachen und wiederherstellen kann, ohne Befehle im Terminal. Modular gebaut wie ein „Schweizer Taschenmesser“: jede Funktion ist ein eigener Baustein.
+Native Mac-App (Swift/SwiftUI), früher „rsync Backup Manager“, dann „Spiegelwerk“, umbenannt am 05.12.2026 in **Ordnerwerk** (Programm für mehrere Finder-Funktionen, passt zu Lenkwerk). Das bisherige Spiegelwerk ist der Baustein „Spiegeln“. Sie nutzt rsync (mitgeliefert, 3.5.2), das nur erwähnt wird, nicht im Namen steht. Damit Lutz Backups über rsync einrichten, planen, überwachen und wiederherstellen kann, ohne Befehle im Terminal. Modular gebaut wie ein „Schweizer Taschenmesser“: jede Funktion ist ein eigener Baustein.
 
 ## Stand
 
@@ -11,7 +11,7 @@ Native Mac-App (Swift/SwiftUI), früher „rsync Backup Manager“, umbenannt am
 
 ## Projekt-Eckdaten
 
-- **GitHub:** [`luro611/spiegelwerk`](https://github.com/luro611/spiegelwerk), privat bis zum Release. Nicht Codeberg.
+- **GitHub:** [`luro611/spiegelwerk`](https://github.com/luro611/spiegelwerk) (öffentlich; Umbenennung zu `ordnerwerk` steht aus, bis Lutz sie freigibt). Nicht Codeberg.
 - **Lizenz:** GPL-3.0.
 - **Versionen:** 0.x (Start 0.1.0) bis zum öffentlichen Release, dann 1.0.0.
 - **Sprache der Oberfläche:** Deutsch, Englisch, Französisch, Spanisch, Italienisch (wie MediaDB; folgt der Systemsprache).

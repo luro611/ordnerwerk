@@ -1,0 +1,651 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		035316A90A31F4EF5E16ED81 /* AuftraegeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33DA8BAB6342E35A02BE81EF /* AuftraegeView.swift */; };
+		03C1240B63B386D683B29AEE /* AppOrdnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C610C1A18A06F49B3EBF5A2 /* AppOrdnerTests.swift */; };
+		085570D813DB8882B919BECC /* PapierkorbTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC1560F5574534EAB8ACB369 /* PapierkorbTests.swift */; };
+		0E2839D17BC5190B7A29BF53 /* OFL-Archivo.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8553F7F4EEDF635CE463A13F /* OFL-Archivo.txt */; };
+		1368D714A0B1E0DE27EF689A /* VergleichsSteuerung.swift in Sources */ = {isa = PBXBuildFile; fileRef = 526743BA83877DD717C02986 /* VergleichsSteuerung.swift */; };
+		1AAFED7C54EC0F7683D89599 /* RsyncRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E86230877324617B17E3311 /* RsyncRunner.swift */; };
+		1C1B29C0E6DBCAA4F4FA9F85 /* Inter-Italic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 6021150C79B9709AF77E4AE9 /* Inter-Italic.otf */; };
+		1F03E2373F28BCC78BDA68B8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 95186DA668395FAB43144FA7 /* Assets.xcassets */; };
+		233D0582CA59ED62E03C5A35 /* Papierkorb.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FE0865C1684CCC403E682FD /* Papierkorb.swift */; };
+		301F115135DE596E12076E49 /* OFL-Inter.txt in Resources */ = {isa = PBXBuildFile; fileRef = 212F484D9F08F99C334F5792 /* OFL-Inter.txt */; };
+		30D9904DFB6C3C53399091B1 /* MitgeliefertesRsyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA438A102A1895C4A9EB7268 /* MitgeliefertesRsyncTests.swift */; };
+		37C749A24BB096E43F80D0DD /* Inter-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = AD3BC818BE171809C3BA8275 /* Inter-Medium.otf */; };
+		3898B0EBFACA362F1B01A2F1 /* SprachenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 799973FE55D8A6F8FDA05559 /* SprachenTests.swift */; };
+		47E07B9C43985DB9EC06D111 /* Ausnahmen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2160A497D2577990A881309D /* Ausnahmen.swift */; };
+		49526A16B5545CAEDA50BB9C /* OrdnerwerkApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 203F225816B61E75E61E7454 /* OrdnerwerkApp.swift */; };
+		4E14B99491062EB738DFD43C /* Inter-SemiBold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 0BE46EF884124E4706444628 /* Inter-SemiBold.otf */; };
+		4ED5D4DD828928B4744E9882 /* InstrumentSerif-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 6042A1CC50C31CAB2A465CDC /* InstrumentSerif-Regular.otf */; };
+		52E4BDCEBF04610DFC57DD54 /* ItemizeParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA7D67E5B170BB612D4F13EF /* ItemizeParser.swift */; };
+		5516481521111A30F89DD9FB /* OFL-InstrumentSerif.txt in Resources */ = {isa = PBXBuildFile; fileRef = C355257534633FD5321660F9 /* OFL-InstrumentSerif.txt */; };
+		590FBFA983BA924BD1060520 /* DurchlaufTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125A92AFD5AA8887577FAE18 /* DurchlaufTests.swift */; };
+		6328DC4730B80C872D0113F8 /* InstrumentSerif-Italic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 93E0C150C5845E998188D7EE /* InstrumentSerif-Italic.otf */; };
+		6FFF220B70CFEF6459251E43 /* GeistMono-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = 9B852CA1943954FB8A36B371 /* GeistMono-Medium.otf */; };
+		76D94418533A5CA8E6592D35 /* TempoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C987886192025BEC731BCD /* TempoTests.swift */; };
+		7CC6B23809AAB61E32CFA97F /* Inter-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 8E195CE64AD66C9000F28A49 /* Inter-Regular.otf */; };
+		9B42FEBD3D13B40559905339 /* RsyncArguments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CEBBFD75D5A0C6630F27C6A /* RsyncArguments.swift */; };
+		9C72914573273D56C98FA698 /* Archivo-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = 5E1FA8F24BC179BAD95E1ABF /* Archivo-Medium.otf */; };
+		A844FFD92C56884D2DBED6EB /* Notbremse.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC26E87AA836250DBE5D662D /* Notbremse.swift */; };
+		A96062CAC3529B236A2C5205 /* Auftrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F3483125522783F101E91A9 /* Auftrag.swift */; };
+		BA02D929CD9E9103C8A6AFFE /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = FDBDCD54B533F001D28A12BA /* Localizable.xcstrings */; };
+		BEB38CA5D82694B4C1D3FB82 /* Archivo-SemiBold.otf in Resources */ = {isa = PBXBuildFile; fileRef = BB366D3497D840B239855A93 /* Archivo-SemiBold.otf */; };
+		C3C8D05CDF895137EF48BFB0 /* Komponenten.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05CD771473D90D8336712BD3 /* Komponenten.swift */; };
+		C481206A235D9850C04B4DE7 /* RsyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CFCE563C15DEF22D555F1C4 /* RsyncTests.swift */; };
+		C90957C91F1E75B8C930985F /* OFL-GeistMono.txt in Resources */ = {isa = PBXBuildFile; fileRef = C423C87CA509F11EAA57864D /* OFL-GeistMono.txt */; };
+		CCC82E255697E1818F4125BE /* EintragsListe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EB9569AE7FF68286E0C5986 /* EintragsListe.swift */; };
+		D0EEC5A14022C7E62D0D72AB /* AppOrdner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 466F3F0731B584F077E029D9 /* AppOrdner.swift */; };
+		D47F43C5F613366307B1E8EC /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 032D683E192A863DFF8589A0 /* ContentView.swift */; };
+		D5831CD4681FC4E29D17E1C7 /* Baustein.swift in Sources */ = {isa = PBXBuildFile; fileRef = 072143E179C02F56B4DFBD34 /* Baustein.swift */; };
+		D9C40A12CBD7CE538C9D5F83 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31AF4824DA8E413EFF417FE0 /* Theme.swift */; };
+		EABDFE86B2089B002A2AE26D /* GeistMono-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = C394BBBAF81577D6BF99A807 /* GeistMono-Regular.otf */; };
+		EBE61DA3177718B6C3FA4535 /* RsyncInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = E489A5DA6A35B4B4C3F9A856 /* RsyncInfo.swift */; };
+		F71A1C1E4CAA68D6A9CF4C5B /* Archivo-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 3D7448706E7BC2A990670D0C /* Archivo-Regular.otf */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5D541F8095B8C5C78E378DF9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7CE5C869BDC28D5A61664D72 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 00D8FB5A11E65E787F18B08A;
+			remoteInfo = Ordnerwerk;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		032D683E192A863DFF8589A0 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		05CD771473D90D8336712BD3 /* Komponenten.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Komponenten.swift; sourceTree = "<group>"; };
+		072143E179C02F56B4DFBD34 /* Baustein.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Baustein.swift; sourceTree = "<group>"; };
+		0BE46EF884124E4706444628 /* Inter-SemiBold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-SemiBold.otf"; sourceTree = "<group>"; };
+		0E86230877324617B17E3311 /* RsyncRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RsyncRunner.swift; sourceTree = "<group>"; };
+		125A92AFD5AA8887577FAE18 /* DurchlaufTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DurchlaufTests.swift; sourceTree = "<group>"; };
+		1CFCE563C15DEF22D555F1C4 /* RsyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RsyncTests.swift; sourceTree = "<group>"; };
+		203F225816B61E75E61E7454 /* OrdnerwerkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrdnerwerkApp.swift; sourceTree = "<group>"; };
+		212F484D9F08F99C334F5792 /* OFL-Inter.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Inter.txt"; sourceTree = "<group>"; };
+		2160A497D2577990A881309D /* Ausnahmen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ausnahmen.swift; sourceTree = "<group>"; };
+		2C610C1A18A06F49B3EBF5A2 /* AppOrdnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppOrdnerTests.swift; sourceTree = "<group>"; };
+		2F3483125522783F101E91A9 /* Auftrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Auftrag.swift; sourceTree = "<group>"; };
+		31AF4824DA8E413EFF417FE0 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		33DA8BAB6342E35A02BE81EF /* AuftraegeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuftraegeView.swift; sourceTree = "<group>"; };
+		3CEBBFD75D5A0C6630F27C6A /* RsyncArguments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RsyncArguments.swift; sourceTree = "<group>"; };
+		3D7448706E7BC2A990670D0C /* Archivo-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Archivo-Regular.otf"; sourceTree = "<group>"; };
+		466F3F0731B584F077E029D9 /* AppOrdner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppOrdner.swift; sourceTree = "<group>"; };
+		4AE9E3DCB5125C4A23A54E87 /* Ordnerwerk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ordnerwerk.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		526743BA83877DD717C02986 /* VergleichsSteuerung.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VergleichsSteuerung.swift; sourceTree = "<group>"; };
+		5E1FA8F24BC179BAD95E1ABF /* Archivo-Medium.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Archivo-Medium.otf"; sourceTree = "<group>"; };
+		5EB9569AE7FF68286E0C5986 /* EintragsListe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EintragsListe.swift; sourceTree = "<group>"; };
+		6021150C79B9709AF77E4AE9 /* Inter-Italic.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Italic.otf"; sourceTree = "<group>"; };
+		6042A1CC50C31CAB2A465CDC /* InstrumentSerif-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InstrumentSerif-Regular.otf"; sourceTree = "<group>"; };
+		73031FEB6D7C30890D6E86DA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		799973FE55D8A6F8FDA05559 /* SprachenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SprachenTests.swift; sourceTree = "<group>"; };
+		8553F7F4EEDF635CE463A13F /* OFL-Archivo.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Archivo.txt"; sourceTree = "<group>"; };
+		89C987886192025BEC731BCD /* TempoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TempoTests.swift; sourceTree = "<group>"; };
+		8E195CE64AD66C9000F28A49 /* Inter-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Regular.otf"; sourceTree = "<group>"; };
+		8FE0865C1684CCC403E682FD /* Papierkorb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Papierkorb.swift; sourceTree = "<group>"; };
+		93E0C150C5845E998188D7EE /* InstrumentSerif-Italic.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InstrumentSerif-Italic.otf"; sourceTree = "<group>"; };
+		95186DA668395FAB43144FA7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9B852CA1943954FB8A36B371 /* GeistMono-Medium.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GeistMono-Medium.otf"; sourceTree = "<group>"; };
+		AD3BC818BE171809C3BA8275 /* Inter-Medium.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Medium.otf"; sourceTree = "<group>"; };
+		BB366D3497D840B239855A93 /* Archivo-SemiBold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Archivo-SemiBold.otf"; sourceTree = "<group>"; };
+		BC26E87AA836250DBE5D662D /* Notbremse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notbremse.swift; sourceTree = "<group>"; };
+		C355257534633FD5321660F9 /* OFL-InstrumentSerif.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-InstrumentSerif.txt"; sourceTree = "<group>"; };
+		C394BBBAF81577D6BF99A807 /* GeistMono-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GeistMono-Regular.otf"; sourceTree = "<group>"; };
+		C423C87CA509F11EAA57864D /* OFL-GeistMono.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-GeistMono.txt"; sourceTree = "<group>"; };
+		C63C8869DE55F75488D94C33 /* OrdnerwerkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OrdnerwerkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DC1560F5574534EAB8ACB369 /* PapierkorbTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PapierkorbTests.swift; sourceTree = "<group>"; };
+		E489A5DA6A35B4B4C3F9A856 /* RsyncInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RsyncInfo.swift; sourceTree = "<group>"; };
+		EA438A102A1895C4A9EB7268 /* MitgeliefertesRsyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MitgeliefertesRsyncTests.swift; sourceTree = "<group>"; };
+		FA7D67E5B170BB612D4F13EF /* ItemizeParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemizeParser.swift; sourceTree = "<group>"; };
+		FDBDCD54B533F001D28A12BA /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		2C56DB5727F3CCE3782A2314 = {
+			isa = PBXGroup;
+			children = (
+				4B8131A7F64766C492B6E976 /* Resources */,
+				610A07DD80DE671791A77F3E /* Sources */,
+				A52EB71673406F327AF8D4AF /* Tests */,
+				E0AAD727FFC2768C63B740C7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		2E2A9D7F6ECEA34B3FCE3EFE /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				05CD771473D90D8336712BD3 /* Komponenten.swift */,
+				31AF4824DA8E413EFF417FE0 /* Theme.swift */,
+			);
+			path = Design;
+			sourceTree = "<group>";
+		};
+		4B8131A7F64766C492B6E976 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				95186DA668395FAB43144FA7 /* Assets.xcassets */,
+				73031FEB6D7C30890D6E86DA /* Info.plist */,
+				FDBDCD54B533F001D28A12BA /* Localizable.xcstrings */,
+				ED84D095F73E5BC97DB41ADE /* Fonts */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		5350A98FCE1E9B523D0F8D9E /* Bausteine */ = {
+			isa = PBXGroup;
+			children = (
+				33DA8BAB6342E35A02BE81EF /* AuftraegeView.swift */,
+				2F3483125522783F101E91A9 /* Auftrag.swift */,
+				072143E179C02F56B4DFBD34 /* Baustein.swift */,
+				5EB9569AE7FF68286E0C5986 /* EintragsListe.swift */,
+				526743BA83877DD717C02986 /* VergleichsSteuerung.swift */,
+			);
+			path = Bausteine;
+			sourceTree = "<group>";
+		};
+		610A07DD80DE671791A77F3E /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				F98ED883516CD0412481B271 /* App */,
+				5350A98FCE1E9B523D0F8D9E /* Bausteine */,
+				2E2A9D7F6ECEA34B3FCE3EFE /* Design */,
+				97985379C3A167FD2A6FB1F5 /* Rsync */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		97985379C3A167FD2A6FB1F5 /* Rsync */ = {
+			isa = PBXGroup;
+			children = (
+				466F3F0731B584F077E029D9 /* AppOrdner.swift */,
+				2160A497D2577990A881309D /* Ausnahmen.swift */,
+				FA7D67E5B170BB612D4F13EF /* ItemizeParser.swift */,
+				BC26E87AA836250DBE5D662D /* Notbremse.swift */,
+				8FE0865C1684CCC403E682FD /* Papierkorb.swift */,
+				3CEBBFD75D5A0C6630F27C6A /* RsyncArguments.swift */,
+				E489A5DA6A35B4B4C3F9A856 /* RsyncInfo.swift */,
+				0E86230877324617B17E3311 /* RsyncRunner.swift */,
+			);
+			path = Rsync;
+			sourceTree = "<group>";
+		};
+		A52EB71673406F327AF8D4AF /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				2C610C1A18A06F49B3EBF5A2 /* AppOrdnerTests.swift */,
+				125A92AFD5AA8887577FAE18 /* DurchlaufTests.swift */,
+				EA438A102A1895C4A9EB7268 /* MitgeliefertesRsyncTests.swift */,
+				DC1560F5574534EAB8ACB369 /* PapierkorbTests.swift */,
+				1CFCE563C15DEF22D555F1C4 /* RsyncTests.swift */,
+				799973FE55D8A6F8FDA05559 /* SprachenTests.swift */,
+				89C987886192025BEC731BCD /* TempoTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		E0AAD727FFC2768C63B740C7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4AE9E3DCB5125C4A23A54E87 /* Ordnerwerk.app */,
+				C63C8869DE55F75488D94C33 /* OrdnerwerkTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		ED84D095F73E5BC97DB41ADE /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				5E1FA8F24BC179BAD95E1ABF /* Archivo-Medium.otf */,
+				3D7448706E7BC2A990670D0C /* Archivo-Regular.otf */,
+				BB366D3497D840B239855A93 /* Archivo-SemiBold.otf */,
+				9B852CA1943954FB8A36B371 /* GeistMono-Medium.otf */,
+				C394BBBAF81577D6BF99A807 /* GeistMono-Regular.otf */,
+				93E0C150C5845E998188D7EE /* InstrumentSerif-Italic.otf */,
+				6042A1CC50C31CAB2A465CDC /* InstrumentSerif-Regular.otf */,
+				6021150C79B9709AF77E4AE9 /* Inter-Italic.otf */,
+				AD3BC818BE171809C3BA8275 /* Inter-Medium.otf */,
+				8E195CE64AD66C9000F28A49 /* Inter-Regular.otf */,
+				0BE46EF884124E4706444628 /* Inter-SemiBold.otf */,
+				8553F7F4EEDF635CE463A13F /* OFL-Archivo.txt */,
+				C423C87CA509F11EAA57864D /* OFL-GeistMono.txt */,
+				C355257534633FD5321660F9 /* OFL-InstrumentSerif.txt */,
+				212F484D9F08F99C334F5792 /* OFL-Inter.txt */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		F98ED883516CD0412481B271 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				032D683E192A863DFF8589A0 /* ContentView.swift */,
+				203F225816B61E75E61E7454 /* OrdnerwerkApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		00D8FB5A11E65E787F18B08A /* Ordnerwerk */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 379C5A00477B7E5BF71CB9B7 /* Build configuration list for PBXNativeTarget "Ordnerwerk" */;
+			buildPhases = (
+				81CAA35AF3C0419DEEB952D9 /* Sources */,
+				53FED9FD6EE7B01A369E5F87 /* rsync ins Paket kopieren und signieren */,
+				FDC3DBB4856871E211135C3A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Ordnerwerk;
+			packageProductDependencies = (
+			);
+			productName = Ordnerwerk;
+			productReference = 4AE9E3DCB5125C4A23A54E87 /* Ordnerwerk.app */;
+			productType = "com.apple.product-type.application";
+		};
+		FAD4A7C213529E75395FDA08 /* OrdnerwerkTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0470A7DA3D6C0E8C3D60FE65 /* Build configuration list for PBXNativeTarget "OrdnerwerkTests" */;
+			buildPhases = (
+				62296284A3D919E7164C63CE /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BDF5E9BCCD5243927E134835 /* PBXTargetDependency */,
+			);
+			name = OrdnerwerkTests;
+			packageProductDependencies = (
+			);
+			productName = OrdnerwerkTests;
+			productReference = C63C8869DE55F75488D94C33 /* OrdnerwerkTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7CE5C869BDC28D5A61664D72 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					00D8FB5A11E65E787F18B08A = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					FAD4A7C213529E75395FDA08 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 752A06F3F5CBEF9F46E8A190 /* Build configuration list for PBXProject "Ordnerwerk" */;
+			developmentRegion = de;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				de,
+				en,
+				es,
+				fr,
+				it,
+			);
+			mainGroup = 2C56DB5727F3CCE3782A2314;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E0AAD727FFC2768C63B740C7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				00D8FB5A11E65E787F18B08A /* Ordnerwerk */,
+				FAD4A7C213529E75395FDA08 /* OrdnerwerkTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		FDC3DBB4856871E211135C3A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9C72914573273D56C98FA698 /* Archivo-Medium.otf in Resources */,
+				F71A1C1E4CAA68D6A9CF4C5B /* Archivo-Regular.otf in Resources */,
+				BEB38CA5D82694B4C1D3FB82 /* Archivo-SemiBold.otf in Resources */,
+				1F03E2373F28BCC78BDA68B8 /* Assets.xcassets in Resources */,
+				6FFF220B70CFEF6459251E43 /* GeistMono-Medium.otf in Resources */,
+				EABDFE86B2089B002A2AE26D /* GeistMono-Regular.otf in Resources */,
+				6328DC4730B80C872D0113F8 /* InstrumentSerif-Italic.otf in Resources */,
+				4ED5D4DD828928B4744E9882 /* InstrumentSerif-Regular.otf in Resources */,
+				1C1B29C0E6DBCAA4F4FA9F85 /* Inter-Italic.otf in Resources */,
+				37C749A24BB096E43F80D0DD /* Inter-Medium.otf in Resources */,
+				7CC6B23809AAB61E32CFA97F /* Inter-Regular.otf in Resources */,
+				4E14B99491062EB738DFD43C /* Inter-SemiBold.otf in Resources */,
+				BA02D929CD9E9103C8A6AFFE /* Localizable.xcstrings in Resources */,
+				0E2839D17BC5190B7A29BF53 /* OFL-Archivo.txt in Resources */,
+				C90957C91F1E75B8C930985F /* OFL-GeistMono.txt in Resources */,
+				5516481521111A30F89DD9FB /* OFL-InstrumentSerif.txt in Resources */,
+				301F115135DE596E12076E49 /* OFL-Inter.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		53FED9FD6EE7B01A369E5F87 /* rsync ins Paket kopieren und signieren */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "rsync ins Paket kopieren und signieren";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nRES=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\nmkdir -p \"$RES\"\ncp -f \"$SRCROOT/../Vendor/rsync/rsync\" \"$RES/rsync\"\ncp -f \"$SRCROOT/../Vendor/rsync/COPYING\" \"$RES/rsync-COPYING.txt\"\n/usr/bin/codesign --force --sign - \"$RES/rsync\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		62296284A3D919E7164C63CE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				03C1240B63B386D683B29AEE /* AppOrdnerTests.swift in Sources */,
+				590FBFA983BA924BD1060520 /* DurchlaufTests.swift in Sources */,
+				30D9904DFB6C3C53399091B1 /* MitgeliefertesRsyncTests.swift in Sources */,
+				085570D813DB8882B919BECC /* PapierkorbTests.swift in Sources */,
+				C481206A235D9850C04B4DE7 /* RsyncTests.swift in Sources */,
+				3898B0EBFACA362F1B01A2F1 /* SprachenTests.swift in Sources */,
+				76D94418533A5CA8E6592D35 /* TempoTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		81CAA35AF3C0419DEEB952D9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D0EEC5A14022C7E62D0D72AB /* AppOrdner.swift in Sources */,
+				035316A90A31F4EF5E16ED81 /* AuftraegeView.swift in Sources */,
+				A96062CAC3529B236A2C5205 /* Auftrag.swift in Sources */,
+				47E07B9C43985DB9EC06D111 /* Ausnahmen.swift in Sources */,
+				D5831CD4681FC4E29D17E1C7 /* Baustein.swift in Sources */,
+				D47F43C5F613366307B1E8EC /* ContentView.swift in Sources */,
+				CCC82E255697E1818F4125BE /* EintragsListe.swift in Sources */,
+				52E4BDCEBF04610DFC57DD54 /* ItemizeParser.swift in Sources */,
+				C3C8D05CDF895137EF48BFB0 /* Komponenten.swift in Sources */,
+				A844FFD92C56884D2DBED6EB /* Notbremse.swift in Sources */,
+				49526A16B5545CAEDA50BB9C /* OrdnerwerkApp.swift in Sources */,
+				233D0582CA59ED62E03C5A35 /* Papierkorb.swift in Sources */,
+				9B42FEBD3D13B40559905339 /* RsyncArguments.swift in Sources */,
+				EBE61DA3177718B6C3FA4535 /* RsyncInfo.swift in Sources */,
+				1AAFED7C54EC0F7683D89599 /* RsyncRunner.swift in Sources */,
+				D9C40A12CBD7CE538C9D5F83 /* Theme.swift in Sources */,
+				1368D714A0B1E0DE27EF689A /* VergleichsSteuerung.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BDF5E9BCCD5243927E134835 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 00D8FB5A11E65E787F18B08A /* Ordnerwerk */;
+			targetProxy = 5D541F8095B8C5C78E378DF9 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		09BF82E2C7BF5A874A669AE6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 0.4.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		3EBEB0F6BC766B73E7244B33 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 0.4.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		558CC89CC8569D3794E59D94 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.lurohome.Ordnerwerk;
+				PRODUCT_NAME = Ordnerwerk;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		796747F4EBFF67B34A5FA402 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.lurohome.OrdnerwerkTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Ordnerwerk.app/Contents/MacOS/Ordnerwerk";
+			};
+			name = Debug;
+		};
+		D0B3E555A2A2127029E53617 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.lurohome.Ordnerwerk;
+				PRODUCT_NAME = Ordnerwerk;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		EB3BDBA29F5BCAC2F5DA1E50 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.lurohome.OrdnerwerkTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Ordnerwerk.app/Contents/MacOS/Ordnerwerk";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0470A7DA3D6C0E8C3D60FE65 /* Build configuration list for PBXNativeTarget "OrdnerwerkTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				796747F4EBFF67B34A5FA402 /* Debug */,
+				EB3BDBA29F5BCAC2F5DA1E50 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		379C5A00477B7E5BF71CB9B7 /* Build configuration list for PBXNativeTarget "Ordnerwerk" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D0B3E555A2A2127029E53617 /* Debug */,
+				558CC89CC8569D3794E59D94 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		752A06F3F5CBEF9F46E8A190 /* Build configuration list for PBXProject "Ordnerwerk" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3EBEB0F6BC766B73E7244B33 /* Debug */,
+				09BF82E2C7BF5A874A669AE6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 7CE5C869BDC28D5A61664D72 /* Project object */;
+}

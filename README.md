@@ -1,10 +1,10 @@
-# Spiegelwerk
+# Ordnerwerk
 
 Mac-App für Backups mit rsync (Oberfläche auf Deutsch, Englisch, Französisch, Spanisch, Italienisch): Aufträge anlegen, nach Zeitplan laufen lassen, Verlauf ansehen und Dateien wiederherstellen. Ziele sind NAS, Server per SSH und externe Festplatten.
 
-<img src="Spiegelwerk/Resources/Assets.xcassets/Siegel.imageset/siegel-hell.svg" width="96" alt="luro · HOMELAB">
+<img src="Ordnerwerk/Resources/Assets.xcassets/Siegel.imageset/siegel-hell.svg" width="96" alt="luro · HOMELAB">
 
-**Status:** Version 0.3.2: Vergleichen, Kopieren, Exakte Kopie, Papierkorb aufräumen, eigenes rsync 3.5.2 im Paket (siehe [PROJEKTPLAN.md](PROJEKTPLAN.md)).
+**Status:** Version 0.4.0: Vergleichen, Kopieren, Exakte Kopie, Papierkorb aufräumen, eigenes rsync 3.5.2 im Paket (siehe [PROJEKTPLAN.md](PROJEKTPLAN.md)).
 
 ## Anleitung
 
@@ -19,9 +19,9 @@ Fertige App: [Releases](https://github.com/luro611/spiegelwerk/releases/latest).
 Voraussetzung: macOS 15, Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```bash
-cd Spiegelwerk
+cd Ordnerwerk
 xcodegen generate
-xcodebuild -project Spiegelwerk.xcodeproj -scheme Spiegelwerk -derivedDataPath build build
+xcodebuild -project Ordnerwerk.xcodeproj -scheme Ordnerwerk -derivedDataPath build build
 ```
 
 Die App ist unnotarisiert; beim ersten Start per Rechtsklick „Öffnen“.

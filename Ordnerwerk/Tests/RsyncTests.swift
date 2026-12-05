@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Spiegelwerk
+@testable import Ordnerwerk
 
 private func eingabe(_ q: String = "/q", _ z: String = "/z", _ a: [String] = []) -> RsyncArguments.Eingabe {
     .init(quelle: q, ziel: z, ausnahmen: a, papierkorbStempel: "T")

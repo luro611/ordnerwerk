@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Spiegelwerk
+@testable import Ordnerwerk
 
 /// Jeder Text gibt es in allen fünf Sprachen, mit denselben Platzhaltern.
 @Suite struct SprachenTests {

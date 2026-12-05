@@ -1,4 +1,4 @@
-name: Spiegelwerk
+name: Ordnerwerk
 options:
   bundleIdPrefix: de.lurohome
   deploymentTarget:
@@ -7,7 +7,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.3.2"
+    MARKETING_VERSION: "0.4.0"
     CURRENT_PROJECT_VERSION: "1"
     ENABLE_APP_SANDBOX: NO
     ENABLE_HARDENED_RUNTIME: NO
@@ -16,7 +16,7 @@ settings:
     CODE_SIGNING_ALLOWED: YES
     DEVELOPMENT_TEAM: ""
 targets:
-  Spiegelwerk:
+  Ordnerwerk:
     type: application
     platform: macOS
     sources:
@@ -27,8 +27,8 @@ targets:
       properties:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
-        CFBundleName: Spiegelwerk
-        CFBundleDisplayName: Spiegelwerk
+        CFBundleName: Ordnerwerk
+        CFBundleDisplayName: Ordnerwerk
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it]
         LSApplicationCategoryType: public.app-category.utilities
@@ -45,26 +45,26 @@ targets:
           /usr/bin/codesign --force --sign - "$RES/rsync"
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: de.lurohome.Spiegelwerk
-        PRODUCT_NAME: Spiegelwerk
+        PRODUCT_BUNDLE_IDENTIFIER: de.lurohome.Ordnerwerk
+        PRODUCT_NAME: Ordnerwerk
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
-  SpiegelwerkTests:
+  OrdnerwerkTests:
     type: bundle.unit-test
     platform: macOS
     sources: [Tests]
     dependencies:
-      - target: Spiegelwerk
+      - target: Ordnerwerk
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: de.lurohome.SpiegelwerkTests
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Spiegelwerk.app/Contents/MacOS/Spiegelwerk"
+        PRODUCT_BUNDLE_IDENTIFIER: de.lurohome.OrdnerwerkTests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Ordnerwerk.app/Contents/MacOS/Ordnerwerk"
         BUNDLE_LOADER: "$(TEST_HOST)"
 schemes:
-  Spiegelwerk:
+  Ordnerwerk:
     build:
       targets:
-        Spiegelwerk: all
+        Ordnerwerk: all
     test:
-      targets: [SpiegelwerkTests]
+      targets: [OrdnerwerkTests]

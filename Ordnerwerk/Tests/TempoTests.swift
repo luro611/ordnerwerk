@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Spiegelwerk
+@testable import Ordnerwerk
 
 /// Große Mengen: Die Liste darf bei 100.000 Einträgen nicht zum Engpass werden.
 @MainActor @Suite struct TempoTests {

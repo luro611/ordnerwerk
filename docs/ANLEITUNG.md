@@ -1,27 +1,27 @@
-# Spiegelwerk: Anleitung
+# Ordnerwerk: Anleitung
 
-Für Einsteiger, Schritt für Schritt. Stand: Version 0.3.2.
+Für Einsteiger, Schritt für Schritt. Stand: Version 0.4.0.
 
-Spiegelwerk kopiert einen Ordner (die **Quelle**) in einen anderen Ordner (das **Ziel**), zum Beispiel von deinem Mac auf eine externe Festplatte. Im Hintergrund arbeitet rsync, das die App mitbringt. Du brauchst kein Terminal.
+Ordnerwerk kopiert einen Ordner (die **Quelle**) in einen anderen Ordner (das **Ziel**), zum Beispiel von deinem Mac auf eine externe Festplatte. Im Hintergrund arbeitet rsync, das die App mitbringt. Du brauchst kein Terminal.
 
 ## 1. Installieren
 
-1. Lade `Spiegelwerk-0.3.2.zip` von der [Release-Seite](https://github.com/luro611/spiegelwerk/releases/latest) oder von [lurohome.de](https://lurohome.de).
-2. Doppelklick auf die ZIP-Datei entpackt sie. Es entsteht `Spiegelwerk.app`.
+1. Lade `Ordnerwerk-0.4.0.zip` von der [Release-Seite](https://github.com/luro611/spiegelwerk/releases/latest) oder von [lurohome.de](https://lurohome.de).
+2. Doppelklick auf die ZIP-Datei entpackt sie. Es entsteht `Ordnerwerk.app`.
 3. Ziehe die App in den Ordner **Programme**.
 4. **Erster Start:** Die App ist nicht von Apple „notarisiert“ (dafür braucht es ein Entwicklerkonto, das es hier nicht gibt). Deshalb zeigt macOS eine Warnung. So öffnest du sie trotzdem:
-   - Rechtsklick (oder Control-Klick) auf `Spiegelwerk` in „Programme“ → **Öffnen** → im Fenster noch einmal **Öffnen**.
-   - Klappt das nicht: Systemeinstellungen → **Datenschutz & Sicherheit**, nach unten scrollen, bei Spiegelwerk auf **Trotzdem öffnen** klicken.
+   - Rechtsklick (oder Control-Klick) auf `Ordnerwerk` in „Programme“ → **Öffnen** → im Fenster noch einmal **Öffnen**.
+   - Klappt das nicht: Systemeinstellungen → **Datenschutz & Sicherheit**, nach unten scrollen, bei Ordnerwerk auf **Trotzdem öffnen** klicken.
    - Das ist nur beim ersten Mal nötig.
-5. Optional prüfst du die Datei vor dem Öffnen im Terminal mit `shasum -a 256 Spiegelwerk-0.3.2.zip`. Die Prüfsumme steht auf der Release-Seite.
+5. Optional prüfst du die Datei vor dem Öffnen im Terminal mit `shasum -a 256 Ordnerwerk-0.4.0.zip`. Die Prüfsumme steht auf der Release-Seite.
 
 Voraussetzung: macOS 15 oder neuer, Apple Silicon oder Intel.
 
 ## 2. Zugriff auf deine Ordner erlauben
 
-macOS schützt Ordner wie Dokumente, Schreibtisch, externe Laufwerke und Netzwerklaufwerke. Beim ersten Zugriff fragt es, ob Spiegelwerk darauf zugreifen darf. Antworte mit **Erlauben**.
+macOS schützt Ordner wie Dokumente, Schreibtisch, externe Laufwerke und Netzwerklaufwerke. Beim ersten Zugriff fragt es, ob Ordnerwerk darauf zugreifen darf. Antworte mit **Erlauben**.
 
-Wenn der Vergleich Fehler meldet („nicht lesbar“) oder Ordner leer wirken: Systemeinstellungen → **Datenschutz & Sicherheit** → **Festplattenvollzugriff** → Spiegelwerk einschalten, dann die App neu starten. Für Backups des ganzen Home-Ordners oder geschützter Bereiche ist das nötig.
+Wenn der Vergleich Fehler meldet („nicht lesbar“) oder Ordner leer wirken: Systemeinstellungen → **Datenschutz & Sicherheit** → **Festplattenvollzugriff** → Ordnerwerk einschalten, dann die App neu starten. Für Backups des ganzen Home-Ordners oder geschützter Bereiche ist das nötig.
 
 ## 3. Der erste Auftrag
 
@@ -43,7 +43,7 @@ Die Quelle wird **ohne** den Ordnernamen kopiert: Der Inhalt der Quelle landet d
 
 ![Vergleich: Einträge, die nur im Ziel liegen](bilder/03-vergleichen-nur-im-ziel.png)
 
-Klicke **Vergleichen**. Das ändert **nichts**. Spiegelwerk zeigt nur, was passieren würde. Das Ergebnis hat drei Reiter:
+Klicke **Vergleichen**. Das ändert **nichts**. Ordnerwerk zeigt nur, was passieren würde. Das Ergebnis hat drei Reiter:
 
 - **Neu:** gibt es in der Quelle, aber noch nicht im Ziel.
 - **Geändert:** gibt es in beiden, ist in der Quelle aber anders (Größe oder Datum).
@@ -62,7 +62,7 @@ Eine Vorschau gilt **15 Minuten**. Ist sie älter oder hast du die Einstellungen
 - Im Ziel wird **nichts gelöscht**. Was nur im Ziel liegt, bleibt liegen.
 - Eine Datei, die im Ziel überschrieben wird, landet vorher im **Papierkorb im Ziel** (siehe Abschnitt 7).
 
-Beim ersten Kopieren legt Spiegelwerk im Ziel die Markierungsdatei `.rbm-ziel` an. Sie gehört zum Auftrag und schaltet die Exakte Kopie frei.
+Beim ersten Kopieren legt Ordnerwerk im Ziel die Markierungsdatei `.rbm-ziel` an. Sie gehört zum Auftrag und schaltet die Exakte Kopie frei.
 
 Während des Laufs siehst du Fortschritt und Geschwindigkeit. **Abbrechen** stoppt den Lauf. Eine halb übertragene Datei bleibt dabei nicht als „gute“ Datei im Ziel zurück.
 
@@ -98,13 +98,13 @@ Ist das Ziel nicht angesteckt, zeigt die App „Ziel nicht erreichbar“.
 
 ## 8. Wie sicher ist das?
 
-- Spiegelwerk arbeitet nur **von der Quelle zum Ziel**. Die Quelle wird nie verändert.
+- Ordnerwerk arbeitet nur **von der Quelle zum Ziel**. Die Quelle wird nie verändert.
 - Alle Löschvorgänge sind begrenzt und gehen zuerst in den Papierkorb im Ziel.
 - Trotzdem gilt wie bei jedem Backup: **Eine einzige Kopie ist kein Backup.** Halte ein zweites Backup an einem anderen Ort und prüfe ab und zu, ob sich Dateien wirklich zurückholen lassen.
 
 ## 9. Das rsync in der App
 
-Spiegelwerk bringt **rsync 3.5.2** mit. Im Auftrag siehst du Pfad und Version, daneben „mitgeliefert“. Der Knopf **Testen** prüft es. Du musst nichts installieren. Auf Macs, die rsync in den Einstellungen anders eingetragen haben, kannst du den Pfad leeren, dann nimmt die App wieder das eigene.
+Ordnerwerk bringt **rsync 3.5.2** mit. Im Auftrag siehst du Pfad und Version, daneben „mitgeliefert“. Der Knopf **Testen** prüft es. Du musst nichts installieren. Auf Macs, die rsync in den Einstellungen anders eingetragen haben, kannst du den Pfad leeren, dann nimmt die App wieder das eigene.
 
 ## 10. Was noch nicht geht
 
@@ -112,7 +112,7 @@ Im Menü stehen schon **Zeitplan**, **Verlauf**, **Wiederherstellen**, **Ordner 
 
 ## 11. Wo liegen meine Daten?
 
-Aufträge und Protokolle liegen unter `~/Library/Application Support/Spiegelwerk/`. Passwörter oder Zugangsdaten speichert die App nicht.
+Aufträge und Protokolle liegen unter `~/Library/Application Support/Ordnerwerk/`. Passwörter oder Zugangsdaten speichert die App nicht.
 
 ## 12. Hilfe und Fehler
 

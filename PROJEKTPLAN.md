@@ -1,4 +1,4 @@
-# Projektplan: Spiegelwerk
+# Projektplan: Ordnerwerk
 
 ## Worum geht es?
 
@@ -65,7 +65,7 @@ Oberfläche von Anfang an auf **Deutsch und Englisch**.
 
 ## Veröffentlichung
 
-- **GitHub:** `luro611/spiegelwerk`, privat bis zum Release.
+- **GitHub:** `luro611/spiegelwerk` (öffentlich); Umbenennung zu `luro611/ordnerwerk` steht aus (Freigabe durch Lutz).
   Nicht Codeberg.
 - Lizenz: **GPL-3.0** (wie MediaDB).
 - Kontakt: info@lurohome.de
@@ -139,6 +139,7 @@ Idee von Lutz, über die Webseiten-Sitzung eingetragen.
   3. Alles umbenennen (kostet App, Repo, Seite, Download; nur sinnvoll bei mehreren weiteren Bausteinen).
 - Bis zur Entscheidung bleibt die Projektseite unverändert.
 - **Entscheidung Richtung (Lutz, 05.12.2026):** Ein ganz neuer Name für ein Programm, das mehrere Funktionen auf Finder-Ebene abdeckt. Spiegelwerk bliebe dann der Baustein/das Werkzeug zum Spiegeln, oder geht darin auf. **Name: Ordnerwerk** (Lutz, 05.12.2026; GitHub-Suche zeigt keinen Treffer). Gleiche Namensfamilie wie Lenkwerk und Spiegelwerk. Spiegelwerk wird zum Baustein „Spiegeln“ in Ordnerwerk.
+- **Umbenennung umgesetzt (05.12.2026, Version 0.4.0):** Ordner/Target/Bundle-ID `de.lurohome.Ordnerwerk`, Datenordner `~/Library/Application Support/Ordnerwerk` (übernimmt einmalig `Spiegelwerk` und `RsyncBackupManager`), Einstellungen der alten Bundle-ID werden einmalig übernommen. Offen: Bilder in `docs/bilder` zeigen noch „Spiegelwerk“ in der Seitenleiste (neu aufnehmen), Repo-Umbenennung, Release, Homepage.
 - **Weitere Funktion (Lutz, 05.12.2026): Ordner zusammenführen.** Liegen in einem Ordner mehrere Unterordner mit einzelnen Dateien, werden alle Dateien in einen einzigen Ordner verschoben (flach machen). Zu klären: Namensgleichheiten (umbenennen oder überspringen), leere Unterordner danach entfernen (nur in den Papierkorb), immer erst Vorschau, nie ohne Bestätigung.
 
 ## Offene Fragen

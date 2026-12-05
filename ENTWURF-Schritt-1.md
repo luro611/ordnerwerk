@@ -33,7 +33,7 @@ als **Probelauf** (rsync `--dry-run`) ausführen kann. Mehr nicht.
 
 ## Technik
 
-- Xcode-Projekt `Spiegelwerk`, SwiftUI, Ziel macOS 15, Swift 6.
+- Xcode-Projekt `Ordnerwerk`, SwiftUI, Ziel macOS 15, Swift 6.
 - Aufbau in Bausteinen: ein Protokoll `Baustein` (Name, Symbol, Ansicht), jeder
   Baustein in einem eigenen Ordner. Neue Bausteine = neuer Ordner.
 - rsync läuft über `Process` mit Ausgabe-Strom; Argumente als Liste (nie als

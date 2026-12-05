@@ -1,10 +1,13 @@
 import SwiftUI
 
 @main
-struct SpiegelwerkApp: App {
+struct OrdnerwerkApp: App {
     @State private var speicher = AuftragsSpeicher()
 
-    init() { FontLoader.registerAll() }
+    init() {
+        AppOrdner.einstellungenUebernehmen()
+        FontLoader.registerAll()
+    }
 
     var body: some Scene {
         WindowGroup {

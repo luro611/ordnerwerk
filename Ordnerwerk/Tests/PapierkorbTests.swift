@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Spiegelwerk
+@testable import Ordnerwerk
 
 @Suite struct PapierkorbTests {
     let fm = FileManager.default

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Spiegelwerk
+@testable import Ordnerwerk
 
 /// Echte Läufe in Temp-Ordnern, mit dem mitgelieferten rsync und den rsync-Programmen dieses Macs.
 @MainActor @Suite struct DurchlaufTests {
