@@ -149,3 +149,7 @@ Idee von Lutz, über die Webseiten-Sitzung eingetragen.
   `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
   Nötig erst zum Bauen, nicht für den Entwurf.
 - **Duplikate-Finder:** Name und Ort klären (siehe Abschnitt „Idee: Duplikate auf einer Platte finden“).
+
+## Entscheidungen Commander (Lutz, 05.12.2026)
+
+Alle Vorgaben aus `ENTWURF-Commander.md` (Abschnitt 10.15, Fragen E1 bis E6) übernommen: E1 Verschieben mit schon vorhandener, gleicher Datei am Ziel: Quelle bleibt stehen. E2 Ersetzen bleibt in Version 1 (Schalter, aus bis Schritt 5b). E4 iCloud-Dateien ohne Inhalt: Herunterladen nach Bestätigung. E6 Ersetzen auf FAT/exFAT und Netzlaufwerken gesperrt. E3 und E5 nach Empfehlung (kein Extra-Review für Schritt S, Rückgängig nur seit App-Start plus Verlauf-Blatt).
