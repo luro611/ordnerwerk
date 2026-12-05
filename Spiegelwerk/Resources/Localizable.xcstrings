@@ -16,6 +16,24 @@
             "state": "translated",
             "value": "Jobs"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tâches"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tareas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attività"
+          }
         }
       }
     },
@@ -32,6 +50,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schedule"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planification"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programación"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pianificazione"
           }
         }
       }
@@ -50,6 +86,24 @@
             "state": "translated",
             "value": "History"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historique"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cronologia"
+          }
         }
       }
     },
@@ -66,6 +120,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restore"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristina"
           }
         }
       }
@@ -84,6 +156,24 @@
             "state": "translated",
             "value": "Compare folders"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparer des dossiers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparar carpetas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confronta cartelle"
+          }
         }
       }
     },
@@ -100,6 +190,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verify backup"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier la sauvegarde"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar copia"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica backup"
           }
         }
       }
@@ -118,6 +226,24 @@
             "state": "translated",
             "value": "Modules"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modules"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Módulos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moduli"
+          }
         }
       }
     },
@@ -134,6 +260,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Module"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Module"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Módulo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modulo"
           }
         }
       }
@@ -152,6 +296,24 @@
             "state": "translated",
             "value": "Coming in a later version."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible dans une prochaine version."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible en una versión posterior."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponibile in una versione successiva."
+          }
         }
       }
     },
@@ -168,6 +330,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your "
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos "
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus "
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue "
           }
         }
       }
@@ -186,6 +366,24 @@
             "state": "translated",
             "value": "jobs"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tâches"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tareas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "attività"
+          }
         }
       }
     },
@@ -202,6 +400,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "New job"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle tâche"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva tarea"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuova attività"
           }
         }
       }
@@ -220,6 +436,24 @@
             "state": "translated",
             "value": "Untitled"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans nom"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin nombre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senza nome"
+          }
         }
       }
     },
@@ -236,6 +470,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina"
           }
         }
       }
@@ -254,6 +506,24 @@
             "state": "translated",
             "value": "Name"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome"
+          }
         }
       }
     },
@@ -270,6 +540,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Source"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Origen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Origine"
           }
         }
       }
@@ -288,6 +576,24 @@
             "state": "translated",
             "value": "Destination"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destination"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destino"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destinazione"
+          }
         }
       }
     },
@@ -304,6 +610,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli …"
           }
         }
       }
@@ -322,6 +646,24 @@
             "state": "translated",
             "value": "Create a job to get started."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créez une tâche pour commencer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una tarea para empezar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un'attività per iniziare."
+          }
         }
       }
     },
@@ -338,6 +680,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dry run"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essai à blanc"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba sin cambios"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova a secco"
           }
         }
       }
@@ -356,6 +716,24 @@
             "state": "translated",
             "value": "Cancel"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulla"
+          }
         }
       }
     },
@@ -372,6 +750,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comparing changes nothing. Copy and Exact copy are only possible right after a comparison."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparer ne modifie rien. Copier et Copie exacte ne sont possibles qu'après une comparaison récente."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparar no cambia nada. Copiar y Copia exacta solo funcionan justo después de comparar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confrontare non modifica nulla. Copia e Copia esatta sono possibili solo subito dopo un confronto."
           }
         }
       }
@@ -390,6 +786,24 @@
             "state": "translated",
             "value": "Ready"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto"
+          }
         }
       }
     },
@@ -406,6 +820,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Running… %lld entries"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cours … %lld éléments"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En curso … %lld elementos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In corso … %lld elementi"
           }
         }
       }
@@ -424,6 +856,24 @@
             "state": "translated",
             "value": "Done · %lld entries"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé · %lld éléments"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminado · %lld elementos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completato · %lld elementi"
+          }
         }
       }
     },
@@ -440,6 +890,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Error (code %lld)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreur (code %lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error (código %lld)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Errore (codice %lld)"
           }
         }
       }
@@ -458,6 +926,24 @@
             "state": "translated",
             "value": "Cancelled"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annullato"
+          }
         }
       }
     },
@@ -474,6 +960,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Log"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro"
           }
         }
       }
@@ -492,6 +996,24 @@
             "state": "translated",
             "value": "Test"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova"
+          }
         }
       }
     },
@@ -508,6 +1030,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Old macOS rsync (openrsync). The app ships its own rsync: clear the path in the settings (or reinstall the app if the bundled one is missing)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancien rsync de macOS (openrsync). L'app fournit son propre rsync : videz le chemin dans les réglages (ou réinstallez l'app si le rsync fourni manque)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rsync antiguo de macOS (openrsync). La app incluye su propio rsync: vacía la ruta en los ajustes (o reinstala la app si falta el rsync incluido)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rsync vecchio di macOS (openrsync). L'app include il proprio rsync: svuota il percorso nelle impostazioni (o reinstalla l'app se manca quello incluso)."
           }
         }
       }
@@ -526,6 +1066,24 @@
             "state": "translated",
             "value": "rsync not found at %@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rsync introuvable à l'emplacement %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rsync no encontrado en %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rsync non trovato in %@"
+          }
         }
       }
     },
@@ -542,6 +1100,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Please set a source and a destination."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indiquez la source et la destination."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica el origen y el destino."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica origine e destinazione."
           }
         }
       }
@@ -560,6 +1136,24 @@
             "state": "translated",
             "value": "The source is not a folder."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La source n'est pas un dossier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El origen no es una carpeta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'origine non è una cartella."
+          }
         }
       }
     },
@@ -576,6 +1170,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "About Spiegelwerk"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos de Spiegelwerk"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca de Spiegelwerk"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informazioni su Spiegelwerk"
           }
         }
       }
@@ -594,6 +1206,24 @@
             "state": "translated",
             "value": "About Spiegelwerk"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos de Spiegelwerk"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca de Spiegelwerk"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informazioni su Spiegelwerk"
+          }
         }
       }
     },
@@ -607,6 +1237,24 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiegel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiegel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiegel"
+          }
+        },
+        "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Spiegel"
@@ -628,6 +1276,24 @@
             "state": "translated",
             "value": "werk"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "werk"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "werk"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "werk"
+          }
         }
       }
     },
@@ -644,6 +1310,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Backups with rsync, no terminal.\nA module of the luro toolkit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des sauvegardes avec rsync, sans terminal.\nUn module de la boîte à outils luro."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copias de seguridad con rsync, sin terminal.\nUn módulo de la caja de herramientas luro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup con rsync, senza terminale.\nUn modulo del coltellino svizzero luro."
           }
         }
       }
@@ -662,6 +1346,24 @@
             "state": "translated",
             "value": "Compare"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confronta"
+          }
         }
       }
     },
@@ -678,6 +1380,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia"
           }
         }
       }
@@ -696,6 +1416,24 @@
             "state": "translated",
             "value": "Exact copy"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie exacte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia exacta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia esatta"
+          }
         }
       }
     },
@@ -712,6 +1450,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "New"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuovo"
           }
         }
       }
@@ -730,6 +1486,24 @@
             "state": "translated",
             "value": "Changed"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifié"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modificado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modificato"
+          }
         }
       }
     },
@@ -746,6 +1520,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Only in target"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seulement à la destination"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo en el destino"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo nella destinazione"
           }
         }
       }
@@ -764,6 +1556,24 @@
             "state": "translated",
             "value": "Log"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro"
+          }
         }
       }
     },
@@ -780,6 +1590,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Search"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca"
           }
         }
       }
@@ -798,6 +1626,24 @@
             "state": "translated",
             "value": "Path"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chemin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Percorso"
+          }
         }
       }
     },
@@ -814,6 +1660,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Size"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamaño"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensione"
           }
         }
       }
@@ -832,6 +1696,24 @@
             "state": "translated",
             "value": "No comparison yet."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de comparaison."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay comparación."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nessun confronto."
+          }
         }
       }
     },
@@ -848,6 +1730,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "No matches."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun résultat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin resultados."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun risultato."
           }
         }
       }
@@ -866,6 +1766,24 @@
             "state": "translated",
             "value": "… %lld more, please use search."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "… %lld de plus, utilisez la recherche."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "… %lld más, usa la búsqueda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "… altri %lld, usa la ricerca."
+          }
         }
       }
     },
@@ -882,6 +1800,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld new · %lld changed · %lld only in target · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nouveaux · %lld modifiés · %lld seulement à la destination · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nuevos · %lld modificados · %lld solo en el destino · %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nuovi · %lld modificati · %lld solo nella destinazione · %@"
           }
         }
       }
@@ -900,6 +1836,24 @@
             "state": "translated",
             "value": "%lld entries with changed properties only (hidden)"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld éléments avec seulement des propriétés modifiées (masqués)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld elementos solo con propiedades modificadas (ocultos)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld elementi con sole proprietà modificate (nascosti)"
+          }
         }
       }
     },
@@ -916,6 +1870,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Exclusions"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclusions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclusiones"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esclusioni"
           }
         }
       }
@@ -934,6 +1906,24 @@
             "state": "translated",
             "value": "One pattern per line. Lines starting with +, -, ! or : are not allowed."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un motif par ligne. Les lignes commençant par +, -, ! ou : ne sont pas autorisées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un patrón por línea. No se permiten líneas que empiecen por +, -, ! o :."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un motivo per riga. Le righe che iniziano con +, -, ! o : non sono ammesse."
+          }
         }
       }
     },
@@ -950,6 +1940,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Please compare first: there is no comparison, it is older than 15 minutes or the settings changed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veuillez d'abord comparer : il n'y a pas de comparaison, elle date de plus de 15 minutes ou les réglages ont changé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero compara: no hay comparación, tiene más de 15 minutos o los ajustes han cambiado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima confronta: non c'è un confronto, ha più di 15 minuti o le impostazioni sono cambiate."
           }
         }
       }
@@ -968,6 +1976,24 @@
             "state": "translated",
             "value": "Could not create the marker in the target."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de créer le marqueur à la destination."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo crear la marca en el destino."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile creare il contrassegno nella destinazione."
+          }
         }
       }
     },
@@ -984,6 +2010,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deleting was stopped because the destination changed since the comparison. Some files may already be in the .rbm-papierkorb folder. Please compare again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La suppression a été arrêtée car la destination a changé depuis la comparaison. Certains fichiers peuvent déjà se trouver dans le dossier .rbm-papierkorb. Veuillez comparer à nouveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se detuvo la eliminación porque el destino cambió desde la comparación. Algunos archivos pueden estar ya en la carpeta .rbm-papierkorb. Vuelve a comparar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'eliminazione è stata interrotta perché la destinazione è cambiata dopo il confronto. Alcuni file potrebbero già trovarsi nella cartella .rbm-papierkorb. Confronta di nuovo."
           }
         }
       }
@@ -1002,6 +2046,24 @@
             "state": "translated",
             "value": "The comparison had errors, so Exact copy is blocked (e.g. missing full disk access)."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La comparaison a rencontré des erreurs ; la Copie exacte est bloquée (p. ex. accès complet au disque manquant)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La comparación tuvo errores; la Copia exacta está bloqueada (p. ej. falta el acceso total al disco)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il confronto ha avuto errori; la Copia esatta è bloccata (ad es. manca l'accesso completo al disco)."
+          }
         }
       }
     },
@@ -1018,6 +2080,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "The run ended with an error."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'exécution s'est terminée par une erreur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ejecución terminó con un error."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'esecuzione è terminata con un errore."
           }
         }
       }
@@ -1036,6 +2116,24 @@
             "state": "translated",
             "value": "Invalid exclusion:"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclusion non valide :"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclusión no válida:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esclusione non valida:"
+          }
         }
       }
     },
@@ -1052,6 +2150,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Please use full paths (starting with /)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indiquez des chemins complets (commençant par /)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica rutas completas (que empiecen por /)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica percorsi completi (che iniziano con /)."
           }
         }
       }
@@ -1070,6 +2186,24 @@
             "state": "translated",
             "value": "Source or destination is not a valid path."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La source ou la destination n'est pas un chemin valide."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El origen o el destino no es una ruta válida."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'origine o la destinazione non è un percorso valido."
+          }
         }
       }
     },
@@ -1086,6 +2220,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "This destination is blocked for Exact copy (system folder, home, a direct subfolder of home or a volume root)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette destination est bloquée pour la Copie exacte (dossier système, dossier personnel, sous-dossier direct du dossier personnel ou racine d'un disque)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este destino está bloqueado para la Copia exacta (carpeta del sistema, carpeta personal, subcarpeta directa de la carpeta personal o raíz de una unidad)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa destinazione è bloccata per la Copia esatta (cartella di sistema, cartella home, sottocartella diretta della home o radice di un'unità)."
           }
         }
       }
@@ -1104,6 +2256,24 @@
             "state": "translated",
             "value": "Source and destination are the same folder."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La source et la destination sont le même dossier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El origen y el destino son la misma carpeta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Origine e destinazione sono la stessa cartella."
+          }
         }
       }
     },
@@ -1120,6 +2290,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Source and destination are nested."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La source et la destination sont imbriquées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El origen y el destino están uno dentro del otro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Origine e destinazione sono una dentro l'altra."
           }
         }
       }
@@ -1138,6 +2326,24 @@
             "state": "translated",
             "value": "The source is not readable."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La source n'est pas lisible."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El origen no se puede leer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'origine non è leggibile."
+          }
         }
       }
     },
@@ -1154,6 +2360,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "The source is empty (after exclusions). The destination would be emptied."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La source est vide (après déduction des exclusions). La destination serait vidée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El origen está vacío (tras aplicar las exclusiones). El destino quedaría vacío."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'origine è vuota (dopo le esclusioni). La destinazione verrebbe svuotata."
           }
         }
       }
@@ -1172,6 +2396,24 @@
             "state": "translated",
             "value": "The destination is not marked yet. Run “Copy” once, then Exact copy is unlocked."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La destination n'est pas encore marquée. Faites d'abord une « Copie » ; la Copie exacte sera ensuite débloquée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El destino aún no está marcado. Primero haz una «Copia»; después se habilita la Copia exacta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La destinazione non è ancora contrassegnata. Esegui prima una «Copia»; poi la Copia esatta sarà sbloccata."
+          }
         }
       }
     },
@@ -1188,6 +2430,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "DELETE"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SUPPRIMER"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ELIMINAR"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ELIMINA"
           }
         }
       }
@@ -1206,6 +2466,24 @@
             "state": "translated",
             "value": "Exact "
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie "
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia "
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia "
+          }
         }
       }
     },
@@ -1222,6 +2500,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "copy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "exacte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "exacta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "esatta"
           }
         }
       }
@@ -1240,6 +2536,24 @@
             "state": "translated",
             "value": "%lld entries in the destination will be deleted so it matches the source exactly."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld éléments seront supprimés à la destination pour qu'elle corresponde exactement à la source."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminarán %lld elementos del destino para que sea exactamente igual al origen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nella destinazione verranno eliminati %lld elementi, così che corrisponda esattamente all'origine."
+          }
         }
       }
     },
@@ -1256,6 +2570,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deleted and overwritten files go to the .rbm-papierkorb folder in the destination."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui est supprimé ou écrasé va dans le dossier .rbm-papierkorb à la destination."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo eliminado o sobrescrito va a la carpeta .rbm-papierkorb del destino."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciò che viene eliminato o sovrascritto finisce nella cartella .rbm-papierkorb della destinazione."
           }
         }
       }
@@ -1274,6 +2606,24 @@
             "state": "translated",
             "value": "This affects more than half of the %lld entries in the destination. Type DELETE to confirm."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela concerne plus de la moitié des %lld éléments de la destination. Pour confirmer, saisissez SUPPRIMER."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afecta a más de la mitad de los %lld elementos del destino. Para confirmar, escribe ELIMINAR."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riguarda più della metà dei %lld elementi nella destinazione. Per confermare, digita ELIMINA."
+          }
         }
       }
     },
@@ -1290,6 +2640,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete and copy now"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer et copier maintenant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar y copiar ahora"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina e copia ora"
           }
         }
       }
@@ -1308,6 +2676,24 @@
             "state": "translated",
             "value": "Exact copy needs the real rsync 3.x (trash and safe deletion). The configured rsync is too old. The app ships its own: clear the path in the settings."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La Copie exacte nécessite le vrai rsync 3.x (corbeille et suppression sûre). Le rsync configuré est trop ancien. L'app fournit le sien : videz le chemin dans les réglages."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La Copia exacta necesita el rsync 3.x real (papelera y eliminación segura). El rsync configurado es demasiado antiguo. La app incluye el suyo: vacía la ruta en los ajustes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La Copia esatta richiede il vero rsync 3.x (cestino ed eliminazione sicura). Il rsync impostato è troppo vecchio. L'app include il proprio: svuota il percorso nelle impostazioni."
+          }
         }
       }
     },
@@ -1324,6 +2710,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "The deletion list changed since the comparison. Nothing was deleted. Please review the new result and compare again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La liste de suppression a changé depuis la comparaison. Rien n'a été supprimé. Consultez le nouveau résultat et comparez à nouveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lista de eliminación cambió desde la comparación. No se eliminó nada. Revisa el nuevo resultado y vuelve a comparar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'elenco da eliminare è cambiato dopo il confronto. Non è stato eliminato nulla. Controlla il nuovo risultato e confronta di nuovo."
           }
         }
       }
@@ -1342,6 +2746,24 @@
             "state": "translated",
             "value": "Trash …"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corbeille …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Papelera …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cestino …"
+          }
         }
       }
     },
@@ -1358,6 +2780,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trash"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cor"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pape"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce"
           }
         }
       }
@@ -1376,6 +2816,24 @@
             "state": "translated",
             "value": "bin"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "beille"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stino"
+          }
         }
       }
     },
@@ -1392,6 +2850,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "This holds what “Copy” and “Exact copy” overwrote or deleted. Cleaning up deletes for good."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ici se trouve ce que « Copier » et « Copie exacte » ont écrasé ou supprimé. Nettoyer supprime définitivement."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí está lo que «Copiar» y «Copia exacta» sobrescribieron o eliminaron. Limpiar lo elimina de forma definitiva."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui si trova ciò che «Copia» e «Copia esatta» hanno sovrascritto o eliminato. Pulire elimina in modo definitivo."
           }
         }
       }
@@ -1410,6 +2886,24 @@
             "state": "translated",
             "value": "The trash is empty."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La corbeille est vide."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La papelera está vacía."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il cestino è vuoto."
+          }
         }
       }
     },
@@ -1426,6 +2920,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld entries · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld éléments · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld elementos · %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld elementi · %@"
           }
         }
       }
@@ -1444,6 +2956,24 @@
             "state": "translated",
             "value": "%lld snapshots · %@ in total"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld versions · %@ au total"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld versiones · %@ en total"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld versioni · %@ in totale"
+          }
         }
       }
     },
@@ -1460,6 +2990,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Older than"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus ancien que"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más antiguo que"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più vecchio di"
           }
         }
       }
@@ -1478,6 +3026,24 @@
             "state": "translated",
             "value": "7 days"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 jours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 días"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 giorni"
+          }
         }
       }
     },
@@ -1494,6 +3060,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "30 days"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 jours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 días"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 giorni"
           }
         }
       }
@@ -1512,6 +3096,24 @@
             "state": "translated",
             "value": "90 days"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "90 jours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "90 días"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "90 giorni"
+          }
         }
       }
     },
@@ -1528,6 +3130,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "All snapshots"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les versions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las versiones"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte le versioni"
           }
         }
       }
@@ -1546,6 +3166,24 @@
             "state": "translated",
             "value": "Clean up"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nettoyer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulisci"
+          }
         }
       }
     },
@@ -1562,6 +3200,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empty the trash for good?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vider définitivement la corbeille ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Vaciar la papelera definitivamente?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svuotare definitivamente il cestino?"
           }
         }
       }
@@ -1580,6 +3236,24 @@
             "state": "translated",
             "value": "Delete for good"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer définitivement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar definitivamente"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina definitivamente"
+          }
         }
       }
     },
@@ -1596,6 +3270,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld snapshots (%@) will be deleted. This cannot be undone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld versions (%@) seront supprimées. Cette action est irréversible."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminarán %lld versiones (%@). No se puede deshacer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verranno eliminate %lld versioni (%@). L'operazione non può essere annullata."
           }
         }
       }
@@ -1614,6 +3306,24 @@
             "state": "translated",
             "value": "Nothing to delete: no snapshot is that old."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à supprimer : aucune version n'est aussi ancienne."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada que eliminar: ninguna versión es tan antigua."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niente da eliminare: nessuna versione è così vecchia."
+          }
         }
       }
     },
@@ -1630,6 +3340,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld snapshots deleted, %@ freed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld versions supprimées, %@ libérés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld versiones eliminadas, %@ liberados."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld versioni eliminate, %@ liberati."
           }
         }
       }
@@ -1648,6 +3376,24 @@
             "state": "translated",
             "value": "The destination does not belong to this job (marker missing). Please run “Copy” first."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette destination n'appartient pas à cette tâche (marqueur manquant). Faites d'abord une « Copie »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este destino no pertenece a esta tarea (falta la marca). Primero haz una «Copia»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa destinazione non appartiene a questa attività (contrassegno mancante). Esegui prima una «Copia»."
+          }
         }
       }
     },
@@ -1664,6 +3410,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "This destination is blocked."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette destination est bloquée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este destino está bloqueado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa destinazione è bloccata."
           }
         }
       }
@@ -1682,6 +3446,24 @@
             "state": "translated",
             "value": "Invalid destination."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destination non valide."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destino no válido."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destinazione non valida."
+          }
         }
       }
     },
@@ -1698,6 +3480,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not everything could be deleted:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout n'a pas pu être supprimé :"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo eliminar todo:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile eliminare tutto:"
           }
         }
       }
@@ -1716,6 +3516,24 @@
             "state": "translated",
             "value": "Close"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi"
+          }
         }
       }
     },
@@ -1732,6 +3550,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Destination not reachable (drive not connected or folder missing). The trash cannot be shown."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destination inaccessible (disque non branché ou dossier manquant). La corbeille ne peut pas être affichée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destino inaccesible (unidad no conectada o carpeta ausente). No se puede mostrar la papelera."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destinazione non raggiungibile (unità non collegata o cartella mancante). Impossibile mostrare il cestino."
           }
         }
       }
@@ -1750,6 +3586,24 @@
             "state": "translated",
             "value": "bundled"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fourni"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "incluido"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "incluso"
+          }
         }
       }
     },
@@ -1767,6 +3621,24 @@
             "state": "translated",
             "value": "Includes rsync %@ (GPL-3.0). Source in the repository under Vendor/rsync."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contient rsync %@ (GPL-3.0). Code source dans le dépôt, sous Vendor/rsync."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluye rsync %@ (GPL-3.0). Código fuente en el repositorio, en Vendor/rsync."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include rsync %@ (GPL-3.0). Codice sorgente nel repository, in Vendor/rsync."
+          }
         }
       }
     },
@@ -1783,6 +3655,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "The run is not finished yet. The list appears at the end. The counter above shows how many entries there are so far."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'exécution n'est pas terminée. La liste apparaît à la fin. Le compteur ci-dessus indique le nombre d'éléments pour l'instant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ejecución aún no ha terminado. La lista aparece al final. El contador de arriba muestra cuántos elementos hay hasta ahora."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'esecuzione non è ancora terminata. L'elenco appare alla fine. Il contatore sopra mostra quanti elementi ci sono finora."
           }
         }
       }

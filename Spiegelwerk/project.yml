@@ -30,7 +30,7 @@ targets:
         CFBundleName: Spiegelwerk
         CFBundleDisplayName: Spiegelwerk
         CFBundleDevelopmentRegion: de
-        CFBundleLocalizations: [de, en]
+        CFBundleLocalizations: [de, en, fr, es, it]
         LSApplicationCategoryType: public.app-category.utilities
         NSHumanReadableCopyright: "GPL-3.0 · luro · lurohome.de"
     postCompileScripts:

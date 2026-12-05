@@ -34,6 +34,7 @@
 		AD12B281765ED5182ABAE2E8 /* RsyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB448A6F169B71E85258D1D /* RsyncTests.swift */; };
 		B246E2BE3840B452C03BDDF5 /* Archivo-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 610A1D6FC1668271746E4731 /* Archivo-Regular.otf */; };
 		CD14F2C0F6919248499BCCB8 /* TempoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6108CD8056FBF432BBFE4E8 /* TempoTests.swift */; };
+		D265790EEAC1B53B74A1109F /* SprachenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0568FC137A81147ECF3C53B8 /* SprachenTests.swift */; };
 		D35A5B21FB32871547F989CD /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 9EAEB06CA7CD3F59DA1F8826 /* Localizable.xcstrings */; };
 		D537F458D6BFFA538D30D4DD /* Archivo-SemiBold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 256F2CDABE4337E64315DE7A /* Archivo-SemiBold.otf */; };
 		D6BD9DEFFAC88B0248D8ECEB /* Baustein.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3BC03A278FF136EE9BD6D5C /* Baustein.swift */; };
@@ -61,6 +62,7 @@
 /* Begin PBXFileReference section */
 		00AAFD809B9D2FB05A8D7E01 /* DurchlaufTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DurchlaufTests.swift; sourceTree = "<group>"; };
 		0374DFBF991D9D74D467D8EF /* SpiegelwerkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SpiegelwerkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0568FC137A81147ECF3C53B8 /* SprachenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SprachenTests.swift; sourceTree = "<group>"; };
 		074A42002B35BA771C0937A3 /* PapierkorbTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PapierkorbTests.swift; sourceTree = "<group>"; };
 		218066F9A994B435600D42A4 /* Auftrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Auftrag.swift; sourceTree = "<group>"; };
 		21ED7F5D913920321EB217C4 /* OFL-InstrumentSerif.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-InstrumentSerif.txt"; sourceTree = "<group>"; };
@@ -122,6 +124,7 @@
 				EF9633D87DC8F5DE58FC9B13 /* MitgeliefertesRsyncTests.swift */,
 				074A42002B35BA771C0937A3 /* PapierkorbTests.swift */,
 				ACB448A6F169B71E85258D1D /* RsyncTests.swift */,
+				0568FC137A81147ECF3C53B8 /* SprachenTests.swift */,
 				B6108CD8056FBF432BBFE4E8 /* TempoTests.swift */,
 			);
 			path = Tests;
@@ -290,6 +293,9 @@
 				Base,
 				de,
 				en,
+				es,
+				fr,
+				it,
 			);
 			mainGroup = ADDEC098F8A38C11AFC1CC6E;
 			minimizedProjectReferenceProxies = 1;
@@ -362,6 +368,7 @@
 				700A9A0150AB1BE3D5383110 /* MitgeliefertesRsyncTests.swift in Sources */,
 				5B11A2653328FB8CDE169674 /* PapierkorbTests.swift in Sources */,
 				AD12B281765ED5182ABAE2E8 /* RsyncTests.swift in Sources */,
+				D265790EEAC1B53B74A1109F /* SprachenTests.swift in Sources */,
 				CD14F2C0F6919248499BCCB8 /* TempoTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
