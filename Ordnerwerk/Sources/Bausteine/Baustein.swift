@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Jede Funktion des „Taschenmessers“ ist ein Baustein.
 enum Baustein: String, CaseIterable, Identifiable {
-    case auftraege, zeitplan, verlauf, wiederherstellen, vergleichen, pruefen, duplikate, zusammenfuehren
+    case auftraege, zeitplan, verlauf, wiederherstellen, commander, pruefen, duplikate, zusammenfuehren
 
     var id: String { rawValue }
 
@@ -12,7 +12,7 @@ enum Baustein: String, CaseIterable, Identifiable {
         case .zeitplan: "nav.zeitplan"
         case .verlauf: "nav.verlauf"
         case .wiederherstellen: "nav.wiederherstellen"
-        case .vergleichen: "nav.vergleichen"
+        case .commander: "nav.commander"
         case .pruefen: "nav.pruefen"
         case .duplikate: "nav.duplikate"
         case .zusammenfuehren: "nav.zusammenfuehren"
@@ -25,7 +25,7 @@ enum Baustein: String, CaseIterable, Identifiable {
         case .zeitplan: "clock"
         case .verlauf: "list.bullet.rectangle"
         case .wiederherstellen: "arrow.uturn.backward"
-        case .vergleichen: "rectangle.split.2x1"
+        case .commander: "rectangle.split.2x1"
         case .pruefen: "checkmark.shield"
         case .duplikate: "square.on.square"
         case .zusammenfuehren: "square.stack.3d.down.right"
@@ -33,7 +33,7 @@ enum Baustein: String, CaseIterable, Identifiable {
     }
 
     /// Bausteine, die schon gebaut sind; die übrigen zeigen einen Platzhalter.
-    var verfuegbar: Bool { self == .auftraege || self == .duplikate || self == .zusammenfuehren }
+    var verfuegbar: Bool { self == .auftraege || self == .duplikate || self == .zusammenfuehren || self == .commander }
 }
 
 /// Platzhalter für Bausteine, die später kommen.
