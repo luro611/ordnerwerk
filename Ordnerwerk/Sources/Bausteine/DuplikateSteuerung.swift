@@ -1,0 +1,176 @@
+import Foundation
+import Observation
+
+/// Verbindet Suche, Auswahl und Papierkorb für den Baustein „Duplikate finden“.
+@MainActor
+@Observable
+final class DuplikateSteuerung {
+    enum Zustand: Equatable { case leer, sucht, fertig }
+
+    private(set) var wurzel: URL?
+    private(set) var zustand: Zustand = .leer
+    private(set) var fortschritt: Duplikate.Fortschritt?
+    private(set) var ergebnis: Duplikate.Ergebnis?
+    /// Je Gruppe die Pfade, die in den Papierkorb sollen. Mindestens eine Kopie je Gruppe bleibt immer unmarkiert.
+    private(set) var markiert: [Int: Set<String>] = [:]
+    private(set) var markierteAnzahl = 0
+    private(set) var markierteBytes: Int64 = 0
+    private(set) var bericht: DuplikatPapierkorb.Ergebnis?
+    private(set) var meldung: String?
+    private(set) var anfrage: DuplikatPlan?
+    private(set) var abgebrochen = false
+
+    private var task: Task<Void, Never>?
+    private var gruppenNachId: [Int: Duplikate.Gruppe] = [:]
+
+    var laeuft: Bool { zustand == .sucht }
+
+    // MARK: Suche
+
+    func suchen(in ordner: URL) {
+        guard !laeuft else { return }
+        wurzel = ordner
+        zustand = .sucht
+        fortschritt = nil
+        ergebnis = nil
+        bericht = nil
+        meldung = nil
+        abgebrochen = false
+        markiert = [:]
+        markierteAnzahl = 0
+        markierteBytes = 0
+        gruppenNachId = [:]
+        task = Task { [weak self] in
+            let ausgang = await Task.detached(priority: .userInitiated) { () -> Result<Duplikate.Ergebnis, Error> in
+                do {
+                    return .success(try Duplikate.suche(in: ordner, fortschritt: { f in
+                        Task { @MainActor in self?.setzeFortschritt(f) }
+                    }))
+                } catch { return .failure(error) }
+            }.value
+            self?.suchEnde(ausgang)
+        }
+    }
+
+    private func setzeFortschritt(_ f: Duplikate.Fortschritt) {
+        // Späte Meldungen eines abgeschlossenen Laufs nicht mehr anzeigen.
+        if zustand == .sucht { fortschritt = f }
+    }
+
+    func abbrechen() { task?.cancel() }
+
+    private func suchEnde(_ ausgang: Result<Duplikate.Ergebnis, Error>) {
+        task = nil
+        fortschritt = nil
+        switch ausgang {
+        case .success(let e):
+            ergebnis = e
+            zustand = .fertig
+            gruppenNachId = Dictionary(uniqueKeysWithValues: e.gruppen.map { ($0.id, $0) })
+            standardWaehlen()
+        case .failure(let fehler):
+            zustand = ergebnis == nil ? .leer : .fertig
+            if fehler is CancellationError { abgebrochen = true }
+            else { meldung = fehler.localizedDescription }
+        }
+    }
+
+    // MARK: Auswahl
+
+    /// Je Gruppe bleibt die älteste Kopie (bei Gleichstand der kürzeste Pfad), alle anderen sind markiert.
+    func standardWaehlen() {
+        markiert = [:]
+        guard let e = ergebnis else { return }
+        for g in e.gruppen {
+            let behalten = Duplikate.standardBehalten(g).pfad
+            markiert[g.id] = Set(g.dateien.map(\.pfad).filter { $0 != behalten })
+        }
+        neuZaehlen()
+    }
+
+    func nichtsWaehlen() {
+        markiert = [:]
+        neuZaehlen()
+    }
+
+    func istMarkiert(_ gruppe: Int, _ pfad: String) -> Bool { markiert[gruppe]?.contains(pfad) ?? false }
+
+    /// Darf die Datei (weiter) markiert werden? Nein, wenn sie die letzte unmarkierte der Gruppe wäre.
+    func darfMarkieren(_ gruppe: Int, _ pfad: String) -> Bool {
+        guard let g = gruppenNachId[gruppe] else { return false }
+        if istMarkiert(gruppe, pfad) { return true }
+        return (markiert[gruppe]?.count ?? 0) < g.dateien.count - 1
+    }
+
+    func umschalten(_ gruppe: Int, _ pfad: String) {
+        guard let g = gruppenNachId[gruppe], g.dateien.contains(where: { $0.pfad == pfad }) else { return }
+        if istMarkiert(gruppe, pfad) { markiert[gruppe]?.remove(pfad) }
+        else if darfMarkieren(gruppe, pfad) { markiert[gruppe, default: []].insert(pfad) }
+        neuZaehlen()
+    }
+
+    /// Diese Kopie bleibt, alle anderen der Gruppe werden markiert.
+    func nurBehalten(_ gruppe: Int, _ pfad: String) {
+        guard let g = gruppenNachId[gruppe], g.dateien.contains(where: { $0.pfad == pfad }) else { return }
+        markiert[gruppe] = Set(g.dateien.map(\.pfad).filter { $0 != pfad })
+        neuZaehlen()
+    }
+
+    private func neuZaehlen() {
+        var n = 0
+        var b: Int64 = 0
+        for (id, pfade) in markiert {
+            n += pfade.count
+            b += Int64(pfade.count) * (gruppenNachId[id]?.groesse ?? 0)
+        }
+        markierteAnzahl = n
+        markierteBytes = b
+    }
+
+    // MARK: In den Papierkorb
+
+    /// Öffnet die Übersicht zur Bestätigung. Nichts wird bewegt.
+    func vorbereiten() {
+        meldung = nil
+        guard let e = ergebnis else { return }
+        do {
+            let plan = try DuplikatPlan.erstellen(gruppen: e.gruppen, markiert: markiert)
+            if plan.anzahl == 0 { meldung = tr("dup.err.nothing"); return }
+            anfrage = plan
+        } catch { meldung = tr("dup.err.plan") }
+    }
+
+    func anfrageVerwerfen() { anfrage = nil }
+
+    /// Erst nach „Bestätigen“ in der Übersicht: legt genau die angezeigten Dateien in den Papierkorb.
+    func bestaetigen() {
+        guard let plan = anfrage,
+              let ok = plan.bestaetigen(angezeigteAnzahl: plan.anzahl, angezeigteBytes: plan.bytes) else { return }
+        anfrage = nil
+        zustand = .sucht
+        fortschritt = nil
+        Task { [weak self] in
+            let b = await Task.detached(priority: .userInitiated) {
+                DuplikatPapierkorb.ausfuehren(plan: plan, bestaetigung: ok)
+            }.value
+            self?.nachPapierkorb(b)
+        }
+    }
+
+    private func nachPapierkorb(_ b: DuplikatPapierkorb.Ergebnis) {
+        bericht = b
+        zustand = .fertig
+        guard var e = ergebnis else { return }
+        let weg = Set(b.verschoben.map(\.pfad))
+        var neu: [Duplikate.Gruppe] = []
+        for g in e.gruppen {
+            var g = g
+            g.dateien.removeAll { weg.contains($0.pfad) }
+            if g.dateien.count > 1 { neu.append(g) }
+        }
+        e.gruppen = Duplikate.nummerieren(neu)
+        ergebnis = e
+        gruppenNachId = Dictionary(uniqueKeysWithValues: e.gruppen.map { ($0.id, $0) })
+        standardWaehlen()
+    }
+}

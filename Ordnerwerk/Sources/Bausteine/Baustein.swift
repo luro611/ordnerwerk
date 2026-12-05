@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Jede Funktion des „Taschenmessers“ ist ein Baustein.
 enum Baustein: String, CaseIterable, Identifiable {
-    case auftraege, zeitplan, verlauf, wiederherstellen, vergleichen, pruefen
+    case auftraege, zeitplan, verlauf, wiederherstellen, vergleichen, pruefen, duplikate
 
     var id: String { rawValue }
 
@@ -14,6 +14,7 @@ enum Baustein: String, CaseIterable, Identifiable {
         case .wiederherstellen: "nav.wiederherstellen"
         case .vergleichen: "nav.vergleichen"
         case .pruefen: "nav.pruefen"
+        case .duplikate: "nav.duplikate"
         }
     }
 
@@ -25,11 +26,12 @@ enum Baustein: String, CaseIterable, Identifiable {
         case .wiederherstellen: "arrow.uturn.backward"
         case .vergleichen: "rectangle.split.2x1"
         case .pruefen: "checkmark.shield"
+        case .duplikate: "square.on.square"
         }
     }
 
-    /// Ab Version 0.1.0 ist nur „Aufträge“ belegt.
-    var verfuegbar: Bool { self == .auftraege }
+    /// Bausteine, die schon gebaut sind; die übrigen zeigen einen Platzhalter.
+    var verfuegbar: Bool { self == .auftraege || self == .duplikate }
 }
 
 /// Platzhalter für Bausteine, die später kommen.

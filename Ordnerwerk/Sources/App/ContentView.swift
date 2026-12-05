@@ -8,7 +8,11 @@ struct ContentView: View {
             seitenleiste.frame(width: 230)
             Rectangle().fill(Theme.line).frame(width: 1)
             Group {
-                if auswahl.verfuegbar { AuftraegeView() } else { BausteinPlatzhalter(baustein: auswahl) }
+                switch auswahl {
+                case .auftraege: AuftraegeView()
+                case .duplikate: DuplikateView()
+                default: BausteinPlatzhalter(baustein: auswahl)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
