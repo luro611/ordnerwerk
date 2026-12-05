@@ -268,6 +268,15 @@ enum CommanderWiederanlauf {
             // Schon umbenannt (Ergebnis da): kein Rest.
             b.zwischendateien.append(tmp)
         }
+        // Rückgängig „ersetzt“, das nach Schritt 1 stehen blieb (Opus-Befund e): Die alte Fassung liegt als versteckte Zwischendatei
+        // neben dem Ziel, die neue Fassung steht noch am Ziel. Kein Datenverlust, aber der Rest bliebe sonst unbemerkt liegen.
+        for (k, z1) in zurueckAbsicht.sorted(by: { ($0.key.nr, $0.key.s) < ($1.key.nr, $1.key.s) }) where k.s == "ersetzt.1" {
+            guard !zurueckFertig.contains(Schluessel(nr: k.nr, s: "ersetzt.3")), !zurueckFertig.contains(Schluessel(nr: k.nr, s: "einsetzen")),
+                  let tmp = z1.pfade?["tmp"], !halbeTmp.contains(tmp), !b.zwischendateien.contains(tmp),
+                  Commander.istZwischenname(tmp.name), let tk = try? fs.kennung(tmp), tk.artWert == .datei,
+                  let altK = z1.stats?["objekt"], tk.gleich(wie: altK, inodeZaehlt: true) else { continue }
+            b.zwischendateien.append(tmp)
+        }
 
         // Angebote
         let erledigtes = b.offene.contains { $0.status == .vollendet }

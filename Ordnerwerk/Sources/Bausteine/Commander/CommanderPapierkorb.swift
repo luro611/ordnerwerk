@@ -58,6 +58,12 @@ enum CommanderPapierkorb {
                        dauerhafteIDs: Bool, fs: CommanderDateisystem) -> Suche {
         if let g = gemerkt, let d = try? fs.kennung(g), d.gleich(wie: k, inodeZaehlt: dauerhafteIDs) { return .gefunden(g) }
         guard let t = fs.papierkorbOrdner(fuer: pfad), let eintraege = try? fs.eintraege(in: t) else { return .nichtGefunden }
+        // Opus-Befund f: Das Laufwerk heißt heute anders (anderer Einhängename), der gemerkte Ort stimmt nicht mehr. Dann gilt
+        // derselbe Dateiname im heutigen Papierkorb, aber nur, wenn die Identität passt (nie ein Raten nach dem Namen allein).
+        if let g = gemerkt, !g.name.isEmpty {
+            let kandidat = t.anhaengen(g.name)
+            if kandidat != g, let d = try? fs.kennung(kandidat), d.gleich(wie: k, inodeZaehlt: dauerhafteIDs) { return .gefunden(kandidat) }
+        }
         var treffer: [Commander.Pfad] = []
         if dauerhafteIDs {
             treffer = eintraege.filter { $0.kennung.inode == k.inode && $0.kennung.art == k.art }.map { t.anhaengen($0.name) }

@@ -193,7 +193,8 @@ struct AuftraegeView: View {
     // MARK: Ergebnis
 
     private var alle: [VergleichsEintrag] { steuerung.runner.eintraege }
-    private func zahl(_ z: VergleichsEintrag.Zustand) -> Int { steuerung.runner.zaehler[z] ?? 0 }
+    /// Nach dem Kopieren ist alles gleich: die Reiter zeigen dann 0 statt der Zähler des Vergleichs vor dem Lauf.
+    private func zahl(_ z: VergleichsEintrag.Zustand) -> Int { steuerung.kopieAbgeschlossen ? 0 : (steuerung.runner.zaehler[z] ?? 0) }
 
     private var ergebnis: some View {
         VStack(alignment: .leading, spacing: 10) {

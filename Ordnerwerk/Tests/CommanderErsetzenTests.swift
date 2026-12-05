@@ -436,6 +436,29 @@ import AppKit
         #expect(w.lies(w.b.p("dst/a.txt")) == "alt" && w.lies(w.b.p("src/a.txt")) == "neu")
     }
 
+    @Test func rueckgaengigNachSchrittEinsHinterlaesstKeineStilleZwischendatei() throws {
+        // Opus-Befund e: Stirbt das Rückgängig von „ersetzt“ nach Schritt 1, liegt die alte Fassung als versteckte
+        // Zwischendatei neben dem Ziel. Der Wiederanlauf muss sie nennen und zum Papierkorb anbieten (nie löschen).
+        let trocken = try welt()
+        _ = try trocken.lauf(try ersetzPlan(trocken), ersetzen: true)
+        trocken.ds.zuruecksetzen()
+        _ = try rueck(trocken).ausfuehren(journal: try #require(trocken.journalDateien().last))
+        let erste = try #require(trocken.ds.namen.firstIndex(of: "umbenennen")) + 1
+
+        let w = try welt()
+        _ = try w.lauf(try ersetzPlan(w), ersetzen: true)
+        w.ds.zuruecksetzen()
+        w.ds.absturzNach = erste
+        do { _ = try rueck(w).ausfuehren(journal: try #require(w.journalDateien().last)) } catch is Commander.SimulierterAbsturz {}
+        w.ds.zuruecksetzen()
+        #expect(w.lies(w.b.p("dst/a.txt")) == "neu" && tmps(w).count == 1, "neue Fassung am Ziel, alte als Zwischendatei")
+        let befund = try #require(CommanderWiederanlauf.offeneAktionen(in: w.journal, fs: w.ds, volumes: w.vol).first)
+        #expect(befund.halbe.isEmpty && befund.zwischendateien.count == 1)
+        #expect(befund.angebote.contains { if case .zwischendateienInPapierkorb = $0 { true } else { false } })
+        #expect(w.ds.anzahlSchritte == 0, "die Analyse tut nichts")
+        #expect(w.inhaltErhalten().isEmpty)
+    }
+
     // MARK: Kill-Punkte: Absturz vor und nach jedem Teilschritt des Ersetzens
 
     struct Lage: Sendable { var name: String; var zwei: Bool; var verschieben: Bool }
