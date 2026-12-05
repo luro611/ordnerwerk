@@ -26,7 +26,7 @@ xcodegen generate
 xcodebuild -project Ordnerwerk.xcodeproj -scheme Ordnerwerk -derivedDataPath build build
 ```
 
-Die App ist unnotarisiert; beim ersten Start per Rechtsklick „Öffnen“.
+Die App ist unnotarisiert; beim ersten Start per Rechtsklick „Öffnen“. Sie ist mit einem eigenen Zertifikat signiert, damit macOS Freigaben (Festplattenvollzugriff) über Updates behält; Näheres in [docs/SIGNATUR.md](docs/SIGNATUR.md).
 
 ## Enthaltene Software
 

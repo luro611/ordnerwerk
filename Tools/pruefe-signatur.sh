@@ -1,0 +1,42 @@
+#!/bin/bash
+# Prüft die Signatur einer gebauten Ordnerwerk.app.
+# Aufruf: Tools/pruefe-signatur.sh <Pfad/zu/Ordnerwerk.app> [--adhoc]
+#   ohne --adhoc: erwartet die Zertifikat-Signatur (Release). Fehler, wenn die Identität („designated
+#                 requirement“) am cdhash hängt, wenn App und rsync verschiedene Zertifikate tragen
+#                 oder die Kennungen nicht stimmen.
+#   mit --adhoc:  erwartet die normale ad-hoc-Signatur des Entwicklungsbaus.
+# Exit 0 = in Ordnung, 1 = Fehler.
+set -uo pipefail
+
+APP="${1:-}"; MODUS="${2:-zertifikat}"
+[ -d "$APP" ] || { echo "FEHLER: App nicht gefunden: $APP"; exit 1; }
+RSYNC="$APP/Contents/Resources/rsync"
+[ -x "$RSYNC" ] || { echo "FEHLER: rsync fehlt im Paket: $RSYNC"; exit 1; }
+FEHLER=0
+fehler() { echo "FEHLER: $*"; FEHLER=1; }
+
+dr()   { codesign -dr - "$1" 2>&1 | sed -n 's/^# designated => //p; s/^designated => //p'; }
+kennung() { codesign -dv "$1" 2>&1 | sed -n 's/^Identifier=//p'; }
+
+codesign --verify --strict "$APP" 2>/dev/null   || fehler "App-Signatur ungültig"
+codesign --verify --strict "$RSYNC" 2>/dev/null || fehler "rsync-Signatur ungültig"
+
+DR_APP="$(dr "$APP")"; DR_RSYNC="$(dr "$RSYNC")"
+echo "App:   $DR_APP"
+echo "rsync: $DR_RSYNC"
+
+if [ "$MODUS" = "--adhoc" ]; then
+  codesign -dv "$APP" 2>&1 | grep -q 'Signature=adhoc' || fehler "App ist nicht ad-hoc signiert"
+else
+  case "$DR_APP"   in *cdhash*) fehler "Identität der App hängt am cdhash (ad-hoc?). Freigaben überleben kein Update.";; esac
+  case "$DR_RSYNC" in *cdhash*) fehler "Identität von rsync hängt am cdhash.";; esac
+  FP_APP="$(printf '%s' "$DR_APP"   | sed -n 's/.*certificate leaf = \(H"[0-9a-f]*"\).*/\1/p')"
+  FP_RS="$(printf '%s' "$DR_RSYNC"  | sed -n 's/.*certificate leaf = \(H"[0-9a-f]*"\).*/\1/p')"
+  [ -n "$FP_APP" ] || fehler "App: kein „certificate leaf“ in der Identität"
+  [ -n "$FP_RS" ]  || fehler "rsync: kein „certificate leaf“ in der Identität"
+  [ "$FP_APP" = "$FP_RS" ] || fehler "App und rsync tragen verschiedene Zertifikate"
+  [ "$(kennung "$APP")"   = "de.lurohome.Ordnerwerk" ]       || fehler "App-Kennung stimmt nicht"
+  [ "$(kennung "$RSYNC")" = "de.lurohome.Ordnerwerk.rsync" ] || fehler "rsync-Kennung stimmt nicht"
+fi
+
+[ "$FEHLER" = 0 ] && echo "OK: Signatur entspricht dem Modus „${MODUS#--}“." || exit 1

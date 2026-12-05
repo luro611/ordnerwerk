@@ -12,6 +12,8 @@ settings:
     ENABLE_APP_SANDBOX: NO
     ENABLE_HARDENED_RUNTIME: NO
     CODE_SIGN_STYLE: Automatic
+    # Der normale Bau bleibt ad-hoc (Tests, Fremde, CI brechen nie ohne Zertifikat).
+    # Release-Signatur mit „Ordnerwerk Signatur“: Tools/release.sh (siehe docs/SIGNATUR.md).
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGNING_ALLOWED: YES
     DEVELOPMENT_TEAM: ""

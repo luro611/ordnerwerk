@@ -32,3 +32,11 @@ xref-*.html
 
 # Claude Code (lokal)
 .claude/settings.local.json
+
+# Signatur: Schlüsselmaterial nie ins Repository
+*.p12
+*.pem
+*.key
+*.cer
+*.keychain
+*.keychain-db

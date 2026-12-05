@@ -31,7 +31,7 @@ macOS schützt Ordner wie Dokumente, Schreibtisch, externe Laufwerke und Netzwer
 
 Ohne Festplattenvollzugriff geht es auch: Antworte bei jeder Abfrage mit **Erlauben**. Dann kann es aber vorkommen, dass der Vergleich Fehler meldet („nicht lesbar“) oder Ordner leer wirken. Der Festplattenvollzugriff behebt das.
 
-Hinweis: Ordnerwerk ist nicht notarisiert (siehe Abschnitt 1). Nach einem Update kann macOS die Freigabe deshalb vergessen. Fragt die App wieder nach Zugriff, schalte den Festplattenvollzugriff für Ordnerwerk aus und wieder ein, oder entferne den Eintrag mit **−** und füge ihn neu hinzu.
+Hinweis zur Freigabe nach einem Update: Ordnerwerk ist nicht von Apple notarisiert (siehe Abschnitt 1), aber mit einem eigenen, gleichbleibenden Zertifikat signiert. Dadurch erkennt macOS die App nach einem Update als dieselbe wieder, und der Festplattenvollzugriff **sollte** erhalten bleiben. Beim ersten Update von einer älteren Fassung (bis 0.4.1, ohne dieses Zertifikat) geht die Freigabe einmal verloren: dann Festplattenvollzugriff neu geben. Fragt die App trotzdem wieder nach Zugriff, schalte den Festplattenvollzugriff für Ordnerwerk aus und wieder ein, oder entferne den Eintrag mit **−** und füge ihn neu hinzu.
 
 ## 3. Der erste Auftrag
 
