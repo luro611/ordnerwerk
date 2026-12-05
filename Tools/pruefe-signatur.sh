@@ -26,8 +26,12 @@ echo "App:   $DR_APP"
 echo "rsync: $DR_RSYNC"
 
 if [ "$MODUS" = "--adhoc" ]; then
-  codesign -dv "$APP" 2>&1 | grep -q 'Signature=adhoc' || fehler "App ist nicht ad-hoc signiert"
+  # Ausgabe erst einfangen: "codesign | grep -q" bricht mit pipefail durch SIGPIPE zufällig ab.
+  INFO_APP="$(codesign -dv "$APP" 2>&1)"
+  case "$INFO_APP" in *Signature=adhoc*) ;; *) fehler "App ist nicht ad-hoc signiert";; esac
 else
+  INFO_APP="$(codesign -dv "$APP" 2>&1)"
+  case "$INFO_APP" in *Signature=adhoc*) fehler "App ist ad-hoc signiert";; esac
   case "$DR_APP"   in *cdhash*) fehler "Identität der App hängt am cdhash (ad-hoc?). Freigaben überleben kein Update.";; esac
   case "$DR_RSYNC" in *cdhash*) fehler "Identität von rsync hängt am cdhash.";; esac
   FP_APP="$(printf '%s' "$DR_APP"   | sed -n 's/.*certificate leaf = \(H"[0-9a-f]*"\).*/\1/p')"

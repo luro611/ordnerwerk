@@ -17,7 +17,8 @@ TAGE=7300
 KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
 SICHERUNG="$HOME/Desktop/Ordnerwerk-Signatur.p12"
 
-if security find-identity -p codesigning "$KEYCHAIN" | grep -q "\"$NAME\""; then
+VORHANDEN="$(security find-identity -p codesigning "$KEYCHAIN" 2>/dev/null || true)"
+if [[ "$VORHANDEN" == *"\"$NAME\""* ]]; then
   echo "Das Zertifikat „$NAME“ gibt es schon im Schlüsselbund. Es wird nichts neu angelegt."
   echo "(Ein zweites Zertifikat würde die Freigabe der Nutzer wieder zurücksetzen.)"
   exit 0
@@ -27,6 +28,7 @@ if [ -e "$SICHERUNG" ]; then
   exit 1
 fi
 
+umask 077   # Sicherung und Zwischendateien nie für andere lesbar, auch nicht kurz
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 cd "$TMP"

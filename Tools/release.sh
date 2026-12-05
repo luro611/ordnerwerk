@@ -14,7 +14,7 @@ OUT="$PROJ/dist"
 
 ID=""
 if [ "$MODUS" != "--adhoc" ]; then
-  ID="$(security find-identity -v -p codesigning | awk -v n="\"$NAME\"" '$0 ~ n {print $2; exit}')"
+  ID="$(security find-identity -v -p codesigning | awk -v n="\"$NAME\"" 'index($0, n) && !g {print $2; g=1}')"
   if [ -z "$ID" ]; then
     echo "FEHLER: Zertifikat „$NAME“ fehlt oder ist nicht vertrauenswürdig."
     echo "Erst Tools/signatur-anlegen.sh ausführen (oder das Zertifikat aus der Sicherung einspielen)."
