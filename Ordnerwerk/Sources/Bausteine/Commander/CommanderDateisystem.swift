@@ -347,13 +347,31 @@ struct SystemDateisystem: CommanderDateisystem {
         let url = URL(fileURLWithPath: p.text, isDirectory: false)
         var ergebnis: NSURL?
         do { try FileManager.default.trashItem(at: url, resultingItemURL: &ergebnis) }
-        catch let e as NSError { throw Commander.DateiFehler.sys(Int32(truncatingIfNeeded: e.code)) }
+        catch let e as NSError { throw Commander.DateiFehler.sys(Self.fehlerCode(aus: e)) }
         guard let r = ergebnis as URL? else { throw Commander.DateiFehler.keinPapierkorbErgebnis }
         let bytes: [UInt8] = r.withUnsafeFileSystemRepresentation { p in
             guard let p else { return [] }
             return (0..<strlen(p)).map { UInt8(bitPattern: p[$0]) }
         }
         return Commander.Pfad(bytes: bytes)
+    }
+
+    /// `errno` aus einem `NSError` von `trashItem` (Befund d): Cocoa-Codes (z. B. 4 = „Datei nicht gefunden“) sind keine `errno`-Werte
+    /// und würden als falscher Fehler (4 = EINTR) weitergegeben. Reihenfolge: POSIX-Fehler direkt, sonst der darunterliegende POSIX-Fehler,
+    /// sonst eine Abbildung der geläufigen Cocoa-Codes, sonst `EIO`.
+    static func fehlerCode(aus e: NSError) -> Int32 {
+        if e.domain == NSPOSIXErrorDomain { return Int32(truncatingIfNeeded: e.code) }
+        if let u = e.userInfo[NSUnderlyingErrorKey] as? NSError, u.domain == NSPOSIXErrorDomain { return Int32(truncatingIfNeeded: u.code) }
+        guard e.domain == NSCocoaErrorDomain else { return EIO }
+        switch e.code {
+        case NSFileNoSuchFileError, NSFileReadNoSuchFileError: return ENOENT
+        case NSFileWriteFileExistsError: return EEXIST
+        case NSFileWriteNoPermissionError, NSFileReadNoPermissionError: return EACCES
+        case NSFileWriteOutOfSpaceError: return ENOSPC
+        case NSFileWriteVolumeReadOnlyError: return EROFS
+        case NSFileWriteInvalidFileNameError: return EINVAL
+        default: return EIO
+        }
     }
 
     func sync(_ p: Commander.Pfad, voll: Bool) throws {

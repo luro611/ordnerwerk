@@ -25,7 +25,9 @@ extension CommanderSteuerung {
     /// Beim Start: alte Journale (über 30 Tage oder jenseits der letzten 50) entfernen. Ein Journal ohne `ende` bleibt immer.
     func raeumeVerlaufAuf() {
         let jo = journalOrdner
-        Task.detached(priority: .utility) { CommanderVerlauf.aufraeumen(in: jo) }
+        // Befund c: unter der Aktionssperre aufräumen. Läuft gerade eine Aktion (Sperre gehalten), wird nicht aufgeräumt, damit das
+        // Journal einer laufenden Aktion nie als „beendet und alt“ entfernt wird; beim nächsten Start geschieht es nachträglich.
+        Task.detached(priority: .utility) { CommanderVerlauf.aufraeumenUnterSperre(in: jo) }
     }
 
     /// Eine ältere Aktion aus dem Verlauf zurücknehmen (die Rückfrage stellt die Oberfläche).
@@ -51,7 +53,10 @@ extension CommanderSteuerung {
         let fs = self.fs, vol = volumen, jo = journalOrdner
         Task { [weak self] in
             let b = await Task.detached(priority: .userInitiated) { () -> [CommanderWiederanlauf.Befund] in
-                guard let sperre = try? CommanderSperre.nehmen(in: jo) else { return [] }
+                // Das Aufräumen alter Journale hält die Sperre kurz: ein paar Mal kurz warten, bevor „läuft eine Aktion“ gilt.
+                var halter: CommanderSperre?
+                for _ in 0..<20 { halter = try? CommanderSperre.nehmen(in: jo); if halter != nil { break }; usleep(100_000) }
+                guard let sperre = halter else { return [] }
                 defer { withExtendedLifetime(sperre) {} }
                 return CommanderWiederanlauf.offeneAktionen(in: jo, fs: fs, volumes: vol)
             }.value

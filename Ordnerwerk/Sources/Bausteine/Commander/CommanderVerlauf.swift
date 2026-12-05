@@ -39,6 +39,15 @@ enum CommanderVerlauf {
         return urls.filter { $0.pathExtension == "jsonl" }.compactMap(eintrag).sorted { $0.start > $1.start }
     }
 
+    /// Wie `aufraeumen`, aber unter der app-weiten Aktionssperre (Befund c): ein Journal einer laufenden Aktion darf nie als
+    /// „beendet und alt“ entfernt werden. Hält ein anderer Lauf die Sperre, geschieht nichts (`nil`); beim nächsten Start wird nachgeholt.
+    @discardableResult
+    static func aufraeumenUnterSperre(in ordner: URL, jetzt: Date = Date()) -> [URL]? {
+        guard let sperre = try? CommanderSperre.nehmen(in: ordner) else { return nil }
+        defer { withExtendedLifetime(sperre) {} }
+        return aufraeumen(in: ordner, jetzt: jetzt)
+    }
+
     /// Räumt auf: Journale **mit** `ende`, die älter als 30 Tage sind oder jenseits der neuesten 50 liegen, werden entfernt.
     /// Das sind Protokolldateien der App, keine Nutzerdateien. Ein Journal ohne `ende` bleibt immer. Gibt die entfernten zurück.
     @discardableResult

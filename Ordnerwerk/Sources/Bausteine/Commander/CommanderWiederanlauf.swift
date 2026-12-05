@@ -78,6 +78,10 @@ enum CommanderWiederanlauf {
         var nach: Commander.Pfad?
         var nachPapierkorb = false
         var neu = false
+        /// Was an `nach` stehen muss, damit es unser Ergebnis ist (Befund a): Ordner für `mkdir`, Link für `link`.
+        var erwarteteArt: Commander.Art?
+        /// Bei `link`: die Quelle, deren Linkinhalt der neue Link haben muss.
+        var linkQuelle: Commander.Pfad?
     }
 
     private static func bewegung(_ z: Commander.JournalZeile) -> Bewegung? {
@@ -86,7 +90,8 @@ enum CommanderWiederanlauf {
         if z.t == "absicht" {
             switch s {
             case "tmp": return Bewegung(nach: p["tmp"], neu: true)
-            case "mkdir", "link": return Bewegung(nach: p["ziel"], neu: true)
+            case "mkdir": return Bewegung(nach: p["ziel"], neu: true, erwarteteArt: .ordner)
+            case "link": return Bewegung(nach: p["ziel"], neu: true, erwarteteArt: .symlink, linkQuelle: p["quelle"])
             case "einsetzen": return Bewegung(objekt: st["von"], von: p["tmp"], nach: p["ziel"])
             case "trashAlt": return Bewegung(objekt: st["alt"], von: p["ziel"], nachPapierkorb: true)
             case "verschieben", "umbenennen": return Bewegung(objekt: st["von"], von: p["quelle"], nach: p["ziel"])
@@ -110,7 +115,7 @@ enum CommanderWiederanlauf {
     }
 
     private static func ordne(_ b: Bewegung, nr: Int, s: String, rueck: Bool, fs: CommanderDateisystem,
-                              volumes: VolumeAuskunft) -> Einordnung {
+                              volumes: VolumeAuskunft, start: Date? = nil) -> Einordnung {
         func e(_ st: Status, _ h: String, pk: Commander.Pfad? = nil, ergebnis: Commander.Pfad? = nil) -> Einordnung {
             Einordnung(nr: nr, s: s, rueckgaengig: rueck, status: st, hinweis: h, papierkorb: pk, ergebnisPfad: ergebnis)
         }
@@ -118,7 +123,20 @@ enum CommanderWiederanlauf {
             guard let nach = b.nach else { return e(.unklar, "Pfad fehlt im Journal") }
             guard let k = try? fs.kennung(nach) else { return e(.nichtBegonnen, "noch nicht angelegt") }
             if s == "tmp" { return e(.zwischendatei, "Zwischendatei liegt noch da", ergebnis: nach) }
-            _ = k
+            // Befund a: „irgendetwas liegt unter dem Namen“ genügt nicht. Es muss die erwartete Art sein, nicht älter als die
+            // Aktion sein und (Link) denselben Inhalt wie die Quelle haben, sonst ist es nicht unser Ergebnis: kein Raten.
+            if let art = b.erwarteteArt {
+                let kk = k
+                guard kk.artWert == art else { return e(.unklar, "Unter dem Namen liegt etwas anderes") }
+                if let start, !rueck, kk.mtimeNs < Int64((start.timeIntervalSince1970 - 2) * 1_000_000_000) {
+                    return e(.unklar, "Unter dem Namen liegt etwas Älteres als diese Aktion")
+                }
+                if art == .symlink, let q = b.linkQuelle, (try? fs.kennung(q)) != nil {
+                    guard let a = try? fs.linkInhalt(nach), let c = try? fs.linkInhalt(q), a == c else {
+                        return e(.unklar, "Der Link zeigt nicht auf das Ziel der Quelle")
+                    }
+                }
+            }
             return e(.vollendet, "ist angelegt", ergebnis: nach)
         }
         guard let objekt = b.objekt else { return e(.unklar, "Kennung fehlt im Journal") }
@@ -166,6 +184,8 @@ enum CommanderWiederanlauf {
         struct Schluessel: Hashable { var nr: Int; var s: String }
         var absicht: [Schluessel: Commander.JournalZeile] = [:], fertig: [Schluessel: Commander.JournalZeile] = [:]
         var zurueckAbsicht: [Schluessel: Commander.JournalZeile] = [:], zurueckFertig = Set<Schluessel>()
+        /// Schritte, die das Journal als „nicht geschehen“ abschließt (z. B. `verschieben`, das an EXDEV scheiterte): kein Loch.
+        var verworfen = Set<Schluessel>()
         var tmpAbsichten: [Int: Commander.JournalZeile] = [:]
         for z in j.zeilen {
             guard let nr = z.nr, let s = z.s else { continue }
@@ -175,15 +195,16 @@ enum CommanderWiederanlauf {
             case "fertig": fertig[k] = z
             case "zurueckAbsicht": zurueckAbsicht[k] = z
             case "zurueckFertig": zurueckFertig.insert(k)
+            case "fehler": verworfen.insert(k)
             default: break
             }
         }
 
         // Offene Absichten einordnen (vorwärts und Rückgängig).
         var ordnungen: [Schluessel: Einordnung] = [:]
-        for (k, z) in absicht where fertig[k] == nil {
+        for (k, z) in absicht where fertig[k] == nil && !verworfen.contains(k) {
             guard let bew = bewegung(z) else { continue }
-            let o = ordne(bew, nr: k.nr, s: k.s, rueck: false, fs: fs, volumes: volumes)
+            let o = ordne(bew, nr: k.nr, s: k.s, rueck: false, fs: fs, volumes: volumes, start: b.start)
             ordnungen[k] = o
             b.offene.append(o)
         }
