@@ -10,7 +10,7 @@ struct SpiegelwerkApp: App {
         WindowGroup {
             ContentView()
                 .environment(speicher)
-                .frame(minWidth: 940, minHeight: 620)
+                .frame(minWidth: 1020, minHeight: 620)
                 .background(Theme.bg)
         }
         .commands {

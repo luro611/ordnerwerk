@@ -58,6 +58,8 @@ struct LuroKnopfStil: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(AppFont.label(13, weight: .semibold))
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
             .padding(.horizontal, 14)
             .padding(.vertical, 7)
             .foregroundStyle(primaer ? Color.white : Theme.ink)

@@ -11,8 +11,7 @@ struct AuftraegeView: View {
     @State private var suche = ""
     @State private var sortiereNachGroesse = false
     @State private var zwischenspeicher = ListenZwischenspeicher()
-    @State private var pruefung: VergleichsSteuerung.ExaktPruefung?
-    @State private var zeigeBestaetigung = false
+    @State private var anfrage: ExaktAnfrage?
     @State private var zeigePapierkorb = false
 
     enum Reiter: Hashable { case neu, geaendert, nurImZiel, protokoll }
@@ -127,6 +126,7 @@ struct AuftraegeView: View {
                 // Alle 20 s neu prüfen, damit ein abgelaufener Vergleich die Knöpfe sperrt.
                 TimelineView(.periodic(from: .now, by: 20)) { _ in
                     let gueltig = steuerung.vergleichGueltig(a, rsync: info)
+                VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
                     Button("run.compare") { if let i = info { steuerung.vergleichen(a, rsync: i) } }
                         .buttonStyle(LuroKnopfStil(primaer: true))
@@ -140,8 +140,9 @@ struct AuftraegeView: View {
                     Button("run.cancel") { steuerung.abbrechen() }
                         .buttonStyle(LuroKnopfStil())
                         .disabled(!steuerung.laeuft)
-                    Spacer()
-                    statusText
+                    Spacer(minLength: 0)
+                }
+                statusText
                 }
                 }
                 Text("run.hint").font(AppFont.text(12)).foregroundStyle(Theme.muted)
@@ -179,14 +180,12 @@ struct AuftraegeView: View {
         .sheet(isPresented: $zeigePapierkorb) {
             PapierkorbAnsicht(auftrag: a) { zeigePapierkorb = false }
         }
-        .sheet(isPresented: $zeigeBestaetigung) {
-            if let p = pruefung {
-                ExaktBestaetigung(auftrag: a, pruefung: p) {
-                    zeigeBestaetigung = false
-                    if let i = info { steuerung.exakteKopie(a, rsync: i) }
-                } abbrechen: {
-                    zeigeBestaetigung = false
-                }
+        .sheet(item: $anfrage) { n in
+            ExaktBestaetigung(auftrag: a, pruefung: n.pruefung) {
+                anfrage = nil
+                if let i = info { steuerung.exakteKopie(a, rsync: i) }
+            } abbrechen: {
+                anfrage = nil
             }
         }
     }
@@ -203,17 +202,19 @@ struct AuftraegeView: View {
                 reiterKnopf(.geaendert, "tab.changed", zahl(.geaendert))
                 reiterKnopf(.nurImZiel, "tab.onlytarget", zahl(.nurImZiel))
                 reiterKnopf(.protokoll, "tab.log", nil)
-                Spacer()
-                if reiter != .protokoll {
-                    TextField("search", text: $suche).luroFeld().frame(width: 180)
+                Spacer(minLength: 0)
+            }
+            Rectangle().fill(Theme.line).frame(height: 1)
+            if reiter != .protokoll {
+                HStack(spacing: 10) {
+                    TextField("search", text: $suche).luroFeld()
                     Picker("", selection: $sortiereNachGroesse) {
                         Text("sort.path").tag(false)
                         Text("sort.size").tag(true)
                     }
-                    .pickerStyle(.menu).labelsHidden().frame(width: 90)
+                    .pickerStyle(.menu).labelsHidden().frame(width: 100)
                 }
             }
-            Rectangle().fill(Theme.line).frame(height: 1)
 
             if reiter == .protokoll {
                 ScrollView {
@@ -236,10 +237,11 @@ struct AuftraegeView: View {
     private func reiterKnopf(_ r: Reiter, _ titel: LocalizedStringKey, _ n: Int?) -> some View {
         Button { reiter = r } label: {
             HStack(spacing: 6) {
-                Text(titel).font(AppFont.label(13, weight: reiter == r ? .semibold : .medium))
-                if let n { Text("\(n)").font(AppFont.mono(11)).foregroundStyle(Theme.muted) }
+                Text(titel).font(AppFont.label(13, weight: reiter == r ? .semibold : .medium)).lineLimit(1)
+                if let n { Text("\(n)").font(AppFont.mono(11)).foregroundStyle(Theme.muted).lineLimit(1) }
             }
             .foregroundStyle(reiter == r ? Theme.accent : Theme.ink)
+            .fixedSize()
             .padding(.bottom, 4)
             .overlay(alignment: .bottom) { Rectangle().fill(reiter == r ? Theme.accent : .clear).frame(height: 2) }
         }
@@ -385,8 +387,7 @@ struct AuftraegeView: View {
             } else if let v = p.verstoesse.first {
                 steuerung.melde(VergleichsSteuerung.text(fuer: v))
             } else {
-                pruefung = p
-                zeigeBestaetigung = true
+                anfrage = ExaktAnfrage(pruefung: p)
             }
         }
     }
@@ -415,6 +416,12 @@ struct AuftraegeView: View {
         panel.allowsMultipleSelection = false
         return panel.runModal() == .OK ? panel.url?.path : nil
     }
+}
+
+/// Eine offene Anfrage zur Exakten Kopie (Auslöser für das Bestätigungsblatt).
+struct ExaktAnfrage: Identifiable {
+    let id = UUID()
+    let pruefung: VergleichsSteuerung.ExaktPruefung
 }
 
 /// Bestätigungsfenster vor der Exakten Kopie.

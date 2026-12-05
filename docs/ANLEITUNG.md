@@ -25,6 +25,8 @@ Wenn der Vergleich Fehler meldet („nicht lesbar“) oder Ordner leer wirken: S
 
 ## 3. Der erste Auftrag
 
+![Ein Auftrag mit Quelle, Ziel und den Knöpfen Vergleichen, Kopieren und Exakte Kopie](bilder/01-auftrag.png)
+
 Ein **Auftrag** ist eine gespeicherte Kopier-Einstellung: Name, Quelle, Ziel, Ausnahmen.
 
 1. Links im Menü **Aufträge** wählen, dann **Neuer Auftrag**.
@@ -36,6 +38,10 @@ Ein **Auftrag** ist eine gespeicherte Kopier-Einstellung: Name, Quelle, Ziel, Au
 Die Quelle wird **ohne** den Ordnernamen kopiert: Der Inhalt der Quelle landet direkt im Ziel.
 
 ## 4. Vergleichen: erst ansehen, dann kopieren
+
+![Vergleich: neue Dateien im Ziel](bilder/02-vergleichen-neu.png)
+
+![Vergleich: Einträge, die nur im Ziel liegen](bilder/03-vergleichen-nur-im-ziel.png)
 
 Klicke **Vergleichen**. Das ändert **nichts**. Spiegelwerk zeigt nur, was passieren würde. Das Ergebnis hat drei Reiter:
 
@@ -49,6 +55,8 @@ Eine Vorschau gilt **15 Minuten**. Ist sie älter oder hast du die Einstellungen
 
 ## 5. Kopieren
 
+![Nach dem Kopieren: Lauf fertig](bilder/04-kopieren-fertig.png)
+
 **Kopieren** überträgt alles aus „Neu“ und „Geändert“ ins Ziel. Es gibt zwei Regeln:
 
 - Im Ziel wird **nichts gelöscht**. Was nur im Ziel liegt, bleibt liegen.
@@ -59,6 +67,8 @@ Beim ersten Kopieren legt Spiegelwerk im Ziel die Markierungsdatei `.rbm-ziel` a
 Während des Laufs siehst du Fortschritt und Geschwindigkeit. **Abbrechen** stoppt den Lauf. Eine halb übertragene Datei bleibt dabei nicht als „gute“ Datei im Ziel zurück.
 
 ## 6. Exakte Kopie: das Ziel wird zum Spiegelbild
+
+![Bestätigung vor der Exakten Kopie](bilder/05-exakte-kopie-bestaetigen.png)
 
 **Exakte Kopie** macht das Ziel **genau gleich** wie die Quelle. Was in der Quelle fehlt, wird **im Ziel gelöscht**. Das ist mächtig, deshalb gibt es mehrere Sicherungen:
 
@@ -73,6 +83,8 @@ Während des Laufs siehst du Fortschritt und Geschwindigkeit. **Abbrechen** stop
 Tipp: Mach beim ersten Mal einen Test mit einem kleinen Ordner, bevor du dein echtes Archiv spiegelst.
 
 ## 7. Papierkorb im Ziel
+
+![Papierkorb im Ziel ansehen und aufräumen](bilder/06-papierkorb.png)
 
 Jeder Lauf, der etwas überschreibt oder löscht, legt einen Stand im Ordner `.rbm-papierkorb` im Ziel ab, benannt nach Datum und Uhrzeit (zum Beispiel `2026-12-05_1432`). Du kannst ihn im Finder öffnen (unsichtbare Ordner zeigst du mit ⇧⌘.) und Dateien zurückholen.
 

@@ -18,9 +18,7 @@ struct ContentView: View {
     private var seitenleiste: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("rsync").font(AppFont.serif(26)).foregroundStyle(Theme.ink)
-                (Text("Backup ").font(AppFont.serif(26)).foregroundColor(Theme.ink)
-                 + Text("Manager").font(AppFont.serif(26, italic: true)).foregroundColor(Theme.accent))
+                AkzentTitel(lead: "about.lead", accent: "about.accent", size: 30)
             }
             .padding(.horizontal, 20).padding(.top, 28).padding(.bottom, 22)
 
