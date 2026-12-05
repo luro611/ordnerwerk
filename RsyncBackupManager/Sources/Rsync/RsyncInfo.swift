@@ -52,7 +52,7 @@ enum RsyncLocator {
         return nil
     }
 
-    /// Wie `pruefen`, aber ohne async (für die Pfadsuche).
+    /// Wie `pruefen`, aber ohne async (für die Pfadsuche). Hängt ein Programm länger als 10 Sekunden, wird es beendet.
     static func pruefenSynchron(pfad: String) -> RsyncInfo? {
         guard FileManager.default.isExecutableFile(atPath: pfad) else { return nil }
         let p = Process()
@@ -61,9 +61,14 @@ enum RsyncLocator {
         let pipe = Pipe()
         p.standardOutput = pipe
         p.standardError = pipe
+        let fertig = DispatchSemaphore(value: 0)
+        p.terminationHandler = { _ in fertig.signal() }
         do { try p.run() } catch { return nil }
+        if fertig.wait(timeout: .now() + 10) == .timedOut {
+            p.terminate()
+            return nil
+        }
         let daten = pipe.fileHandleForReading.readDataToEndOfFile()
-        p.waitUntilExit()
         let text = String(decoding: daten, as: UTF8.self)
         guard p.terminationStatus == 0, let erste = text.split(separator: "\n").first else { return nil }
         return RsyncInfo(pfad: pfad, versionsZeile: String(erste), art: RsyncInfo.art(fuerVersionsAusgabe: text))
@@ -95,13 +100,13 @@ enum RsyncLocator {
 
 extension RsyncLocator {
     /// Versionsnummer des mitgelieferten rsync für das Info-Fenster (liest `rsync.version` aus dem Paket).
-    static var mitgeliefertVersion: String {
+    static let mitgeliefertVersion: String = {
         guard let pfad = laufbereitesMitgeliefertes(), let z = pruefenSynchron(pfad: pfad)?.versionsZeile else { return "?" }
         // "rsync  version 3.5.2  protocol version 33"
         let teile = z.split(separator: " ").map(String.init)
         if let i = teile.firstIndex(of: "version"), i + 1 < teile.count { return teile[i + 1] }
         return "?"
-    }
+    }()
 }
 
 extension RsyncLocator {
@@ -123,9 +128,12 @@ extension RsyncLocator {
         if !fm.contentsEqual(atPath: paket, andPath: ziel) {
             do {
                 try fm.createDirectory(atPath: (ziel as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
-                if fm.fileExists(atPath: ziel) { try fm.removeItem(atPath: ziel) }
-                try fm.copyItem(atPath: paket, toPath: ziel)
-                try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: ziel)
+                // Erst in eine eigene Temp-Datei, dann atomar an den Platz: so sieht ein zweiter Aufruf nie eine halbe Datei.
+                let temp = ziel + ".\(UUID().uuidString).tmp"
+                try fm.copyItem(atPath: paket, toPath: temp)
+                try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: temp)
+                removexattr(temp, "com.apple.quarantine", 0)
+                if rename(temp, ziel) != 0 { try? fm.removeItem(atPath: temp); return nil }
             } catch { return nil }
         }
         removexattr(ziel, "com.apple.quarantine", 0)

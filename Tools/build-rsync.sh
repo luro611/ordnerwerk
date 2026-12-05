@@ -28,8 +28,8 @@ if command -v gpg >/dev/null; then
   GNUPGHOME_TMP="$WORK/gnupg"; mkdir -m 700 "$GNUPGHOME_TMP"
   gpg --homedir "$GNUPGHOME_TMP" --batch --keyserver hkps://keys.openpgp.org --recv-keys "$FINGERPRINT" 2>/dev/null || \
     gpg --homedir "$GNUPGHOME_TMP" --batch --keyserver hkps://keys.openpgp.org --recv-keys C0E1054505704F757D925AB26A64E8AA2EFBCF5D
-  gpg --homedir "$GNUPGHOME_TMP" --batch --status-fd 1 --verify "$VENDOR/$TAR.asc" "$VENDOR/$TAR" 2>/dev/null \
-    | grep -q "VALIDSIG $FINGERPRINT" || { echo "FEHLER: Signatur ungültig"; exit 1; }
+  STATUS="$(gpg --homedir "$GNUPGHOME_TMP" --batch --status-fd 1 --verify "$VENDOR/$TAR.asc" "$VENDOR/$TAR" 2>/dev/null || true)"
+  grep -q "VALIDSIG $FINGERPRINT" <<<"$STATUS" || { echo "FEHLER: Signatur ungültig"; exit 1; }
   echo "  Signatur ok"
 else
   echo "  WARNUNG: gpg fehlt, nur Prüfsumme geprüft"
@@ -64,5 +64,5 @@ if otool -L "$VENDOR/rsync" | grep -E '^[[:space:]]' | grep -vE '^\s+(/usr/lib/|
 fi
 lipo -archs "$VENDOR/rsync" | grep -q arm64 && lipo -archs "$VENDOR/rsync" | grep -q x86_64 || { echo "FEHLER: nicht universell"; exit 1; }
 "$VENDOR/rsync" --version | head -1
-shasum -a 256 "$VENDOR/rsync" | tee "$VENDOR/rsync.sha256"
+( cd "$VENDOR" && shasum -a 256 rsync ) | tee "$VENDOR/rsync.sha256"
 echo "fertig: $VENDOR/rsync"
