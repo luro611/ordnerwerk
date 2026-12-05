@@ -31,6 +31,21 @@ extension CommanderSteuerung {
         quellen.contains { CommanderSchutz.einstufenEintrag($0.pfad.text, umgebung: umgebungQuelle()).imPapierkorb }
     }
 
+    /// F2 / ⇧F6: den Eintrag unter dem Cursor umbenennen (immer nur einen; „..“ nie). Das Blatt fragt nach dem neuen Namen.
+    func umbenennenVorbereiten(von seite: CommanderPanel.Seite? = nil) {
+        let von = panel(seite ?? aktiv)
+        guard anfrage == nil, !lauf.aktiv, von.zustand == .fertig, !von.pfad.isEmpty, let e = von.eintrag(zeile: von.cursor) else { return }
+        let q = CommanderQuelle(pfad: Commander.Pfad(von.pfad).anhaengen(e.bytes), inode: e.inode, geraet: e.geraet, name: e.name)
+        starteAnfrage(.umbenennen, quellen: [q], ziel: "", basis: von.pfad, quellSeite: von.seite, neuerName: e.name)
+    }
+
+    /// F7: einen Ordner im Ordner des aktiven Panels anlegen. Das Blatt fragt nach dem Namen.
+    func ordnerAnlegenVorbereiten(von seite: CommanderPanel.Seite? = nil) {
+        let von = panel(seite ?? aktiv)
+        guard anfrage == nil, !lauf.aktiv, von.zustand == .fertig, !von.pfad.isEmpty else { return }
+        starteAnfrage(.ordnerAnlegen, quellen: [], ziel: von.pfad, basis: von.pfad, quellSeite: von.seite, neuerName: "")
+    }
+
     private func vorbereiten(_ aktion: Commander.Aktion, von seite: CommanderPanel.Seite?) {
         let von = panel(seite ?? aktiv)
         if aktion == .papierkorb {
@@ -66,10 +81,11 @@ extension CommanderSteuerung {
     }
 
     private func starteAnfrage(_ aktion: Commander.Aktion, quellen: [CommanderQuelle], ziel: String, basis: String,
-                               quellSeite: CommanderPanel.Seite?) {
+                               quellSeite: CommanderPanel.Seite?, neuerName: String = "") {
         bericht = nil
         hinweisText = nil
         let a = CommanderAnfrage(aktion: aktion, quellen: quellen, zielText: ziel, basisPfad: basis)
+        a.neuerName = neuerName
         a.quellSeite = quellSeite
         anfrage = a
         planNeu()
@@ -91,9 +107,11 @@ extension CommanderSteuerung {
         a.generation += 1
         let g = a.generation
         a.beginnePlanung()
-        let ziel = a.aktion == .papierkorb ? nil : Commander.Pfad(CommanderPanel.aufloesen(a.zielText, relativZu: a.basisPfad))
+        a.geplanterName = a.neuerName
+        let ziel = (a.aktion == .papierkorb || a.aktion == .umbenennen) ? nil
+            : Commander.Pfad(CommanderPanel.aufloesen(a.zielText, relativZu: a.basisPfad))
         let eingabe = PlanAuftrag(aktion: a.aktion, quellen: a.quellen, ziel: ziel, standard: a.standard, einzeln: a.einzeln,
-                                  iCloudLaden: a.iCloudLaden, journalOrdner: journalOrdner)
+                                  iCloudLaden: a.iCloudLaden, journalOrdner: journalOrdner, neuerName: Commander.rohbytes(a.neuerName))
         let fs = self.fs, vol = volumen, umg = umgebungQuelle()
         planAufgabe?.cancel()
         planAufgabe = Task { [weak self, weak a] in
@@ -117,6 +135,8 @@ extension CommanderSteuerung {
         var einzeln: [Commander.Pfad: Commander.Entscheidung]
         var iCloudLaden: Bool
         var journalOrdner: URL
+        /// Rohbytes des Namens bei Umbenennen und Ordner anlegen.
+        var neuerName: [UInt8] = []
     }
 
     /// Baut den Plan aus frischen Daten. Quellen, die sich seit der Anzeige geändert haben (anderer Inode oder anderes Gerät),
@@ -131,8 +151,9 @@ extension CommanderSteuerung {
             }
             gueltig.append(q.pfad)
         }
-        let art: Commander.Aktion = a.aktion == .papierkorb ? .papierkorb : (a.aktion == .verschieben ? .verschieben : .kopieren)
+        let art: Commander.Aktion = a.aktion
         var e = Commander.PlanEingabe(aktion: art, quellen: gueltig, zielordner: a.ziel)
+        if a.aktion == .umbenennen || a.aktion == .ordnerAnlegen { e.neuerName = a.neuerName }
         // Ersetzen nur, wenn der Planer es für den Eintrag erlaubt (Volume, Dateiart, Aktion); sonst wird daraus „Überspringen“.
         e.standard = a.standard
         for (k, v) in a.einzeln { e.entscheidungen[k] = v }
@@ -178,7 +199,9 @@ extension CommanderSteuerung {
         let start = CommanderAusfuehrer.Fortschritt.anfang(plan)
         let register = CommanderLaufRegister.shared
         register.beginne(abbruch: zeichen, gesamt: start.eintraegeGesamt)
-        lauf.starte(titel: plan.aktion == .papierkorb ? tr("cmd.trash.run.titel") : (plan.aktion == .verschieben ? tr("cmd.mov.run.titel") : tr("cmd.run.titel")), gesamt: start)
+        let kurz = plan.aktion == .umbenennen || plan.aktion == .ordnerAnlegen
+        lauf.starte(titel: plan.aktion == .papierkorb ? tr("cmd.trash.run.titel") : (plan.aktion == .verschieben ? tr("cmd.mov.run.titel") : tr("cmd.run.titel")),
+                    gesamt: start, still: kurz)
         let anzeige = lauf
         var opt = CommanderAusfuehrer.Optionen()
         opt.abbruch = { zeichen.gesetzt }
@@ -210,7 +233,7 @@ extension CommanderSteuerung {
             bericht = Self.baueBericht(b, plan: plan)
             sitzungsJournale.insert(b.journal)
             letzteAktion = (bericht?.rueckgaengigMoeglich ?? false) ? b.journal : nil     // nur die letzte, nur seit App-Start (E5)
-            if let s = quellSeite { panel(s).keineMarkierung() }
+            if let s = quellSeite, plan.aktion != .ordnerAnlegen { panel(s).keineMarkierung() }
             if b.journalOffen {
                 // Ersetzen blieb zwischen „alte Datei im Papierkorb“ und „neue eingesetzt“ stehen: nichts ist verloren, aber der
                 // Wiederanlauf muss gezeigt werden (zwei Wege, 10.2).
@@ -220,13 +243,19 @@ extension CommanderSteuerung {
         case .failure(let e):
             hinweisText = (e as? CommanderSperre.Fehler) == .laeuftSchon ? AktionsSperrenHalter.meldung : CommanderTexte.fehler(e)
         }
-        aktualisiereAlleWennGeladen()
+        // Nach Umbenennen und Ordner anlegen steht der Cursor auf dem neuen Namen (7.5), im Panel, in dem es geschah.
+        var cursorNach: (CommanderPanel.Seite, [UInt8])?
+        if case .success(let b) = r, let s = quellSeite, plan.aktion == .umbenennen || plan.aktion == .ordnerAnlegen,
+           let z = plan.zuege.first, b.ergebnisse[z.nr] == .erledigt, let n = z.ziel?.name { cursorNach = (s, n) }
+        aktualisiereAlleWennGeladen(cursorNach: cursorNach)
         CommanderLaufRegister.shared.ende()
         fokusZurueck()
     }
 
-    func aktualisiereAlleWennGeladen() {
-        for p in [links, rechts] where !p.pfad.isEmpty { p.neuLesen() }
+    func aktualisiereAlleWennGeladen(cursorNach: (CommanderPanel.Seite, [UInt8])? = nil) {
+        for p in [links, rechts] where !p.pfad.isEmpty {
+            if let c = cursorNach, c.0 == p.seite { p.neuLesen(cursorAuf: c.1) } else { p.neuLesen() }
+        }
     }
 
     nonisolated static func baueBericht(_ b: CommanderAusfuehrer.Bericht, plan: Commander.Plan) -> CommanderBericht {
@@ -245,6 +274,19 @@ extension CommanderSteuerung {
             if z.art == .papierkorb {
                 switch erg {
                 case .erledigt: r.weggelegt += 1
+                case .uebersprungen(let t):
+                    r.uebersprungen += 1
+                    r.zeilen.append(.init(name: name, grund: CommanderTexte.ausfuehrung(t), fehler: false))
+                case .fehler(let t):
+                    r.fehler += 1
+                    r.zeilen.append(.init(name: name, grund: CommanderTexte.ausfuehrung(t), fehler: true))
+                case .identisch, .nichtAusgefuehrt: break
+                }
+                continue
+            }
+            if (z.art == .umbenennen || z.art == .ordnerAnlegen) && (plan.aktion == .umbenennen || plan.aktion == .ordnerAnlegen) {
+                switch erg {
+                case .erledigt: if z.art == .umbenennen { r.umbenannt += 1 } else { r.angelegt += 1 }
                 case .uebersprungen(let t):
                     r.uebersprungen += 1
                     r.zeilen.append(.init(name: name, grund: CommanderTexte.ausfuehrung(t), fehler: false))
@@ -371,6 +413,7 @@ enum CommanderTexte {
         if t.hasPrefix("Ordner enthält ein eingebundenes Laufwerk") { return tr("cmd.exec.exdevordner") }
         if t.hasPrefix("Ersetzen ist auf diesem Laufwerk gesperrt") { return tr("cmd.exec.ersetzengesperrt") }
         if t.hasPrefix("Ziel hat sich geändert") { return tr("cmd.exec.zielgeaendert") }
+        if t.hasPrefix("Name ist belegt") { return tr("cmd.pf.namebelegt") }
         return t
     }
 
@@ -389,7 +432,16 @@ enum CommanderTexte {
         case .zielInQuelle(let p): tr("cmd.pf.zielinquelle \(String(decoding: p.name, as: UTF8.self))")
         case .zuWenigPlatz(let n, let f): tr("cmd.pf.platz \(Anzeige.bytes(n)) \(Anzeige.bytes(f))")
         case .journalVolumeVoll(let f): tr("cmd.pf.journalvoll \(Anzeige.bytes(f))")
-        case .nameUngueltig, .nameBelegt, .quelleFehlt, .geschuetzt: tr("cmd.pf.sonst")
+        case .nameUngueltig: tr("cmd.pf.nameungueltig")
+        case .nameBelegt: tr("cmd.pf.namebelegt")
+        case .quelleFehlt: tr("cmd.pf.quellefehlt")
+        case .geschuetzt(let g):
+            switch g {
+            case "paket": tr("cmd.skip.paket")
+            case "papierkorb": tr("cmd.skip.papierkorb")
+            case "systembereich": tr("cmd.skip.systembereich")
+            default: tr("cmd.skip.geschuetzt")
+            }
         }
     }
 

@@ -312,7 +312,10 @@ struct CommanderAusfuehrer: Sendable {
             if elternFehlt(z) { return .uebersprungen("Zielordner fehlt") }
             if try fs.kennung(ziel) != nil { return .uebersprungen("Ziel ist inzwischen belegt") }
             try absicht(z, "mkdir", ["ziel": ziel])
-            do { try fs.ordnerAnlegen(ziel, modus: 0o700, eltern: zielEltern(z)) }
+            // Kopierte Ordner entstehen zunächst privat (`0700`) und bekommen ihre Rechte im Abschlusszug. Ein Ordner, den der Nutzer
+            // selbst anlegt (F7, keine Quelle), hat keinen Abschlusszug: er bekommt die üblichen Rechte (`0777` abzüglich umask).
+            let modus: UInt16 = z.quelle == nil ? 0o777 : 0o700
+            do { try fs.ordnerAnlegen(ziel, modus: modus, eltern: zielEltern(z)) }
             catch Commander.DateiFehler.sys(let c) where c == EEXIST { return .uebersprungen("Ziel ist inzwischen belegt") }
             guard let k = try fs.kennung(ziel) else { return .fehler("Ordner nach dem Anlegen nicht gefunden") }
             erzeugteOrdner[ziel] = k
@@ -490,6 +493,9 @@ struct CommanderAusfuehrer: Sendable {
             } catch Commander.DateiFehler.sys(let c) where c == EXDEV {
                 // Volume-Grenze, die `st_dev` nicht zeigte: kein `moveItem`. Dateien gehen den Weg „anderes Volume“,
                 // Ordner (enthalten ein anderes Laufwerk) werden abgelehnt, ohne etwas zu tun.
+                // Befund b: Die Absicht „verschieben“ steht schon im Journal. Sie wird als „nicht geschehen“ abgeschlossen, sonst
+                // bliebe sie ohne Abschlusszeile und der Wiederanlauf hielte den Zug für unterbrochen.
+                try journal.lose(zeile("fehler", z, s: "verschieben", grund: "EXDEV"))
                 guard qk.artWert == .datei else { return .fehler("Ordner enthält ein eingebundenes Laufwerk (EXDEV)") }
                 return try ueberVolumeWeg(z)
             }

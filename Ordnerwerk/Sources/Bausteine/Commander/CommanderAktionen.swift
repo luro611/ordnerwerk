@@ -22,6 +22,10 @@ final class CommanderAnfrage: Identifiable {
     /// Der Ordner des Panels, zu dem eine Eingabe im Zielfeld relativ aufgelöst wird.
     let basisPfad: String
     var zielText: String
+    /// Umbenennen (F2) und Ordner anlegen (F7): der Name im Eingabefeld des Blatts.
+    var neuerName = ""
+    /// Der Name, für den der gezeigte Plan gebaut wurde: ein Plan zu einem älteren Namen startet nie (Enter vor dem Ergebnis).
+    @ObservationIgnored var geplanterName: String?
     /// Entscheidung für alle Konflikte, solange keine einzelne gewählt wurde. `ersetzen` setzt nur die zweite Bestätigung
     /// (`CommanderSteuerung.alleErsetzenBestaetigen`), nie ein einzelner Klick.
     var standard: Commander.Entscheidung = .ueberspringen
@@ -46,7 +50,11 @@ final class CommanderAnfrage: Identifiable {
 
     var namen: [String] { quellen.map(\.name) }
     var systemWarnung: Bool { plan?.hinweise.contains(.warnungSystemordner) ?? false }
-    var kannStarten: Bool { freigegeben && !plant && fehlertext == nil && (plan?.fehler.isEmpty ?? false) && !(plan?.zuege.isEmpty ?? true) }
+    var nimmtName: Bool { aktion == .umbenennen || aktion == .ordnerAnlegen }
+    var kannStarten: Bool {
+        freigegeben && !plant && fehlertext == nil && (plan?.fehler.isEmpty ?? false) && !(plan?.zuege.isEmpty ?? true)
+            && (!nimmtName || geplanterName == neuerName)
+    }
 
     func beginnePlanung() { plant = true; fehlertext = nil }
     func uebernehme(plan: Commander.Plan, veraltet: Int) {
@@ -63,11 +71,13 @@ final class CommanderLaufAnzeige {
     var abbrechend = false
     var fortschritt = CommanderAusfuehrer.Fortschritt()
     var titel = ""
+    /// Kurze Aktionen (Umbenennen, Ordner anlegen) zeigen kein Fortschrittsblatt; die Aktionssperre in der Steuerung gilt trotzdem.
+    var still = false
 
-    func starte(titel: String, gesamt: CommanderAusfuehrer.Fortschritt) {
-        aktiv = true; abbrechend = false; fortschritt = gesamt; self.titel = titel
+    func starte(titel: String, gesamt: CommanderAusfuehrer.Fortschritt, still: Bool = false) {
+        aktiv = true; abbrechend = false; fortschritt = gesamt; self.titel = titel; self.still = still
     }
-    func ende() { aktiv = false; abbrechend = false }
+    func ende() { aktiv = false; abbrechend = false; still = false }
 
     /// Anteil 0…1 nach Bytes, sonst nach Einträgen.
     var anteil: Double {
@@ -96,6 +106,9 @@ struct CommanderBericht: Identifiable, Sendable, Equatable {
     var verschoben = 0
     /// Ersetzen: vorhandene Dateien am Ziel, die durch neue ersetzt wurden (die alten liegen im Papierkorb).
     var ersetzt = 0
+    /// Umbenennen (F2) bzw. Ordner anlegen (F7): gelungen (0 oder 1).
+    var umbenannt = 0
+    var angelegt = 0
     /// Verschieben: Quellen, die stehen blieben (kopiert, aber nicht entfernt, 10.3 Phase C).
     var quelleBleibt = 0
     var uebersprungen = 0

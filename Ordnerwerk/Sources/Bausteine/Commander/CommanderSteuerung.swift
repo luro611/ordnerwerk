@@ -27,6 +27,11 @@ final class CommanderSteuerung {
     var rueckgaengigLaeuft = false
     /// Meldung unter den Panels (z. B. „Es läuft schon eine Aktion.“).
     var hinweisText: String?
+    // MARK: Schritt 7: Vergleichen (F9), nur lesend
+    var vergleichLaeuft = false
+    /// Prüfsumme bei gleich großen Dateien (Menü „Vergleichen ▸ Mit Prüfsumme“); Standard aus, weil sie liest.
+    var vergleichPruefsumme = false
+    @ObservationIgnored var vergleichAbbruch: Abbruchzeichen?
 
     // MARK: Schritt 5: Rückgängig (nur Sitzung), Verlauf, Wiederanlauf
     /// Journal der **letzten** Aktion seit dem Start der App, falls sie sich zurücknehmen lässt (⌘Z, F10; E5, 10.9).
@@ -80,7 +85,7 @@ final class CommanderSteuerung {
     var aktivesPanel: CommanderPanel { panel(aktiv) }
     /// Welches Blatt gerade offen ist (Bestätigung oder Fortschritt).
     var blatt: CommanderBlatt? {
-        if lauf.aktiv { return .lauf }
+        if lauf.aktiv { return lauf.still ? nil : .lauf }
         if let a = anfrage { return .anfrage(a) }
         return nil
     }
@@ -169,6 +174,9 @@ final class CommanderSteuerung {
         case .verschieben: verschiebenVorbereiten(von: seite)
         case .papierkorb: papierkorbVorbereiten(von: seite)
         case .rueckgaengig: rueckgaengig()
+        case .umbenennen: umbenennenVorbereiten(von: seite)
+        case .ordnerAnlegen: ordnerAnlegenVorbereiten(von: seite)
+        case .vergleichen: vergleichen(.standard)
         }
     }
 

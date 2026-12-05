@@ -30,9 +30,28 @@ struct OrdnerwerkApp: App {
                 Button("cmd.menu.verschieben") { commander?.verschiebenVorbereiten() }
                     .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF6FunctionKey)!)), modifiers: [])
                     .disabled(commander == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil)
+                Button("cmd.menu.umbenennen") { commander?.umbenennenVorbereiten() }
+                    .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF2FunctionKey)!)), modifiers: [])
+                    .disabled(commander == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil)
+                Button("cmd.menu.ordneranlegen") { commander?.ordnerAnlegenVorbereiten() }
+                    .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF7FunctionKey)!)), modifiers: [])
+                    .disabled(commander == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil)
                 Button("cmd.menu.papierkorb") { commander?.papierkorbVorbereiten() }
                     .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF8FunctionKey)!)), modifiers: [])
                     .disabled(commander == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil)
+                Divider()
+                Button("cmd.menu.vergleichen") { commander?.vergleichen(.standard) }
+                    .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF9FunctionKey)!)), modifiers: [])
+                    .disabled(commander == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil || commander?.vergleichLaeuft == true)
+                Button("cmd.menu.vergleichen.nurhier") { commander?.vergleichen(.nurHier) }
+                    .disabled(commander == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil || commander?.vergleichLaeuft == true)
+                Button("cmd.menu.vergleichen.neuere") { commander?.vergleichen(.neuere) }
+                    .disabled(commander == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil || commander?.vergleichLaeuft == true)
+                Button("cmd.menu.vergleichen.unterschiede") { commander?.vergleichen(.unterschiede) }
+                    .disabled(commander == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil || commander?.vergleichLaeuft == true)
+                if let c = commander {
+                    Toggle("cmd.menu.vergleichen.pruefsumme", isOn: Binding(get: { c.vergleichPruefsumme }, set: { c.vergleichPruefsumme = $0 }))
+                }
                 Divider()
                 Button("cmd.menu.rueckgaengig") { commander?.rueckgaengig() }
                     .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF10FunctionKey)!)), modifiers: [])

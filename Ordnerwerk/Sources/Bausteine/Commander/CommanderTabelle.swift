@@ -21,6 +21,9 @@ enum CommanderBefehl {
     case verschieben                                // F6
     case papierkorb                                 // F8
     case rueckgaengig                               // F10, ⌘Z (nur letzte Aktion dieser Sitzung)
+    case umbenennen                                 // F2, ⇧F6
+    case ordnerAnlegen                              // F7
+    case vergleichen                                // F9
 }
 
 /// Die Panelliste: `NSTableView` mit eigenen, selbst gezeichneten Zeilen (Gate G1, 10.8/10.9).
@@ -51,6 +54,10 @@ final class CommanderTabelle: NSTableView {
         case 48: befehl(.panelWechseln); return                                 // Tab
         case 96 where mods.isEmpty: letzteSuche = 0; befehl(.kopieren); return  // F5
         case 97 where mods.isEmpty: letzteSuche = 0; befehl(.verschieben); return // F6
+        case 97 where mods == .shift: letzteSuche = 0; befehl(.umbenennen); return // ⇧F6
+        case 120 where mods.isEmpty: letzteSuche = 0; befehl(.umbenennen); return // F2
+        case 98 where mods.isEmpty: letzteSuche = 0; befehl(.ordnerAnlegen); return // F7
+        case 101 where mods.isEmpty: letzteSuche = 0; befehl(.vergleichen); return // F9
         case 100 where mods.isEmpty: letzteSuche = 0; befehl(.papierkorb); return // F8
         case 109 where mods.isEmpty: letzteSuche = 0; befehl(.rueckgaengig); return // F10
         case 36, 76:                                                            // Return, Enter

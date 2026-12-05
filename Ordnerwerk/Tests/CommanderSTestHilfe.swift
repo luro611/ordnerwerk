@@ -82,8 +82,11 @@ final class TestDS: CommanderDateisystem, @unchecked Sendable {
     func linkAnlegen(inhalt: [UInt8], an p: Commander.Pfad, eltern: Commander.Kennung?) throws {
         try schritt("linkAnlegen") { try echt.linkAnlegen(inhalt: inhalt, an: p, eltern: eltern) }
     }
+    /// Modus jedes `umbenennen`-Aufrufs (Tests prüfen, dass reine Groß-/Kleinänderungen ein einfaches `rename(2)` sind).
+    private(set) var umbenennenModi: [Commander.Umbenennen] = []
     func umbenennen(von: Commander.Pfad, nach: Commander.Pfad, modus: Commander.Umbenennen,
                     elternVon: Commander.Kennung?, elternNach: Commander.Kennung?) throws {
+        lock.lock(); umbenennenModi.append(modus); lock.unlock()
         try schritt("umbenennen") { try echt.umbenennen(von: von, nach: nach, modus: modus, elternVon: elternVon, elternNach: elternNach) }
     }
     /// Ersetzt das Ergebnis der Attribut-Übertragung (z. B. `ENOTSUP`, wie auf exFAT), nachdem sie wirklich lief.

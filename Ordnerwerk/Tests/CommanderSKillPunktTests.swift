@@ -44,6 +44,10 @@ import Darwin
             try w.datei("src/a.txt"); try w.datei("src/o/x.txt")
             return try w.plan(.papierkorb, quellen: [w.b.p("src/a.txt"), w.b.p("src/o")])
         },
+        Szenario(name: "ordnerAnlegen") { w in
+            try w.datei("src/a.txt")
+            return try w.plan(.ordnerAnlegen, quellen: [String](), ziel: w.dst, name: "neu")
+        },
         Szenario(name: "umbenennen") { w in
             try w.datei("src/a.txt")
             return try w.plan(.umbenennen, quellen: [w.b.p("src/a.txt")], name: "neu.txt")

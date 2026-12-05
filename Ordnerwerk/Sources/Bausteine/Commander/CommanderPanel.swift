@@ -118,6 +118,16 @@ final class CommanderPanel {
     private func historieSchritt(_ f: (inout CommanderHistorie) -> String?) -> String? { f(&historie) }
 
     func neuLesen() { lade(pfad, cursorAuf: aktuellerName, historie: false, behalteMarkierung: true) }
+    /// Liest neu und setzt den Cursor auf den Eintrag mit diesem Namen (nach Umbenennen und Ordner anlegen).
+    func neuLesen(cursorAuf name: [UInt8]?) { lade(pfad, cursorAuf: name, historie: false, behalteMarkierung: true) }
+
+    /// Ersetzt die Markierung durch genau die sichtbaren Einträge mit diesen Namen (Vergleichen, F9).
+    func setzeMarkierung(namen: Set<[UInt8]>) {
+        markierung.alleLoeschen()
+        for e in sichtbar where namen.contains(e.bytes) { markierung.setze(e, markiert: true) }
+        bereichAnker = nil; bereichBasis = nil
+        aktualisiereSumme()
+    }
 
     private var aktuellerName: [UInt8]? { eintrag(zeile: cursor)?.bytes }
 

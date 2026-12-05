@@ -9,15 +9,18 @@ struct CommanderAnfrageBlatt: View {
     let steuerung: CommanderSteuerung
     @Bindable var anfrage: CommanderAnfrage
     @State private var wiederholungsFalle: Any?
+    @FocusState private var namensFokus: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Eyebrow("nav.commander")
             if anfrage.aktion == .papierkorb { AkzentTitel(lead: "cmd.trash.lead", accent: "cmd.trash.accent", size: 26) }
+            else if anfrage.aktion == .umbenennen { AkzentTitel(lead: "cmd.ren.lead", accent: "cmd.ren.accent", size: 26) }
+            else if anfrage.aktion == .ordnerAnlegen { AkzentTitel(lead: "cmd.mkd.lead", accent: "cmd.mkd.accent", size: 26) }
             else if anfrage.aktion == .verschieben { AkzentTitel(lead: "cmd.mov.lead", accent: "cmd.mov.accent", size: 26) }
             else { AkzentTitel(lead: "cmd.act.lead", accent: "cmd.act.accent", size: 26) }
-            quellen
-            if anfrage.aktion != .papierkorb { zielfeld }
+            if anfrage.nimmtName { namensfeld } else { quellen }
+            if anfrage.aktion != .papierkorb && !anfrage.nimmtName { zielfeld }
             zusammenfassung
             if let plan = anfrage.plan {
                 hinweise(plan)
@@ -69,6 +72,19 @@ struct CommanderAnfrageBlatt: View {
         }
     }
 
+    /// Umbenennen (F2) und Ordner anlegen (F7): ein Namensfeld. Die Vorschau prüft bei jeder Eingabe (ungültig, belegt, geschützt).
+    private var namensfeld: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(anfrage.aktion == .umbenennen ? "cmd.ren.name" : "cmd.mkd.name")
+                .font(AppFont.label(11, weight: .semibold)).textCase(.uppercase).tracking(0.8).foregroundStyle(Theme.muted)
+            TextField(anfrage.aktion == .umbenennen ? "cmd.ren.prompt" : "cmd.mkd.prompt", text: $anfrage.neuerName)
+                .luroFeld().font(AppFont.mono(13)).focused($namensFokus)
+                .onSubmit { if anfrage.kannStarten { steuerung.bestaetigen() } }
+                .onChange(of: anfrage.neuerName) { _, _ in steuerung.planNeu() }
+                .onAppear { namensFokus = true }
+        }
+    }
+
     private var zielfeld: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("cmd.act.nach").font(AppFont.label(11, weight: .semibold)).textCase(.uppercase).tracking(0.8).foregroundStyle(Theme.muted)
@@ -82,7 +98,18 @@ struct CommanderAnfrageBlatt: View {
     }
 
     @ViewBuilder private var zusammenfassung: some View {
-        if anfrage.plant {
+        if anfrage.nimmtName {
+            if let plan = anfrage.plan, !anfrage.plant {
+                if !plan.fehler.isEmpty {
+                    ForEach(Array(plan.fehler.enumerated()), id: \.offset) { _, f in
+                        Text(CommanderTexte.planFehler(f)).font(AppFont.text(12)).foregroundStyle(Theme.accentStrong)
+                    }
+                } else if plan.zuege.isEmpty {
+                    Text("cmd.ren.nichts").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                }
+            }
+            if anfrage.veraltet > 0 { Text("cmd.act.veraltet \(anfrage.veraltet)").font(AppFont.text(12)).foregroundStyle(Theme.muted) }
+        } else if anfrage.plant {
             HStack(spacing: 8) { ProgressView().controlSize(.small); Text("cmd.act.plant").font(AppFont.mono(11)).foregroundStyle(Theme.muted) }
         } else if let plan = anfrage.plan {
             if !plan.fehler.isEmpty {
@@ -204,6 +231,8 @@ struct CommanderAnfrageBlatt: View {
         switch anfrage.aktion {
         case .papierkorb: "cmd.trash.start"
         case .verschieben: "cmd.mov.start"
+        case .umbenennen: "cmd.ren.start"
+        case .ordnerAnlegen: "cmd.mkd.start"
         default: "cmd.act.start"
         }
     }
@@ -285,6 +314,12 @@ struct CommanderBerichtKarte: View {
 
     private var zusammenfassung: String {
         if let z = bericht.zurueck { return tr("cmd.rep.zurueck \(z.ok) \(z.nein)") }
+        if bericht.aktion == .umbenennen || bericht.aktion == .ordnerAnlegen {
+            var t = bericht.aktion == .umbenennen ? tr("cmd.rep.umbenannt \(bericht.umbenannt)") : tr("cmd.rep.angelegt \(bericht.angelegt)")
+            if bericht.uebersprungen > 0 { t += " · " + tr("cmd.rep.uebersprungen \(bericht.uebersprungen)") }
+            if bericht.fehler > 0 { t += " · " + tr("cmd.rep.fehler \(bericht.fehler)") }
+            return t
+        }
         var t = bericht.aktion == .papierkorb ? tr("cmd.rep.weggelegt \(bericht.weggelegt)")
             : (bericht.aktion == .verschieben ? tr("cmd.rep.verschoben \(bericht.verschoben)") : tr("cmd.rep.kopiert \(bericht.kopiert)"))
         if bericht.aktion == .verschieben, bericht.kopiert > 0 { t += " · " + tr("cmd.rep.kopiertbleibt \(bericht.kopiert)") }

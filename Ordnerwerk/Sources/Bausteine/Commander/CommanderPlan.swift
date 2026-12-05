@@ -301,13 +301,22 @@ enum CommanderPlaner {
         let einst = CommanderSchutz.einstufenEintrag(q.text, umgebung: u)
         guard einst.erlaubt(.umbenennen) else { b.plan.fehler.append(.geschuetzt(grund(einst).rawValue)); return }
         guard let k = try fs.kennung(q) else { b.plan.fehler.append(.quelleFehlt); return }
+        // Gleicher Name, Byte für Byte: nichts zu tun (kein Zug, kein Fehler; die Bestätigung bleibt aus).
+        if n == q.name { return }
+        guard fs.schreibbar(q.eltern) else { b.plan.fehler.append(.zielNichtSchreibbar); return }
+        let v = volumes.faehigkeiten(fuer: q.eltern.text)
+        if v.nurLesen { b.plan.fehler.append(.zielNichtSchreibbar); return }
         let ziel = q.eltern.anhaengen(n)
         var zielK: Commander.Kennung?
         if let vorhanden = try fs.kennung(ziel) {
-            // Nur dasselbe Objekt (Groß-/Kleinschreibung oder Normalisierung) darf unter „neuem“ Namen stehen.
-            guard vorhanden.inode == k.inode, vorhanden.geraet == k.geraet else { b.plan.fehler.append(.nameBelegt); return }
+            // Nur dasselbe Objekt unter nur geänderter Schreibweise oder Normalisierung darf unter „neuem“ Namen stehen (10.11).
+            // Ein Hardlink-Geschwister (gleicher Inode, anderer Name) ist **nicht** dasselbe: `rename(2)` täte dort nichts.
+            let gleichesObjekt = vorhanden.inode == k.inode && vorhanden.geraet == k.geraet
+            let gleicherName = Commander.namensSchluessel(n, volume: v) == Commander.namensSchluessel(q.name, volume: v)
+            guard gleichesObjekt, gleicherName else { b.plan.fehler.append(.nameBelegt); return }
             zielK = vorhanden
         }
+        if einst.warnung { b.plan.hinweise.append(.warnungSystemordner) }
         zug(&b, .umbenennen, quelle: q, ziel: ziel, wurzel: 0, oberster: true, quellKennung: k, zielKennung: zielK,
             quellEltern: elternKennung(q.eltern, &b, fs), zielEltern: elternKennung(q.eltern, &b, fs))
         b.plan.summen.anzahl = 1
