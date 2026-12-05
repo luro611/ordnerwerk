@@ -17,6 +17,7 @@ enum CommanderBefehl {
     case bereich(bis: Int)
     case alleMarkieren, umkehren
     case musterMarkieren, musterAufheben
+    case kopieren                                   // F5
 }
 
 /// Die Panelliste: `NSTableView` mit eigenen, selbst gezeichneten Zeilen (Gate G1, 10.8/10.9).
@@ -45,6 +46,7 @@ final class CommanderTabelle: NSTableView {
 
         switch event.keyCode {
         case 48: befehl(.panelWechseln); return                                 // Tab
+        case 96 where mods.isEmpty: letzteSuche = 0; befehl(.kopieren); return  // F5
         case 36, 76:                                                            // Return, Enter
             if mods.isEmpty { letzteSuche = 0; befehl(.betreten(zeile: zeile)); return }
         case 51, 117:                                                           // Rück: nach oben, außer in der Schnellsuche
@@ -108,6 +110,12 @@ final class CommanderTabelle: NSTableView {
             if let s = spalten[event.keyCode] { befehl(.sortieren(s)); return true }
         }
         return super.performKeyEquivalent(with: event)
+    }
+
+    /// Die Ziehquelle erlaubt **nur Kopieren**, im Programm und nach außen (10.11 „Drag“): Finder und andere Programme
+    /// verschieben nie selbst und können die Quelle so nicht am Schutz des Commanders vorbei verändern.
+    override func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
+        CommanderDrag.quellOperation(imProgramm: context == .withinApplication)
     }
 
     override func selectAll(_ sender: Any?) { befehl(.alleMarkieren) }   // ⌘A markiert, statt den Cursor zu verändern

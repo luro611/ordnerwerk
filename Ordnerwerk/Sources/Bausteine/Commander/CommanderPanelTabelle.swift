@@ -33,6 +33,9 @@ struct CommanderPanelTabelle: NSViewRepresentable {
         tabelle.delegate = k
         tabelle.doubleAction = #selector(Koordinator.doppelklick)
         tabelle.target = k
+        tabelle.registerForDraggedTypes([.fileURL])
+        tabelle.setDraggingSourceOperationMask(.copy, forLocal: true)
+        tabelle.setDraggingSourceOperationMask(.copy, forLocal: false)
         tabelle.setAccessibilityLabel(panel.seite == .links ? "Commander links" : "Commander rechts")
         let seite = panel.seite
         tabelle.befehl = { [weak steuerung] b in steuerung?.fuehreAus(b, in: seite) }
@@ -136,6 +139,58 @@ struct CommanderPanelTabelle: NSViewRepresentable {
             if z >= 0, z != panel.cursor { panel.cursor = z }
             // Eine Cursorbewegung ohne Umschalt-Taste beendet einen laufenden Bereich.
             if !NSEvent.modifierFlags.contains(.shift) { panel.endeBereich() }
+        }
+
+        // MARK: Drag-and-drop (nur Kopieren, immer mit Bestätigungsblatt)
+
+        func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> NSPasteboardWriting? {
+            guard let e = panel.eintrag(zeile: row) else { return nil }
+            return URL(fileURLWithPath: (panel.pfad == "/" ? "" : panel.pfad) + "/" + e.name) as NSURL
+        }
+
+        func tableView(_ tableView: NSTableView, draggingSession session: NSDraggingSession, willBeginAt screenPoint: NSPoint,
+                       forRowIndexes rowIndexes: IndexSet) {
+            // Sind Einträge markiert und gehört die gezogene Zeile dazu, wird die Markierung gezogen, sonst nur die Zeile.
+            guard let zeile = rowIndexes.first, let e = panel.eintrag(zeile: zeile) else { steuerung.ziehQuellen = []; return }
+            let basis = Commander.Pfad(panel.pfad)
+            let eintraege = panel.istMarkiert(e) ? panel.markierte : [e]
+            steuerung.ziehQuellen = eintraege.map { CommanderQuelle(pfad: basis.anhaengen($0.bytes), inode: $0.inode, geraet: $0.geraet, name: $0.name) }
+            // Für andere Programme: alle gezogenen Dateien als URLs (nur Kopieren).
+            let weitere = eintraege.filter { $0.bytes != e.bytes }.map {
+                URL(fileURLWithPath: (panel.pfad == "/" ? "" : panel.pfad) + "/" + $0.name) as NSURL
+            }
+            if !weitere.isEmpty { session.draggingPasteboard.writeObjects(weitere) }
+        }
+
+        func tableView(_ tableView: NSTableView, validateDrop info: NSDraggingInfo, proposedRow row: Int,
+                       proposedDropOperation dropOperation: NSTableView.DropOperation) -> NSDragOperation {
+            let op = CommanderDrag.dropOperation(angeboten: info.draggingSourceOperationMask)
+            guard op != [], steuerung.anfrage == nil, !steuerung.lauf.aktiv, !panel.pfad.isEmpty else { return [] }
+            if dropOperation == .on, let e = panel.eintrag(zeile: row), e.istOrdner { return op }   // auf einen Ordner
+            tableView.setDropRow(-1, dropOperation: .on)                                           // sonst: in den Ordner des Panels
+            return op
+        }
+
+        func tableView(_ tableView: NSTableView, acceptDrop info: NSDraggingInfo, row: Int,
+                       dropOperation: NSTableView.DropOperation) -> Bool {
+            var ordner = panel.pfad
+            if dropOperation == .on, let e = panel.eintrag(zeile: row), e.istOrdner {
+                ordner = (panel.pfad == "/" ? "" : panel.pfad) + "/" + e.name
+            }
+            if info.draggingSource is CommanderTabelle, !steuerung.ziehQuellen.isEmpty {
+                steuerung.ablegenAusPanel(nach: ordner, quellSeite: steuerung.ziehQuellen.isEmpty ? nil : (panel.seite == .links ? .rechts : .links))
+                return true
+            }
+            let urls = (info.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]) ?? []
+            let pfade = urls.map { u in
+                u.withUnsafeFileSystemRepresentation { p -> Commander.Pfad in
+                    guard let p else { return Commander.Pfad(bytes: []) }
+                    return Commander.Pfad(bytes: (0..<strlen(p)).map { UInt8(bitPattern: p[$0]) })
+                }
+            }.filter { !$0.bytes.isEmpty }
+            guard !pfade.isEmpty else { return false }
+            steuerung.ablegen(quellen: pfade, nach: ordner)
+            return true
         }
 
         @objc func doppelklick() {

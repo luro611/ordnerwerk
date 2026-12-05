@@ -3,6 +3,8 @@ import SwiftUI
 @main
 struct OrdnerwerkApp: App {
     @State private var speicher = AuftragsSpeicher()
+    @NSApplicationDelegateAdaptor(OrdnerwerkAppDelegate.self) private var appDelegate
+    @FocusedValue(\.commanderSteuerung) private var commander
 
     init() {
         AppOrdner.einstellungenUebernehmen()
@@ -21,6 +23,11 @@ struct OrdnerwerkApp: App {
             CommandGroup(replacing: .appInfo) {
                 InfoMenueKnopf()
             }
+            CommandMenu("nav.commander") {
+                Button("cmd.menu.kopieren") { commander?.kopierenVorbereiten() }
+                    .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF5FunctionKey)!)), modifiers: [])
+                    .disabled(commander == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil)
+            }
         }
 
         Window("about.title", id: "info") {
@@ -38,5 +45,22 @@ private struct InfoMenueKnopf: View {
     @Environment(\.openWindow) private var openWindow
     var body: some View {
         Button("about.menu") { openWindow(id: "info") }
+    }
+}
+
+
+/// ⌘Q mitten in einem Lauf: erst fragen, dann sauber abbrechen (nie einfach beenden, 10.11).
+@MainActor
+final class OrdnerwerkAppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let register = CommanderLaufRegister.shared
+        guard let st = register.stand else { return .terminateNow }
+        let a = NSAlert()
+        a.messageText = tr("cmd.quit.titel \(st.erledigt) \(st.gesamt)")
+        a.addButton(withTitle: tr("cmd.quit.weiter"))
+        a.addButton(withTitle: tr("cmd.quit.beenden"))
+        guard a.runModal() == .alertSecondButtonReturn else { return .terminateCancel }
+        register.abbrechenUndMelden { NSApp.reply(toApplicationShouldTerminate: true) }
+        return .terminateLater
     }
 }

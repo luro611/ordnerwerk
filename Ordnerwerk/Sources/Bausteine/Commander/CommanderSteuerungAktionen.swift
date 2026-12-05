@@ -1,0 +1,306 @@
+import Foundation
+import AppKit
+
+/// Kopieren im Commander (Schritt 3): F5 und Drop öffnen das Bestätigungsblatt, nichts geschieht ohne Bestätigung.
+/// Plan, Journal, Sperre und Ausführung stecken im Ausführer (Schritt S); hier liegt nur der Ablauf zwischen Oberfläche und Logik.
+extension CommanderSteuerung {
+
+    // MARK: Vorbereiten (F5, Drop)
+
+    /// Die Einträge, auf die F5 wirkt: die markierten des aktiven Panels, sonst der Eintrag unter dem Cursor. „..“ nie.
+    func quellenFuerAktion(in p: CommanderPanel) -> [CommanderQuelle] {
+        let eintraege: [Commander.Eintrag]
+        if !p.markierte.isEmpty { eintraege = p.markierte }
+        else if let e = p.eintrag(zeile: p.cursor) { eintraege = [e] }
+        else { eintraege = [] }
+        let basis = Commander.Pfad(p.pfad)
+        return eintraege.map { CommanderQuelle(pfad: basis.anhaengen($0.bytes), inode: $0.inode, geraet: $0.geraet, name: $0.name) }
+    }
+
+    /// F5: markierte Einträge des aktiven Panels in den Ordner des anderen Panels kopieren.
+    func kopierenVorbereiten(von seite: CommanderPanel.Seite? = nil) {
+        let von = panel(seite ?? aktiv)
+        let nach = (von.seite == .links) ? rechts : links
+        guard anfrage == nil, !lauf.aktiv, von.zustand == .fertig, !nach.pfad.isEmpty else { return }
+        let quellen = quellenFuerAktion(in: von)
+        guard !quellen.isEmpty else { return }
+        starteAnfrage(quellen: quellen, ziel: nach.pfad, basis: nach.pfad, quellSeite: von.seite)
+    }
+
+    /// Drop (aus dem anderen Panel oder von außen): immer Kopieren, immer mit Bestätigungsblatt, nie sofort.
+    /// `ordner` ist der Zielordner (eine Ordnerzeile oder der Ordner des Panels).
+    func ablegen(quellen urls: [Commander.Pfad], nach ordner: String, quellSeite: CommanderPanel.Seite? = nil) {
+        guard anfrage == nil, !lauf.aktiv, !urls.isEmpty else { return }
+        let quellen = urls.map { CommanderQuelle(pfad: $0, inode: nil, geraet: nil, name: String(decoding: $0.name, as: UTF8.self)) }
+        starteAnfrage(quellen: quellen, ziel: ordner, basis: ordner, quellSeite: quellSeite)
+    }
+
+    /// Drop aus dem anderen Panel: die Quellen sind die der Ziehbewegung (Inode der Anzeige inklusive).
+    func ablegenAusPanel(nach ordner: String, quellSeite: CommanderPanel.Seite?) {
+        let q = ziehQuellen
+        ziehQuellen = []
+        guard anfrage == nil, !lauf.aktiv, !q.isEmpty else { return }
+        starteAnfrage(quellen: q, ziel: ordner, basis: ordner, quellSeite: quellSeite)
+    }
+
+    private func starteAnfrage(quellen: [CommanderQuelle], ziel: String, basis: String, quellSeite: CommanderPanel.Seite?) {
+        bericht = nil
+        hinweisText = nil
+        let a = CommanderAnfrage(aktion: .kopieren, quellen: quellen, zielText: ziel, basisPfad: basis)
+        a.quellSeite = quellSeite
+        anfrage = a
+        planNeu()
+        // 10.9: Enter und Leertaste wirken erst nach 400 ms.
+        Task { [weak a] in
+            try? await Task.sleep(for: .milliseconds(400))
+            a?.freigegeben = true
+        }
+    }
+
+    // MARK: Plan
+
+    /// Berechnet den Plan neu (nach Änderung von Ziel, Konfliktwahl oder iCloud-Schalter). Das Token des alten Plans ist damit hinfällig.
+    func planNeu() {
+        guard let a = anfrage else { return }
+        a.abbruch.setzen()                       // einen laufenden Plan beenden
+        let zeichen = Abbruchzeichen()
+        a.abbruch = zeichen
+        a.generation += 1
+        let g = a.generation
+        a.beginnePlanung()
+        let ziel = CommanderPanel.aufloesen(a.zielText, relativZu: a.basisPfad)
+        let eingabe = PlanAuftrag(quellen: a.quellen, ziel: Commander.Pfad(ziel), standard: a.standard, einzeln: a.einzeln,
+                                  iCloudLaden: a.iCloudLaden, journalOrdner: journalOrdner)
+        let fs = self.fs, vol = volumen, umg = umgebungQuelle()
+        planAufgabe?.cancel()
+        planAufgabe = Task { [weak self, weak a] in
+            let r = await Task.detached(priority: .userInitiated) { () -> Result<(Commander.Plan, Int), Error> in
+                Result { try Self.erstellePlan(eingabe, fs: fs, volumes: vol, umgebung: umg, abbruch: { zeichen.gesetzt }) }
+            }.value
+            guard let self, let a, a.generation == g, self.anfrage === a else { return }
+            switch r {
+            case .success(let (plan, veraltet)): a.uebernehme(plan: plan, veraltet: veraltet)
+            case .failure(Commander.DateiFehler.abgebrochen): break
+            case .failure(let e): a.scheitere(CommanderTexte.fehler(e))
+            }
+        }
+    }
+
+    struct PlanAuftrag: Sendable {
+        var quellen: [CommanderQuelle]
+        var ziel: Commander.Pfad
+        var standard: Commander.Entscheidung
+        var einzeln: [Commander.Pfad: Commander.Entscheidung]
+        var iCloudLaden: Bool
+        var journalOrdner: URL
+    }
+
+    /// Baut den Plan aus frischen Daten. Quellen, die sich seit der Anzeige geändert haben (anderer Inode oder anderes Gerät),
+    /// kommen nicht hinein: „Liste war veraltet“ (10.11). Verändert nichts.
+    nonisolated static func erstellePlan(_ a: PlanAuftrag, fs: CommanderDateisystem, volumes: VolumeAuskunft,
+                                         umgebung: CommanderSchutz.Umgebung, abbruch: @escaping @Sendable () -> Bool) throws -> (Commander.Plan, Int) {
+        var gueltig: [Commander.Pfad] = []
+        var veraltet = 0
+        for q in a.quellen {
+            if let i = q.inode, let g = q.geraet {
+                guard let k = try fs.kennung(q.pfad), k.inode == i, k.geraet == g else { veraltet += 1; continue }
+            }
+            gueltig.append(q.pfad)
+        }
+        var e = Commander.PlanEingabe(aktion: .kopieren, quellen: gueltig, zielordner: a.ziel)
+        e.standard = a.standard == .ersetzen ? .ueberspringen : a.standard     // Ersetzen kommt erst mit Schritt 5b
+        for (k, v) in a.einzeln where v != .ersetzen { e.entscheidungen[k] = v }
+        e.iCloudLaden = a.iCloudLaden
+        e.journalOrdner = a.journalOrdner
+        let plan = try CommanderPlaner.erstellen(e, fs: fs, volumes: volumes, umgebung: umgebung, abbruch: abbruch)
+        return (plan, veraltet)
+    }
+
+    func anfrageVerwerfen() {
+        anfrage?.abbruch.setzen()
+        planAufgabe?.cancel()
+        anfrage = nil
+        fokusZurueck()
+    }
+
+    // MARK: Ausführen
+
+    func bestaetigen() {
+        guard let a = anfrage, a.kannStarten, let plan = a.plan, !lauf.aktiv,
+              let ok = plan.bestaetigen(angezeigteAnzahl: plan.anzahl) else { return }
+        anfrage = nil
+        bericht = nil
+        hinweisText = nil
+        let zeichen = Abbruchzeichen()
+        abbruchLauf = zeichen
+        var start = CommanderAusfuehrer.Fortschritt()
+        for z in plan.zuege where z.art == .kopieren || z.art == .linkKopieren {
+            start.eintraegeGesamt += 1
+            if z.entscheidung != .ueberspringen { start.bytesGesamt += z.quellKennung?.groesse ?? 0 }
+        }
+        let register = CommanderLaufRegister.shared
+        register.beginne(abbruch: zeichen, gesamt: start.eintraegeGesamt)
+        lauf.starte(titel: tr("cmd.run.titel"), gesamt: start)
+        let anzeige = lauf
+        var opt = CommanderAusfuehrer.Optionen()
+        opt.abbruch = { zeichen.gesetzt }
+        opt.detail = { f in
+            register.melde(erledigt: f.eintraegeErledigt, gesamt: f.eintraegeGesamt)
+            Task { @MainActor in anzeige.fortschritt = f }
+        }
+        let fs = self.fs, vol = volumen, jo = journalOrdner, quellSeite = a.quellSeite
+        let optionen = opt
+        Task { [weak self] in
+            let r = await Task.detached(priority: .userInitiated) { () -> Result<CommanderAusfuehrer.Bericht, Error> in
+                Result { try CommanderAusfuehrer(fs: fs, volumes: vol, journalOrdner: jo, optionen: optionen).ausfuehren(plan, bestaetigung: ok) }
+            }.value
+            self?.laufBeendet(r, plan: plan, quellSeite: quellSeite)
+        }
+    }
+
+    func abbrechenLauf() {
+        guard lauf.aktiv else { return }
+        lauf.abbrechend = true
+        abbruchLauf?.setzen()
+    }
+
+    private func laufBeendet(_ r: Result<CommanderAusfuehrer.Bericht, Error>, plan: Commander.Plan, quellSeite: CommanderPanel.Seite?) {
+        lauf.ende()
+        abbruchLauf = nil
+        switch r {
+        case .success(let b):
+            bericht = Self.baueBericht(b, plan: plan)
+            if let s = quellSeite { panel(s).keineMarkierung() }
+        case .failure(let e):
+            hinweisText = (e as? CommanderSperre.Fehler) == .laeuftSchon ? AktionsSperrenHalter.meldung : CommanderTexte.fehler(e)
+        }
+        aktualisiereAlleWennGeladen()
+        CommanderLaufRegister.shared.ende()
+        fokusZurueck()
+    }
+
+    func aktualisiereAlleWennGeladen() {
+        for p in [links, rechts] where !p.pfad.isEmpty { p.neuLesen() }
+    }
+
+    nonisolated static func baueBericht(_ b: CommanderAusfuehrer.Bericht, plan: Commander.Plan) -> CommanderBericht {
+        var r = CommanderBericht(aktion: plan.aktion, journal: b.journal)
+        r.abgebrochen = b.ende == .abgebrochen
+        r.erledigtVonGesamt = b.erledigtVonGesamt
+        r.attributeNichtGesetzt = b.attributeNichtGesetzt
+        for z in plan.zuege {
+            guard let erg = b.ergebnisse[z.nr] else { continue }
+            let name = String(decoding: (z.quelle ?? z.ziel)?.name ?? [], as: UTF8.self)
+            let istEintrag = z.art == .kopieren || z.art == .linkKopieren
+            switch erg {
+            case .erledigt: if istEintrag { r.kopiert += 1 }
+            case .identisch: if istEintrag { r.uebersprungen += 1; r.zeilen.append(.init(name: name, grund: tr("cmd.skip.identisch"), fehler: false)) }
+            case .uebersprungen(let t):
+                r.uebersprungen += 1
+                r.zeilen.append(.init(name: name, grund: CommanderTexte.ausfuehrung(t), fehler: false))
+            case .fehler(let t):
+                r.fehler += 1
+                r.zeilen.append(.init(name: name, grund: CommanderTexte.ausfuehrung(t), fehler: true))
+            case .nichtAusgefuehrt: break
+            }
+        }
+        for u in plan.uebersprungen {
+            r.uebersprungen += 1
+            r.zeilen.append(.init(name: String(decoding: u.pfad.name, as: UTF8.self), grund: CommanderTexte.grund(u.grund), fehler: false))
+        }
+        if r.zeilen.count > 500 { r.zeilen = Array(r.zeilen.prefix(500)) }
+        r.rueckgaengigMoeglich = ((try? Commander.Journal.lesen(url: b.journal)).map { !CommanderRueckgaengig.schritte(aus: $0).isEmpty }) ?? false
+        return r
+    }
+
+    // MARK: Rückgängig (Kopie zurücknehmen)
+
+    /// Nimmt die letzte Aktion dieser Sitzung zurück: Kopien unverändert → Papierkorb, geändert oder umbenannt → bleibt stehen.
+    func rueckgaengig() {
+        guard let b = bericht, b.rueckgaengigMoeglich, b.zurueck == nil, !lauf.aktiv, !rueckgaengigLaeuft else { return }
+        rueckgaengigLaeuft = true
+        let fs = self.fs, vol = volumen, jo = journalOrdner, url = b.journal
+        Task { [weak self] in
+            let r = await Task.detached(priority: .userInitiated) { () -> Result<CommanderRueckgaengig.Ergebnis, Error> in
+                let aktiv = CommanderAktivitaet("Ordnerwerk Commander Rückgängig")
+                defer { withExtendedLifetime(aktiv) {} }
+                return Result { try CommanderRueckgaengig(fs: fs, volumes: vol, sperreOrdner: jo).ausfuehren(journal: url) }
+            }.value
+            guard let self else { return }
+            self.rueckgaengigLaeuft = false
+            switch r {
+            case .success(let e):
+                self.bericht?.zurueck = (e.zurueck.count, e.nichtZurueck.count)
+                self.bericht?.zurueckZeilen = e.nichtZurueck.map { .init(name: "#\($0.nr)", grund: $0.grund, fehler: true) }
+            case .failure(let f):
+                self.hinweisText = (f as? CommanderSperre.Fehler) == .laeuftSchon ? AktionsSperrenHalter.meldung : CommanderTexte.fehler(f)
+            }
+            self.aktualisiereAlleWennGeladen()
+        }
+    }
+}
+
+/// Lesbare Texte für Gründe, Fehler und Hinweise (alle in fünf Sprachen im Katalog).
+enum CommanderTexte {
+    static func grund(_ g: Commander.UebersprungenGrund) -> String {
+        switch g {
+        case .geschuetzt: tr("cmd.skip.geschuetzt")
+        case .systembereich: tr("cmd.skip.systembereich")
+        case .paket: tr("cmd.skip.paket")
+        case .papierkorb: tr("cmd.skip.papierkorb")
+        case .nichtGefunden: tr("cmd.skip.nichtgefunden")
+        case .sonderdatei: tr("cmd.skip.sonderdatei")
+        case .keinZugriff: tr("cmd.skip.keinzugriff")
+        case .mountpunkt: tr("cmd.skip.mountpunkt")
+        case .mountpunktImOrdner: tr("cmd.skip.mountpunktordner")
+        case .keinPapierkorb: tr("cmd.skip.keinpapierkorb")
+        case .konflikt: tr("cmd.skip.konflikt")
+        case .dieselbeDatei: tr("cmd.skip.dieselbe")
+        case .identisch: tr("cmd.skip.identisch")
+        case .artPasstNicht: tr("cmd.skip.art")
+        case .nurInICloud: tr("cmd.skip.icloud")
+        }
+    }
+
+    /// Texte des Ausführers (deutsche Kurztexte aus der Logik) auf Katalogtexte abbilden; Unbekanntes bleibt wie es ist.
+    static func ausfuehrung(_ t: String) -> String {
+        if t.hasPrefix("Liste war veraltet") { return tr("cmd.exec.veraltet") }
+        if t.hasPrefix("Quelle hat sich während") { return tr("cmd.exec.geaendert") }
+        if t.hasPrefix("Ziel ist inzwischen belegt") { return tr("cmd.exec.belegt") }
+        if t.hasPrefix("Zielordner fehlt") { return tr("cmd.exec.zielordner") }
+        if t.hasPrefix("abgebrochen") { return tr("cmd.exec.abgebrochen") }
+        return t
+    }
+
+    static func fehler(_ e: Error) -> String {
+        if let s = e as? CommanderSperre.Fehler, s == .laeuftSchon { return AktionsSperrenHalter.meldung }
+        return tr("cmd.err.lauf") + " " + String(describing: e)
+    }
+
+    static func planFehler(_ f: Commander.PlanFehler) -> String {
+        switch f {
+        case .keineQuellen: tr("cmd.pf.keinequellen")
+        case .zielFehlt: tr("cmd.pf.zielfehlt")
+        case .zielKeinOrdner: tr("cmd.pf.zielkeinordner")
+        case .zielGesperrt: tr("cmd.pf.zielgesperrt")
+        case .zielNichtSchreibbar: tr("cmd.pf.zielnichtschreibbar")
+        case .zielInQuelle(let p): tr("cmd.pf.zielinquelle \(String(decoding: p.name, as: UTF8.self))")
+        case .zuWenigPlatz(let n, let f): tr("cmd.pf.platz \(Anzeige.bytes(n)) \(Anzeige.bytes(f))")
+        case .journalVolumeVoll(let f): tr("cmd.pf.journalvoll \(Anzeige.bytes(f))")
+        case .nameUngueltig, .nameBelegt, .quelleFehlt, .geschuetzt: tr("cmd.pf.sonst")
+        }
+    }
+
+    static func hinweis(_ h: Commander.Hinweis) -> String? {
+        switch h {
+        case .warnungSystemordner: tr("cmd.hint.sysfrage")
+        case .quelleBleibt: nil
+        case .iCloud(let n, let b): tr("cmd.hint.icloud \(n) \(Anzeige.bytes(b))")
+        case .hardlinks(let n): tr("cmd.hint.hardlinks \(n)")
+        case .links(let g, let leer): tr("cmd.hint.links \(g) \(leer)")
+        case .platzErstNachLeerenDesPapierkorbs: nil
+        case .volumeOhneAtomaresAnlegen: tr("cmd.hint.atomar")
+        case .attributeGehenVerloren: tr("cmd.hint.attribute")
+        }
+    }
+}

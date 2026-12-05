@@ -16,6 +16,7 @@ struct CommanderView: View {
                 CommanderPanelView(panel: s.rechts, steuerung: s)
             }
             Rectangle().fill(Theme.line).frame(height: 1)
+            meldungen
             tastenzeile
         }
         .background(Theme.bg)
@@ -23,6 +24,34 @@ struct CommanderView: View {
         .task { s.start() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in s.aktualisiereAlle() }
         .sheet(item: $s.musterDialog, onDismiss: { s.fokusZurueck() }) { d in MusterBlatt(steuerung: s, dialog: d) }
+        .sheet(item: Binding(get: { s.blatt }, set: { if $0 == nil, s.anfrage != nil, !s.lauf.aktiv { s.anfrageVerwerfen() } }),
+               onDismiss: { s.fokusZurueck() }) { b in
+            switch b {
+            case .anfrage(let a): CommanderAnfrageBlatt(steuerung: s, anfrage: a)
+            case .lauf: CommanderLaufBlatt(steuerung: s, lauf: s.lauf)
+            }
+        }
+        .sheet(isPresented: $s.detailsOffen) { if let b = s.bericht { CommanderDetailsBlatt(steuerung: s, bericht: b) } }
+        .focusedSceneValue(\.commanderSteuerung, s)
+    }
+
+    /// Ergebniskarte und Meldungen unter den Panels (bis die nächste Aktion beginnt).
+    @ViewBuilder private var meldungen: some View {
+        if let h = s.hinweisText {
+            HStack {
+                Image(systemName: "exclamationmark.triangle").font(.system(size: 12)).foregroundStyle(Theme.accentStrong)
+                Text(verbatim: h).font(AppFont.text(12)).foregroundStyle(Theme.ink).lineLimit(2)
+                Spacer()
+                Button { s.hinweisText = nil } label: { Image(systemName: "xmark").font(.system(size: 10, weight: .medium)) }
+                    .buttonStyle(.plain).foregroundStyle(Theme.muted)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 7).background(Theme.surface)
+            Rectangle().fill(Theme.line).frame(height: 1)
+        }
+        if let b = s.bericht {
+            CommanderBerichtKarte(steuerung: s, bericht: b)
+            Rectangle().fill(Theme.line).frame(height: 1)
+        }
     }
 
     private var titel: some View {
@@ -72,5 +101,15 @@ private struct MusterBlatt: View {
         .padding(24).frame(width: 420)
         .background(Theme.bg)
         .onAppear { fokus = true }
+    }
+}
+
+
+/// Damit das Menü „Commander“ die Steuerung der offenen Ansicht erreicht.
+struct CommanderSteuerungSchluessel: FocusedValueKey { typealias Value = CommanderSteuerung }
+extension FocusedValues {
+    var commanderSteuerung: CommanderSteuerung? {
+        get { self[CommanderSteuerungSchluessel.self] }
+        set { self[CommanderSteuerungSchluessel.self] = newValue }
     }
 }

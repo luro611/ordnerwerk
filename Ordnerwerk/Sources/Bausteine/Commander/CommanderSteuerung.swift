@@ -16,6 +16,26 @@ final class CommanderSteuerung {
     var pfadEingabe: CommanderPanel.Seite?
     private(set) var zuletzt: [String] = []
 
+    // MARK: Aktionen (Schritt 3: Kopieren)
+    /// Offenes Bestätigungsblatt (F5, Drop).
+    var anfrage: CommanderAnfrage?
+    /// Fortschritt des laufenden Laufs (eigenes Objekt, nicht die Panelzustände).
+    let lauf = CommanderLaufAnzeige()
+    /// Karte „fertig“ unter den Panels, bis die nächste Aktion beginnt.
+    var bericht: CommanderBericht?
+    var detailsOffen = false
+    var rueckgaengigLaeuft = false
+    /// Meldung unter den Panels (z. B. „Es läuft schon eine Aktion.“).
+    var hinweisText: String?
+    /// Quellen der laufenden Ziehbewegung (nur innerhalb der App, nur Kopieren).
+    @ObservationIgnored var ziehQuellen: [CommanderQuelle] = []
+    @ObservationIgnored let fs: CommanderDateisystem
+    @ObservationIgnored let volumen: VolumeAuskunft
+    @ObservationIgnored let umgebungQuelle: () -> CommanderSchutz.Umgebung
+    @ObservationIgnored let journalOrdner: URL
+    @ObservationIgnored var abbruchLauf: Abbruchzeichen?
+    @ObservationIgnored var planAufgabe: Task<Void, Never>?
+
     struct MusterDialog: Identifiable, Equatable {
         let id = UUID()
         var markieren: Bool
@@ -27,8 +47,14 @@ final class CommanderSteuerung {
     private static let schluesselZuletzt = "commander.zuletzt"
 
     init(defaults: UserDefaults = .standard, volumes: VolumeAuskunft = SystemVolumeAuskunft(),
-         umgebung: @escaping () -> CommanderSchutz.Umgebung = { CommanderSchutz.Umgebung.system() }) {
+         umgebung: @escaping () -> CommanderSchutz.Umgebung = { CommanderSchutz.Umgebung.system() },
+         dateisystem: CommanderDateisystem = SystemDateisystem(),
+         journalOrdner: URL = Commander.Journal.standardOrdner) {
         self.defaults = defaults
+        fs = dateisystem
+        volumen = volumes
+        umgebungQuelle = umgebung
+        self.journalOrdner = journalOrdner
         links = CommanderPanel(seite: .links, volumes: volumes, umgebung: umgebung)
         rechts = CommanderPanel(seite: .rechts, volumes: volumes, umgebung: umgebung)
         zuletzt = defaults.stringArray(forKey: Self.schluesselZuletzt) ?? []
@@ -36,6 +62,12 @@ final class CommanderSteuerung {
 
     func panel(_ s: CommanderPanel.Seite) -> CommanderPanel { s == .links ? links : rechts }
     var aktivesPanel: CommanderPanel { panel(aktiv) }
+    /// Welches Blatt gerade offen ist (Bestätigung oder Fortschritt).
+    var blatt: CommanderBlatt? {
+        if lauf.aktiv { return .lauf }
+        if let a = anfrage { return .anfrage(a) }
+        return nil
+    }
     var anderesPanel: CommanderPanel { aktiv == .links ? rechts : links }
 
     // MARK: Start und Merken
@@ -115,6 +147,7 @@ final class CommanderSteuerung {
         case .umkehren: p.markierungUmkehren()
         case .musterMarkieren: musterDialog = MusterDialog(markieren: true, seite: seite)
         case .musterAufheben: musterDialog = MusterDialog(markieren: false, seite: seite)
+        case .kopieren: kopierenVorbereiten(von: seite)
         }
     }
 
