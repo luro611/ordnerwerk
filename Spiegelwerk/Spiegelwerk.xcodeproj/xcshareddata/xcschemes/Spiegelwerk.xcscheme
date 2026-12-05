@@ -16,10 +16,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "6549E26FE46D7D1C8DEDD38D"
-               BuildableName = "RsyncBackupManager.app"
-               BlueprintName = "RsyncBackupManager"
-               ReferencedContainer = "container:RsyncBackupManager.xcodeproj">
+               BlueprintIdentifier = "0F4D1EEE7102FFEAD01A5EF5"
+               BuildableName = "Spiegelwerk.app"
+               BlueprintName = "Spiegelwerk"
+               ReferencedContainer = "container:Spiegelwerk.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,10 +33,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "6549E26FE46D7D1C8DEDD38D"
-            BuildableName = "RsyncBackupManager.app"
-            BlueprintName = "RsyncBackupManager"
-            ReferencedContainer = "container:RsyncBackupManager.xcodeproj">
+            BlueprintIdentifier = "0F4D1EEE7102FFEAD01A5EF5"
+            BuildableName = "Spiegelwerk.app"
+            BlueprintName = "Spiegelwerk"
+            ReferencedContainer = "container:Spiegelwerk.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -45,10 +45,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "CBFE4763C4F401365915802A"
-               BuildableName = "RsyncBackupManagerTests.xctest"
-               BlueprintName = "RsyncBackupManagerTests"
-               ReferencedContainer = "container:RsyncBackupManager.xcodeproj">
+               BlueprintIdentifier = "890427AE92D356B26E25D1E9"
+               BuildableName = "SpiegelwerkTests.xctest"
+               BlueprintName = "SpiegelwerkTests"
+               ReferencedContainer = "container:Spiegelwerk.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -69,10 +69,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "6549E26FE46D7D1C8DEDD38D"
-            BuildableName = "RsyncBackupManager.app"
-            BlueprintName = "RsyncBackupManager"
-            ReferencedContainer = "container:RsyncBackupManager.xcodeproj">
+            BlueprintIdentifier = "0F4D1EEE7102FFEAD01A5EF5"
+            BuildableName = "Spiegelwerk.app"
+            BlueprintName = "Spiegelwerk"
+            ReferencedContainer = "container:Spiegelwerk.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -86,10 +86,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "6549E26FE46D7D1C8DEDD38D"
-            BuildableName = "RsyncBackupManager.app"
-            BlueprintName = "RsyncBackupManager"
-            ReferencedContainer = "container:RsyncBackupManager.xcodeproj">
+            BlueprintIdentifier = "0F4D1EEE7102FFEAD01A5EF5"
+            BuildableName = "Spiegelwerk.app"
+            BlueprintName = "Spiegelwerk"
+            ReferencedContainer = "container:Spiegelwerk.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

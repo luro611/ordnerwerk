@@ -168,8 +168,7 @@ final class VergleichsSteuerung {
 
     private func speichereProtokoll() {
         guard let a = laufAuftrag else { return }
-        let ordner = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("RsyncBackupManager/Protokolle")
+        let ordner = AppOrdner.basis.appendingPathComponent("Protokolle")
         try? FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
         let datei = ordner.appendingPathComponent("\(Self.stempel())_\(a.id.uuidString.prefix(8)).log")
         try? runner.protokoll.write(to: datei, atomically: true, encoding: .utf8)

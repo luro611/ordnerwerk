@@ -46,8 +46,7 @@ final class AuftragsSpeicher {
     }
 
     static var standardDatei: URL {
-        let basis = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return basis.appendingPathComponent("RsyncBackupManager/auftraege.json")
+        AppOrdner.basis.appendingPathComponent("auftraege.json")
     }
 
     func neuerAuftrag(name: String) -> Auftrag {

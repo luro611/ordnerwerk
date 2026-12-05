@@ -1,4 +1,4 @@
-name: RsyncBackupManager
+name: Spiegelwerk
 options:
   bundleIdPrefix: de.lurohome
   deploymentTarget:
@@ -16,7 +16,7 @@ settings:
     CODE_SIGNING_ALLOWED: YES
     DEVELOPMENT_TEAM: ""
 targets:
-  RsyncBackupManager:
+  Spiegelwerk:
     type: application
     platform: macOS
     sources:
@@ -27,8 +27,8 @@ targets:
       properties:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
-        CFBundleName: rsync Backup Manager
-        CFBundleDisplayName: rsync Backup Manager
+        CFBundleName: Spiegelwerk
+        CFBundleDisplayName: Spiegelwerk
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en]
         LSApplicationCategoryType: public.app-category.utilities
@@ -45,26 +45,26 @@ targets:
           /usr/bin/codesign --force --sign - "$RES/rsync"
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: de.lurohome.RsyncBackupManager
-        PRODUCT_NAME: rsync Backup Manager
+        PRODUCT_BUNDLE_IDENTIFIER: de.lurohome.Spiegelwerk
+        PRODUCT_NAME: Spiegelwerk
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
-  RsyncBackupManagerTests:
+  SpiegelwerkTests:
     type: bundle.unit-test
     platform: macOS
     sources: [Tests]
     dependencies:
-      - target: RsyncBackupManager
+      - target: Spiegelwerk
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: de.lurohome.RsyncBackupManagerTests
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/rsync Backup Manager.app/Contents/MacOS/rsync Backup Manager"
+        PRODUCT_BUNDLE_IDENTIFIER: de.lurohome.SpiegelwerkTests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Spiegelwerk.app/Contents/MacOS/Spiegelwerk"
         BUNDLE_LOADER: "$(TEST_HOST)"
 schemes:
-  RsyncBackupManager:
+  Spiegelwerk:
     build:
       targets:
-        RsyncBackupManager: all
+        Spiegelwerk: all
     test:
-      targets: [RsyncBackupManagerTests]
+      targets: [SpiegelwerkTests]

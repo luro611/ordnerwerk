@@ -1,8 +1,8 @@
-# rsync Backup Manager
+# Spiegelwerk
 
 Mac-App für Backups mit rsync: Aufträge anlegen, nach Zeitplan laufen lassen, Verlauf ansehen und Dateien wiederherstellen. Ziele sind NAS, Server per SSH und externe Festplatten.
 
-<img src="RsyncBackupManager/Resources/Assets.xcassets/Siegel.imageset/siegel-hell.svg" width="96" alt="luro · HOMELAB">
+<img src="Spiegelwerk/Resources/Assets.xcassets/Siegel.imageset/siegel-hell.svg" width="96" alt="luro · HOMELAB">
 
 **Status:** Version 0.3.0: Vergleichen, Kopieren, Exakte Kopie, Papierkorb aufräumen, eigenes rsync 3.5.2 im Paket (siehe [PROJEKTPLAN.md](PROJEKTPLAN.md)).
 
@@ -11,9 +11,9 @@ Mac-App für Backups mit rsync: Aufträge anlegen, nach Zeitplan laufen lassen, 
 Voraussetzung: macOS 15, Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```bash
-cd RsyncBackupManager
+cd Spiegelwerk
 xcodegen generate
-xcodebuild -project RsyncBackupManager.xcodeproj -scheme RsyncBackupManager -derivedDataPath build build
+xcodebuild -project Spiegelwerk.xcodeproj -scheme Spiegelwerk -derivedDataPath build build
 ```
 
 Die App ist unnotarisiert; beim ersten Start per Rechtsklick „Öffnen“.

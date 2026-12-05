@@ -1,4 +1,4 @@
-# Projektplan: rsync Backup Manager
+# Projektplan: Spiegelwerk
 
 ## Worum geht es?
 
@@ -65,7 +65,7 @@ Oberfläche von Anfang an auf **Deutsch und Englisch**.
 
 ## Veröffentlichung
 
-- **GitHub:** `luro611/rsync-backup-manager`, privat bis zum Release.
+- **GitHub:** `luro611/spiegelwerk`, privat bis zum Release.
   Nicht Codeberg.
 - Lizenz: **GPL-3.0** (wie MediaDB).
 - Kontakt: info@lurohome.de

@@ -569,13 +569,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Info"
+            "value": "Über Spiegelwerk"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "About"
+            "value": "About Spiegelwerk"
           }
         }
       }
@@ -586,13 +586,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Über rsync Backup Manager"
+            "value": "Über Spiegelwerk"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "About rsync Backup Manager"
+            "value": "About Spiegelwerk"
           }
         }
       }
@@ -603,13 +603,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "rsync Backup "
+            "value": "Spiegel"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "rsync Backup "
+            "value": "Spiegel"
           }
         }
       }
@@ -620,13 +620,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manager"
+            "value": "werk"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manager"
+            "value": "werk"
           }
         }
       }

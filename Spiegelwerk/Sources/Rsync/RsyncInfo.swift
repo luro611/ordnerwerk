@@ -112,8 +112,7 @@ extension RsyncLocator {
 extension RsyncLocator {
     /// Ort der Ausweichkopie, falls macOS das rsync im Paket nicht starten lässt.
     static var ausweichKopiePfad: String {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-            .appendingPathComponent("rsync Backup Manager/rsync").path
+        AppOrdner.basis.appendingPathComponent("rsync").path
     }
 
     /// Das mitgelieferte rsync, das sich wirklich starten lässt.

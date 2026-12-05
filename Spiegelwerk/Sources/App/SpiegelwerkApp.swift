@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct RsyncBackupManagerApp: App {
+struct SpiegelwerkApp: App {
     @State private var speicher = AuftragsSpeicher()
 
     init() { FontLoader.registerAll() }

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import rsync_Backup_Manager
+@testable import Spiegelwerk
 
 @Suite struct PapierkorbTests {
     let fm = FileManager.default
