@@ -3,14 +3,26 @@ import AppKit
 
 /// Farben und Schriften nach lurohome.de (style.css), hell und dunkel.
 enum Theme {
-    static let bg = Color.dynamic(light: 0xf5f2ed, dark: 0x1d1b1a)
-    static let surface = Color.dynamic(light: 0xfffdf9, dark: 0x282523)
-    static let ink = Color.dynamic(light: 0x242321, dark: 0xf6f0e8)
-    static let muted = Color.dynamic(light: 0x77736c, dark: 0xb8aea4)
-    static let line = Color.dynamic(light: 0xd9d3ca, dark: 0x49413b)
-    static let accent = Color.dynamic(light: 0xc75d3b, dark: 0xe47a55)
-    static let accentStrong = Color.dynamic(light: 0xa7472c, dark: 0xf09a76)
-    static let soft = Color.dynamic(light: 0xeee8df, dark: 0x352e2a)
+    static let bg = Color(nsColor: NS.bg)
+    static let surface = Color(nsColor: NS.surface)
+    static let ink = Color(nsColor: NS.ink)
+    static let muted = Color(nsColor: NS.muted)
+    static let line = Color(nsColor: NS.line)
+    static let accent = Color(nsColor: NS.accent)
+    static let accentStrong = Color(nsColor: NS.accentStrong)
+    static let soft = Color(nsColor: NS.soft)
+
+    /// Dieselben Farben als `NSColor` (für AppKit-Ansichten wie die Panelliste im Commander). Hier stehen die Werte, die `Color`-Fassungen oben leiten sich daraus ab.
+    enum NS {
+        static let bg = NSColor.dynamic(light: 0xf5f2ed, dark: 0x1d1b1a)
+        static let surface = NSColor.dynamic(light: 0xfffdf9, dark: 0x282523)
+        static let ink = NSColor.dynamic(light: 0x242321, dark: 0xf6f0e8)
+        static let muted = NSColor.dynamic(light: 0x77736c, dark: 0xb8aea4)
+        static let line = NSColor.dynamic(light: 0xd9d3ca, dark: 0x49413b)
+        static let accent = NSColor.dynamic(light: 0xc75d3b, dark: 0xe47a55)
+        static let accentStrong = NSColor.dynamic(light: 0xa7472c, dark: 0xf09a76)
+        static let soft = NSColor.dynamic(light: 0xeee8df, dark: 0x352e2a)
+    }
 
     /// Kleiner Radius (2 px) wie auf der Webseite.
     static let radius: CGFloat = 2
@@ -18,14 +30,18 @@ enum Theme {
 
 extension Color {
     static func dynamic(light: UInt32, dark: UInt32) -> Color {
-        Color(nsColor: NSColor(name: nil) { appearance in
-            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            return NSColor(hex: isDark ? dark : light)
-        })
+        Color(nsColor: NSColor.dynamic(light: light, dark: dark))
     }
 }
 
 extension NSColor {
+    static func dynamic(light: UInt32, dark: UInt32) -> NSColor {
+        NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            return NSColor(hex: isDark ? dark : light)
+        }
+    }
+
     convenience init(hex: UInt32) {
         self.init(
             srgbRed: CGFloat((hex >> 16) & 0xff) / 255,

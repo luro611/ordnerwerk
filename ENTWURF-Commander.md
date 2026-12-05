@@ -463,6 +463,15 @@ Je **oberstem** markierten Eintrag (Datei oder Ordner) gilt „alles oder nichts
 - **Entscheidungspunkt (Gate) in Schritt 1:** Die Messung `List`/`LazyVStack` gegen `NSTableView` (`NSViewRepresentable`) mit Tastatursteuerung, 100.000 Zeilen und Markierung findet **vor** den Schritten 2 ff. statt und das Ergebnis steht im Entwurf. Bei Zweifel: `NSTableView` von Anfang an (Tastaturereignisse, Schnellsuche und IME laufen dort ohnehin besser, siehe 10.9).
 - Markierungen, Plan und Journal dürfen bei 100.000 Zügen nicht quadratisch werden (daher Anhänge-Journal, 10.1).
 
+**Ergebnis Gate G1 (gemessen 05.12.2026, Debug-Build, 100.000 Dateien in einem Temp-Ordner, Test `CommanderTempoTests`):**
+
+- Lesen mit `getattrlistbulk`: **0,16 s**. Sortieren (vorberechnete Schlüssel, im Hintergrund): Name 2,5 s, Größe 2,2 s, Datum 0,6 s (Debug; Richtwert 2 s, Oberfläche bleibt bedienbar, Release-Wert noch nicht gemessen).
+- Markieren: alle 0,15 s, Muster 0,31 s, Bereinigen 0,09 s, Summe 0,07 s.
+- `NSTableView`: erstes Anzeigen 5 ms, 2000 Cursorschritte 0,22 s (0,11 ms je Schritt), Sprünge (Home/End/Seite) 3 ms, Markierung neu zeichnen 1 ms, Neuaufbau nach Sortierwechsel 3 ms.
+- `LazyVStack` (nur Textzeilen): erste Zeile 0,02 s, Sprung ans Ende nach 30 s nicht erreicht (Abbruch).
+- Beim ersten Release-Lauf blockierte das Laden, weil die Schutzliste Home-Unterordner (Desktop, Dokumente, Papierkorb) mit `open()` kanonisierte und das die Datenschutzabfrage (TCC) auslöste. Behoben: unterhalb des Home-Ordners wird nichts geöffnet (`kanonischImHome`).
+- **Entscheidung: `NSTableView` (`NSViewRepresentable`) mit eigenen Zeilen.** Die SwiftUI-Liste scheitert beim Sprung ans Ende bei 100.000 Zeilen. Tastatur, Schnellsuche und Typ-Auswahl laufen in `NSTableView` ohnehin besser (10.9).
+
 ### 10.9 Tasten, IME, Sicherheit der Eingabe (Antwort auf 9.9)
 
 - **Schnellsuche und Texteingabe** über ein Ansichtselement, das `NSTextInputClient` bzw. `interpretKeyEvents` unterstützt (NSTableView-Unterklasse oder kleines Eingabefeld, das beim ersten Zeichen erscheint). Damit funktionieren **Tottasten** (´ + e) und **IME** (Japanisch, Chinesisch) ohne Sonderbehandlung. Befehlszeichen `+`, `-`, `*` (ASCII `-`, nicht U+2212) sind **Tastaturlayout-abhängig** (Deutsch: `*` = ⇧+`+`) und gelten nur, wenn **keine Schnellsuche läuft**; während der Schnellsuche sind Leertaste, `+`, `-`, `*` und Rück **Zeichen der Suche** („Mein Foto“). Die Schnellsuche endet nach 1,5 s Pause oder mit Esc/Pfeiltaste.

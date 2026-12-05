@@ -1,16 +1,76 @@
 import SwiftUI
+import AppKit
 
-/// Baustein „Commander“: zwei Panels nebeneinander (Schritt 0: nur das Gerüst).
+/// Baustein „Commander“: zwei Panels nebeneinander. Schritte 1–2: Lesen, Navigieren, Markieren (nichts wird geändert).
 struct CommanderView: View {
+    @State private var s = CommanderSteuerung()
+    @State private var hoehe: CGFloat = 800
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Eyebrow("eyebrow.baustein")
-            AkzentTitel(lead: "cmd.lead", accent: "cmd.accent", size: 34)
-            Text("cmd.intro").font(AppFont.text(13)).foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 0) {
+            if hoehe >= 700 { titel }
+            Rectangle().fill(Theme.line).frame(height: 1)
+            HStack(spacing: 0) {
+                CommanderPanelView(panel: s.links, steuerung: s)
+                Rectangle().fill(Theme.line).frame(width: 1)
+                CommanderPanelView(panel: s.rechts, steuerung: s)
+            }
+            Rectangle().fill(Theme.line).frame(height: 1)
+            tastenzeile
+        }
+        .background(Theme.bg)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hoehe = $0 }
+        .task { s.start() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in s.aktualisiereAlle() }
+        .sheet(item: $s.musterDialog, onDismiss: { s.fokusZurueck() }) { d in MusterBlatt(steuerung: s, dialog: d) }
+    }
+
+    private var titel: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Eyebrow("nav.commander")
+            AkzentTitel(lead: "cmd.lead", accent: "cmd.accent", size: 24)
             Spacer()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 28).padding(.vertical, 22)
+        .padding(.horizontal, 20).padding(.vertical, 10)
+    }
+
+    private var tastenzeile: some View {
+        Text("cmd.tasten")
+            .font(AppFont.mono(10)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.tail)
+            .padding(.horizontal, 20).frame(maxWidth: .infinity, alignment: .leading).frame(height: 26)
+            .background(Theme.surface)
+    }
+}
+
+/// „Markieren nach Muster“ und „Markierung nach Muster aufheben“.
+private struct MusterBlatt: View {
+    let steuerung: CommanderSteuerung
+    @State var dialog: CommanderSteuerung.MusterDialog
+    @FocusState private var fokus: Bool
+
+    init(steuerung: CommanderSteuerung, dialog: CommanderSteuerung.MusterDialog) {
+        self.steuerung = steuerung
+        _dialog = State(initialValue: dialog)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Eyebrow(dialog.markieren ? "cmd.muster.markieren" : "cmd.muster.aufheben")
+            TextField("cmd.muster.prompt", text: $dialog.text)
+                .luroFeld().font(AppFont.mono(13)).focused($fokus)
+                .onSubmit { steuerung.wendeMusterAn(dialog) }
+            Text("cmd.muster.hilfe").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Spacer()
+                Button("run.cancel") { steuerung.musterDialog = nil }.keyboardShortcut(.cancelAction).buttonStyle(LuroKnopfStil())
+                Button("cmd.muster.anwenden") { steuerung.wendeMusterAn(dialog) }
+                    .keyboardShortcut(.defaultAction).buttonStyle(LuroKnopfStil(primaer: true))
+                    .disabled(dialog.text.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        .padding(24).frame(width: 420)
+        .background(Theme.bg)
+        .onAppear { fokus = true }
     }
 }
