@@ -35,6 +35,11 @@ final class VergleichsSteuerung {
 
     var laeuft: Bool { runner.laeuft }
 
+    /// Ein Kopier- oder Exakte-Kopie-Lauf ist ohne Fehler zu Ende: Die Liste des Vergleichs gilt nicht mehr.
+    var kopieAbgeschlossen: Bool {
+        (laufArt == .kopie || laufArt == .exakteKopie) && runner.zustand == .fertig
+    }
+
     func meldungLoeschen() { meldung = nil }
     func melde(_ text: String) { meldung = text }
 

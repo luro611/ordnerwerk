@@ -5776,6 +5776,41 @@
           }
         }
       }
+    },
+    "result.synced %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig: Das Ziel ist angeglichen (%lld Einträge verarbeitet). Einzelheiten stehen im Reiter „Protokoll“. Zum Prüfen kannst du noch einmal vergleichen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done: the destination is up to date (%lld entries processed). Details are in the “Log” tab. Compare again to double-check."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé : la destination est à jour (%lld éléments traités). Les détails figurent dans l’onglet « Journal ». Comparez à nouveau pour vérifier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminado: el destino está al día (%lld elementos procesados). Los detalles están en la pestaña «Registro». Compara de nuevo para comprobarlo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completato: la destinazione è aggiornata (%lld elementi elaborati). I dettagli sono nella scheda «Registro». Confronta di nuovo per verificare."
+          }
+        }
+      }
     }
   }
 }

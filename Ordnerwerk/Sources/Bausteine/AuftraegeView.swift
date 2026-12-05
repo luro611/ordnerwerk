@@ -205,7 +205,7 @@ struct AuftraegeView: View {
                 Spacer(minLength: 0)
             }
             Rectangle().fill(Theme.line).frame(height: 1)
-            if reiter != .protokoll {
+            if reiter != .protokoll && !steuerung.kopieAbgeschlossen {
                 HStack(spacing: 10) {
                     TextField("search", text: $suche).luroFeld()
                     Picker("", selection: $sortiereNachGroesse) {
@@ -216,7 +216,13 @@ struct AuftraegeView: View {
                 }
             }
 
-            if reiter == .protokoll {
+            if steuerung.kopieAbgeschlossen && reiter != .protokoll {
+                Text("result.synced \(alle.count)")
+                    .font(AppFont.text(12)).foregroundStyle(Theme.ink).padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
+            } else if reiter == .protokoll {
                 ScrollView {
                     Text(steuerung.runner.protokoll.isEmpty ? " " : steuerung.runner.protokoll)
                         .font(AppFont.mono(11)).foregroundStyle(Theme.ink)
@@ -230,7 +236,7 @@ struct AuftraegeView: View {
             } else {
                 eintragsListe
             }
-            summe
+            if !steuerung.kopieAbgeschlossen { summe }
         }
     }
 
