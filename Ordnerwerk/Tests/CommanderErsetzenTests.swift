@@ -211,6 +211,37 @@ import AppKit
         }
     }
 
+    /// Opus-Prüfung S–5b: Scheitert das Einsetzen eines Ersetzens mit einem **nicht** tödlichen Fehler und gelingt danach ein
+    /// weiterer Zug, darf das Journal trotzdem kein `ende` bekommen. Sonst läge die neue Fassung unsichtbar als Zwischendatei
+    /// im Zielordner, die alte im Papierkorb, und der Wiederanlauf würde die zwei Wege nie anbieten.
+    @Test func halbesErsetzenBleibtOffenAuchWennEinSpaetererZugGelingt() throws {
+        func aufbau() throws -> (SWelt, Commander.Plan) {
+            let w = try welt()
+            try w.datei("src/b.txt", "zweite")
+            let p = try ersetzPlan(w, quellen: [w.b.p("src/a.txt"), w.b.p("src/b.txt")])
+            return (w, p)
+        }
+        // Trockenlauf: welcher verändernde Aufruf ist das erste Einsetzen (`umbenennen`)?
+        let (trocken, tp) = try aufbau()
+        _ = try trocken.lauf(tp, ersetzen: true)
+        let n = try #require(trocken.ds.namen.firstIndex(of: "umbenennen")) + 1
+        #expect(trocken.ds.namen.filter { $0 == "umbenennen" }.count == 2)
+
+        let (w, p) = try aufbau()
+        w.ds.fehlerAn[n] = Commander.DateiFehler.sys(EACCES)      // nicht tödlich: der Lauf geht weiter
+        let b = try w.lauf(p, ersetzen: true)
+        #expect(w.lies(w.b.p("dst/b.txt")) == "zweite")             // der spätere Zug ist gelungen
+        #expect(!w.gibtEs(w.b.p("dst/a.txt")) && tmps(w).count == 1)
+        #expect(b.journalOffen && b.ende == .fehler)
+        #expect(w.letztesJournal()?.hatEnde == false)
+        #expect(w.inhaltErhalten().isEmpty)
+        w.ds.zuruecksetzen()
+        let befund = try #require(CommanderWiederanlauf.offeneAktionen(in: w.journal, fs: w.ds, volumes: w.vol).first)
+        #expect(befund.halbe.count == 1 && befund.offene.contains { $0.status == .halb })
+        try Self.weg("fertigstellen", w, befund)
+        #expect(w.inhaltErhalten().isEmpty)
+    }
+
     // MARK: Zwischenzustand: Ziel fehlt, alt im Papierkorb, neu als Zwischendatei
 
     /// Absturz unmittelbar nach dem Papierkorb-Aufruf des Ersetzens (Schritt 3 erledigt, Schritt 4 nicht).

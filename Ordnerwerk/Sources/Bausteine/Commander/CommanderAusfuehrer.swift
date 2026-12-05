@@ -126,8 +126,9 @@ struct CommanderAusfuehrer: Sendable {
         var unsauber: [Int: String] = [:]
         /// Ersetzen hat die alte Datei schon in den Papierkorb gelegt, die neue aber noch nicht auf den Zielnamen gesetzt
         /// (oder es steht aus, ob das gelang). Solange das gilt, bekommt das Journal **kein** `ende`: der Wiederanlauf muss
-        /// den Zustand „halb“ beim nächsten Start zeigen können (10.2).
-        var ersetzenOffen = false
+        /// den Zustand „halb“ beim nächsten Start zeigen können (10.2). Je Zug gemerkt: ein späterer, gelungener Zug darf
+        /// ein offenes Ersetzen eines früheren Zuges nicht als erledigt erscheinen lassen.
+        var ersetzenOffen: Set<Int> = []
         var fort = Fortschritt()
         var bytesFertig: Int64 = 0
         var letzteMeldung = Date.distantPast
@@ -209,7 +210,7 @@ struct CommanderAusfuehrer: Sendable {
             bericht.quelleBleibt = unsauber
             fort.bytesErledigt = bytesFertig
             melde(erzwingen: true)
-            if ersetzenOffen {
+            if !ersetzenOffen.isEmpty {
                 // Kein `ende`: das Journal bleibt offen, der Wiederanlauf zeigt „Unterbrochene Aktion“ mit den zwei Wegen.
                 bericht.ende = .fehler
                 bericht.journalOffen = true
@@ -403,7 +404,7 @@ struct CommanderAusfuehrer: Sendable {
                 }
                 try fs.sync(ziel.eltern, voll: true)
                 try absicht(z, "trashAlt", ["ziel": ziel, "tmp": tmp], [("alt", ziel, alt)])
-                ersetzenOffen = true      // ab hier bis zum Einsetzen: kein `ende`, kein Abbruch (10.2)
+                ersetzenOffen.insert(z.nr)      // ab hier bis zum Einsetzen: kein `ende`, kein Abbruch (10.2)
                 let gw: CommanderPapierkorb.Weggelegt
                 do { gw = try CommanderPapierkorb.weglegen(ziel, erwartet: alt, fs: fs, volumes: volumes) }
                 catch let a as Commander.SimulierterAbsturz { throw a }
@@ -412,7 +413,7 @@ struct CommanderAusfuehrer: Sendable {
                     eigeneTmp.remove(tmp); bericht.reste.append(tmp)
                     throw Commander.DateiFehler.keinPapierkorbErgebnis
                 } catch {
-                    ersetzenOffen = false
+                    ersetzenOffen.remove(z.nr)
                     try verwerfen(tmp)        // der Papierkorb hat nichts getan, die alte Datei ist unberührt
                     return .fehler("Papierkorb: \(error)")
                 }
@@ -432,7 +433,7 @@ struct CommanderAusfuehrer: Sendable {
                 throw error
             }
             eigeneTmp.remove(tmp)
-            ersetzenOffen = false
+            ersetzenOffen.remove(z.nr)
             try fs.sync(ziel.eltern, voll: false)
 
             // 5. Rechte, Besitz, Flags, Zeiten, ACL erst jetzt (10.4, O4).
