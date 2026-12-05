@@ -134,7 +134,7 @@ Der Baustein **Ordner zusammenführen** holt alle Dateien aus den Unterordnern (
 
 ![Bestätigung](bilder/11-zusammenfuehren-bestaetigen.png)
 
-7. Danach siehst du das Ergebnis. **Rückgängig** schiebt alle Dateien an ihren alten Platz zurück, soweit sie noch da sind. Das Protokoll dafür liegt im Datenordner (Abschnitt 13).
+7. Danach siehst du das Ergebnis. **Rückgängig** schiebt alle Dateien an ihren alten Platz zurück, soweit sie noch da sind. Das Protokoll dafür liegt im Datenordner (Abschnitt 14).
 
 ![Ergebnis mit Rückgängig](bilder/12-zusammenfuehren-fertig.png)
 
@@ -153,11 +153,15 @@ Ordnerwerk bringt **rsync 3.5.2** mit. Im Auftrag siehst du Pfad und Version, da
 
 Im Menü stehen schon **Zeitplan**, **Verlauf**, **Wiederherstellen**, **Ordner vergleichen** und **Backup prüfen**. Sie kommen in späteren Versionen („Kommt in einer späteren Version“). Auch Ziele auf Servern per SSH folgen später. Den Stand findest du im [Projektplan](../PROJEKTPLAN.md).
 
-## 13. Wo liegen meine Daten?
+## 13. Einstellungen und Sprache
+
+Im Menü **Ordnerwerk → Einstellungen …** (oder mit **⌘,**) öffnet sich ein kleines Fenster. Dort wählst du die **Sprache**: Systemsprache (Standard), Deutsch, English, Français, Español oder Italiano. Die Systemsprache folgt der Sprache deines Macs. Die neue Sprache gilt nach einem Neustart; dafür gibt es im Fenster den Knopf **Jetzt neu starten**. Deine Aufträge und Daten bleiben dabei unverändert. Einen rsync-Pfad musst du nicht einstellen, rsync ist in der App eingebaut.
+
+## 14. Wo liegen meine Daten?
 
 Aufträge, Protokolle und das Rückgängig-Protokoll des Zusammenführens liegen unter `~/Library/Application Support/Ordnerwerk/`. Passwörter oder Zugangsdaten speichert die App nicht.
 
-## 14. Hilfe und Fehler
+## 15. Hilfe und Fehler
 
 - **„Bitte zuerst vergleichen …“:** Vorschau fehlt oder ist älter als 15 Minuten. Neu vergleichen.
 - **„Der Vergleich hatte Fehler, die Exakte Kopie ist gesperrt“:** meist fehlt der Festplattenvollzugriff (Abschnitt 2).

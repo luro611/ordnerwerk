@@ -7,6 +7,7 @@ struct OrdnerwerkApp: App {
     init() {
         AppOrdner.einstellungenUebernehmen()
         FontLoader.registerAll()
+        _ = Sprachwahl.beimStart
     }
 
     var body: some Scene {
@@ -26,6 +27,10 @@ struct OrdnerwerkApp: App {
             InfoView()
         }
         .windowResizability(.contentSize)
+
+        Settings {
+            EinstellungenView()
+        }
     }
 }
 
