@@ -28,14 +28,14 @@ struct CommanderAusfuehrer: Sendable {
         var aktuell = ""
 
         /// Ein Zug zählt als Eintrag, wenn er Daten kopiert oder (Verschieben auf demselben Volume) umbenennt.
-        static func zaehltAlsEintrag(_ art: Commander.ZugArt) -> Bool { art == .kopieren || art == .linkKopieren || art == .verschiebenGleich }
+        static func zaehltAlsEintrag(_ art: Commander.ZugArt) -> Bool { art == .kopieren || art == .linkKopieren || art == .verschiebenGleich || art == .papierkorb }
 
         /// Startstand eines Laufs (Gesamtzahlen aus dem Plan).
         static func anfang(_ plan: Commander.Plan) -> Fortschritt {
             var f = Fortschritt()
             for z in plan.zuege where zaehltAlsEintrag(z.art) {
                 f.eintraegeGesamt += 1
-                if z.art != .verschiebenGleich, z.entscheidung != .ueberspringen { f.bytesGesamt += z.quellKennung?.groesse ?? 0 }
+                if z.art != .verschiebenGleich, z.art != .papierkorb, z.entscheidung != .ueberspringen { f.bytesGesamt += z.quellKennung?.groesse ?? 0 }
             }
             return f
         }
@@ -169,7 +169,7 @@ struct CommanderAusfuehrer: Sendable {
                     bewerte(z, r)
                     if Fortschritt.zaehltAlsEintrag(z.art) {
                         fort.eintraegeErledigt += 1
-                        if (r == .erledigt || r == .identisch) && z.art != .verschiebenGleich { bytesFertig += z.quellKennung?.groesse ?? 0 }
+                        if (r == .erledigt || r == .identisch) && z.art != .verschiebenGleich && z.art != .papierkorb { bytesFertig += z.quellKennung?.groesse ?? 0 }
                         fort.bytesErledigt = bytesFertig
                         melde(erzwingen: false)
                     }

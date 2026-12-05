@@ -13,10 +13,11 @@ struct CommanderAnfrageBlatt: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Eyebrow("nav.commander")
-            if anfrage.aktion == .verschieben { AkzentTitel(lead: "cmd.mov.lead", accent: "cmd.mov.accent", size: 26) }
+            if anfrage.aktion == .papierkorb { AkzentTitel(lead: "cmd.trash.lead", accent: "cmd.trash.accent", size: 26) }
+            else if anfrage.aktion == .verschieben { AkzentTitel(lead: "cmd.mov.lead", accent: "cmd.mov.accent", size: 26) }
             else { AkzentTitel(lead: "cmd.act.lead", accent: "cmd.act.accent", size: 26) }
             quellen
-            zielfeld
+            if anfrage.aktion != .papierkorb { zielfeld }
             zusammenfassung
             if let plan = anfrage.plan {
                 hinweise(plan)
@@ -83,7 +84,11 @@ struct CommanderAnfrageBlatt: View {
                     }
                 }
             } else if plan.zuege.isEmpty {
-                Text(verbatim: anfrage.aktion == .verschieben ? tr("cmd.mov.nichts") : tr("cmd.act.nichts")).font(AppFont.text(13)).foregroundStyle(Theme.muted)
+                Text(verbatim: anfrage.aktion == .papierkorb ? tr("cmd.trash.nichts") : (anfrage.aktion == .verschieben ? tr("cmd.mov.nichts") : tr("cmd.act.nichts"))).font(AppFont.text(13)).foregroundStyle(Theme.muted)
+            } else if anfrage.aktion == .papierkorb {
+                Text("cmd.trash.summe \(plan.anzahl) \(Anzeige.bytes(plan.summen.bytes))")
+                    .font(AppFont.text(14, weight: .medium)).foregroundStyle(Theme.ink)
+                Text("cmd.trash.hinweis").font(AppFont.text(12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("cmd.act.summe \(plan.anzahl) \(Anzeige.bytes(plan.summen.bytes))")
                     .font(AppFont.text(14, weight: .medium)).foregroundStyle(Theme.ink)
@@ -92,7 +97,7 @@ struct CommanderAnfrageBlatt: View {
                 Text("cmd.act.veraltet \(anfrage.veraltet)").font(AppFont.text(12)).foregroundStyle(Theme.muted)
             }
             if !plan.uebersprungen.isEmpty {
-                Text(verbatim: anfrage.aktion == .verschieben ? tr("cmd.mov.uebersprungen \(plan.uebersprungen.count)") : tr("cmd.act.uebersprungen \(plan.uebersprungen.count)")).font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                Text(verbatim: anfrage.aktion == .papierkorb ? tr("cmd.trash.uebersprungen \(plan.uebersprungen.count)") : (anfrage.aktion == .verschieben ? tr("cmd.mov.uebersprungen \(plan.uebersprungen.count)") : tr("cmd.act.uebersprungen \(plan.uebersprungen.count)"))).font(AppFont.text(12)).foregroundStyle(Theme.muted)
             }
         }
     }
@@ -173,7 +178,13 @@ struct CommanderAnfrageBlatt: View {
         return s
     }
 
-    private var startTitel: LocalizedStringKey { anfrage.aktion == .verschieben ? "cmd.mov.start" : "cmd.act.start" }
+    private var startTitel: LocalizedStringKey {
+        switch anfrage.aktion {
+        case .papierkorb: "cmd.trash.start"
+        case .verschieben: "cmd.mov.start"
+        default: "cmd.act.start"
+        }
+    }
 
     private var knoepfe: some View {
         HStack {
@@ -252,7 +263,8 @@ struct CommanderBerichtKarte: View {
 
     private var zusammenfassung: String {
         if let z = bericht.zurueck { return tr("cmd.rep.zurueck \(z.ok) \(z.nein)") }
-        var t = bericht.aktion == .verschieben ? tr("cmd.rep.verschoben \(bericht.verschoben)") : tr("cmd.rep.kopiert \(bericht.kopiert)")
+        var t = bericht.aktion == .papierkorb ? tr("cmd.rep.weggelegt \(bericht.weggelegt)")
+            : (bericht.aktion == .verschieben ? tr("cmd.rep.verschoben \(bericht.verschoben)") : tr("cmd.rep.kopiert \(bericht.kopiert)"))
         if bericht.aktion == .verschieben, bericht.kopiert > 0 { t += " · " + tr("cmd.rep.kopiertbleibt \(bericht.kopiert)") }
         if bericht.quelleBleibt > 0 { t += " · " + tr("cmd.rep.quellebleibt \(bericht.quelleBleibt)") }
         if bericht.uebersprungen > 0 { t += " · " + tr("cmd.rep.uebersprungen \(bericht.uebersprungen)") }

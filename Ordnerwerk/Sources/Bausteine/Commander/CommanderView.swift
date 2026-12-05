@@ -31,12 +31,18 @@ struct CommanderView: View {
             case .lauf: CommanderLaufBlatt(steuerung: s, lauf: s.lauf)
             }
         }
+        .sheet(isPresented: $s.verlaufOffen, onDismiss: { s.fokusZurueck() }) { CommanderVerlaufBlatt(steuerung: s) }
+        .sheet(isPresented: $s.wiederanlaufOffen, onDismiss: { s.fokusZurueck() }) { CommanderWiederanlaufBlatt(steuerung: s) }
         .sheet(isPresented: $s.detailsOffen) { if let b = s.bericht { CommanderDetailsBlatt(steuerung: s, bericht: b) } }
         .focusedSceneValue(\.commanderSteuerung, s)
     }
 
     /// Ergebniskarte und Meldungen unter den Panels (bis die nächste Aktion beginnt).
     @ViewBuilder private var meldungen: some View {
+        if !s.unterbrochene.isEmpty {
+            CommanderWiederanlaufBanner(steuerung: s)
+            Rectangle().fill(Theme.line).frame(height: 1)
+        }
         if let h = s.hinweisText {
             HStack {
                 Image(systemName: "exclamationmark.triangle").font(.system(size: 12)).foregroundStyle(Theme.accentStrong)
@@ -59,6 +65,7 @@ struct CommanderView: View {
             Eyebrow("nav.commander")
             AkzentTitel(lead: "cmd.lead", accent: "cmd.accent", size: 24)
             Spacer()
+            Button("cmd.verlauf.knopf") { s.verlaufOeffnen() }.buttonStyle(LuroKnopfStil())
         }
         .padding(.horizontal, 20).padding(.vertical, 10)
     }

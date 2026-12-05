@@ -27,6 +27,22 @@ final class CommanderSteuerung {
     var rueckgaengigLaeuft = false
     /// Meldung unter den Panels (z. B. „Es läuft schon eine Aktion.“).
     var hinweisText: String?
+
+    // MARK: Schritt 5: Rückgängig (nur Sitzung), Verlauf, Wiederanlauf
+    /// Journal der **letzten** Aktion seit dem Start der App, falls sie sich zurücknehmen lässt (⌘Z, F10; E5, 10.9).
+    var letzteAktion: URL?
+    /// Alle Journale, die diese Sitzung geschrieben hat (der Verlauf kennzeichnet sie).
+    @ObservationIgnored var sitzungsJournale: Set<URL> = []
+    var verlaufOffen = false
+    var verlauf: [CommanderVerlauf.Eintrag] = []
+    var verlaufLaedt = false
+    /// Ergebnis eines Zurücknehmens aus dem Verlauf, je Journal.
+    var verlaufErgebnis: [URL: String] = [:]
+    /// Unterbrochene Aktionen (Journale ohne `ende`), eingeordnet. **Nichts davon geschieht automatisch.**
+    var unterbrochene: [CommanderWiederanlauf.Befund] = []
+    var wiederanlaufOffen = false
+    var wiederanlaufMeldung: String?
+    var wiederanlaufArbeitet = false
     /// Quellen der laufenden Ziehbewegung (nur innerhalb der App, nur Kopieren).
     @ObservationIgnored var ziehQuellen: [CommanderQuelle] = []
     @ObservationIgnored let fs: CommanderDateisystem
@@ -87,6 +103,8 @@ final class CommanderSteuerung {
             p.gehe(zu: ziel)
         }
         fokusZaehler += 1
+        sucheUnterbrochene()
+        raeumeVerlaufAuf()
     }
 
     static func istLesbarerOrdner(_ pfad: String) -> Bool {
@@ -149,6 +167,8 @@ final class CommanderSteuerung {
         case .musterAufheben: musterDialog = MusterDialog(markieren: false, seite: seite)
         case .kopieren: kopierenVorbereiten(von: seite)
         case .verschieben: verschiebenVorbereiten(von: seite)
+        case .papierkorb: papierkorbVorbereiten(von: seite)
+        case .rueckgaengig: rueckgaengig()
         }
     }
 

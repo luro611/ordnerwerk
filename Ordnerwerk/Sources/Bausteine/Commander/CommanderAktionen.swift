@@ -87,6 +87,8 @@ struct CommanderBericht: Identifiable, Sendable, Equatable {
     let id = UUID()
     var aktion: Commander.Aktion
     var kopiert = 0
+    /// F8: Einträge, die in den Papierkorb gelegt wurden.
+    var weggelegt = 0
     /// Verschieben: Einträge, deren Quelle entfernt wurde (`rename` oder Papierkorb).
     var verschoben = 0
     /// Verschieben: Quellen, die stehen blieben (kopiert, aber nicht entfernt, 10.3 Phase C).

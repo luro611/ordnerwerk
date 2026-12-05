@@ -20,7 +20,9 @@
 		12519A4F82BEE5C70E185441 /* CommanderSTestHilfe.swift in Sources */ = {isa = PBXBuildFile; fileRef = C137E1BC5568A5FE3729252F /* CommanderSTestHilfe.swift */; };
 		1368D714A0B1E0DE27EF689A /* VergleichsSteuerung.swift in Sources */ = {isa = PBXBuildFile; fileRef = 526743BA83877DD717C02986 /* VergleichsSteuerung.swift */; };
 		144622BAFC41E1373EC48A65 /* CommanderSJournalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D184D4A90E3EBC5AC1A1F70D /* CommanderSJournalTests.swift */; };
+		1456E8C81A8FC95FBE38F4D6 /* CommanderPapierkorbTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46A85E2180EC233D9E53F71A /* CommanderPapierkorbTests.swift */; };
 		1858145CF702FAD12A830423 /* CommanderOrte.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DCB9A0911512B0888784819 /* CommanderOrte.swift */; };
+		19524E91CB1B7298E606D6A8 /* CommanderSteuerungVerlauf.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8BBD5A961796BA6289BA90 /* CommanderSteuerungVerlauf.swift */; };
 		1AAFED7C54EC0F7683D89599 /* RsyncRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E86230877324617B17E3311 /* RsyncRunner.swift */; };
 		1C1B29C0E6DBCAA4F4FA9F85 /* Inter-Italic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 6021150C79B9709AF77E4AE9 /* Inter-Italic.otf */; };
 		1C5B150D013AC1C68787E47F /* Dateisystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B493BCFB9FB1E872EF2A9D9 /* Dateisystem.swift */; };
@@ -35,6 +37,7 @@
 		3898B0EBFACA362F1B01A2F1 /* SprachenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 799973FE55D8A6F8FDA05559 /* SprachenTests.swift */; };
 		38F263E2C6CEC47675669118 /* CommanderTestHilfe.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF63F68D2C77D26EDA29E346 /* CommanderTestHilfe.swift */; };
 		3B0B530E9AB4DF90461D4E95 /* ZusammenfuehrenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E983ECD30120A48554A90124 /* ZusammenfuehrenTests.swift */; };
+		3B1B409E50A726946861032F /* CommanderVerlaufView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4372500E9E789EF22E2AA94A /* CommanderVerlaufView.swift */; };
 		3B8CDD476186FD77EC35A74F /* DuplikateSteuerung.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCBD85B3387B40A2F5B54CD /* DuplikateSteuerung.swift */; };
 		3C8157B12A810186F7286723 /* ZusammenfuehrenSteuerung.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA558BFCD52501844438D1FC /* ZusammenfuehrenSteuerung.swift */; };
 		3D5FA3045EFBE87B208A3298 /* CommanderWiederanlauf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30C68F9351B26267097F2419 /* CommanderWiederanlauf.swift */; };
@@ -49,6 +52,7 @@
 		4ED5D4DD828928B4744E9882 /* InstrumentSerif-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 6042A1CC50C31CAB2A465CDC /* InstrumentSerif-Regular.otf */; };
 		52E4BDCEBF04610DFC57DD54 /* ItemizeParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA7D67E5B170BB612D4F13EF /* ItemizeParser.swift */; };
 		5516481521111A30F89DD9FB /* OFL-InstrumentSerif.txt in Resources */ = {isa = PBXBuildFile; fileRef = C355257534633FD5321660F9 /* OFL-InstrumentSerif.txt */; };
+		55887A06991971B74BDECC45 /* CommanderVerlauf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 782126A04F3C2A7B32775F32 /* CommanderVerlauf.swift */; };
 		590FBFA983BA924BD1060520 /* DurchlaufTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125A92AFD5AA8887577FAE18 /* DurchlaufTests.swift */; };
 		5988C3E22282860E0280BACB /* Zusammenfuehren.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9DB41BA6F834F7E82828378 /* Zusammenfuehren.swift */; };
 		5A37B13110232E051EDC37AD /* CommanderGrundtypen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EF78C50BAD82C2E2081F3C1 /* CommanderGrundtypen.swift */; };
@@ -143,9 +147,11 @@
 		3CEBBFD75D5A0C6630F27C6A /* RsyncArguments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RsyncArguments.swift; sourceTree = "<group>"; };
 		3D7448706E7BC2A990670D0C /* Archivo-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Archivo-Regular.otf"; sourceTree = "<group>"; };
 		40F1599A2229777F466F841D /* CommanderDateisystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderDateisystem.swift; sourceTree = "<group>"; };
+		4372500E9E789EF22E2AA94A /* CommanderVerlaufView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderVerlaufView.swift; sourceTree = "<group>"; };
 		45ABCDC9F9837D87F7C08B03 /* CommanderGeruestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderGeruestTests.swift; sourceTree = "<group>"; };
 		4622CAA9AD340EC1D758E866 /* DuplikateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuplikateTests.swift; sourceTree = "<group>"; };
 		466F3F0731B584F077E029D9 /* AppOrdner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppOrdner.swift; sourceTree = "<group>"; };
+		46A85E2180EC233D9E53F71A /* CommanderPapierkorbTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderPapierkorbTests.swift; sourceTree = "<group>"; };
 		4A198E74BB1AD5B1BD28339A /* EinstellungenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EinstellungenTests.swift; sourceTree = "<group>"; };
 		4A6474636DF9AAFADB3FE805 /* CommanderVerschiebenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderVerschiebenTests.swift; sourceTree = "<group>"; };
 		4AE9E3DCB5125C4A23A54E87 /* Ordnerwerk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ordnerwerk.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -164,6 +170,7 @@
 		6DCB9A0911512B0888784819 /* CommanderOrte.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderOrte.swift; sourceTree = "<group>"; };
 		71511B52DE1FF03A18ED20BE /* EinstellungenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EinstellungenView.swift; sourceTree = "<group>"; };
 		73031FEB6D7C30890D6E86DA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		782126A04F3C2A7B32775F32 /* CommanderVerlauf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderVerlauf.swift; sourceTree = "<group>"; };
 		799973FE55D8A6F8FDA05559 /* SprachenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SprachenTests.swift; sourceTree = "<group>"; };
 		8553F7F4EEDF635CE463A13F /* OFL-Archivo.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Archivo.txt"; sourceTree = "<group>"; };
 		859B7B1CF3117A4839A8DC29 /* ZusammenfuehrenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZusammenfuehrenView.swift; sourceTree = "<group>"; };
@@ -203,6 +210,7 @@
 		D3661EB1653EC92464C895A3 /* CommanderSperre.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderSperre.swift; sourceTree = "<group>"; };
 		D9DB41BA6F834F7E82828378 /* Zusammenfuehren.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Zusammenfuehren.swift; sourceTree = "<group>"; };
 		DA5D85E4D72D76610522711D /* CommanderTabelle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderTabelle.swift; sourceTree = "<group>"; };
+		DA8BBD5A961796BA6289BA90 /* CommanderSteuerungVerlauf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderSteuerungVerlauf.swift; sourceTree = "<group>"; };
 		DBB8705290DB09F7083CB2DA /* KopieAbschlussTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KopieAbschlussTests.swift; sourceTree = "<group>"; };
 		DC1560F5574534EAB8ACB369 /* PapierkorbTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PapierkorbTests.swift; sourceTree = "<group>"; };
 		DE3988BA3471E3B10D55D6F9 /* CommanderAktionen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderAktionen.swift; sourceTree = "<group>"; };
@@ -265,7 +273,10 @@
 				D3661EB1653EC92464C895A3 /* CommanderSperre.swift */,
 				CDCECBFFF4CBD7763E59DE19 /* CommanderSteuerung.swift */,
 				5972D008025EAE5EECFAB23B /* CommanderSteuerungAktionen.swift */,
+				DA8BBD5A961796BA6289BA90 /* CommanderSteuerungVerlauf.swift */,
 				DA5D85E4D72D76610522711D /* CommanderTabelle.swift */,
+				782126A04F3C2A7B32775F32 /* CommanderVerlauf.swift */,
+				4372500E9E789EF22E2AA94A /* CommanderVerlaufView.swift */,
 				AC5DDAB0E8D0DF1A786CAAE2 /* CommanderVerzeichnis.swift */,
 				D0C6152ED7A58637555F6721 /* CommanderView.swift */,
 				1E8064511EF1826AD38FE447 /* CommanderVolume.swift */,
@@ -341,6 +352,7 @@
 				CBB36BD364B8639FBF62B373 /* CommanderKopierenSteuerungTests.swift */,
 				4CE727EAFE4A7685DD21201C /* CommanderKopierenTests.swift */,
 				FBFA29F43AC272E6C8B65765 /* CommanderMarkierungTests.swift */,
+				46A85E2180EC233D9E53F71A /* CommanderPapierkorbTests.swift */,
 				E3D8A05480E7F8B3D018ACAC /* CommanderSchutzTests.swift */,
 				D184D4A90E3EBC5AC1A1F70D /* CommanderSJournalTests.swift */,
 				BEE0CAACA6589EA7DF376B29 /* CommanderSKillPunktTests.swift */,
@@ -552,6 +564,7 @@
 				5D3D08FBF9A8CE1786D0ECE7 /* CommanderKopierenSteuerungTests.swift in Sources */,
 				092C9ABD9232D4461A88D646 /* CommanderKopierenTests.swift in Sources */,
 				8BCA157D2DC6504BB6FD734A /* CommanderMarkierungTests.swift in Sources */,
+				1456E8C81A8FC95FBE38F4D6 /* CommanderPapierkorbTests.swift in Sources */,
 				144622BAFC41E1373EC48A65 /* CommanderSJournalTests.swift in Sources */,
 				3782F90B432FD6AD2C7F85B3 /* CommanderSKillPunktTests.swift in Sources */,
 				B32B9DB5DD14F1CC944670E1 /* CommanderSPlanTests.swift in Sources */,
@@ -608,7 +621,10 @@
 				EBAC0B841C24D308B5BE4DD6 /* CommanderSperre.swift in Sources */,
 				FF1D0D4ABAFDCF75B0645042 /* CommanderSteuerung.swift in Sources */,
 				47C947988A1CB86782BD0B62 /* CommanderSteuerungAktionen.swift in Sources */,
+				19524E91CB1B7298E606D6A8 /* CommanderSteuerungVerlauf.swift in Sources */,
 				FFB18822FE27713002CDE6EA /* CommanderTabelle.swift in Sources */,
+				55887A06991971B74BDECC45 /* CommanderVerlauf.swift in Sources */,
+				3B1B409E50A726946861032F /* CommanderVerlaufView.swift in Sources */,
 				0595DDCEE65FEAD2D0D9AF3A /* CommanderVerzeichnis.swift in Sources */,
 				08E88480BE061D349BDAD2CE /* CommanderView.swift in Sources */,
 				1148B473BA766260A37ABC64 /* CommanderVolume.swift in Sources */,

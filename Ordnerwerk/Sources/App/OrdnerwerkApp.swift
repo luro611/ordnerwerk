@@ -30,6 +30,15 @@ struct OrdnerwerkApp: App {
                 Button("cmd.menu.verschieben") { commander?.verschiebenVorbereiten() }
                     .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF6FunctionKey)!)), modifiers: [])
                     .disabled(commander == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil)
+                Button("cmd.menu.papierkorb") { commander?.papierkorbVorbereiten() }
+                    .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF8FunctionKey)!)), modifiers: [])
+                    .disabled(commander == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil)
+                Divider()
+                Button("cmd.menu.rueckgaengig") { commander?.rueckgaengig() }
+                    .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF10FunctionKey)!)), modifiers: [])
+                    .disabled(commander == nil || commander?.letzteAktion == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil)
+                Button("cmd.menu.verlauf") { commander?.verlaufOeffnen() }
+                    .disabled(commander == nil)
             }
         }
 

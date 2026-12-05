@@ -55,6 +55,9 @@ enum CommanderWiederanlauf {
         var hatEnde = false
         var angebote: [Angebot] = []
         var hoechsteNr = 0
+        /// Aus dem Kopf des Journals (für die Anzeige „Unterbrochene Aktion vom …“).
+        var aktion: String = ""
+        var start: Date?
     }
 
     enum Fehler: Error, Equatable, Sendable {
@@ -152,6 +155,8 @@ enum CommanderWiederanlauf {
         b.abgeschnitten = j.abgeschnitten
         b.hatEnde = j.hatEnde
         b.hoechsteNr = j.hoechsteNr
+        b.aktion = j.kopf?.aktion ?? ""
+        b.start = j.kopf?.start.flatMap { ISO8601DateFormatter().date(from: $0) }
 
         struct Schluessel: Hashable { var nr: Int; var s: String }
         var absicht: [Schluessel: Commander.JournalZeile] = [:], fertig: [Schluessel: Commander.JournalZeile] = [:]
@@ -343,5 +348,51 @@ enum CommanderWiederanlauf {
             z.ergebnis = "unterbrochen"
             try w.fest(z)
         }
+    }
+}
+
+// MARK: Oberfläche: ein Schritt auf ausdrücklichen Wunsch
+
+extension CommanderWiederanlauf {
+    /// Was der Nutzer in der Oberfläche anklicken kann. Jede Auswahl geschieht erst nach einer Bestätigung, nie von selbst.
+    enum Schritt: Equatable, Sendable, Hashable {
+        case erledigtesEintragen
+        case erledigtesZurueck
+        case zwischendateien
+        case fertigstellen(nr: Int)
+        case alteFassung(nr: Int)
+        case abschliessen
+    }
+
+    /// Führt **einen** Schritt aus. Ordnet vorher **neu** ein (der Zustand kann sich seit der Anzeige geändert haben) und
+    /// nimmt die app-weite Sperre (außer beim Rückgängig-Motor, der sie selbst nimmt). Gibt die neue Einordnung zurück,
+    /// nach „abschließen“ `nil`. Löscht nie, überschreibt nie.
+    static func fuehreAus(_ schritt: Schritt, journal url: URL, fs: CommanderDateisystem, volumes: VolumeAuskunft,
+                          journalOrdner: URL, senke: (@Sendable (URL) throws -> Commander.JournalSenke)? = nil) throws -> Befund? {
+        var befund = try analysiere(url, fs: fs, volumes: volumes)
+        let werkzeug = Werkzeug(fs: fs, volumes: volumes, senke: senke)
+        if schritt == .erledigtesZurueck {
+            guard befund.angebote.contains(.rueckgaengigDesErledigten) else { throw Fehler.nichtMoeglich("nichts zurückzunehmen") }
+            _ = try CommanderRueckgaengig(fs: fs, volumes: volumes, senke: senke, sperreOrdner: journalOrdner).ausfuehren(journal: url)
+            return try analysiere(url, fs: fs, volumes: volumes)
+        }
+        let sperre = try CommanderSperre.nehmen(in: journalOrdner)
+        defer { withExtendedLifetime(sperre) {} }
+        switch schritt {
+        case .erledigtesEintragen:
+            guard befund.angebote.contains(.erledigtesEintragen) else { throw Fehler.nichtMoeglich("nichts einzutragen") }
+            try werkzeug.erledigtesEintragen(befund)
+        case .zwischendateien:
+            guard !befund.zwischendateien.isEmpty else { throw Fehler.nichtMoeglich("keine Zwischendateien") }
+            _ = try werkzeug.zwischendateienWeglegen(befund)
+        case .fertigstellen(let nr): try werkzeug.ersetzenFertigstellen(befund, nr: nr)
+        case .alteFassung(let nr): try werkzeug.alteFassungZurueckholen(befund, nr: nr)
+        case .abschliessen:
+            try werkzeug.abschliessen(befund)
+            return nil
+        case .erledigtesZurueck: break
+        }
+        befund = try analysiere(url, fs: fs, volumes: volumes)
+        return befund
     }
 }

@@ -23,8 +23,24 @@ extension CommanderSteuerung {
     /// F6: markierte Einträge des aktiven Panels in den Ordner des anderen Panels verschieben (immer mit Bestätigungsblatt).
     func verschiebenVorbereiten(von seite: CommanderPanel.Seite? = nil) { vorbereiten(.verschieben, von: seite) }
 
+    /// F8: markierte Einträge des aktiven Panels in den Papierkorb (immer mit Bestätigungsblatt). Im Papierkorb selbst gesperrt.
+    func papierkorbVorbereiten(von seite: CommanderPanel.Seite? = nil) { vorbereiten(.papierkorb, von: seite) }
+
+    /// Liegt einer der Einträge im Papierkorb (irgendeines Volumes)? Dort ist F8 gesperrt (10.5: Herausholen ja, Weglegen nein).
+    func imPapierkorb(_ quellen: [CommanderQuelle]) -> Bool {
+        quellen.contains { CommanderSchutz.einstufenEintrag($0.pfad.text, umgebung: umgebungQuelle()).imPapierkorb }
+    }
+
     private func vorbereiten(_ aktion: Commander.Aktion, von seite: CommanderPanel.Seite?) {
         let von = panel(seite ?? aktiv)
+        if aktion == .papierkorb {
+            guard anfrage == nil, !lauf.aktiv, von.zustand == .fertig, !von.pfad.isEmpty else { return }
+            let quellen = quellenFuerAktion(in: von)
+            guard !quellen.isEmpty else { return }
+            if imPapierkorb(quellen) { hinweisText = tr("cmd.trash.gesperrt"); return }
+            starteAnfrage(.papierkorb, quellen: quellen, ziel: "", basis: von.pfad, quellSeite: von.seite)
+            return
+        }
         let nach = (von.seite == .links) ? rechts : links
         guard anfrage == nil, !lauf.aktiv, von.zustand == .fertig, !nach.pfad.isEmpty else { return }
         let quellen = quellenFuerAktion(in: von)
@@ -75,8 +91,8 @@ extension CommanderSteuerung {
         a.generation += 1
         let g = a.generation
         a.beginnePlanung()
-        let ziel = CommanderPanel.aufloesen(a.zielText, relativZu: a.basisPfad)
-        let eingabe = PlanAuftrag(aktion: a.aktion, quellen: a.quellen, ziel: Commander.Pfad(ziel), standard: a.standard, einzeln: a.einzeln,
+        let ziel = a.aktion == .papierkorb ? nil : Commander.Pfad(CommanderPanel.aufloesen(a.zielText, relativZu: a.basisPfad))
+        let eingabe = PlanAuftrag(aktion: a.aktion, quellen: a.quellen, ziel: ziel, standard: a.standard, einzeln: a.einzeln,
                                   iCloudLaden: a.iCloudLaden, journalOrdner: journalOrdner)
         let fs = self.fs, vol = volumen, umg = umgebungQuelle()
         planAufgabe?.cancel()
@@ -96,7 +112,7 @@ extension CommanderSteuerung {
     struct PlanAuftrag: Sendable {
         var aktion: Commander.Aktion = .kopieren
         var quellen: [CommanderQuelle]
-        var ziel: Commander.Pfad
+        var ziel: Commander.Pfad?
         var standard: Commander.Entscheidung
         var einzeln: [Commander.Pfad: Commander.Entscheidung]
         var iCloudLaden: Bool
@@ -115,7 +131,8 @@ extension CommanderSteuerung {
             }
             gueltig.append(q.pfad)
         }
-        var e = Commander.PlanEingabe(aktion: a.aktion == .verschieben ? .verschieben : .kopieren, quellen: gueltig, zielordner: a.ziel)
+        let art: Commander.Aktion = a.aktion == .papierkorb ? .papierkorb : (a.aktion == .verschieben ? .verschieben : .kopieren)
+        var e = Commander.PlanEingabe(aktion: art, quellen: gueltig, zielordner: a.ziel)
         e.standard = a.standard == .ersetzen ? .ueberspringen : a.standard     // Ersetzen kommt erst mit Schritt 5b
         for (k, v) in a.einzeln where v != .ersetzen { e.entscheidungen[k] = v }
         e.iCloudLaden = a.iCloudLaden
@@ -144,7 +161,7 @@ extension CommanderSteuerung {
         let start = CommanderAusfuehrer.Fortschritt.anfang(plan)
         let register = CommanderLaufRegister.shared
         register.beginne(abbruch: zeichen, gesamt: start.eintraegeGesamt)
-        lauf.starte(titel: plan.aktion == .verschieben ? tr("cmd.mov.run.titel") : tr("cmd.run.titel"), gesamt: start)
+        lauf.starte(titel: plan.aktion == .papierkorb ? tr("cmd.trash.run.titel") : (plan.aktion == .verschieben ? tr("cmd.mov.run.titel") : tr("cmd.run.titel")), gesamt: start)
         let anzeige = lauf
         var opt = CommanderAusfuehrer.Optionen()
         opt.abbruch = { zeichen.gesetzt }
@@ -174,6 +191,8 @@ extension CommanderSteuerung {
         switch r {
         case .success(let b):
             bericht = Self.baueBericht(b, plan: plan)
+            sitzungsJournale.insert(b.journal)
+            letzteAktion = (bericht?.rueckgaengigMoeglich ?? false) ? b.journal : nil     // nur die letzte, nur seit App-Start (E5)
             if let s = quellSeite { panel(s).keineMarkierung() }
         case .failure(let e):
             hinweisText = (e as? CommanderSperre.Fehler) == .laeuftSchon ? AktionsSperrenHalter.meldung : CommanderTexte.fehler(e)
@@ -200,6 +219,19 @@ extension CommanderSteuerung {
         for z in plan.zuege {
             guard let erg = b.ergebnisse[z.nr] else { continue }
             let name = String(decoding: (z.quelle ?? z.ziel)?.name ?? [], as: UTF8.self)
+            if z.art == .papierkorb {
+                switch erg {
+                case .erledigt: r.weggelegt += 1
+                case .uebersprungen(let t):
+                    r.uebersprungen += 1
+                    r.zeilen.append(.init(name: name, grund: CommanderTexte.ausfuehrung(t), fehler: false))
+                case .fehler(let t):
+                    r.fehler += 1
+                    r.zeilen.append(.init(name: name, grund: CommanderTexte.ausfuehrung(t), fehler: true))
+                case .identisch, .nichtAusgefuehrt: break
+                }
+                continue
+            }
             let istEintrag = CommanderAusfuehrer.Fortschritt.zaehltAlsEintrag(z.art)
             if z.art == .quelleEntfernen || z.art == .quelleLeerRaeumen {
                 // Die Quelle blieb stehen: kein „übersprungen“, sondern ein eigener Hinweis mit Grund (10.3 Phase C).
@@ -238,13 +270,30 @@ extension CommanderSteuerung {
         return r
     }
 
-    // MARK: Rückgängig (Kopie zurücknehmen)
+    // MARK: Rückgängig (⌘Z, F10, Karte): nur die letzte Aktion dieser Sitzung
 
-    /// Nimmt die letzte Aktion dieser Sitzung zurück: Kopien unverändert → Papierkorb, geändert oder umbenannt → bleibt stehen.
+    /// Nimmt die letzte Aktion seit dem Start der App zurück (E5, 10.9). Ältere Aktionen nur über den Verlauf.
+    /// Kopien, Verschobenes, Weggelegtes: unverändert → zurück, geändert oder belegt → bleibt stehen, mit Grund.
     func rueckgaengig() {
-        guard let b = bericht, b.rueckgaengigMoeglich, b.zurueck == nil, !lauf.aktiv, !rueckgaengigLaeuft else { return }
+        guard !lauf.aktiv, anfrage == nil, !rueckgaengigLaeuft else { return }
+        guard let url = letzteAktion else { hinweisText = tr("cmd.undo.keine"); return }
+        nimmZurueck(url) { [weak self] e in
+            guard let self else { return }
+            if self.letzteAktion == url { self.letzteAktion = nil }
+            if self.bericht?.journal == url {
+                self.bericht?.zurueck = (e.zurueck.count, e.nichtZurueck.count)
+                self.bericht?.zurueckZeilen = e.nichtZurueck.map { .init(name: "#\($0.nr)", grund: $0.grund, fehler: true) }
+            } else {
+                self.hinweisText = tr("cmd.rep.zurueck \(e.zurueck.count) \(e.nichtZurueck.count)")
+            }
+        }
+    }
+
+    /// Gemeinsamer Weg für Karte, ⌘Z/F10 und Verlauf: Rückgängig-Motor im Hintergrund, Sperre und Aktivität inklusive.
+    func nimmZurueck(_ url: URL, fertig: @escaping @MainActor (CommanderRueckgaengig.Ergebnis) -> Void) {
+        guard !rueckgaengigLaeuft, !lauf.aktiv else { return }
         rueckgaengigLaeuft = true
-        let fs = self.fs, vol = volumen, jo = journalOrdner, url = b.journal
+        let fs = self.fs, vol = volumen, jo = journalOrdner
         Task { [weak self] in
             let r = await Task.detached(priority: .userInitiated) { () -> Result<CommanderRueckgaengig.Ergebnis, Error> in
                 let aktiv = CommanderAktivitaet("Ordnerwerk Commander Rückgängig")
@@ -254,9 +303,7 @@ extension CommanderSteuerung {
             guard let self else { return }
             self.rueckgaengigLaeuft = false
             switch r {
-            case .success(let e):
-                self.bericht?.zurueck = (e.zurueck.count, e.nichtZurueck.count)
-                self.bericht?.zurueckZeilen = e.nichtZurueck.map { .init(name: "#\($0.nr)", grund: $0.grund, fehler: true) }
+            case .success(let e): fertig(e)
             case .failure(let f):
                 self.hinweisText = (f as? CommanderSperre.Fehler) == .laeuftSchon ? AktionsSperrenHalter.meldung : CommanderTexte.fehler(f)
             }

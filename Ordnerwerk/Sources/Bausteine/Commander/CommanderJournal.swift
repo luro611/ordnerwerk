@@ -186,5 +186,11 @@ extension Commander {
         static var standardOrdner: URL { AppOrdner.basis.appendingPathComponent("Commander", isDirectory: true) }
 
         static func dateiname(_ id: UUID) -> String { id.uuidString + ".jsonl" }
+
+        /// Entfernt **ein Journal** (Protokolldatei der App im Journalordner, keine Nutzerdatei) bei der Aufbewahrung (50/30).
+        /// Nur für Journale mit `ende`; der Aufrufer prüft das.
+        static func entfernen(_ url: URL) -> Bool {
+            url.pathExtension == "jsonl" && (try? FileManager.default.removeItem(at: url)) != nil
+        }
     }
 }
