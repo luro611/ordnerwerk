@@ -111,7 +111,13 @@ import Darwin
         let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../Sources/Bausteine/Commander").standardized
         let verboten = ["trashItem", "moveItem", "copyItem", "removeItem", "createFile", "createDirectory", "unlink(", "rename(",
                         "renamex_np", "mkdir(", "write(", "copyfile", "clonefile", "setAttributes", "chmod(", "symlink("]
-        for f in try FileManager.default.contentsOfDirectory(atPath: dir.path) where f.hasSuffix(".swift") {
+        // Schritt S bringt die ausführende Schicht mit (Dateisystem, Ausführer, Papierkorb, Rückgängig, Wiederanlauf, Journal);
+        // nur sie darf schreiben. Alle übrigen Dateien (Lesen, Ansicht, Auswahl, Schutz) bleiben schreibfrei.
+        let ausfuehrend: Set<String> = ["CommanderDateisystem.swift", "CommanderAusfuehrer.swift", "CommanderPapierkorb.swift",
+                                        "CommanderRueckgaengig.swift", "CommanderWiederanlauf.swift", "CommanderJournal.swift",
+                                        "CommanderSperre.swift", "CommanderGrundtypen.swift", "CommanderPlan.swift",
+                                        "CommanderIdentitaet.swift"]
+        for f in try FileManager.default.contentsOfDirectory(atPath: dir.path) where f.hasSuffix(".swift") && !ausfuehrend.contains(f) {
             let text = try String(contentsOf: dir.appendingPathComponent(f), encoding: .utf8)
             let code = text.split(separator: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
             for v in verboten { #expect(!code.contains(v), "\(f) enthält \(v)") }
