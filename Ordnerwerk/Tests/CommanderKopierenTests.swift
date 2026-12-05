@@ -344,7 +344,9 @@ import AppKit
     // MARK: Drag
 
     @Test func dragQuelleErlaubtNurKopierenUndDropNimmtNurKopierenAn() {
-        #expect(CommanderDrag.quellOperation(imProgramm: true) == .copy)
+        // Ab Schritt 4 bietet die Quelle **innerhalb der App** zusätzlich „Verschieben“ an (nur mit ⌘, mit Bestätigung);
+        // nach außen bleibt es bei Kopieren. Das Verschieben-Verhalten prüft `CommanderVerschiebenTests`.
+        #expect(CommanderDrag.quellOperation(imProgramm: true) == [.copy, .move])
         #expect(CommanderDrag.quellOperation(imProgramm: false) == .copy)
         #expect(CommanderDrag.dropOperation(angeboten: [.copy, .move, .link]) == .copy)
         #expect(CommanderDrag.dropOperation(angeboten: .generic) == .copy)
@@ -360,8 +362,8 @@ import AppKit
         let tabelle = try String(contentsOf: dir.appendingPathComponent("CommanderTabelle.swift"), encoding: .utf8)
         #expect(tabelle.contains("sourceOperationMaskFor") && tabelle.contains("CommanderDrag.quellOperation"))
         let panel = try String(contentsOf: dir.appendingPathComponent("CommanderPanelTabelle.swift"), encoding: .utf8)
-        #expect(panel.contains("setDraggingSourceOperationMask(.copy, forLocal: true)"))
-        #expect(panel.contains("setDraggingSourceOperationMask(.copy, forLocal: false)"))
+        #expect(panel.contains("setDraggingSourceOperationMask(CommanderDrag.quellOperation(imProgramm: true), forLocal: true)"))
+        #expect(panel.contains("setDraggingSourceOperationMask(CommanderDrag.quellOperation(imProgramm: false), forLocal: false)"))
         #expect(panel.contains("CommanderDrag.dropOperation"))
         #expect(!panel.contains(".move"))
     }

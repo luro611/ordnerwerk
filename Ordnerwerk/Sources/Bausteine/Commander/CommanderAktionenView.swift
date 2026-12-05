@@ -13,7 +13,8 @@ struct CommanderAnfrageBlatt: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Eyebrow("nav.commander")
-            AkzentTitel(lead: "cmd.act.lead", accent: "cmd.act.accent", size: 26)
+            if anfrage.aktion == .verschieben { AkzentTitel(lead: "cmd.mov.lead", accent: "cmd.mov.accent", size: 26) }
+            else { AkzentTitel(lead: "cmd.act.lead", accent: "cmd.act.accent", size: 26) }
             quellen
             zielfeld
             zusammenfassung
@@ -82,7 +83,7 @@ struct CommanderAnfrageBlatt: View {
                     }
                 }
             } else if plan.zuege.isEmpty {
-                Text("cmd.act.nichts").font(AppFont.text(13)).foregroundStyle(Theme.muted)
+                Text(verbatim: anfrage.aktion == .verschieben ? tr("cmd.mov.nichts") : tr("cmd.act.nichts")).font(AppFont.text(13)).foregroundStyle(Theme.muted)
             } else {
                 Text("cmd.act.summe \(plan.anzahl) \(Anzeige.bytes(plan.summen.bytes))")
                     .font(AppFont.text(14, weight: .medium)).foregroundStyle(Theme.ink)
@@ -91,13 +92,13 @@ struct CommanderAnfrageBlatt: View {
                 Text("cmd.act.veraltet \(anfrage.veraltet)").font(AppFont.text(12)).foregroundStyle(Theme.muted)
             }
             if !plan.uebersprungen.isEmpty {
-                Text("cmd.act.uebersprungen \(plan.uebersprungen.count)").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                Text(verbatim: anfrage.aktion == .verschieben ? tr("cmd.mov.uebersprungen \(plan.uebersprungen.count)") : tr("cmd.act.uebersprungen \(plan.uebersprungen.count)")).font(AppFont.text(12)).foregroundStyle(Theme.muted)
             }
         }
     }
 
     @ViewBuilder private func hinweise(_ plan: Commander.Plan) -> some View {
-        let texte = plan.hinweise.compactMap(CommanderTexte.hinweis)
+        let texte = CommanderTexte.hinweise(plan)
         if !texte.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(Array(texte.enumerated()), id: \.offset) { _, t in
@@ -172,17 +173,19 @@ struct CommanderAnfrageBlatt: View {
         return s
     }
 
+    private var startTitel: LocalizedStringKey { anfrage.aktion == .verschieben ? "cmd.mov.start" : "cmd.act.start" }
+
     private var knoepfe: some View {
         HStack {
             if anfrage.systemWarnung {
                 // Stufe C (10.5): Enter wählt „Abbrechen“, nicht das Kopieren.
                 Spacer()
                 Button("run.cancel") { steuerung.anfrageVerwerfen() }.keyboardShortcut(.defaultAction).buttonStyle(LuroKnopfStil(primaer: true))
-                Button("cmd.act.start") { steuerung.bestaetigen() }.buttonStyle(LuroKnopfStil()).disabled(!anfrage.kannStarten)
+                Button(startTitel) { steuerung.bestaetigen() }.buttonStyle(LuroKnopfStil()).disabled(!anfrage.kannStarten)
             } else {
                 Spacer()
                 Button("run.cancel") { steuerung.anfrageVerwerfen() }.buttonStyle(LuroKnopfStil())
-                Button("cmd.act.start") { steuerung.bestaetigen() }.keyboardShortcut(.defaultAction)
+                Button(startTitel) { steuerung.bestaetigen() }.keyboardShortcut(.defaultAction)
                     .buttonStyle(LuroKnopfStil(primaer: true)).disabled(!anfrage.kannStarten)
             }
         }
@@ -249,7 +252,9 @@ struct CommanderBerichtKarte: View {
 
     private var zusammenfassung: String {
         if let z = bericht.zurueck { return tr("cmd.rep.zurueck \(z.ok) \(z.nein)") }
-        var t = tr("cmd.rep.kopiert \(bericht.kopiert)")
+        var t = bericht.aktion == .verschieben ? tr("cmd.rep.verschoben \(bericht.verschoben)") : tr("cmd.rep.kopiert \(bericht.kopiert)")
+        if bericht.aktion == .verschieben, bericht.kopiert > 0 { t += " · " + tr("cmd.rep.kopiertbleibt \(bericht.kopiert)") }
+        if bericht.quelleBleibt > 0 { t += " · " + tr("cmd.rep.quellebleibt \(bericht.quelleBleibt)") }
         if bericht.uebersprungen > 0 { t += " · " + tr("cmd.rep.uebersprungen \(bericht.uebersprungen)") }
         if bericht.fehler > 0 { t += " · " + tr("cmd.rep.fehler \(bericht.fehler)") }
         if bericht.abgebrochen { t += " · " + tr("cmd.rep.abgebrochen \(bericht.erledigtVonGesamt.0) \(bericht.erledigtVonGesamt.1)") }

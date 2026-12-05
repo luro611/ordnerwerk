@@ -86,8 +86,11 @@ final class TestDS: CommanderDateisystem, @unchecked Sendable {
                     elternVon: Commander.Kennung?, elternNach: Commander.Kennung?) throws {
         try schritt("umbenennen") { try echt.umbenennen(von: von, nach: nach, modus: modus, elternVon: elternVon, elternNach: elternNach) }
     }
+    /// Ersetzt das Ergebnis der Attribut-Übertragung (z. B. `ENOTSUP`, wie auf exFAT), nachdem sie wirklich lief.
+    var attributeErgebnis: Int32?
     func attributeUebertragen(von q: Commander.Pfad, auf z: Commander.Pfad) throws -> Int32 {
-        try schritt("attribute") { try echt.attributeUebertragen(von: q, auf: z) }
+        let e = try schritt("attribute") { try echt.attributeUebertragen(von: q, auf: z) }
+        return attributeErgebnis ?? e
     }
     func zwischendateiEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws {
         try schritt("zwischendateiEntfernen") { try echt.zwischendateiEntfernen(p, erwartet: erwartet) }

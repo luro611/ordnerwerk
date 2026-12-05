@@ -20,6 +20,8 @@ extension Commander {
         /// `fertig`: Papierkorbort (`resultingItemURL`) und Kennung der entstandenen Datei.
         var papierkorb: Pfad?
         var stat: Kennung?
+        /// Index des obersten markierten Eintrags (Wurzel) in `absicht`: Rückgängig sperrt damit abhängige Schritte (Schritt 4).
+        var w: Int?
         var ergebnis: String?
         var grund: String?
         // Kopf

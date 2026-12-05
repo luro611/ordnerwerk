@@ -15,6 +15,8 @@ struct CommanderRueckgaengig: Sendable {
         var stats: [String: Commander.Kennung]
         var papierkorb: Commander.Pfad?
         var stat: Commander.Kennung?
+        /// Wurzel (oberster markierter Eintrag) des Zuges, aus der `absicht`-Zeile; ältere Journale haben keine.
+        var wurzel: Int? = nil
     }
 
     struct Ergebnis: Sendable {
@@ -46,7 +48,7 @@ struct CommanderRueckgaengig: Sendable {
                 guard s != "tmp", s != "trashTmp" else { continue }
                 let a = absichten[key]
                 liste.append(Schritt(nr: nr, typ: a?.typ ?? z.typ ?? "", s: s, pfade: a?.pfade ?? [:], stats: a?.stats ?? [:],
-                                     papierkorb: z.papierkorb, stat: z.stat))
+                                     papierkorb: z.papierkorb, stat: z.stat, wurzel: a?.w))
             case "zurueckFertig": erledigt.insert(key)
             default: break
             }
@@ -69,6 +71,9 @@ struct CommanderRueckgaengig: Sendable {
 
         var blockiert: [Commander.Pfad] = []
         var erledigteSchluessel = Set<String>()
+        /// Wurzeln, deren Quelle sich nicht aus dem Papierkorb zurückholen ließ: ihre Kopien bleiben am Ziel (10.10: „Schlägt (1)
+        /// fehl, bleibt die Kopie am Ziel unberührt“). Sonst läge die letzte Fassung im Papierkorb, die Kopie auch.
+        var gesperrteWurzeln = Set<Int>()
         for schritt in offen.reversed() {
             if abbruch() {
                 erg.nichtZurueck.append((schritt.nr, schritt.s, "abgebrochen"))
@@ -76,6 +81,10 @@ struct CommanderRueckgaengig: Sendable {
             }
             if erledigteSchluessel.contains("\(schritt.nr)/\(schritt.s)") { continue }
             let betroffen = lauf.betroffenePfade(schritt)
+            if schritt.s != "trashQuelle", let w = schritt.wurzel, gesperrteWurzeln.contains(w) {
+                erg.nichtZurueck.append((schritt.nr, schritt.s, "Original ließ sich nicht zurückholen: die Kopie bleibt"))
+                continue
+            }
             if let b = blockiert.first(where: { x in betroffen.contains { Self.haengtZusammen($0, x) } }) {
                 erg.nichtZurueck.append((schritt.nr, schritt.s, "abhängig von einem nicht zurückgenommenen Eintrag (\(b.text))"))
                 continue
@@ -101,12 +110,15 @@ struct CommanderRueckgaengig: Sendable {
             } catch let g as Grund {
                 erg.nichtZurueck.append((schritt.nr, schritt.s, g.text))
                 blockiert.append(contentsOf: betroffen)
+                if schritt.s == "trashQuelle", let w = schritt.wurzel { gesperrteWurzeln.insert(w) }
             } catch let e as CommanderPapierkorb.Fehler {
                 erg.nichtZurueck.append((schritt.nr, schritt.s, "\(e)"))
                 blockiert.append(contentsOf: betroffen)
+                if schritt.s == "trashQuelle", let w = schritt.wurzel { gesperrteWurzeln.insert(w) }
             } catch {
                 erg.nichtZurueck.append((schritt.nr, schritt.s, "\(error)"))
                 blockiert.append(contentsOf: betroffen)
+                if schritt.s == "trashQuelle", let w = schritt.wurzel { gesperrteWurzeln.insert(w) }
             }
         }
         try? journal.abschliessen()

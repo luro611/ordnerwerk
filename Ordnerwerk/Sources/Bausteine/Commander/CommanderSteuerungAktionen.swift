@@ -18,13 +18,18 @@ extension CommanderSteuerung {
     }
 
     /// F5: markierte Einträge des aktiven Panels in den Ordner des anderen Panels kopieren.
-    func kopierenVorbereiten(von seite: CommanderPanel.Seite? = nil) {
+    func kopierenVorbereiten(von seite: CommanderPanel.Seite? = nil) { vorbereiten(.kopieren, von: seite) }
+
+    /// F6: markierte Einträge des aktiven Panels in den Ordner des anderen Panels verschieben (immer mit Bestätigungsblatt).
+    func verschiebenVorbereiten(von seite: CommanderPanel.Seite? = nil) { vorbereiten(.verschieben, von: seite) }
+
+    private func vorbereiten(_ aktion: Commander.Aktion, von seite: CommanderPanel.Seite?) {
         let von = panel(seite ?? aktiv)
         let nach = (von.seite == .links) ? rechts : links
         guard anfrage == nil, !lauf.aktiv, von.zustand == .fertig, !nach.pfad.isEmpty else { return }
         let quellen = quellenFuerAktion(in: von)
         guard !quellen.isEmpty else { return }
-        starteAnfrage(quellen: quellen, ziel: nach.pfad, basis: nach.pfad, quellSeite: von.seite)
+        starteAnfrage(aktion, quellen: quellen, ziel: nach.pfad, basis: nach.pfad, quellSeite: von.seite)
     }
 
     /// Drop (aus dem anderen Panel oder von außen): immer Kopieren, immer mit Bestätigungsblatt, nie sofort.
@@ -32,21 +37,23 @@ extension CommanderSteuerung {
     func ablegen(quellen urls: [Commander.Pfad], nach ordner: String, quellSeite: CommanderPanel.Seite? = nil) {
         guard anfrage == nil, !lauf.aktiv, !urls.isEmpty else { return }
         let quellen = urls.map { CommanderQuelle(pfad: $0, inode: nil, geraet: nil, name: String(decoding: $0.name, as: UTF8.self)) }
-        starteAnfrage(quellen: quellen, ziel: ordner, basis: ordner, quellSeite: quellSeite)
+        starteAnfrage(.kopieren, quellen: quellen, ziel: ordner, basis: ordner, quellSeite: quellSeite)
     }
 
-    /// Drop aus dem anderen Panel: die Quellen sind die der Ziehbewegung (Inode der Anzeige inklusive).
-    func ablegenAusPanel(nach ordner: String, quellSeite: CommanderPanel.Seite?) {
+    /// Drop aus dem anderen Panel: die Quellen sind die der Ziehbewegung (Inode der Anzeige inklusive). Verschieben nur mit ⌘
+    /// (entscheidet `CommanderDrag.dropAktion`), und auch dann erst nach der Bestätigung im Blatt.
+    func ablegenAusPanel(nach ordner: String, quellSeite: CommanderPanel.Seite?, aktion: Commander.Aktion = .kopieren) {
         let q = ziehQuellen
         ziehQuellen = []
         guard anfrage == nil, !lauf.aktiv, !q.isEmpty else { return }
-        starteAnfrage(quellen: q, ziel: ordner, basis: ordner, quellSeite: quellSeite)
+        starteAnfrage(aktion == .verschieben ? .verschieben : .kopieren, quellen: q, ziel: ordner, basis: ordner, quellSeite: quellSeite)
     }
 
-    private func starteAnfrage(quellen: [CommanderQuelle], ziel: String, basis: String, quellSeite: CommanderPanel.Seite?) {
+    private func starteAnfrage(_ aktion: Commander.Aktion, quellen: [CommanderQuelle], ziel: String, basis: String,
+                               quellSeite: CommanderPanel.Seite?) {
         bericht = nil
         hinweisText = nil
-        let a = CommanderAnfrage(aktion: .kopieren, quellen: quellen, zielText: ziel, basisPfad: basis)
+        let a = CommanderAnfrage(aktion: aktion, quellen: quellen, zielText: ziel, basisPfad: basis)
         a.quellSeite = quellSeite
         anfrage = a
         planNeu()
@@ -69,7 +76,7 @@ extension CommanderSteuerung {
         let g = a.generation
         a.beginnePlanung()
         let ziel = CommanderPanel.aufloesen(a.zielText, relativZu: a.basisPfad)
-        let eingabe = PlanAuftrag(quellen: a.quellen, ziel: Commander.Pfad(ziel), standard: a.standard, einzeln: a.einzeln,
+        let eingabe = PlanAuftrag(aktion: a.aktion, quellen: a.quellen, ziel: Commander.Pfad(ziel), standard: a.standard, einzeln: a.einzeln,
                                   iCloudLaden: a.iCloudLaden, journalOrdner: journalOrdner)
         let fs = self.fs, vol = volumen, umg = umgebungQuelle()
         planAufgabe?.cancel()
@@ -87,6 +94,7 @@ extension CommanderSteuerung {
     }
 
     struct PlanAuftrag: Sendable {
+        var aktion: Commander.Aktion = .kopieren
         var quellen: [CommanderQuelle]
         var ziel: Commander.Pfad
         var standard: Commander.Entscheidung
@@ -107,7 +115,7 @@ extension CommanderSteuerung {
             }
             gueltig.append(q.pfad)
         }
-        var e = Commander.PlanEingabe(aktion: .kopieren, quellen: gueltig, zielordner: a.ziel)
+        var e = Commander.PlanEingabe(aktion: a.aktion == .verschieben ? .verschieben : .kopieren, quellen: gueltig, zielordner: a.ziel)
         e.standard = a.standard == .ersetzen ? .ueberspringen : a.standard     // Ersetzen kommt erst mit Schritt 5b
         for (k, v) in a.einzeln where v != .ersetzen { e.entscheidungen[k] = v }
         e.iCloudLaden = a.iCloudLaden
@@ -133,14 +141,10 @@ extension CommanderSteuerung {
         hinweisText = nil
         let zeichen = Abbruchzeichen()
         abbruchLauf = zeichen
-        var start = CommanderAusfuehrer.Fortschritt()
-        for z in plan.zuege where z.art == .kopieren || z.art == .linkKopieren {
-            start.eintraegeGesamt += 1
-            if z.entscheidung != .ueberspringen { start.bytesGesamt += z.quellKennung?.groesse ?? 0 }
-        }
+        let start = CommanderAusfuehrer.Fortschritt.anfang(plan)
         let register = CommanderLaufRegister.shared
         register.beginne(abbruch: zeichen, gesamt: start.eintraegeGesamt)
-        lauf.starte(titel: tr("cmd.run.titel"), gesamt: start)
+        lauf.starte(titel: plan.aktion == .verschieben ? tr("cmd.mov.run.titel") : tr("cmd.run.titel"), gesamt: start)
         let anzeige = lauf
         var opt = CommanderAusfuehrer.Optionen()
         opt.abbruch = { zeichen.gesetzt }
@@ -188,12 +192,33 @@ extension CommanderSteuerung {
         r.abgebrochen = b.ende == .abgebrochen
         r.erledigtVonGesamt = b.erledigtVonGesamt
         r.attributeNichtGesetzt = b.attributeNichtGesetzt
+        // Verschieben: Quelle einer Wurzel wirklich entfernt (Papierkorb bzw. `rename`)? Sonst gilt der Eintrag nur als kopiert.
+        var quelleEntfernt = Set<Int>()
+        for z in plan.zuege where z.art == .quelleEntfernen || z.art == .quelleLeerRaeumen {
+            if b.ergebnisse[z.nr] == .erledigt { quelleEntfernt.insert(z.wurzel) }
+        }
         for z in plan.zuege {
             guard let erg = b.ergebnisse[z.nr] else { continue }
             let name = String(decoding: (z.quelle ?? z.ziel)?.name ?? [], as: UTF8.self)
-            let istEintrag = z.art == .kopieren || z.art == .linkKopieren
+            let istEintrag = CommanderAusfuehrer.Fortschritt.zaehltAlsEintrag(z.art)
+            if z.art == .quelleEntfernen || z.art == .quelleLeerRaeumen {
+                // Die Quelle blieb stehen: kein „übersprungen“, sondern ein eigener Hinweis mit Grund (10.3 Phase C).
+                if case .uebersprungen(let t) = erg {
+                    r.quelleBleibt += 1
+                    r.zeilen.append(.init(name: name, grund: CommanderTexte.ausfuehrung(t), fehler: false))
+                }
+                if case .fehler(let t) = erg {
+                    r.fehler += 1
+                    r.zeilen.append(.init(name: name, grund: CommanderTexte.ausfuehrung(t), fehler: true))
+                }
+                continue
+            }
             switch erg {
-            case .erledigt: if istEintrag { r.kopiert += 1 }
+            case .erledigt:
+                if istEintrag {
+                    if plan.aktion == .verschieben && (z.art == .verschiebenGleich || quelleEntfernt.contains(z.wurzel)) { r.verschoben += 1 }
+                    else { r.kopiert += 1 }
+                }
             case .identisch: if istEintrag { r.uebersprungen += 1; r.zeilen.append(.init(name: name, grund: tr("cmd.skip.identisch"), fehler: false)) }
             case .uebersprungen(let t):
                 r.uebersprungen += 1
@@ -269,6 +294,10 @@ enum CommanderTexte {
         if t.hasPrefix("Ziel ist inzwischen belegt") { return tr("cmd.exec.belegt") }
         if t.hasPrefix("Zielordner fehlt") { return tr("cmd.exec.zielordner") }
         if t.hasPrefix("abgebrochen") { return tr("cmd.exec.abgebrochen") }
+        if t.hasPrefix("Quelle bleibt") || t.hasPrefix("Quellordner ist nicht leer") || t.hasPrefix("Quellordner hat sich") {
+            return tr("cmd.exec.quellebleibt")
+        }
+        if t.hasPrefix("Ordner enthält ein eingebundenes Laufwerk") { return tr("cmd.exec.exdevordner") }
         return t
     }
 
@@ -294,13 +323,25 @@ enum CommanderTexte {
     static func hinweis(_ h: Commander.Hinweis) -> String? {
         switch h {
         case .warnungSystemordner: tr("cmd.hint.sysfrage")
-        case .quelleBleibt: nil
+        case .quelleBleibt: nil     // wird in `hinweise(_:)` gezählt
         case .iCloud(let n, let b): tr("cmd.hint.icloud \(n) \(Anzeige.bytes(b))")
         case .hardlinks(let n): tr("cmd.hint.hardlinks \(n)")
         case .links(let g, let leer): tr("cmd.hint.links \(g) \(leer)")
-        case .platzErstNachLeerenDesPapierkorbs: nil
+        case .platzErstNachLeerenDesPapierkorbs: tr("cmd.hint.platzpapierkorb")
         case .volumeOhneAtomaresAnlegen: tr("cmd.hint.atomar")
         case .attributeGehenVerloren: tr("cmd.hint.attribute")
         }
+    }
+
+    /// Alle Hinweise des Plans als Texte: gleiche zusammengefasst, „Quelle bleibt“ gezählt (eine Zeile, nicht je Eintrag).
+    static func hinweise(_ plan: Commander.Plan) -> [String] {
+        var texte: [String] = []
+        for h in plan.hinweise {
+            guard let t = hinweis(h), !texte.contains(t) else { continue }
+            texte.append(t)
+        }
+        let bleibt = plan.hinweise.filter { if case .quelleBleibt = $0 { true } else { false } }.count
+        if bleibt > 0 { texte.append(tr("cmd.hint.quellebleibt \(bleibt)")) }
+        return texte
     }
 }

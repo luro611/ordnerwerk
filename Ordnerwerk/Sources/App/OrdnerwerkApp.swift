@@ -27,6 +27,9 @@ struct OrdnerwerkApp: App {
                 Button("cmd.menu.kopieren") { commander?.kopierenVorbereiten() }
                     .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF5FunctionKey)!)), modifiers: [])
                     .disabled(commander == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil)
+                Button("cmd.menu.verschieben") { commander?.verschiebenVorbereiten() }
+                    .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF6FunctionKey)!)), modifiers: [])
+                    .disabled(commander == nil || commander?.lauf.aktiv == true || commander?.anfrage != nil)
             }
         }
 

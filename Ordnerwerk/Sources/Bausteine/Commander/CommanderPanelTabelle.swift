@@ -34,8 +34,8 @@ struct CommanderPanelTabelle: NSViewRepresentable {
         tabelle.doubleAction = #selector(Koordinator.doppelklick)
         tabelle.target = k
         tabelle.registerForDraggedTypes([.fileURL])
-        tabelle.setDraggingSourceOperationMask(.copy, forLocal: true)
-        tabelle.setDraggingSourceOperationMask(.copy, forLocal: false)
+        tabelle.setDraggingSourceOperationMask(CommanderDrag.quellOperation(imProgramm: true), forLocal: true)
+        tabelle.setDraggingSourceOperationMask(CommanderDrag.quellOperation(imProgramm: false), forLocal: false)
         tabelle.setAccessibilityLabel(panel.seite == .links ? "Commander links" : "Commander rechts")
         let seite = panel.seite
         tabelle.befehl = { [weak steuerung] b in steuerung?.fuehreAus(b, in: seite) }
@@ -164,7 +164,8 @@ struct CommanderPanelTabelle: NSViewRepresentable {
 
         func tableView(_ tableView: NSTableView, validateDrop info: NSDraggingInfo, proposedRow row: Int,
                        proposedDropOperation dropOperation: NSTableView.DropOperation) -> NSDragOperation {
-            let op = CommanderDrag.dropOperation(angeboten: info.draggingSourceOperationMask)
+            let op = CommanderDrag.dropOperation(angeboten: info.draggingSourceOperationMask, ausPanel: info.draggingSource is CommanderTabelle,
+                                                 befehlGedrueckt: NSEvent.modifierFlags.contains(.command))
             guard op != [], steuerung.anfrage == nil, !steuerung.lauf.aktiv, !panel.pfad.isEmpty else { return [] }
             if dropOperation == .on, let e = panel.eintrag(zeile: row), e.istOrdner { return op }   // auf einen Ordner
             tableView.setDropRow(-1, dropOperation: .on)                                           // sonst: in den Ordner des Panels
@@ -178,7 +179,9 @@ struct CommanderPanelTabelle: NSViewRepresentable {
                 ordner = (panel.pfad == "/" ? "" : panel.pfad) + "/" + e.name
             }
             if info.draggingSource is CommanderTabelle, !steuerung.ziehQuellen.isEmpty {
-                steuerung.ablegenAusPanel(nach: ordner, quellSeite: steuerung.ziehQuellen.isEmpty ? nil : (panel.seite == .links ? .rechts : .links))
+                let aktion = CommanderDrag.dropAktion(angeboten: info.draggingSourceOperationMask, ausPanel: true,
+                                                      befehlGedrueckt: NSEvent.modifierFlags.contains(.command)) ?? .kopieren
+                steuerung.ablegenAusPanel(nach: ordner, quellSeite: panel.seite == .links ? .rechts : .links, aktion: aktion)
                 return true
             }
             let urls = (info.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]) ?? []

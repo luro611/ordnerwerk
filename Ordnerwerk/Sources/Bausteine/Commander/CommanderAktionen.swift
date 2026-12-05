@@ -87,6 +87,10 @@ struct CommanderBericht: Identifiable, Sendable, Equatable {
     let id = UUID()
     var aktion: Commander.Aktion
     var kopiert = 0
+    /// Verschieben: Einträge, deren Quelle entfernt wurde (`rename` oder Papierkorb).
+    var verschoben = 0
+    /// Verschieben: Quellen, die stehen blieben (kopiert, aber nicht entfernt, 10.3 Phase C).
+    var quelleBleibt = 0
     var uebersprungen = 0
     var fehler = 0
     var abgebrochen = false
@@ -144,11 +148,23 @@ final class CommanderLaufRegister: @unchecked Sendable {
 
 /// Reine Entscheidungen für Drag-and-drop (Schritt 3, 10.11 „Drag“): getrennt von der Oberfläche testbar.
 enum CommanderDrag {
-    /// Die Ziehquelle erlaubt **nur Kopieren**, im Programm und nach außen: Finder und andere Programme verschieben nie selbst.
-    static func quellOperation(imProgramm: Bool) -> NSDragOperation { .copy }
+    /// Nach außen erlaubt die Ziehquelle **nur Kopieren**: Finder und andere Programme verschieben nie selbst. Innerhalb der App
+    /// (zwischen den zwei Panels) ist zusätzlich Verschieben angeboten; es geschieht nur mit gedrückter ⌘-Taste und nach der
+    /// Bestätigung im Blatt (10.11 „Drag“, Schritt 4).
+    static func quellOperation(imProgramm: Bool) -> NSDragOperation { imProgramm ? [.copy, .move] : .copy }
 
-    /// Ein Drop wird nur als Kopieren angenommen, nie als Verschieben. Bietet die Quelle Kopieren nicht an, wird abgelehnt.
-    static func dropOperation(angeboten: NSDragOperation) -> NSDragOperation {
-        angeboten.contains(.copy) || angeboten.contains(.generic) ? .copy : []
+    /// Was ein Drop bewirkt: Verschieben nur aus einem Panel dieser App, mit ⌘ und wenn die Quelle Verschieben anbietet.
+    /// Alles andere wird nur als Kopieren angenommen; bietet die Quelle Kopieren nicht an, wird abgelehnt (`nil`).
+    static func dropAktion(angeboten: NSDragOperation, ausPanel: Bool, befehlGedrueckt: Bool) -> Commander.Aktion? {
+        if ausPanel, befehlGedrueckt, angeboten.contains(.move) { return .verschieben }
+        return angeboten.contains(.copy) || angeboten.contains(.generic) ? .kopieren : nil
+    }
+
+    static func dropOperation(angeboten: NSDragOperation, ausPanel: Bool = false, befehlGedrueckt: Bool = false) -> NSDragOperation {
+        switch dropAktion(angeboten: angeboten, ausPanel: ausPanel, befehlGedrueckt: befehlGedrueckt) {
+        case .verschieben?: .move
+        case .kopieren?: .copy
+        default: []
+        }
     }
 }

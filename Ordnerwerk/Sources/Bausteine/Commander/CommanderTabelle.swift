@@ -18,6 +18,7 @@ enum CommanderBefehl {
     case alleMarkieren, umkehren
     case musterMarkieren, musterAufheben
     case kopieren                                   // F5
+    case verschieben                                // F6
 }
 
 /// Die Panelliste: `NSTableView` mit eigenen, selbst gezeichneten Zeilen (Gate G1, 10.8/10.9).
@@ -47,6 +48,7 @@ final class CommanderTabelle: NSTableView {
         switch event.keyCode {
         case 48: befehl(.panelWechseln); return                                 // Tab
         case 96 where mods.isEmpty: letzteSuche = 0; befehl(.kopieren); return  // F5
+        case 97 where mods.isEmpty: letzteSuche = 0; befehl(.verschieben); return // F6
         case 36, 76:                                                            // Return, Enter
             if mods.isEmpty { letzteSuche = 0; befehl(.betreten(zeile: zeile)); return }
         case 51, 117:                                                           // Rück: nach oben, außer in der Schnellsuche

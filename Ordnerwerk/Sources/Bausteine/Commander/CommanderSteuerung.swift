@@ -148,6 +148,7 @@ final class CommanderSteuerung {
         case .musterMarkieren: musterDialog = MusterDialog(markieren: true, seite: seite)
         case .musterAufheben: musterDialog = MusterDialog(markieren: false, seite: seite)
         case .kopieren: kopierenVorbereiten(von: seite)
+        case .verschieben: verschiebenVorbereiten(von: seite)
         }
     }
 

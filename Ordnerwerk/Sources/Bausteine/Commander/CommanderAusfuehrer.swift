@@ -26,6 +26,19 @@ struct CommanderAusfuehrer: Sendable {
         var bytesErledigt: Int64 = 0
         var bytesGesamt: Int64 = 0
         var aktuell = ""
+
+        /// Ein Zug zählt als Eintrag, wenn er Daten kopiert oder (Verschieben auf demselben Volume) umbenennt.
+        static func zaehltAlsEintrag(_ art: Commander.ZugArt) -> Bool { art == .kopieren || art == .linkKopieren || art == .verschiebenGleich }
+
+        /// Startstand eines Laufs (Gesamtzahlen aus dem Plan).
+        static func anfang(_ plan: Commander.Plan) -> Fortschritt {
+            var f = Fortschritt()
+            for z in plan.zuege where zaehltAlsEintrag(z.art) {
+                f.eintraegeGesamt += 1
+                if z.art != .verschiebenGleich, z.entscheidung != .ueberspringen { f.bytesGesamt += z.quellKennung?.groesse ?? 0 }
+            }
+            return f
+        }
     }
 
     enum ZugErgebnis: Equatable, Sendable {
@@ -117,10 +130,7 @@ struct CommanderAusfuehrer: Sendable {
              journal: Commander.JournalSchreiber, url: URL) {
             self.plan = plan; self.fs = fs; self.volumes = volumes; self.o = optionen; self.journal = journal
             bericht = Bericht(journal: url)
-            for z in plan.zuege where z.art == .kopieren || z.art == .linkKopieren {
-                fort.eintraegeGesamt += 1
-                if z.entscheidung != .ueberspringen { fort.bytesGesamt += z.quellKennung?.groesse ?? 0 }
-            }
+            fort = Fortschritt.anfang(plan)
         }
 
         /// Bytes innerhalb der laufenden Datei (aus dem Kopier-Rückruf).
@@ -149,7 +159,7 @@ struct CommanderAusfuehrer: Sendable {
                     for rest in plan.zuege where bericht.ergebnisse[rest.nr] == nil { bericht.ergebnisse[rest.nr] = .nichtAusgefuehrt }
                     break
                 }
-                if z.art == .kopieren || z.art == .linkKopieren {
+                if Fortschritt.zaehltAlsEintrag(z.art) {
                     fort.aktuell = String(decoding: z.quelle?.name ?? [], as: UTF8.self)
                     melde(erzwingen: false)
                 }
@@ -157,9 +167,9 @@ struct CommanderAusfuehrer: Sendable {
                     let r = try ausfuehren(z)
                     bericht.ergebnisse[z.nr] = r
                     bewerte(z, r)
-                    if z.art == .kopieren || z.art == .linkKopieren {
+                    if Fortschritt.zaehltAlsEintrag(z.art) {
                         fort.eintraegeErledigt += 1
-                        if r == .erledigt || r == .identisch { bytesFertig += z.quellKennung?.groesse ?? 0 }
+                        if (r == .erledigt || r == .identisch) && z.art != .verschiebenGleich { bytesFertig += z.quellKennung?.groesse ?? 0 }
                         fort.bytesErledigt = bytesFertig
                         melde(erzwingen: false)
                     }
@@ -229,7 +239,7 @@ struct CommanderAusfuehrer: Sendable {
 
         func zeile(_ t: String, _ z: Commander.Zug, s: String? = nil, grund: String? = nil) -> Commander.JournalZeile {
             var l = Commander.JournalZeile(t: t)
-            l.nr = z.nr; l.typ = z.art.rawValue; l.s = s; l.grund = grund
+            l.nr = z.nr; l.typ = z.art.rawValue; l.s = s; l.grund = grund; l.w = z.wurzel
             return l
         }
 
