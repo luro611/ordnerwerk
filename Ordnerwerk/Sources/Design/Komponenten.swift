@@ -38,7 +38,7 @@ struct Wortmarke: View {
     }
 }
 
-/// Siegel kompakt (Doppelring, luro, HOMELAB); hell/dunkel kommt aus dem Asset-Katalog.
+/// Ordnerwerk-Siegel (Doppelring, zwei Ordner, powered by luro HOMELAB); hell/dunkel kommt aus dem Asset-Katalog.
 struct Siegel: View {
     var size: CGFloat = 120
     var body: some View {

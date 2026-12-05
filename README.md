@@ -4,13 +4,17 @@
 
 Mac-App für Backups mit rsync (Oberfläche auf Deutsch, Englisch, Französisch, Spanisch, Italienisch; folgt der Systemsprache, wählbar unter Einstellungen): Aufträge anlegen, nach Zeitplan laufen lassen, Verlauf ansehen und Dateien wiederherstellen. Ziele sind NAS, Server per SSH und externe Festplatten.
 
-<img src="Ordnerwerk/Resources/Assets.xcassets/Siegel.imageset/siegel-hell.svg" width="96" alt="luro · HOMELAB">
+<img src="Ordnerwerk/Resources/Assets.xcassets/Siegel.imageset/siegel-hell.svg" width="96" alt="Ordnerwerk · powered by luro HOMELAB">
 
 **Status:** Version 0.4.1: Vergleichen, Kopieren, Exakte Kopie, Papierkorb aufräumen, Duplikate finden, Ordner zusammenführen, eigenes rsync 3.5.2 im Paket (siehe [PROJEKTPLAN.md](PROJEKTPLAN.md)).
 
+## Commander (zwei Ordner nebeneinander)
+
+Der Baustein **Commander** zeigt zwei Ordner nebeneinander und arbeitet vor allem mit der Tastatur: **F3** ansehen (Schnellansicht, bei Ordnern Info mit Größe), **F4** öffnen (Programme und Skripte nur nach Rückfrage), **F5** kopieren, **F6** verschieben, **F2** umbenennen, **F7** Ordner anlegen, **F8** in den Papierkorb, **F9** vergleichen, **F10** und **⌘Z** rückgängig. Kontextmenü per Rechtsklick, Drag-and-drop zwischen den Panels. Vor jeder Änderung steht ein Bestätigungsblatt mit Anzahl und Größe. **Nichts wird endgültig gelöscht** (nur Papierkorb), nichts still überschrieben (Konflikte: Überspringen, Beide behalten, Ersetzen), Systemordner und Laufwerkswurzeln sind geschützt, und jede Aktion lässt sich über das Journal zurücknehmen. Alles in fünf Sprachen. Einzelheiten: Abschnitt 10 der [Anleitung](docs/ANLEITUNG.md).
+
 ## Anleitung
 
-Schritt für Schritt für Einsteiger (Installieren, erster Auftrag, Vergleichen, Kopieren, Exakte Kopie, Papierkorb, Duplikate, Ordner zusammenführen): [docs/ANLEITUNG.md](docs/ANLEITUNG.md).
+Schritt für Schritt für Einsteiger (Installieren, erster Auftrag, Vergleichen, Kopieren, Exakte Kopie, Papierkorb, Duplikate, Ordner zusammenführen, Commander): [docs/ANLEITUNG.md](docs/ANLEITUNG.md).
 
 ## Download
 

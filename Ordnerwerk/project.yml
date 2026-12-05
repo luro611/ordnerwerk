@@ -50,7 +50,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: de.lurohome.Ordnerwerk
         PRODUCT_NAME: Ordnerwerk
         GENERATE_INFOPLIST_FILE: NO
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   OrdnerwerkTests:
     type: bundle.unit-test
     platform: macOS
