@@ -19,6 +19,7 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
                 AkzentTitel(lead: "about.lead", accent: "about.accent", size: 30)
+                Text("app.untertitel").font(AppFont.text(12)).foregroundStyle(Theme.muted)
             }
             .padding(.horizontal, 20).padding(.top, 28).padding(.bottom, 22)
 
@@ -60,6 +61,7 @@ struct InfoView: View {
         VStack(spacing: 16) {
             Siegel(size: 160)
             AkzentTitel(lead: "about.lead", accent: "about.accent", size: 34)
+            Text("app.untertitel").font(AppFont.text(13)).foregroundStyle(Theme.muted)
             Text("about.text").font(AppFont.text(12)).foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
             Text("v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") · GPL-3.0")

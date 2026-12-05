@@ -1233,31 +1233,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spiegel"
+            "value": "Ordner"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spiegel"
+            "value": "Ordner"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spiegel"
+            "value": "Ordner"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spiegel"
+            "value": "Ordner"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spiegel"
+            "value": "Ordner"
           }
         }
       }
@@ -3673,6 +3673,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "L'esecuzione non è ancora terminata. L'elenco appare alla fine. Il contatore sopra mostra quanti elementi ci sono finora."
+          }
+        }
+      }
+    },
+    "app.untertitel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Werkzeugkasten für deine Ordner"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder toolkit for Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La boîte à outils de vos dossiers pour Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caja de herramientas para tus carpetas en Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cassetta degli attrezzi per le tue cartelle su Mac"
           }
         }
       }

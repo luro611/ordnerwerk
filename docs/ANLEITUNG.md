@@ -1,5 +1,7 @@
 # Ordnerwerk: Anleitung
 
+*Werkzeugkasten für deine Ordner (Folder toolkit for Mac)*
+
 Für Einsteiger, Schritt für Schritt. Stand: Version 0.4.0.
 
 Ordnerwerk kopiert einen Ordner (die **Quelle**) in einen anderen Ordner (das **Ziel**), zum Beispiel von deinem Mac auf eine externe Festplatte. Im Hintergrund arbeitet rsync, das die App mitbringt. Du brauchst kein Terminal.
