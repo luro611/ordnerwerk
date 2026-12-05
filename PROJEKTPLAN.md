@@ -108,6 +108,13 @@ Oberfläche von Anfang an auf **Deutsch und Englisch**.
   die alte Python-Version. „Ordner vergleichen“ ist kein Zusatzbaustein, sondern
   der Hauptablauf; Aufträge speichern, Zeitplan usw. bauen darauf auf.
 
+## Entscheidungen (Lutz, 05.12.2026)
+
+- **Nur Einrichtung Quelle → Ziel.** Wechselseitiger Abgleich, Echtzeit-Sync und startbarer Klon entfallen (nicht „später“, sondern gestrichen).
+- **rsync 3.x wird in die App eingebunden** (GPL-3.0 passt): eigener Bau für Apple Silicon und Intel im App-Paket, unabhängig vom rsync des Macs und von Homebrew. Eigener Schritt; löst die Grenzen von openrsync (Exakte Kopie, Gesamtfortschritt).
+- **Was ist im Ziel, aber nicht in der Quelle?** Dafür gibt es schon den Reiter „Nur im Ziel“. Wunsch: Pro Auftrag wählbar, ob Gelöschtes im Ziel mitgelöscht wird (Normalfall: ja, weil in der Quelle gelöscht). Zusätzlich einzelne Einträge von „Nur im Ziel“ behalten können (rsync-Schutzregeln, nur intern erzeugt). Alle Löschschutz-Prüfungen bleiben.
+- Alternativen (restic, borg, Kopia, rclone) geprüft: Sie speichern in eigenem Format; Ziel ist dann kein normaler Ordner mehr. rsync bleibt, rclone nur später für Cloud-Ziele denkbar.
+
 ## Vergleich mit Sync Folders Pro (05.12.2026)
 
 Grundlage: Werbetext auf greenworldsoft.com, nicht die Hilfe. Eingetragene Lücken:
@@ -116,8 +123,8 @@ Grundlage: Werbetext auf greenworldsoft.com, nicht die Hilfe. Eingetragene Lück
 2. **Vergleichsmodi** (0.3.0): Prüfsumme (`--checksum`) und Zeittoleranz für FAT/exFAT (`--modify-window`).
 3. **Mehrere Aufträge nacheinander** in einer Folge (zusammen mit dem Zeitplan, Schritt 5).
 4. **Schutz, wenn das Ziellaufwerk mitten im Lauf verschwindet:** Lauf sauber abbrechen, klare Meldung.
-5. Später, noch nicht beschlossen: wechselseitiger Abgleich (beide Richtungen), Echtzeit-Sync, Mail bei Fehlern, Netzlaufwerke vor dem Lauf verbinden.
-6. Nicht geplant: startbarer Klon, iOS-Version.
+5. Später, noch nicht beschlossen: Mail bei Fehlern, Netzlaufwerke vor dem Lauf verbinden.
+6. Nicht geplant: startbarer Klon, iOS-Version, wechselseitiger Abgleich, Echtzeit-Sync.
 
 Vorne liegen wir beim Löschschutz (Prüflauf, Höchstzahl, Papierkorb, Notbremsen).
 
