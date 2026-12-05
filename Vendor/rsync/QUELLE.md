@@ -11,3 +11,5 @@ Die App liefert **rsync 3.5.2** mit (`Contents/Resources/rsync`, universell arm6
 - `rsync.sha256` ist die Prüfsumme der gebauten Datei (die ad-hoc signierte Datei in diesem Ordner; die Kopie im App-Paket wird beim App-Bau erneut signiert und kann deshalb abweichen).
 
 **Quelltext-Angebot (GPL-3.0):** Der vollständige Quelltext des mitgelieferten rsync liegt in diesem Ordner. Wer die App ohne den Ordner erhalten hat, kann ihn bei info(at)lurohome.de anfordern oder von der oben genannten Adresse laden.
+
+**Auf neue Versionen prüfen:** `Tools/pruefe-rsync-update.sh` (Exit 10 = neues Release). Ein wöchentlicher geplanter Task („Spiegelwerk: neues rsync-Release?“, montags 9 Uhr, nur wenn die Claude-App offen ist) ruft es auf. Aktualisieren: in `Tools/build-rsync.sh` `VERSION` und `SHA256` ändern, Skript laufen lassen (prüft Signatur), `Tests/MitgeliefertesRsyncTests.swift` (`erwarteteVersion`) anpassen, Tests, Opus-Prüfung, Patch-Version der App.
