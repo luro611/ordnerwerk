@@ -6,6 +6,14 @@ Mac-App für Backups mit rsync: Aufträge anlegen, nach Zeitplan laufen lassen, 
 
 **Status:** Version 0.3.0: Vergleichen, Kopieren, Exakte Kopie, Papierkorb aufräumen, eigenes rsync 3.5.2 im Paket (siehe [PROJEKTPLAN.md](PROJEKTPLAN.md)).
 
+## Anleitung
+
+Schritt für Schritt für Einsteiger (Installieren, erster Auftrag, Vergleichen, Kopieren, Exakte Kopie, Papierkorb): [docs/ANLEITUNG.md](docs/ANLEITUNG.md).
+
+## Download
+
+Fertige App: [Releases](https://github.com/luro611/spiegelwerk/releases/latest).
+
 ## Bauen
 
 Voraussetzung: macOS 15, Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
