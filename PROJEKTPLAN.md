@@ -138,6 +138,8 @@ Idee von Lutz, über die Webseiten-Sitzung eingetragen.
   2. Eigenes kleines Werkzeug mit eigenem Namen und eigener Seite (Empfehlung der Webseiten-Sitzung; passt zur Familien-Entscheidung „eigenständige Werkzeuge statt ein Programm“).
   3. Alles umbenennen (kostet App, Repo, Seite, Download; nur sinnvoll bei mehreren weiteren Bausteinen).
 - Bis zur Entscheidung bleibt die Projektseite unverändert.
+- **Entscheidung Richtung (Lutz, 05.12.2026):** Ein ganz neuer Name für ein Programm, das mehrere Funktionen auf Finder-Ebene abdeckt. Spiegelwerk bliebe dann der Baustein/das Werkzeug zum Spiegeln, oder geht darin auf. Name noch offen.
+- **Weitere Funktion (Lutz, 05.12.2026): Ordner zusammenführen.** Liegen in einem Ordner mehrere Unterordner mit einzelnen Dateien, werden alle Dateien in einen einzigen Ordner verschoben (flach machen). Zu klären: Namensgleichheiten (umbenennen oder überspringen), leere Unterordner danach entfernen (nur in den Papierkorb), immer erst Vorschau, nie ohne Bestätigung.
 
 ## Offene Fragen
 
