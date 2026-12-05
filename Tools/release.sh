@@ -26,7 +26,7 @@ fi
 echo "Bauen (Release, Version $VERSION) …"
 ( cd "$PROJ/Ordnerwerk" && xcodegen generate >/dev/null \
   && xcodebuild build -project Ordnerwerk.xcodeproj -scheme Ordnerwerk -configuration Release \
-       -destination 'platform=macOS' -derivedDataPath "$DD" -quiet )
+       -destination 'generic/platform=macOS' ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO -derivedDataPath "$DD" -quiet )
 APP="$DD/Build/Products/Release/Ordnerwerk.app"
 [ -d "$APP" ] || { echo "FEHLER: Build ist nicht entstanden"; exit 1; }
 
