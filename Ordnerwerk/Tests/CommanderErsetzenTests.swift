@@ -211,6 +211,59 @@ import AppKit
         }
     }
 
+    /// Fable-Prüfung vor 0.5.0, Befund 1: Die alte Datei liegt schon im Papierkorb, ihr Ort lässt sich aber nicht lesen
+    /// (hier: Papierkorbordner ohne Rechte, `EACCES`). Das darf nicht als „Papierkorb hat nichts getan“ gelten: die neue
+    /// Fassung (Zwischendatei) bleibt, das Journal bleibt offen, und der Wiederanlauf stellt fertig.
+    @Test func lesefehlerAmPapierkorbNachDemWeglegenVerwirftDieNeueFassungNicht() throws {
+        let w = try welt()
+        let p = try ersetzPlan(w)
+        let korb = w.b.p("trash")
+        w.ds.hookNach["papierkorb"] = { chmod(korb, 0) }
+        let b = try w.lauf(p, ersetzen: true)
+        chmod(korb, 0o755)
+        #expect(b.journalOffen && b.ende == .fehler)
+        #expect(!w.gibtEs(w.b.p("dst/a.txt")) && tmps(w).count == 1)
+        #expect(w.lies(w.b.p("trash/a.txt")) == "alt")
+        #expect(w.inhaltErhalten().isEmpty)
+        w.ds.zuruecksetzen()
+        w.ds.hookNach = [:]
+        let befund = try #require(CommanderWiederanlauf.offeneAktionen(in: w.journal, fs: w.ds, volumes: w.vol).first)
+        #expect(befund.halbe.count == 1 && befund.halbe.first?.alt != nil)
+        try Self.weg("fertigstellen", w, befund)
+        #expect(w.lies(w.b.p("dst/a.txt")) == "neu" && tmps(w).isEmpty)
+        #expect(w.inhaltErhalten().isEmpty)
+    }
+
+    /// Dasselbe ohne Ersetzen (F8): der Eintrag liegt im Papierkorb, das Ergebnis ist „unklar“, nie „verweigert“.
+    @Test func lesefehlerAmPapierkorbHeisstErgebnisUnklar() throws {
+        let w = try welt()
+        let korb = w.b.p("trash")
+        w.ds.hookNach["papierkorb"] = { chmod(korb, 0) }
+        let q = Commander.Pfad(w.b.p("src/a.txt"))
+        let k = try #require(try w.ds.kennung(q))
+        #expect(throws: CommanderPapierkorb.Fehler.ergebnisUnklar) {
+            _ = try CommanderPapierkorb.weglegen(q, erwartet: k, fs: w.ds, volumes: w.vol)
+        }
+        chmod(korb, 0o755)
+        #expect(w.inhaltErhalten().isEmpty)
+    }
+
+    /// Fable-Prüfung vor 0.5.0, Befund 2: Abbruch mitten in der Prüfsumme (Verschieben über Volumes) hinterlässt keine
+    /// versteckte Zwischendatei; die Quelle bleibt, nichts liegt im Papierkorb.
+    @Test func abbruchInDerPruefsummeHinterlaesstKeineZwischendatei() throws {
+        let w = try SWelt(zweiVolumes: true)
+        try w.datei("src/b.txt", "inhalt b")
+        let p = try w.plan(.verschieben, quellen: [w.b.p("src/b.txt")], ziel: w.dst)
+        #expect(p.zuege.contains { $0.art == .kopieren && $0.pruefsumme })
+        let flag = Merker()
+        w.ds.hookNach["zwischendateiKopieren"] = { flag.an = true }
+        let b = try w.lauf(p, abbruch: { flag.an })
+        #expect(b.ende == .abgebrochen && !b.journalOffen && b.reste.isEmpty)
+        #expect(tmps(w).isEmpty && !w.gibtEs(w.b.p("dst/b.txt")))
+        #expect(w.lies(w.b.p("src/b.txt")) == "inhalt b" && !w.ds.namen.contains("papierkorb"))
+        #expect(Commander.Journal.offene(in: w.journal).isEmpty)
+    }
+
     /// Opus-Prüfung S–5b: Scheitert das Einsetzen eines Ersetzens mit einem **nicht** tödlichen Fehler und gelingt danach ein
     /// weiterer Zug, darf das Journal trotzdem kein `ende` bekommen. Sonst läge die neue Fassung unsichtbar als Zwischendatei
     /// im Zielordner, die alte im Papierkorb, und der Wiederanlauf würde die zwei Wege nie anbieten.

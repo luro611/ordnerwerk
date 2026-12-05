@@ -361,6 +361,8 @@ enum CommanderWiederanlauf {
             guard let tk = try fs.kennung(h.tmp), tk.artWert == .datei else { throw Fehler.nichtMoeglich("Zwischendatei fehlt") }
             guard let eltern = try fs.kennung(h.ziel.eltern), eltern.istOrdner else { throw Fehler.nichtMoeglich("Zielordner fehlt") }
             if h.rueckgaengig { guard tk.gleich(wie: h.altKennung, inodeZaehlt: true) else { throw Fehler.nichtMoeglich("Zwischendatei ist nicht die alte Fassung") } }
+            // Die Zwischendatei muss die sein, die das Journal kennt (Ersetzen gibt es nur auf Volumes mit dauerhaften IDs).
+            else if let bekannt = h.tmpKennung, !tk.gleich(wie: bekannt, inodeZaehlt: true) { throw Fehler.nichtMoeglich("Zwischendatei wurde verändert") }
             let w = try schreiber(befund.url)
             let v = volumes.faehigkeiten(fuer: h.ziel.eltern.text)
             if h.rueckgaengig {

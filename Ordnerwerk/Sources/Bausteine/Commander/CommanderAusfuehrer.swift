@@ -387,16 +387,22 @@ struct CommanderAusfuehrer: Sendable {
             do { try fertig(z, "tmp", stat: (tmp, tk)) } catch { try verwerfen(tmp); throw error }
 
             // 2. Prüfen: Größe, Quelle erneut, bei Verschieben (oder Option) Prüfsumme.
+            // Fable-Befund 2: Scheitert oder endet die Prüfung mit einem Fehler (Abbruch mitten in der Prüfsumme, Lesefehler),
+            // wird die Zwischendatei verworfen. Sonst bliebe sie versteckt liegen, und weil das Journal ein `ende` bekommt,
+            // würde auch der Wiederanlauf sie nie zeigen.
             if tk.groesse != qk.groesse { try verwerfen(tmp); return .fehler("Kopie hat falsche Größe") }
-            guard try quelleNochGleich(z) else {
-                try verwerfen(tmp)
-                return .uebersprungen("Quelle hat sich während des Kopierens geändert")
-            }
-            if z.pruefsumme {
-                let a = try fs.pruefsumme(q, abbruch: o.abbruch)
-                let b = try fs.pruefsumme(tmp, abbruch: o.abbruch)
-                if a != b { try verwerfen(tmp); return .fehler("Prüfsumme der Kopie stimmt nicht") }
-            }
+            do {
+                guard try quelleNochGleich(z) else {
+                    try verwerfen(tmp)
+                    return .uebersprungen("Quelle hat sich während des Kopierens geändert")
+                }
+                if z.pruefsumme {
+                    let a = try fs.pruefsumme(q, abbruch: o.abbruch)
+                    let b = try fs.pruefsumme(tmp, abbruch: o.abbruch)
+                    if a != b { try verwerfen(tmp); return .fehler("Prüfsumme der Kopie stimmt nicht") }
+                }
+            } catch let a as Commander.SimulierterAbsturz { throw a }
+            catch { try verwerfen(tmp); throw error }
 
             // 3. Ersetzen: erst Dauerhaftigkeit, dann die alte Datei in den Papierkorb (10.2 Schritt 3, O1/O3).
             if ersetzen, let alt = vorhanden {
@@ -405,9 +411,13 @@ struct CommanderAusfuehrer: Sendable {
                     try verwerfen(tmp)
                     return .uebersprungen("Ersetzen ist auf diesem Laufwerk gesperrt")
                 }
-                try fs.sync(ziel.eltern, voll: true)
-                try absicht(z, "trashAlt", ["ziel": ziel, "tmp": tmp], [("alt", ziel, alt)])
-                ersetzenOffen.insert(z.nr)      // ab hier bis zum Einsetzen: kein `ende`, kein Abbruch (10.2)
+                // Bis hierher ist die alte Datei unberührt: scheitert der Sync oder das Journal, wird nur die Zwischendatei verworfen.
+                do {
+                    try fs.sync(ziel.eltern, voll: true)
+                    try absicht(z, "trashAlt", ["ziel": ziel, "tmp": tmp], [("alt", ziel, alt)])
+                } catch let a as Commander.SimulierterAbsturz { throw a }
+                catch { try verwerfen(tmp); throw error }
+                ersetzenOffen.insert(z.nr)     // ab hier bis zum Einsetzen: kein `ende`, kein Abbruch (10.2)
                 let gw: CommanderPapierkorb.Weggelegt
                 do { gw = try CommanderPapierkorb.weglegen(ziel, erwartet: alt, fs: fs, volumes: volumes) }
                 catch let a as Commander.SimulierterAbsturz { throw a }
@@ -425,7 +435,12 @@ struct CommanderAusfuehrer: Sendable {
 
             // 4. Zwischendatei auf den Zielnamen, `RENAME_EXCL`.
             let v = volumes.faehigkeiten(fuer: ziel.eltern.text)
-            try absicht(z, "einsetzen", ["tmp": tmp, "ziel": ziel], [("von", tmp, tk)])
+            do { try absicht(z, "einsetzen", ["tmp": tmp, "ziel": ziel], [("von", tmp, tk)]) }
+            catch {
+                // Ohne Ersetzen ist noch nichts geschehen: Zwischendatei weg. Mit Ersetzen bleibt sie (alte Fassung liegt im Papierkorb).
+                if !ersetzen { try verwerfen(tmp) }
+                throw error
+            }
             do { try fs.umbenennen(von: tmp, nach: ziel, modus: CommanderPapierkorb.modus(v), elternVon: eltern, elternNach: eltern) }
             catch let a as Commander.SimulierterAbsturz { throw a }
             catch Commander.DateiFehler.sys(let c) where c == EEXIST && !ersetzen {

@@ -48,7 +48,14 @@ enum CommanderPapierkorb {
             throw Fehler.ergebnisUnklar     // kein `resultingItemURL`: der Eintrag ist womöglich schon weg
         }
         // Verifikation: dort liegt das Objekt. Ohne dauerhafte IDs zählen Art, Größe und Zeit statt der Inode (O3).
-        guard let dort = try fs.kennung(ort), dort.gleich(wie: erwartet, inodeZaehlt: v.dauerhafteIDs) else { throw Fehler.ergebnisUnklar }
+        // Fable-Befund 1: Ab hier ist der Eintrag weggelegt. Lässt sich der Ort nicht lesen (z. B. `EPERM`/`EACCES` am Papierkorb,
+        // `EIO`), darf das **nicht** als „nichts geschehen“ nach oben gehen: sonst verwirft Ersetzen die neue Fassung, obwohl
+        // die alte schon im Papierkorb liegt. Jeder Fehler nach dem Weglegen heißt „Ergebnis unklar“.
+        let dort: Commander.Kennung?
+        do { dort = try fs.kennung(ort) }
+        catch let a as Commander.SimulierterAbsturz { throw a }
+        catch { throw Fehler.ergebnisUnklar }
+        guard let dort, dort.gleich(wie: erwartet, inodeZaehlt: v.dauerhafteIDs) else { throw Fehler.ergebnisUnklar }
         return Weggelegt(ort: ort, kennung: dort)
     }
 

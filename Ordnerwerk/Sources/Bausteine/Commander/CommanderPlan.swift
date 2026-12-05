@@ -470,8 +470,14 @@ enum CommanderPlaner {
         if vorhanden != nil || schonGeplant {
             let dieselbe = vorhanden.map { $0.kennung.inode == k.inode && $0.kennung.geraet == k.geraet } ?? false
             let vorhandenOrdner = vorhanden?.kennung.istOrdner ?? false
+            // Fable-Befund 3: Ein Paket (`.app`, `.photoslibrary` …) wird nie mit einem vorhandenen Ordner oder Paket gleichen
+            // Namens zusammengeführt. Sonst entstünde ein Gemisch aus zwei Paketen, und das Innere eines Pakets wäre Zielordner
+            // (10.5 Stufe A2). Es bleibt ein gewöhnlicher Konflikt: Überspringen oder Beide behalten.
+            let paketKonflikt = k.istOrdner && vorhandenOrdner
+                && (CommanderVerzeichnis.istPaketName(String(decoding: name, as: UTF8.self))
+                    || CommanderVerzeichnis.istPaketName(String(decoding: vorhanden?.name ?? [], as: UTF8.self)))
             // Ordner auf Ordner: zusammenführen, nur die Dateikonflikte darin werden abgefragt (3.3).
-            if k.istOrdner && vorhandenOrdner && !schonGeplant && !dieselbe {
+            if k.istOrdner && vorhandenOrdner && !schonGeplant && !dieselbe && !paketKonflikt {
                 zusammenfuehren = true
                 zielName = vorhanden?.name ?? name
             } else {
@@ -497,7 +503,7 @@ enum CommanderPlaner {
                     // Nur beim Verschieben einer Datei über Volumes prüft die Ausführung, ob das Ziel per Prüfsumme gleich ist (E1, O8).
                     let pruefbar = verschieben && !c.gleichesVolume && art == .namensgleich && k.artWert == .datei
                     if !pruefbar {
-                        let g: Commander.UebersprungenGrund = art == .artPasstNicht ? .artPasstNicht : .konflikt
+                        let g: Commander.UebersprungenGrund = art == .artPasstNicht ? .artPasstNicht : (paketKonflikt ? .paket : .konflikt)
                         ueberspringen(&b, q, g, wurzel: wurzel)
                         if verschieben { b.quelleBleibt[wurzel] = g }
                         return
@@ -565,13 +571,22 @@ enum CommanderPlaner {
     private static func rekursiv(_ b: inout Bau, _ c: Kontext, _ q: Commander.Pfad, _ k: Commander.Kennung,
                                  _ zielP: Commander.Pfad, _ vorhandenK: Commander.Kennung?, _ wurzel: Int,
                                  _ wurzelKennung: Commander.Kennung, anlegen: Bool, zielEltern: Commander.Kennung?) throws {
+        // Fable-Befund 4: Ein Unterordner, der sich nicht lesen lässt, darf nicht als leerer Ordner „kopiert“ gelten (der Bericht
+        // sagte sonst „fertig“, obwohl sein Inhalt fehlt). Er wird mit Grund übersprungen, beim Verschieben bleibt die Quelle.
+        let kinderRoh: [Commander.OrdnerEintrag]
+        do { kinderRoh = try c.fs.eintraege(in: q) }
+        catch {
+            ueberspringen(&b, q, .keinZugriff, wurzel: wurzel)
+            b.quelleBleibt[wurzel] = .keinZugriff
+            return
+        }
         if anlegen {
             zug(&b, .ordnerAnlegen, quelle: q, ziel: zielP, wurzel: wurzel, oberster: q == c.e.quellen[wurzel],
                 quellKennung: k, quellEltern: elternKennung(q.eltern, &b, c.fs), zielEltern: zielEltern)
             b.plan.summen.anzahl += 1
             b.belegt[zielP] = [:]
         }
-        let kinder = ((try? c.fs.eintraege(in: q)) ?? []).sorted { $0.name.lexicographicallyPrecedes($1.name) }
+        let kinder = kinderRoh.sorted { $0.name.lexicographicallyPrecedes($1.name) }
         for kind in kinder {
             let kp = q.anhaengen(kind.name)
             if kind.kennung.istOrdner, kind.kennung.geraet != wurzelKennung.geraet || c.mounts.contains(kp.text) {

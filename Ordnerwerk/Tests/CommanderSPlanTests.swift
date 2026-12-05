@@ -114,6 +114,60 @@ import Darwin
         #expect(Set(p.zuege.compactMap { $0.ziel?.text.split(separator: "/").last.map(String.init) }) == ["x.txt", "x 2.txt"])
     }
 
+    /// Fable-Prüfung vor 0.5.0, Befund 3: Ein Paket wird nie in ein vorhandenes Paket gleichen Namens hineingemischt
+    /// (10.5: Paketinneres ist kein Zielordner). Überspringen ist der Standard, „Beide behalten“ legt daneben an.
+    @Test func paketAufPaketWirdNieZusammengefuehrt() throws {
+        for aktion in [Commander.Aktion.kopieren, .verschieben] {
+            let w = try SWelt()
+            try w.datei("src/Werkzeug.app/Contents/neu.txt")
+            try w.datei("dst/Werkzeug.app/Contents/alt.txt")
+            let innen = Commander.Pfad(w.b.p("dst/Werkzeug.app"))
+            let p = try w.plan(aktion, quellen: [w.b.p("src/Werkzeug.app")], ziel: w.dst)
+            #expect(p.zuege.isEmpty && p.konflikte.count == 1 && p.konflikte.first?.ersetzenErlaubt == false, "\(aktion)")
+            #expect(p.uebersprungen.first?.grund == .paket, "\(aktion)")
+            let beide = try w.plan(aktion, quellen: [w.b.p("src/Werkzeug.app")], ziel: w.dst, entscheidung: .beideBehalten, ersetzen: true)
+            #expect(!beide.zuege.isEmpty, "\(aktion)")
+            #expect(beide.zuege.allSatisfy { z in z.ziel.map { $0 != innen && !$0.liegtUnter(innen) } ?? true }, "\(aktion)")
+            #expect(beide.zuege.contains { $0.ziel?.name == Commander.rohbytes("Werkzeug 2.app") }, "\(aktion)")
+            let ersetzen = try w.plan(aktion, quellen: [w.b.p("src/Werkzeug.app")], ziel: w.dst, entscheidung: .ersetzen, ersetzen: true)
+            #expect(ersetzen.zuege.isEmpty && ersetzen.ersetzenAnzahl == 0, "\(aktion)")
+        }
+    }
+
+    /// Auch ein Paket innerhalb eines zusammengeführten Ordners bleibt ein Konflikt; der Ordner darum wird weiter zusammengeführt.
+    @Test func paketInnerhalbEinesZusammengefuehrtenOrdnersBleibtKonflikt() throws {
+        let w = try SWelt()
+        try w.datei("src/Ordner/frei.txt")
+        try w.datei("src/Ordner/Bild.photoslibrary/neu.db")
+        try w.datei("dst/Ordner/Bild.photoslibrary/alt.db")
+        let innen = Commander.Pfad(w.b.p("dst/Ordner/Bild.photoslibrary"))
+        let p = try w.plan(.kopieren, quellen: [w.b.p("src/Ordner")], ziel: w.dst)
+        #expect(p.zuege.contains { $0.art == .kopieren && $0.ziel == Commander.Pfad(w.b.p("dst/Ordner/frei.txt")) })
+        #expect(p.zuege.allSatisfy { z in z.ziel.map { !$0.liegtUnter(innen) } ?? true })
+        #expect(p.uebersprungen.contains { $0.grund == .paket })
+    }
+
+    /// Fable-Prüfung vor 0.5.0, Befund 4: Ein nicht lesbarer Unterordner gilt nicht als leerer Ordner. Er steht mit Grund in
+    /// der Liste der übersprungenen Einträge, wird am Ziel nicht angelegt, und beim Verschieben bleibt die Quelle stehen.
+    @Test func nichtLesbarerUnterordnerWirdUebersprungenUndNichtAlsLeerKopiert() throws {
+        for zwei in [false, true] {
+            let w = try SWelt(zweiVolumes: zwei)
+            try w.datei("src/Ordner/offen.txt")
+            try w.datei("src/Ordner/zu/geheim.txt")
+            let zu = w.b.p("src/Ordner/zu")
+            chmod(zu, 0)
+            defer { chmod(zu, 0o755) }
+            let kopie = try w.plan(.kopieren, quellen: [w.b.p("src/Ordner")], ziel: w.dst)
+            #expect(kopie.uebersprungen.contains { $0.pfad == Commander.Pfad(zu) && $0.grund == .keinZugriff })
+            #expect(!kopie.zuege.contains { $0.quelle == Commander.Pfad(zu) })
+            #expect(kopie.zuege.contains { $0.art == .kopieren && $0.quelle == Commander.Pfad(w.b.p("src/Ordner/offen.txt")) })
+            guard zwei else { continue }
+            let zug = try w.plan(.verschieben, quellen: [w.b.p("src/Ordner")], ziel: w.dst)
+            #expect(!zug.zuege.contains { $0.art == .quelleEntfernen })
+            #expect(zug.hinweise.contains(.quelleBleibt(wurzel: 0, grund: .keinZugriff)))
+        }
+    }
+
     @Test func ordnerAufOrdnerFuehrtZusammenNurDateikonflikteWerdenAbgefragt() throws {
         let w = try SWelt()
         try w.datei("src/o/neu.txt")
