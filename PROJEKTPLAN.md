@@ -108,6 +108,19 @@ Oberfläche von Anfang an auf **Deutsch und Englisch**.
   die alte Python-Version. „Ordner vergleichen“ ist kein Zusatzbaustein, sondern
   der Hauptablauf; Aufträge speichern, Zeitplan usw. bauen darauf auf.
 
+## Vergleich mit Sync Folders Pro (05.12.2026)
+
+Grundlage: Werbetext auf greenworldsoft.com, nicht die Hilfe. Eingetragene Lücken:
+
+1. **Einzelne Einträge in der Vorschau abwählen** (Schritt 2b): vor dem Kopieren einzelne Neu/Geändert-Dateien ausnehmen.
+2. **Vergleichsmodi** (0.3.0): Prüfsumme (`--checksum`) und Zeittoleranz für FAT/exFAT (`--modify-window`).
+3. **Mehrere Aufträge nacheinander** in einer Folge (zusammen mit dem Zeitplan, Schritt 5).
+4. **Schutz, wenn das Ziellaufwerk mitten im Lauf verschwindet:** Lauf sauber abbrechen, klare Meldung.
+5. Später, noch nicht beschlossen: wechselseitiger Abgleich (beide Richtungen), Echtzeit-Sync, Mail bei Fehlern, Netzlaufwerke vor dem Lauf verbinden.
+6. Nicht geplant: startbarer Klon, iOS-Version.
+
+Vorne liegen wir beim Löschschutz (Prüflauf, Höchstzahl, Papierkorb, Notbremsen).
+
 ## Offene Fragen
 
 - Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die
