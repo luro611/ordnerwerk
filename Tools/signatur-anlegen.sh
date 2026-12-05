@@ -7,15 +7,16 @@
 #     temporären Ordner, der am Ende gelöscht wird.
 #  2. Beides kommt in den Anmeldungs-Schlüsselbund; das Zertifikat wird als vertrauenswürdig für
 #     Codesignatur eingetragen (macOS fragt dafür nach dem Mac-Passwort).
-#  3. Eine Sicherungsdatei (.p12, Passwort zufällig) landet auf dem Schreibtisch. NICHT im Projekt.
-#     Datei und Passwort gehören in den Passwortmanager, danach die Datei vom Schreibtisch löschen.
+#  3. Eine Sicherungsdatei (.p12, Passwort zufällig) landet in ~/Ordnerwerk-Signatur-Sicherung (nur für dich lesbar, nicht auf dem Schreibtisch, nicht im Projekt).
+#     Datei und Passwort gehören in den Passwortmanager, danach den Ordner löschen.
 # Der private Schlüssel gehört nie ins Repository und nie in ein Release.
 set -euo pipefail
 
 NAME="Ordnerwerk Signatur"
 TAGE=7300
 KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
-SICHERUNG="$HOME/Desktop/Ordnerwerk-Signatur.p12"
+SICHERUNGSORDNER="$HOME/Ordnerwerk-Signatur-Sicherung"
+SICHERUNG="$SICHERUNGSORDNER/Ordnerwerk-Signatur.p12"
 
 VORHANDEN="$(security find-identity -p codesigning "$KEYCHAIN" 2>/dev/null || true)"
 if [[ "$VORHANDEN" == *"\"$NAME\""* ]]; then
@@ -60,6 +61,7 @@ security import t.p12 -k "$KEYCHAIN" -P "$PW" -T /usr/bin/codesign >/dev/null
 security add-trusted-cert -r trustRoot -p codeSign -k "$KEYCHAIN" c.pem
 
 echo "3/3 Sicherung schreiben …"
+mkdir -p "$SICHERUNGSORDNER"; chmod 700 "$SICHERUNGSORDNER"
 cp t.p12 "$SICHERUNG"
 chmod 600 "$SICHERUNG"
 FP="$(openssl x509 -in c.pem -noout -fingerprint -sha1 | cut -d= -f2)"
@@ -71,5 +73,5 @@ echo "WICHTIG – jetzt sichern:"
 echo "  Datei:    $SICHERUNG"
 echo "  Passwort: $PW"
 echo "Beides in den Passwortmanager (Datei als Anhang) und eine Kopie auf einen Datenträger außerhalb des Macs."
-echo "Danach die Datei vom Schreibtisch löschen. Das Passwort wird nicht noch einmal angezeigt."
+echo "Danach den Ordner $SICHERUNGSORDNER löschen. Das Passwort wird nicht noch einmal angezeigt."
 echo "Beim ersten Signieren fragt macOS eventuell nach dem Schlüsselbund-Zugriff: „Immer erlauben“ wählen."

@@ -17,9 +17,9 @@ Das Zertifikat ist nur auf dem Mac des Entwicklers vertrauenswürdig. Auf andere
 Tools/signatur-anlegen.sh
 ```
 
-Das Skript legt Schlüssel und Zertifikat (20 Jahre, nur Codesignatur) im Anmeldungs-Schlüsselbund an, trägt das Vertrauen ein (Mac-Passwort nötig) und schreibt `~/Desktop/Ordnerwerk-Signatur.p12` mit einem zufälligen Passwort, das es einmal anzeigt.
+Das Skript legt Schlüssel und Zertifikat (20 Jahre, nur Codesignatur) im Anmeldungs-Schlüsselbund an, trägt das Vertrauen ein (Mac-Passwort nötig) und schreibt `~/Ordnerwerk-Signatur-Sicherung/Ordnerwerk-Signatur.p12` mit einem zufälligen Passwort, das es einmal anzeigt.
 
-**Sicherung:** Datei und Passwort in den Passwortmanager, eine Kopie auf einen Datenträger außerhalb des Macs, dann die Datei vom Schreibtisch löschen. Ein verlorenes Zertifikat heißt neue Identität und damit wieder verlorene Freigaben bei allen Nutzern. Wiederherstellen: Doppelklick auf die `.p12`, Passwort eingeben, im Schlüsselbund das Zertifikat auf „Codesignatur: Immer vertrauen“ stellen.
+**Sicherung:** Datei und Passwort in den Passwortmanager, eine Kopie auf einen Datenträger außerhalb des Macs, dann den Ordner löschen. Ein verlorenes Zertifikat heißt neue Identität und damit wieder verlorene Freigaben bei allen Nutzern. Wiederherstellen: Doppelklick auf die `.p12`, Passwort eingeben, im Schlüsselbund das Zertifikat auf „Codesignatur: Immer vertrauen“ stellen.
 
 Alternative ohne Skript: Schlüsselbundverwaltung → Menü „Schlüsselbundverwaltung“ → Zertifikatsassistent → Zertifikat erstellen. Name „Ordnerwerk Signatur“, Identitätstyp „Selbstsigniertes Root-Zertifikat“, Zertifikatstyp „Codesignatur“, „Standardwerte überschreiben“, Gültigkeit 7300 Tage. Das trägt das Vertrauen gleich ein.
 
