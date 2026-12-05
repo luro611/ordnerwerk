@@ -17,11 +17,11 @@ Hintergrund: macOS merkt sich eine Freigabe nicht am Dateinamen, sondern an der 
 
 Die Identität hängt also am Fingerabdruck (cdhash) genau dieses einen Builds. Jedes Update ist für macOS eine fremde App, die Freigabe geht verloren. **Die Annahme stimmt für die ad-hoc-Seite.**
 
-**Noch nicht gemessen:** die Seite mit Zertifikat. Ein selbst erstelltes Zertifikat gilt für `codesign` erst als „gültig“, wenn es als vertrauenswürdig für Codesignatur eingetragen ist. Das ändert eine Systemeinstellung und geht nur mit Lutz‘ Passwort, deshalb habe ich es nicht auf eigene Faust gemacht. Erwartet wird (bekanntes Verhalten bei selbst erstellten Zertifikaten):
+**Gemessen mit Zertifikat (05.12.2026):** Zwei Builds, der zweite mit geänderter Datei, beide mit „Ordnerwerk Signatur“ signiert, haben dieselbe Identität:
 
-`identifier "de.lurohome.Ordnerwerk" and certificate leaf = H"<Fingerabdruck des Zertifikats>"`
+`identifier "de.lurohome.Ordnerwerk" and certificate leaf = H"4b9b3781…eb9d"`
 
-Das hängt am Zertifikat, nicht am Build. Gemessen wird das als erster Schritt nach der Freigabe, mit zwei Builds, und kommt in dieses Dokument. Zeigt die Messung etwas anderes, melde ich mich, bevor ich weiterbaue.
+Auch rsync trägt dasselbe Zertifikat (Kennung `de.lurohome.Ordnerwerk.rsync`). Die Identität hängt also am Zertifikat, nicht am Build. Der Handtest (Auftrag auf geschützten Ordner nach einem Update ohne neue Abfrage) steht noch aus.
 
 **Welche Teile im Paket?**
 - `Contents/MacOS/Ordnerwerk` (die App selbst): wird mit dem Zertifikat signiert. Die Freigabe hängt an ihr.
