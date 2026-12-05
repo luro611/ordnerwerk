@@ -6,11 +6,11 @@ Mac-App für Backups mit rsync (Oberfläche auf Deutsch, Englisch, Französisch,
 
 <img src="Ordnerwerk/Resources/Assets.xcassets/Siegel.imageset/siegel-hell.svg" width="96" alt="luro · HOMELAB">
 
-**Status:** Version 0.4.0: Vergleichen, Kopieren, Exakte Kopie, Papierkorb aufräumen, eigenes rsync 3.5.2 im Paket (siehe [PROJEKTPLAN.md](PROJEKTPLAN.md)).
+**Status:** Version 0.4.0: Vergleichen, Kopieren, Exakte Kopie, Papierkorb aufräumen, Duplikate finden, Ordner zusammenführen, eigenes rsync 3.5.2 im Paket (siehe [PROJEKTPLAN.md](PROJEKTPLAN.md)).
 
 ## Anleitung
 
-Schritt für Schritt für Einsteiger (Installieren, erster Auftrag, Vergleichen, Kopieren, Exakte Kopie, Papierkorb): [docs/ANLEITUNG.md](docs/ANLEITUNG.md).
+Schritt für Schritt für Einsteiger (Installieren, erster Auftrag, Vergleichen, Kopieren, Exakte Kopie, Papierkorb, Duplikate, Ordner zusammenführen): [docs/ANLEITUNG.md](docs/ANLEITUNG.md).
 
 ## Download
 

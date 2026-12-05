@@ -4,7 +4,7 @@
 
 Für Einsteiger, Schritt für Schritt. Stand: Version 0.4.0.
 
-Ordnerwerk kopiert einen Ordner (die **Quelle**) in einen anderen Ordner (das **Ziel**), zum Beispiel von deinem Mac auf eine externe Festplatte. Im Hintergrund arbeitet rsync, das die App mitbringt. Du brauchst kein Terminal.
+Ordnerwerk ist ein Werkzeugkasten für deine Ordner. Der Baustein **Aufträge** (früher „Spiegelwerk“) kopiert einen Ordner (die **Quelle**) in einen anderen Ordner (das **Ziel**), zum Beispiel von deinem Mac auf eine externe Festplatte. Dazu kommen **Duplikate** (gleiche Dateien finden) und **Ordner zusammenführen** (alle Dateien aus Unterordnern in einen Ordner). Im Hintergrund arbeitet für das Kopieren rsync, das die App mitbringt. Du brauchst kein Terminal.
 
 ## 1. Installieren
 
@@ -98,25 +98,66 @@ Der Papierkorb wächst mit der Zeit. Mit dem Knopf **Papierkorb …** im Auftrag
 
 Ist das Ziel nicht angesteckt, zeigt die App „Ziel nicht erreichbar“.
 
-## 8. Wie sicher ist das?
+## 8. Duplikate finden
+
+Der Baustein **Duplikate** sucht in einem Ordner oder auf einem ganzen Volume nach Dateien mit **gleichem Inhalt**, auch wenn sie anders heißen.
+
+1. Im Menü **Duplikate**, dann **Ordner wählen und suchen …** und den Ordner wählen.
+2. Ordnerwerk sortiert nach Größe, vergleicht dann den Anfang und zuletzt die ganze Datei (Prüfsumme SHA-256). Bei großen Ordnern kannst du den Fortschritt sehen und die Suche abbrechen.
+3. Du siehst die Gruppen gleicher Dateien und wie viel Platz frei würde.
+
+![Gruppen gleicher Dateien](bilder/07-duplikate-ergebnis.png)
+
+4. Pro Gruppe bleibt immer **mindestens eine Kopie**. **Vorschlag: älteste behalten** markiert den Rest, mit **Diese behalten** bestimmst du die Kopie selbst, **Nichts markieren** setzt alles zurück.
+5. **In den Papierkorb …** legt die markierten Dateien nach einer Bestätigung in den **Papierkorb des Macs**. Von dort holst du sie zurück. Vor dem Verschieben prüft Ordnerwerk, ob sich die Dateien seit der Suche geändert haben.
+
+![Bestätigung vor dem Papierkorb](bilder/08-duplikate-papierkorb.png)
+
+Nicht als Duplikate gelten leere Dateien, Verknüpfungen (Aliasse, Symlinks) und Dateien, die dieselbe Datei auf der Platte nur unter zwei Namen zeigen (Hardlinks).
+
+## 9. Ordner zusammenführen
+
+Der Baustein **Ordner zusammenführen** holt alle Dateien aus den Unterordnern (beliebig tief) in **einen** Ordner. Praktisch, wenn Fotos oder Downloads auf viele Ordner verteilt sind.
+
+1. Im Menü **Ordner zusammenführen**, **Ordner wählen …**.
+2. **Ziel:** standardmäßig der gewählte Ordner selbst, du kannst einen anderen Ordner auf demselben Laufwerk wählen.
+3. **Gleiche Namen:** **Umbenennen (Name 2)** hängt eine Zahl an („img1 2.jpg“), **Überspringen** lässt die Datei, wo sie ist. Es wird **nie etwas überschrieben**.
+4. **Leere Unterordner in den Papierkorb legen** räumt danach auf (nur in den Papierkorb, nie endgültig). **Versteckte Dateien einbeziehen** ist standardmäßig aus; Paketinhalte (zum Beispiel `.app` oder Fotomediathek) fasst Ordnerwerk nicht an.
+
+![Optionen](bilder/09-zusammenfuehren-optionen.png)
+
+5. **Vorschau erstellen** zeigt Zeile für Zeile „von → nach“ und die Zahl der Dateien. Es passiert noch nichts.
+
+![Vorschau von → nach](bilder/10-zusammenfuehren-vorschau.png)
+
+6. **Zusammenführen …** fragt noch einmal nach.
+
+![Bestätigung](bilder/11-zusammenfuehren-bestaetigen.png)
+
+7. Danach siehst du das Ergebnis. **Rückgängig** schiebt alle Dateien an ihren alten Platz zurück, soweit sie noch da sind. Das Protokoll dafür liegt im Datenordner (Abschnitt 13).
+
+![Ergebnis mit Rückgängig](bilder/12-zusammenfuehren-fertig.png)
+
+## 10. Wie sicher ist das?
 
 - Ordnerwerk arbeitet nur **von der Quelle zum Ziel**. Die Quelle wird nie verändert.
 - Alle Löschvorgänge sind begrenzt und gehen zuerst in den Papierkorb im Ziel.
+- **Duplikate** und leere Ordner beim **Zusammenführen** gehen nur in den Papierkorb des Macs, nie endgültig gelöscht. Beides zeigt vorher eine Vorschau und fragt nach.
 - Trotzdem gilt wie bei jedem Backup: **Eine einzige Kopie ist kein Backup.** Halte ein zweites Backup an einem anderen Ort und prüfe ab und zu, ob sich Dateien wirklich zurückholen lassen.
 
-## 9. Das rsync in der App
+## 11. Das rsync in der App
 
 Ordnerwerk bringt **rsync 3.5.2** mit. Im Auftrag siehst du Pfad und Version, daneben „mitgeliefert“. Der Knopf **Testen** prüft es. Du musst nichts installieren. Auf Macs, die rsync in den Einstellungen anders eingetragen haben, kannst du den Pfad leeren, dann nimmt die App wieder das eigene.
 
-## 10. Was noch nicht geht
+## 12. Was noch nicht geht
 
 Im Menü stehen schon **Zeitplan**, **Verlauf**, **Wiederherstellen**, **Ordner vergleichen** und **Backup prüfen**. Sie kommen in späteren Versionen („Kommt in einer späteren Version“). Auch Ziele auf Servern per SSH folgen später. Den Stand findest du im [Projektplan](../PROJEKTPLAN.md).
 
-## 11. Wo liegen meine Daten?
+## 13. Wo liegen meine Daten?
 
-Aufträge und Protokolle liegen unter `~/Library/Application Support/Ordnerwerk/`. Passwörter oder Zugangsdaten speichert die App nicht.
+Aufträge, Protokolle und das Rückgängig-Protokoll des Zusammenführens liegen unter `~/Library/Application Support/Ordnerwerk/`. Passwörter oder Zugangsdaten speichert die App nicht.
 
-## 12. Hilfe und Fehler
+## 14. Hilfe und Fehler
 
 - **„Bitte zuerst vergleichen …“:** Vorschau fehlt oder ist älter als 15 Minuten. Neu vergleichen.
 - **„Der Vergleich hatte Fehler, die Exakte Kopie ist gesperrt“:** meist fehlt der Festplattenvollzugriff (Abschnitt 2).
