@@ -20,6 +20,15 @@ final class DuplikateSteuerung {
     private(set) var anfrage: DuplikatPlan?
     private(set) var abgebrochen = false
 
+    // Darstellung (ändert nichts an Auswahl oder Löschlogik)
+    enum Ansicht: Hashable { case ordner, gruppen }
+    var ansicht: Ansicht = .ordner
+    /// Nur Gruppen ab dieser Dateigröße zeigen (0 = alle). Betrifft nur die Anzeige.
+    var mindestgroesse: Int64 = 0
+    private(set) var paarFilter: DuplikateAnsicht.OrdnerPaar?
+    private(set) var eingeklappt: Set<Int> = []
+    private(set) var ordnerPaare: [DuplikateAnsicht.OrdnerPaar] = []
+
     private var task: Task<Void, Never>?
     @ObservationIgnored private let sperre: AktionsSperrenHalter
     private var abbruchZeichen: Abbruchzeichen?
@@ -44,6 +53,9 @@ final class DuplikateSteuerung {
         markierteAnzahl = 0
         markierteBytes = 0
         gruppenNachId = [:]
+        ordnerPaare = []
+        paarFilter = nil
+        eingeklappt = []
         // `Task.detached` erbt den Abbruch des äußeren Tasks nicht: Das Zeichen reicht ihn an die Suche durch.
         let zeichen = Abbruchzeichen()
         abbruchZeichen = zeichen
@@ -75,6 +87,7 @@ final class DuplikateSteuerung {
             ergebnis = e
             zustand = .fertig
             gruppenNachId = Dictionary(uniqueKeysWithValues: e.gruppen.map { ($0.id, $0) })
+            ordnerPaare = DuplikateAnsicht.ordnerPaare(e.gruppen)
             standardWaehlen()
         case .failure(let fehler):
             zustand = ergebnis == nil ? .leer : .fertig
@@ -182,7 +195,42 @@ final class DuplikateSteuerung {
         e.gruppen = Duplikate.nummerieren(neu)
         ergebnis = e
         gruppenNachId = Dictionary(uniqueKeysWithValues: e.gruppen.map { ($0.id, $0) })
+        ordnerPaare = DuplikateAnsicht.ordnerPaare(e.gruppen)
+        paarFilter = nil
+        eingeklappt = []
         standardWaehlen()
+    }
+
+    // MARK: Darstellung
+
+    /// Die Gruppen, die gerade sichtbar sind (nach Mindestgröße und gewähltem Ordnerpaar). Größte Ersparnis zuerst.
+    var sichtbareGruppen: [Duplikate.Gruppe] {
+        guard let e = ergebnis else { return [] }
+        return e.gruppen.filter { g in
+            g.groesse >= mindestgroesse && (paarFilter.map { DuplikateAnsicht.gruppe(g, trifft: $0) } ?? true)
+        }
+    }
+
+    /// Zeigt die Einzelgruppen eines Ordnerpaars.
+    func zeigeGruppen(von paar: DuplikateAnsicht.OrdnerPaar) {
+        paarFilter = paar
+        ansicht = .gruppen
+    }
+
+    func paarFilterLoeschen() { paarFilter = nil }
+
+    func istEingeklappt(_ gruppe: Int) -> Bool { eingeklappt.contains(gruppe) }
+    func einklappenUmschalten(_ gruppe: Int) {
+        if eingeklappt.contains(gruppe) { eingeklappt.remove(gruppe) } else { eingeklappt.insert(gruppe) }
+    }
+    func alleEinklappen() { eingeklappt = Set(sichtbareGruppen.map(\.id)) }
+    func alleAusklappen() { eingeklappt = [] }
+
+    /// „Vorschlag übernehmen“: setzt für alle Gruppen die Auswahl „älteste bleibt“ und öffnet die Bestätigung.
+    /// Gelöscht wird erst nach „Bestätigen“ dort.
+    func vorschlagUebernehmen() {
+        standardWaehlen()
+        vorbereiten()
     }
 }
 
