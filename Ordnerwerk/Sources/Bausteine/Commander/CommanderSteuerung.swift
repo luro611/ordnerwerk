@@ -97,7 +97,7 @@ final class CommanderSteuerung {
     /// Welches Blatt gerade offen ist (Bestätigung oder Fortschritt).
     var blatt: CommanderBlatt? {
         if lauf.aktiv { return lauf.still ? nil : .lauf }
-        if let a = anfrage { return .anfrage(a) }
+        if let a = anfrage, !a.direkt { return .anfrage(a) }
         return nil
     }
     var anderesPanel: CommanderPanel { aktiv == .links ? rechts : links }

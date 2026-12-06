@@ -187,14 +187,14 @@ Befehle wirken auf die **markierten** Einträge des aktiven Panels, und wenn nic
 ### Kopieren und Verschieben (F5, F6)
 
 1. Markiere Einträge im aktiven Panel. Das **andere Panel** ist das Ziel (du kannst den Zielpfad im Blatt ändern).
-2. **F5** kopiert, **F6** verschiebt. Es erscheint ein **Bestätigungsblatt** mit den Namen, der Anzahl und der Größe. Erst **Enter** oder der Knopf startet. Das Blatt reagiert in den ersten Momenten nicht auf Enter, und eine gehaltene Taste bestätigt nie.
+2. **F5** kopiert, **F6** verschiebt, und zwar **sofort**, ohne Rückfrage. Nur wenn etwas zu entscheiden ist, erscheint ein **Blatt**: bei gleichen Namen am Ziel (Konflikt), bei Dateien, die erst aus iCloud geladen werden müssen, bei Systemordnern und bei zu wenig Platz. Fortschritt und Ergebnis siehst du unter den Panels, und über **⌘Z** oder **F10** nimmst du die letzte Aktion zurück.
 3. **Gleiche Namen am Ziel** sind **Konflikte**. Das Blatt führt sie auf. Wähle je Eintrag **Überspringen** (Standard), **Beide behalten** (die neue Datei heißt „Name 2“) oder **Ersetzen**. Ordner mit gleichem Namen werden zusammengeführt; ein Ordner wird nie durch eine Datei ersetzt.
 4. Ein Fortschrittsblatt zeigt den Lauf. **Abbrechen** beendet sauber: was fertig ist, bleibt fertig, der laufende Eintrag wird verworfen.
 5. Danach steht unter den Panels eine Karte mit dem Ergebnis und dem Knopf **Rückgängig**.
 
 Verschieben auf demselben Laufwerk benennt nur um. Zwischen **zwei Laufwerken** wird erst kopiert, die Kopie geprüft und auf die Platte geschrieben, und **erst dann** kommt das Original in den Papierkorb. Bricht etwas ab, bleibt das Original unberührt.
 
-**Drag-and-drop:** Du kannst markierte Zeilen auf das andere Panel oder auf einen Ordner ziehen. Das kopiert (mit **⌘** gedrückt: Verschieben) und öffnet immer dasselbe Bestätigungsblatt, nie sofortiges Ausführen. Nach außen, zum Beispiel in den Finder, gibt der Commander nur Kopien ab.
+**Drag-and-drop:** Du kannst markierte Zeilen auf das andere Panel oder auf einen Ordner ziehen. Das kopiert (mit **⌘** gedrückt: Verschieben) und läuft wie F5 und F6 sofort, solange nichts zu entscheiden ist. Nach außen, zum Beispiel in den Finder, gibt der Commander nur Kopien ab.
 
 ### Ersetzen
 
@@ -204,7 +204,7 @@ Verschieben auf demselben Laufwerk benennt nur um. Zwischen **zwei Laufwerken** 
 
 - **F2** (oder **⇧F6**) benennt den Eintrag unter dem Cursor um. Es wird nie etwas ersetzt; ist der Name belegt oder ungültig (leer, mit `/` oder `:`), sagt das Blatt es sofort.
 - **F7** legt einen Ordner im Ordner des aktiven Panels an.
-- **F8** legt die markierten Einträge in den **Papierkorb des Macs**. Das Blatt nennt Namen, Anzahl und Größe. Einen endgültigen Löschbefehl gibt es im Commander nicht. Im Papierkorb selbst ist F8 gesperrt; Dateien **herausholen** geht dort mit Kopieren (F5).
+- **F8** legt die markierten Einträge in den **Papierkorb des Macs**. Es geschieht sofort und lässt sich mit ⌘Z zurücknehmen. Einen endgültigen Löschbefehl gibt es im Commander nicht. Im Papierkorb selbst ist F8 gesperrt; Dateien **herausholen** geht dort mit Kopieren (F5).
 - Der **Papierkorb** wird dabei vom Mac verwaltet. Ordnerwerk kann nicht zusagen, dass die Funktion „Zurücklegen“ im Finder funktioniert. Der Weg zurück ist **Rückgängig** im Commander, das sich den Ort im Papierkorb merkt. Wurde der Papierkorb inzwischen geleert, steht das dort: „nicht mehr zurückholbar“.
 
 ### Rückgängig (F10, ⌘Z) und Verlauf

@@ -1,7 +1,7 @@
 import Foundation
 import AppKit
 
-/// Kopieren im Commander (Schritt 3): F5 und Drop öffnen das Bestätigungsblatt, nichts geschieht ohne Bestätigung.
+/// Kopieren im Commander (Schritt 3): F5 und Drop starten sofort, wenn der Plan keine Entscheidung braucht; sonst öffnet das Bestätigungsblatt.
 /// Plan, Journal, Sperre und Ausführung stecken im Ausführer (Schritt S); hier liegt nur der Ablauf zwischen Oberfläche und Logik.
 extension CommanderSteuerung {
 
@@ -87,6 +87,7 @@ extension CommanderSteuerung {
         let a = CommanderAnfrage(aktion: aktion, quellen: quellen, zielText: ziel, basisPfad: basis)
         a.neuerName = neuerName
         a.quellSeite = quellSeite
+        a.direkt = aktion == .kopieren || aktion == .verschieben || aktion == .papierkorb
         anfrage = a
         planNeu()
         // 10.9: Enter und Leertaste wirken erst nach 400 ms.
@@ -120,9 +121,26 @@ extension CommanderSteuerung {
             }.value
             guard let self, let a, a.generation == g, self.anfrage === a else { return }
             switch r {
-            case .success(let (plan, veraltet)): a.uebernehme(plan: plan, veraltet: veraltet)
+            case .success(let (plan, veraltet)):
+                a.uebernehme(plan: plan, veraltet: veraltet)
+                if a.direkt {
+                    if Self.startetDirekt(plan, veraltet: veraltet) { a.freigegeben = true; self.bestaetigen() }
+                    else { a.direkt = false }       // Entscheidung nötig: jetzt erst das Blatt zeigen
+                }
             case .failure(Commander.DateiFehler.abgebrochen): break
-            case .failure(let e): a.scheitere(CommanderTexte.fehler(e))
+            case .failure(let e): a.direkt = false; a.scheitere(CommanderTexte.fehler(e))
+            }
+        }
+    }
+
+    /// Ein Plan ohne Konflikt, Fehler und Warnung läuft sofort: der Tastendruck (F5, F6, F8) oder der Drop ist die Bestätigung.
+    /// Alles, was eine Entscheidung braucht (Konflikt, iCloud, Systemordner, Platz), zeigt das Blatt.
+    nonisolated static func startetDirekt(_ plan: Commander.Plan, veraltet: Int) -> Bool {
+        guard plan.fehler.isEmpty, !plan.zuege.isEmpty, plan.konflikte.isEmpty, veraltet == 0 else { return false }
+        return !plan.hinweise.contains {
+            switch $0 {
+            case .warnungSystemordner, .iCloud, .platzErstNachLeerenDesPapierkorbs: true
+            default: false
             }
         }
     }

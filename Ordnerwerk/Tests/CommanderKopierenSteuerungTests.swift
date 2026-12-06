@@ -21,7 +21,7 @@ import AppKit
         try await warte { s.links.zustand == .fertig && s.rechts.zustand == .fertig && s.links.pfad == w.src && s.rechts.pfad == w.dst }
     }
 
-    @Test func f5ZeigtErstDieBestaetigungUndKopiertNurNachBestaetigungUndNimmtZurueck() async throws {
+    @Test func f5KopiertSofortOhneBlattUndNimmtZurueck() async throws {
         let w = try SWelt()
         try w.datei("src/a.txt", "A"); try w.datei("src/t/b.txt", "B")
         let s = steuerung(w)
@@ -29,14 +29,8 @@ import AppKit
         s.aktiviere(.links)
         s.links.markiereAlle()
         s.kopierenVorbereiten()
-        let a = try #require(s.anfrage)
-        try await warte { !a.plant }
-        #expect(a.plan?.aktion == .kopieren && a.plan?.anzahl == 3)         // a.txt, t (Ordner), t/b.txt
-        #expect(!w.gibtEs(w.b.p("dst/a.txt")), "es wurde vor der Bestätigung kopiert")
-        s.bestaetigen()                                                      // 400 ms Sperre: zu früh
-        #expect(s.anfrage != nil && !s.lauf.aktiv)
-        try await warte { a.freigegeben }
-        s.bestaetigen()
+        // Entscheidung von Lutz (06.12.2026): ohne Konflikt und ohne Warnung kein Blatt, F5 startet sofort.
+        #expect(s.blatt == nil || s.lauf.aktiv, "es wurde ein Bestätigungsblatt gezeigt")
         try await warte { s.bericht != nil }
         let b = try #require(s.bericht)
         #expect(b.kopiert == 2 && b.fehler == 0)
@@ -69,20 +63,33 @@ import AppKit
         #expect(w.lies(w.b.p("dst/a.txt")) == "von Hand geändert")
     }
 
-    @Test func dropVonAussenIstNurKopierenMitBestaetigungUndNieSofort() async throws {
+    @Test func dropVonAussenKopiertNurUndSofortOhneBlatt() async throws {
         let w = try SWelt()
         let q = try w.datei("elsewhere/x.txt", "X")
         let s = steuerung(w)
         try await bereit(s, w)
         s.ablegen(quellen: [Commander.Pfad(q)], nach: w.dst)
+        try await warte { s.bericht != nil }
+        #expect(s.bericht?.aktion == .kopieren && s.bericht?.kopiert == 1)
+        #expect(w.lies(w.b.p("dst/x.txt")) == "X")
+        #expect(w.lies(q) == "X", "Drop von außen verschiebt nie")
+    }
+
+    @Test func konfliktZeigtDasBlattUndKopiertErstNachDerEntscheidung() async throws {
+        let w = try SWelt()
+        try w.datei("src/a.txt", "NEU"); try w.datei("dst/a.txt", "ALT")
+        let s = steuerung(w)
+        try await bereit(s, w)
+        s.aktiviere(.links)
+        s.links.markiereAlle()
+        s.kopierenVorbereiten()
         let a = try #require(s.anfrage)
-        try await warte { !a.plant }
-        #expect(a.aktion == .kopieren && a.plan?.aktion == .kopieren)
-        #expect(!w.gibtEs(w.b.p("dst/x.txt")))
-        #expect(w.lies(q) == "X")
+        try await warte { !a.plant && !a.direkt }
+        #expect(s.blatt != nil, "bei einem Konflikt muss das Blatt kommen")
+        #expect(w.lies(w.b.p("dst/a.txt")) == "ALT", "vor der Entscheidung wurde etwas verändert")
         s.anfrageVerwerfen()
         try await Task.sleep(for: .milliseconds(100))
-        #expect(!w.gibtEs(w.b.p("dst/x.txt")) && w.lies(q) == "X")
+        #expect(w.lies(w.b.p("dst/a.txt")) == "ALT")
     }
 
     @Test func geaenderteQuelleSeitDerAnzeigeWirdUebersprungen() async throws {

@@ -41,6 +41,9 @@ final class CommanderAnfrage: Identifiable {
     private(set) var fehlertext: String?
     /// Das Blatt reagiert erst nach 400 ms auf Enter und Leertaste (10.9: Type-ahead bestätigt nie sofort).
     var freigegeben = false
+    /// Kopieren, Verschieben und Papierkorb starten ohne Blatt, wenn der Plan unproblematisch ist (Entscheidung von Lutz, 06.12.2026):
+    /// keine Konflikte, kein Fehler, keine Warnung. Sonst wird das Blatt gezeigt (`direkt` wird `false`).
+    var direkt = false
     @ObservationIgnored var generation = 0
     @ObservationIgnored var abbruch = Abbruchzeichen()
 
