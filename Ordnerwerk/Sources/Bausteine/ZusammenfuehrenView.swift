@@ -41,7 +41,7 @@ struct ZusammenfuehrenView: View {
             Text("merge.intro").font(AppFont.text(13)).foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
-                Button("merge.choose") { if let u = ordnerWaehlen() { s.waehleOrdner(u) } }
+                Button("merge.choose") { if let u = ordnerWaehlen() { Task { _ = await Zugriff.bereitMachen(u.path); s.waehleOrdner(u) } } }
                     .buttonStyle(LuroKnopfStil(primaer: s.wurzel == nil)).disabled(s.arbeitet)
                 pfadText(s.wurzel?.path)
                 Spacer(minLength: 0)
@@ -49,7 +49,7 @@ struct ZusammenfuehrenView: View {
             if s.wurzel != nil {
                 HStack(spacing: 10) {
                     Text("merge.target").font(AppFont.label(12, weight: .semibold)).foregroundStyle(Theme.muted)
-                    Button(s.ziel == nil ? "merge.target.same" : "merge.target.other") { if let u = ordnerWaehlen() { s.waehleZiel(u) } }
+                    Button(s.ziel == nil ? "merge.target.same" : "merge.target.other") { if let u = ordnerWaehlen() { Task { _ = await Zugriff.bereitMachen(u.path); s.waehleZiel(u) } } }
                         .buttonStyle(LuroKnopfStil()).disabled(s.arbeitet)
                     if s.ziel != nil {
                         pfadText(s.ziel?.path)

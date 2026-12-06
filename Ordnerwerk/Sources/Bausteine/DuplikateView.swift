@@ -32,7 +32,7 @@ struct DuplikateView: View {
             Text("dup.intro").font(AppFont.text(13)).foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
-                Button("dup.choose") { if let u = ordnerWaehlen() { s.suchen(in: u) } }
+                Button("dup.choose") { if let u = ordnerWaehlen() { Task { _ = await Zugriff.bereitMachen(u.path); s.suchen(in: u) } } }
                     .buttonStyle(LuroKnopfStil(primaer: s.wurzel == nil)).disabled(s.laeuft)
                 if s.laeuft && s.anfrage == nil {
                     Button("run.cancel") { s.abbrechen() }.buttonStyle(LuroKnopfStil())

@@ -337,7 +337,7 @@ struct AuftraegeView: View {
     private func pfadFeld(_ text: Binding<String>) -> some View {
         HStack(spacing: 8) {
             TextField("", text: text).font(AppFont.mono(12)).luroFeld()
-            Button("job.choose") { if let p = ordnerWaehlen() { text.wrappedValue = p } }
+            Button("job.choose") { if let p = ordnerWaehlen() { text.wrappedValue = p; Task { _ = await Zugriff.bereitMachen(p) } } }
                 .buttonStyle(LuroKnopfStil())
         }
     }

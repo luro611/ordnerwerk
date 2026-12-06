@@ -73,9 +73,10 @@ struct CommanderPanelView: View {
 
     private var ortsMenu: some View {
         Menu {
-            ForEach(CommanderOrte.standard()) { o in ortKnopf(o) }
-            Divider()
+            // Volumes zuerst (Entscheidung von Lutz, 06.12.2026), darunter die Ordner.
             ForEach(CommanderOrte.volumes()) { o in ortKnopf(o) }
+            Divider()
+            ForEach(CommanderOrte.standard()) { o in ortKnopf(o) }
             if !steuerung.zuletzt.isEmpty {
                 Divider()
                 Text("cmd.ort.zuletzt")
@@ -201,6 +202,13 @@ struct CommanderPanelView: View {
             Spacer()
         }
         .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        // Nach der Freigabe in macOS (oder in den Einstellungen) liest das Panel von selbst neu, ohne zweite Auswahl.
+        .task(id: panel.pfad) {
+            while panel.zustand == .keinZugriff, !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(1000))
+                if Zugriff.lesbar(panel.pfad) { panel.neuLesen(); break }
+            }
+        }
     }
 
     private func hinweisKarte(titel: LocalizedStringKey, text: Text) -> some View {
