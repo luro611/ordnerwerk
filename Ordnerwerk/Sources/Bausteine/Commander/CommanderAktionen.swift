@@ -72,13 +72,32 @@ final class CommanderAnfrage: Identifiable {
 final class CommanderLaufAnzeige {
     var aktiv = false
     var abbrechend = false
-    var fortschritt = CommanderAusfuehrer.Fortschritt()
+    var fortschritt = CommanderAusfuehrer.Fortschritt() {
+        didSet { messeTempo() }
+    }
+    /// Geglättete Geschwindigkeit in Bytes je Sekunde (`nil`, bis genug Messwerte da sind). Rechnet nur aus den ohnehin
+    /// höchstens zehnmal je Sekunde gemeldeten Ständen auf dem Hauptthread; der Kopierweg selbst wird nicht berührt.
+    private(set) var bytesProSekunde: Double?
+    @ObservationIgnored private var messZeit: Date?
+    @ObservationIgnored private var messBytes: Int64 = 0
+
+    private func messeTempo() {
+        let jetzt = Date(), b = fortschritt.bytesErledigt
+        guard let t = messZeit else { messZeit = jetzt; messBytes = b; return }
+        let dt = jetzt.timeIntervalSince(t)
+        guard dt >= 0.5 else { return }
+        if b >= messBytes {
+            let aktuell = Double(b - messBytes) / dt
+            bytesProSekunde = bytesProSekunde.map { $0 * 0.7 + aktuell * 0.3 } ?? aktuell
+        }
+        messZeit = jetzt; messBytes = b
+    }
     var titel = ""
     /// Kurze Aktionen (Umbenennen, Ordner anlegen) zeigen kein Fortschrittsblatt; die Aktionssperre in der Steuerung gilt trotzdem.
     var still = false
 
     func starte(titel: String, gesamt: CommanderAusfuehrer.Fortschritt, still: Bool = false) {
-        aktiv = true; abbrechend = false; fortschritt = gesamt; self.titel = titel; self.still = still
+        aktiv = true; abbrechend = false; bytesProSekunde = nil; messZeit = nil; fortschritt = gesamt; self.titel = titel; self.still = still
     }
     func ende() { aktiv = false; abbrechend = false; still = false }
 

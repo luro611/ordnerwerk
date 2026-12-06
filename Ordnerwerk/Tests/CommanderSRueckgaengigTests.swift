@@ -250,15 +250,15 @@ import Darwin
         #expect(b.ende == .fertig)
     }
 
-    @Test func quellvolumeOhnePapierkorbKopierenGehtVerschiebenWirdVomPlanVerweigert() throws {
+    @Test func quellvolumeOhnePapierkorbKopierenGehtVerschiebenMeldetEndgueltigesLoeschen() throws {
         let w = try SWelt(zweiVolumes: true)
         w.vol.aendere(0) { $0.papierkorb = .nein }
         try w.datei("src/a.txt", "A")
         let kop = try w.lauf(try w.plan(.kopieren, quellen: [w.b.p("src/a.txt")], ziel: w.dst))
         #expect(kop.ende == .fertig && w.lies(w.b.p("dst/a.txt")) == "A")
         let p = try w.plan(.verschieben, quellen: [w.b.p("src/a.txt")], ziel: w.b.p("dst"))
-        #expect(p.bestaetigen(angezeigteAnzahl: p.anzahl) == nil || !p.fehler.isEmpty || p.zuege.allSatisfy { $0.art != .quelleEntfernen })
-        #expect(w.lies(w.b.p("src/a.txt")) == "A")
+        #expect(p.hinweise.contains(.quelleEndgueltig), "Entscheidung 06.12.2026: endgültig, aber nur mit Hinweis im Blatt")
+        #expect(w.lies(w.b.p("src/a.txt")) == "A", "der Plan allein löscht nichts")
     }
 
     @Test func geschuetzteQuelleMitUchgWirdKopiertDasFlagKommtErstNachDemRename() throws {

@@ -89,6 +89,8 @@ extension Commander {
         case platzErstNachLeerenDesPapierkorbs
         case volumeOhneAtomaresAnlegen
         case attributeGehenVerloren
+        /// Verschieben über Laufwerke, die Quelle liegt auf einem Laufwerk ohne Papierkorb: sie wird nach dem geprüften Kopieren endgültig gelöscht.
+        case quelleEndgueltig
     }
 
     struct PlanSummen: Codable, Sendable, Equatable {
@@ -394,7 +396,10 @@ enum CommanderPlaner {
             ctx.gleichesVolume = gleich
             if e.aktion == .verschieben && !gleich {
                 // Quellvolume entscheidet (10.6): ohne Papierkorb dort bleibt „Verschieben über Volumes“ verweigert, Kopieren geht.
-                guard qv.papierkorb == .ja, !qv.nurLesen else { ueberspringen(&b, q, .keinPapierkorb, wurzel: i); continue }
+                // Entscheidung von Lutz (06.12.2026): Ohne Papierkorb auf der Quelle wird sie nach dem geprüften Kopieren
+                // endgültig gelöscht; das Blatt sagt, dass das nicht rückgängig zu machen ist. Nur ein beschreibbares Laufwerk.
+                if qv.nurLesen { ueberspringen(&b, q, .keinPapierkorb, wurzel: i); continue }
+                if qv.papierkorb != .ja, !b.plan.hinweise.contains(.quelleEndgueltig) { b.plan.hinweise.append(.quelleEndgueltig) }
             }
             if e.aktion == .verschieben && gleich && k.istOrdner {
                 let z = try zaehle(q, k, fs: fs, mounts: u.mountpunkte, abbruch: abbruch)

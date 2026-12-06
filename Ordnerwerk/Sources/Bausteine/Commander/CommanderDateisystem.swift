@@ -45,10 +45,20 @@ protocol CommanderDateisystem: Sendable {
     /// Entfernt **eine eigene Zwischendatei** mit `unlinkat` relativ zum geöffneten Ordner. Prüft: reguläre Datei,
     /// Inode und Gerät wie erwartet. Alle weiteren Sicherungen (Präfix, UUID, Lauf) macht der Aufrufer (10.4).
     func zwischendateiEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws
+    /// Entfernt eine Quelle **endgültig** (nur Verschieben von einem Laufwerk ohne Papierkorb, Entscheidung von Lutz 06.12.2026):
+    /// prüft vorher die Identität, löscht Ordner samt Inhalt, folgt nie einem Link und betritt kein anderes Laufwerk.
+    /// Gelöscht wird **nur**, was `baum` (Pfad → Kennung aus dem Plan) kennt und unverändert ist; ein neuer oder geänderter
+    /// Eintrag bricht ab und bleibt stehen. Nicht rückgängig zu machen.
+    func endgueltigEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung, baum: [Commander.Pfad: Commander.Kennung]) throws
     /// `trashItem` mit `resultingItemURL`; die Datei dort wird **nicht** aufgelöst. Wirft, wenn kein Ergebnis kam.
     func papierkorb(_ p: Commander.Pfad) throws -> Commander.Pfad
     /// `fsync` bzw. `fcntl(F_FULLFSYNC)` (bei `voll`) auf eine Datei oder einen Ordner (O1: Dauerhaftigkeit vor dem Papierkorb).
     func sync(_ p: Commander.Pfad, voll: Bool) throws
+}
+
+extension CommanderDateisystem {
+    /// Sichere Vorgabe: ohne eigene Umsetzung wird nie endgültig gelöscht.
+    func endgueltigEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung, baum: [Commander.Pfad: Commander.Kennung]) throws { throw Commander.DateiFehler.sys(EPERM) }
 }
 
 extension Commander {
@@ -340,6 +350,72 @@ struct SystemDateisystem: CommanderDateisystem {
             throw Commander.DateiFehler.zwischendateiFremd("Inode oder Gerät weichen ab")
         }
         if unlinkat(fd, nameC(p), 0) != 0 { throw sys() }
+    }
+
+    func endgueltigEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung, baum: [Commander.Pfad: Commander.Kennung]) throws {
+        let efd = try oeffneEltern(p, erwartet: nil)
+        defer { close(efd) }
+        var s = stat()
+        if fstatat(efd, nameC(p), &s, AT_SYMLINK_NOFOLLOW) != 0 { throw sys() }
+        guard Commander.Kennung(stat: s).gleich(wie: erwartet, inodeZaehlt: true) else {
+            throw Commander.DateiFehler.zwischendateiFremd("Quelle weicht vom Plan ab")
+        }
+        if erwartet.istOrdner {
+            let fd = openat(efd, nameC(p), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+            if fd < 0 { throw sys() }
+            defer { close(fd) }
+            var t = stat()
+            if fstat(fd, &t) != 0 { throw sys() }
+            guard t.st_ino == s.st_ino, t.st_dev == s.st_dev else { throw Commander.DateiFehler.quelleGeaendert }
+            try inhaltLoeschen(fd, p, geraet: s.st_dev, baum: baum)
+            if unlinkat(efd, nameC(p), AT_REMOVEDIR) != 0 { throw sys() }
+        } else if unlinkat(efd, nameC(p), 0) != 0 { throw sys() }
+    }
+
+    /// Löscht den Inhalt eines geöffneten Ordners relativ zu dessen Deskriptor (`unlinkat`, `O_NOFOLLOW`): Links werden
+    /// als Links entfernt, nie verfolgt; ein Unterordner auf anderem Gerät (Mountpunkt) wird nicht betreten.
+    private func inhaltLoeschen(_ fd: Int32, _ pfad: Commander.Pfad, geraet: dev_t, baum: [Commander.Pfad: Commander.Kennung]) throws {
+        let d = dup(fd)
+        if d < 0 { throw sys() }
+        guard let dir = fdopendir(d) else { let e = errno; close(d); throw sys(e) }
+        var namen: [[UInt8]] = []
+        errno = 0
+        while let e = readdir(dir) {
+            let name: [UInt8] = withUnsafePointer(to: &e.pointee.d_name) { p in
+                p.withMemoryRebound(to: UInt8.self, capacity: Int(e.pointee.d_namlen)) {
+                    Array(UnsafeBufferPointer(start: $0, count: Int(e.pointee.d_namlen)))
+                }
+            }
+            if name == [0x2e] || name == [0x2e, 0x2e] { continue }
+            namen.append(name)
+        }
+        let lesefehler = errno
+        closedir(dir)
+        if lesefehler != 0 { throw sys(lesefehler) }
+        for name in namen {
+            let c = pfad.anhaengen(name)
+            var cn = name.map { CChar(bitPattern: $0) }; cn.append(0)
+            var s = stat()
+            if fstatat(fd, cn, &s, AT_SYMLINK_NOFOLLOW) != 0 {
+                if errno == ENOENT { continue }
+                throw sys()
+            }
+            let k = Commander.Kennung(stat: s)
+            guard let soll = baum[c], k.gleich(wie: soll, inodeZaehlt: true) else {
+                throw Commander.DateiFehler.zwischendateiFremd("neuer oder geänderter Eintrag in der Quelle (\(c.text))")
+            }
+            if k.istOrdner {
+                guard s.st_dev == geraet else { throw Commander.DateiFehler.zwischendateiFremd("eingebundenes Laufwerk in der Quelle (\(c.text))") }
+                let sub = openat(fd, cn, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+                if sub < 0 { throw sys() }
+                defer { close(sub) }
+                var t = stat()
+                if fstat(sub, &t) != 0 { throw sys() }
+                guard t.st_ino == s.st_ino, t.st_dev == s.st_dev else { throw Commander.DateiFehler.quelleGeaendert }
+                try inhaltLoeschen(sub, c, geraet: geraet, baum: baum)
+                if unlinkat(fd, cn, AT_REMOVEDIR) != 0 { throw sys() }
+            } else if unlinkat(fd, cn, 0) != 0 { throw sys() }
+        }
     }
 
     func papierkorb(_ p: Commander.Pfad) throws -> Commander.Pfad {

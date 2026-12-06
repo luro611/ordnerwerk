@@ -139,7 +139,7 @@ extension CommanderSteuerung {
         guard plan.fehler.isEmpty, !plan.zuege.isEmpty, plan.konflikte.isEmpty, veraltet == 0 else { return false }
         return !plan.hinweise.contains {
             switch $0 {
-            case .warnungSystemordner, .iCloud, .platzErstNachLeerenDesPapierkorbs: true
+            case .warnungSystemordner, .iCloud, .platzErstNachLeerenDesPapierkorbs, .quelleEndgueltig: true
             default: false
             }
         }
@@ -473,6 +473,7 @@ enum CommanderTexte {
         case .platzErstNachLeerenDesPapierkorbs: tr("cmd.hint.platzpapierkorb")
         case .volumeOhneAtomaresAnlegen: tr("cmd.hint.atomar")
         case .attributeGehenVerloren: tr("cmd.hint.attribute")
+        case .quelleEndgueltig: tr("cmd.hint.endgueltig")
         }
     }
 

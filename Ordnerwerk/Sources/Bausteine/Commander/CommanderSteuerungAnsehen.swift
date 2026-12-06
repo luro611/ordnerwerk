@@ -187,6 +187,7 @@ extension CommanderSteuerung {
     /// Ist die Zelle der F-Leiste gerade bedienbar? (Grau, wenn nicht; der Klick tut dann nichts.)
     func istMoeglich(_ t: CommanderFTaste) -> Bool {
         let p = aktivesPanel
+        _ = p.cursorStand; _ = anderesPanel.zustand
         let bereit = p.zustand == .fertig && !p.pfad.isEmpty
         if lauf.aktiv || anfrage != nil || oeffnenFrage != nil || info != nil { return false }
         switch t {

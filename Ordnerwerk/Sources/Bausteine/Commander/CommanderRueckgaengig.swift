@@ -81,7 +81,7 @@ struct CommanderRueckgaengig: Sendable {
             }
             if erledigteSchluessel.contains("\(schritt.nr)/\(schritt.s)") { continue }
             let betroffen = lauf.betroffenePfade(schritt)
-            if schritt.s != "trashQuelle", let w = schritt.wurzel, gesperrteWurzeln.contains(w) {
+            if schritt.s != "trashQuelle", schritt.s != "loeschQuelle", let w = schritt.wurzel, gesperrteWurzeln.contains(w) {
                 erg.nichtZurueck.append((schritt.nr, schritt.s, "Original ließ sich nicht zurückholen: die Kopie bleibt"))
                 continue
             }
@@ -110,15 +110,15 @@ struct CommanderRueckgaengig: Sendable {
             } catch let g as Grund {
                 erg.nichtZurueck.append((schritt.nr, schritt.s, g.text))
                 blockiert.append(contentsOf: betroffen)
-                if schritt.s == "trashQuelle", let w = schritt.wurzel { gesperrteWurzeln.insert(w) }
+                if schritt.s == "trashQuelle" || schritt.s == "loeschQuelle", let w = schritt.wurzel { gesperrteWurzeln.insert(w) }
             } catch let e as CommanderPapierkorb.Fehler {
                 erg.nichtZurueck.append((schritt.nr, schritt.s, "\(e)"))
                 blockiert.append(contentsOf: betroffen)
-                if schritt.s == "trashQuelle", let w = schritt.wurzel { gesperrteWurzeln.insert(w) }
+                if schritt.s == "trashQuelle" || schritt.s == "loeschQuelle", let w = schritt.wurzel { gesperrteWurzeln.insert(w) }
             } catch {
                 erg.nichtZurueck.append((schritt.nr, schritt.s, "\(error)"))
                 blockiert.append(contentsOf: betroffen)
-                if schritt.s == "trashQuelle", let w = schritt.wurzel { gesperrteWurzeln.insert(w) }
+                if schritt.s == "trashQuelle" || schritt.s == "loeschQuelle", let w = schritt.wurzel { gesperrteWurzeln.insert(w) }
             }
         }
         try? journal.abschliessen()
@@ -146,7 +146,7 @@ struct CommanderRueckgaengig: Sendable {
         func betroffenePfade(_ s: Schritt) -> [Commander.Pfad] {
             switch s.s {
             case "verschieben", "umbenennen": return [s.pfade["quelle"], s.pfade["ziel"]].compactMap { $0 }
-            case "trashQuelle": return [s.pfade["quelle"]].compactMap { $0 }
+            case "trashQuelle", "loeschQuelle": return [s.pfade["quelle"]].compactMap { $0 }
             default: return [s.pfade["ziel"]].compactMap { $0 }
             }
         }
@@ -201,6 +201,7 @@ struct CommanderRueckgaengig: Sendable {
             case "verschieben": try zurueckVerschieben(s, einfachErlaubt: false)
             case "umbenennen": try zurueckVerschieben(s, einfachErlaubt: true)
             case "trashQuelle": try quelleZurueckholen(s)
+            case "loeschQuelle": throw Grund("Die Quelle wurde endgültig gelöscht: nicht rückgängig zu machen")
             default: throw Grund("unbekannter Schritt „\(s.s)“")
             }
         }

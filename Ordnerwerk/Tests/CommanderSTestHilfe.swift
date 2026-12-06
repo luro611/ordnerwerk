@@ -98,6 +98,9 @@ final class TestDS: CommanderDateisystem, @unchecked Sendable {
     func zwischendateiEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws {
         try schritt("zwischendateiEntfernen") { try echt.zwischendateiEntfernen(p, erwartet: erwartet) }
     }
+    func endgueltigEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung, baum: [Commander.Pfad: Commander.Kennung]) throws {
+        try schritt("endgueltig") { try echt.endgueltigEntfernen(p, erwartet: erwartet, baum: baum) }
+    }
     func papierkorb(_ p: Commander.Pfad) throws -> Commander.Pfad {
         try schritt("papierkorb") {
             // Wie `trashItem`: der Eintrag wird verschoben (Inode bleibt), bei Namensgleichheit bekommt er eine Nummer.

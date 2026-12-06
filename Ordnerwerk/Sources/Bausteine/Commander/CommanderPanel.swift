@@ -36,7 +36,11 @@ final class CommanderPanel {
     @ObservationIgnored private(set) var reihenfolge: [Int] = []
     @ObservationIgnored private(set) var markierung = Commander.Markierung()
     /// Cursor als Zeilenindex (0 = „..“ falls vorhanden). Die Tabelle ist die Quelle der Wahrheit.
-    @ObservationIgnored var cursor = 0
+    @ObservationIgnored var cursor = 0 {
+        didSet { if cursor != oldValue { cursorStand &+= 1 } }
+    }
+    /// Zählt Cursorwechsel; nur die F-Leiste liest ihn, damit sie ihre Tasten neu bewertet (der Cursor selbst bleibt unbeobachtet, 4.2).
+    private(set) var cursorStand = 0
     @ObservationIgnored private var bereichAnker: Int?
     @ObservationIgnored private var bereichBasis: Commander.Markierung?
     @ObservationIgnored private var generation = 0

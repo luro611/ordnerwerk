@@ -62,6 +62,8 @@ struct CommanderAusfuehrer: Sendable {
         var quelleBleibt: [Int: String] = [:]
         /// Papierkorb der Quelle: `wurzel → Ort`.
         var quelleImPapierkorb: [Int: Commander.Pfad] = [:]
+        /// Quellen, die endgültig gelöscht wurden (kein Papierkorb auf dem Laufwerk): nicht rückgängig zu machen.
+        var quelleEndgueltig = 0
         var erledigtVonGesamt: (Int, Int) = (0, 0)
         /// Das Journal blieb ohne `ende` (Ersetzen unvollständig): beim nächsten Start erscheint die Aktion als unterbrochen.
         var journalOffen = false
@@ -534,7 +536,7 @@ struct CommanderAusfuehrer: Sendable {
         func quelleEntfernen(_ z: Commander.Zug, ohneBaum: Bool = false) throws -> ZugErgebnis {
             guard let q = z.quelle, let qk = z.quellKennung else { return .fehler("Plan unvollständig") }
             if let grund = unsauber[z.wurzel] { return .uebersprungen("Quelle bleibt: \(grund)") }
-            guard CommanderPapierkorb.moeglich(fuer: q, volumes: volumes) else { return .uebersprungen("Quelle bleibt: Laufwerk ohne Papierkorb") }
+            guard CommanderPapierkorb.moeglich(fuer: q, volumes: volumes) || endgueltigErlaubt else { return .uebersprungen("Quelle bleibt: Laufwerk ohne Papierkorb") }
             // Phase B: Quellbaum erneut aufzählen und mit dem Plan vergleichen.
             if !ohneBaum, qk.istOrdner {
                 guard let abw = try baumAbweichung(z, q, qk) else { return try phaseC(z, q) }
@@ -549,7 +551,8 @@ struct CommanderAusfuehrer: Sendable {
         }
 
         /// `nil` = Baum entspricht dem Plan; sonst die Abweichung.
-        func baumAbweichung(_ z: Commander.Zug, _ wurzel: Commander.Pfad, _ wk: Commander.Kennung) throws -> String? {
+        /// Die Einträge unter der Wurzel des Zuges, wie der Plan sie kennt (ohne die Wurzel selbst).
+        func planBaum(_ z: Commander.Zug, ohne wurzel: Commander.Pfad) -> [Commander.Pfad: Commander.Kennung] {
             var erwartet: [Commander.Pfad: Commander.Kennung] = [:]
             for p in plan.zuege where p.wurzel == z.wurzel {
                 guard let q = p.quelle, let k = p.quellKennung, q != wurzel else { continue }
@@ -558,6 +561,11 @@ struct CommanderAusfuehrer: Sendable {
                 default: break
                 }
             }
+            return erwartet
+        }
+
+        func baumAbweichung(_ z: Commander.Zug, _ wurzel: Commander.Pfad, _ wk: Commander.Kennung) throws -> String? {
+            let erwartet = planBaum(z, ohne: wurzel)
             guard let jetztWurzel = try fs.kennung(wurzel), jetztWurzel.gleich(wie: wk, inodeZaehlt: true) else { return "Quellordner hat sich geändert" }
             var gesehen = 0
             var stapel = [wurzel]
@@ -586,7 +594,26 @@ struct CommanderAusfuehrer: Sendable {
             return try inPapierkorb(z, q, k, schritt: "trashQuelle")
         }
 
+        /// Verschieben über Laufwerke: ohne Papierkorb auf der Quelle wird sie nach dem geprüften Kopieren endgültig gelöscht
+        /// (Entscheidung von Lutz, 06.12.2026; das Blatt hat es angezeigt). Nur dieser Plan-Hinweis erlaubt es.
+        var endgueltigErlaubt: Bool { plan.aktion == .verschieben && plan.hinweise.contains(.quelleEndgueltig) }
+
+        func endgueltigLoeschen(_ z: Commander.Zug, _ q: Commander.Pfad, _ k: Commander.Kennung) throws -> ZugErgebnis {
+            try absicht(z, "loeschQuelle", ["quelle": q], [("quelle", q, k)])
+            do {
+                try fs.endgueltigEntfernen(q, erwartet: k, baum: planBaum(z, ohne: q))
+            } catch let a as Commander.SimulierterAbsturz { throw a }
+            catch {
+                unsauber[z.wurzel] = "Löschen: \(error)"
+                return .fehler("Quelle konnte nicht gelöscht werden: \(error)")
+            }
+            try fertig(z, "loeschQuelle")
+            bericht.quelleEndgueltig += 1
+            return .erledigt
+        }
+
         func inPapierkorb(_ z: Commander.Zug, _ q: Commander.Pfad, _ k: Commander.Kennung, schritt: String) throws -> ZugErgebnis {
+            if endgueltigErlaubt, !CommanderPapierkorb.moeglich(fuer: q, volumes: volumes) { return try endgueltigLoeschen(z, q, k) }
             try absicht(z, schritt, ["quelle": q], [("quelle", q, k)])
             do {
                 let gw = try CommanderPapierkorb.weglegen(q, erwartet: k, fs: fs, volumes: volumes)

@@ -9353,31 +9353,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Laufwerk ohne Papierkorb"
+            "value": "Das Laufwerk der Quelle hat keinen Papierkorb; verschoben wird nie ohne ihn. Kopieren geht."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "volume without a Trash"
+            "value": "The source volume has no Trash; items are never moved without one. Copying works."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "volume sans corbeille"
+            "value": "Le volume source n’a pas de corbeille ; on ne déplace jamais sans elle. La copie fonctionne."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "volumen sin papelera"
+            "value": "El volumen de origen no tiene papelera; nunca se mueve sin ella. Copiar sí funciona."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "volume senza cestino"
+            "value": "Il volume di origine non ha il cestino; non si sposta mai senza. Copiare funziona."
           }
         }
       }
@@ -16308,6 +16308,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chiudi"
+          }
+        }
+      }
+    },
+    "cmd.act.tempo %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/s"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/s"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/s"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/s"
+          }
+        }
+      }
+    },
+    "cmd.hint.endgueltig": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achtung: Das Laufwerk der Quelle hat keinen Papierkorb. Nach dem geprüften Kopieren wird das Original endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caution: the source volume has no Trash. After the copy is verified, the original is deleted for good. This cannot be undone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attention : le volume source n’a pas de corbeille. Après vérification de la copie, l’original est supprimé définitivement. Impossible à annuler."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atención: el volumen de origen no tiene papelera. Tras verificar la copia, el original se elimina definitivamente. No se puede deshacer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attenzione: il volume di origine non ha il cestino. Dopo la verifica della copia, l’originale viene eliminato definitivamente. Non si può annullare."
           }
         }
       }

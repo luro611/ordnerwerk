@@ -153,15 +153,71 @@ import AppKit
         #expect(!b2.quelleBleibt.isEmpty)
     }
 
-    @Test func quellvolumeOhnePapierkorbVerweigertVerschiebenAberKopierenGeht() throws {
+    @Test func quellvolumeOhnePapierkorbLoeschtQuelleEndgueltigNachGeprueftemKopieren() throws {
         let w = try SWelt(zweiVolumes: true)
         w.vol.aendere(0) { $0.papierkorb = .nein }
         try w.datei("src/a.txt", "A")
-        let p = try w.plan(.verschieben, quellen: [w.b.p("src/a.txt")], ziel: w.dst)
-        #expect(p.zuege.isEmpty && p.uebersprungen.contains { $0.grund == .keinPapierkorb })
-        #expect(p.bestaetigen(angezeigteAnzahl: p.anzahl) == nil)
+        try w.datei("src/o/x.txt", "X")
+        let p = try w.plan(.verschieben, quellen: [w.b.p("src/a.txt"), w.b.p("src/o")], ziel: w.dst)
+        #expect(!p.zuege.isEmpty && p.uebersprungen.isEmpty)
+        #expect(p.hinweise.contains(.quelleEndgueltig))
+        #expect(!CommanderSteuerung.startetDirekt(p, veraltet: 0), "das Blatt muss den Hinweis zeigen")
+        let b = try w.lauf(p)
+        #expect(w.lies(w.b.p("dst/a.txt")) == "A" && w.lies(w.b.p("dst/o/x.txt")) == "X")
+        #expect(!FileManager.default.fileExists(atPath: w.b.p("src/a.txt")))
+        #expect(!FileManager.default.fileExists(atPath: w.b.p("src/o")))
+        #expect(b.quelleEndgueltig == 2 && b.quelleImPapierkorb.isEmpty)
+    }
+
+    @Test func endgueltigesLoeschenFolgtKeinemLinkUndLoeschtNurDenPlanBaum() throws {
+        let w = try SWelt(zweiVolumes: true)
+        w.vol.aendere(0) { $0.papierkorb = .nein }
+        try w.datei("fremd/wichtig.txt", "W")
+        try w.datei("src/o/x.txt", "X")
+        try FileManager.default.createSymbolicLink(atPath: w.b.p("src/o/link"), withDestinationPath: w.b.p("fremd"))
+        let p = try w.plan(.verschieben, quellen: [w.b.p("src/o")], ziel: w.dst)
+        let b = try w.lauf(p)
+        #expect(!w.gibtEs(w.b.p("src/o")) && b.quelleEndgueltig == 1)
+        #expect(w.lies(w.b.p("fremd/wichtig.txt")) == "W", "der Link wird als Link entfernt, nie verfolgt")
+        // Direkt am Dateisystem: ein Eintrag, den der Plan nicht kennt, wird nie gelöscht.
+        try w.datei("src2/o/x.txt", "X"); try w.datei("src2/o/neu.txt", "N")
+        let k = try #require(try w.ds.kennung(Commander.Pfad(w.b.p("src2/o"))))
+        let x = try #require(try w.ds.kennung(Commander.Pfad(w.b.p("src2/o/x.txt"))))
+        #expect(throws: (any Error).self) {
+            try w.ds.endgueltigEntfernen(Commander.Pfad(w.b.p("src2/o")), erwartet: k, baum: [Commander.Pfad(w.b.p("src2/o/x.txt")): x])
+        }
+        #expect(w.lies(w.b.p("src2/o/neu.txt")) == "N", "neue Datei bleibt")
+    }
+
+    @Test func endgueltigGeloeschteQuelleLaesstSichNichtZurueckholenUndDieKopieBleibt() throws {
+        let w = try SWelt(zweiVolumes: true)
+        w.vol.aendere(0) { $0.papierkorb = .nein }
+        try w.datei("src/a.txt", "A")
+        _ = try w.lauf(try w.plan(.verschieben, quellen: [w.b.p("src/a.txt")], ziel: w.dst))
+        let r = try zurueck(w)
+        #expect(w.lies(w.b.p("dst/a.txt")) == "A", "Rückgängig darf die einzige Kopie nicht wegräumen")
+        #expect(!r.nichtZurueck.isEmpty)
+    }
+
+    @Test func f8UndKopierenLoeschenNieEndgueltig() throws {
+        let w = try SWelt(zweiVolumes: true)
+        w.vol.aendere(0) { $0.papierkorb = .nein }
+        try w.datei("src/a.txt", "A")
         let k = try w.plan(.kopieren, quellen: [w.b.p("src/a.txt")], ziel: w.dst)
-        #expect(!k.zuege.isEmpty)
+        _ = try w.lauf(k)
+        #expect(w.lies(w.b.p("src/a.txt")) == "A")
+        let f8 = try w.plan(.papierkorb, quellen: [w.b.p("src/a.txt")])
+        #expect(!f8.hinweise.contains(.quelleEndgueltig))
+        _ = try? w.lauf(f8)
+        #expect(w.lies(w.b.p("src/a.txt")) == "A")
+    }
+
+    @Test func kopierenOhnePapierkorbBleibtOhneHinweis() throws {
+        let w = try SWelt(zweiVolumes: true)
+        w.vol.aendere(0) { $0.papierkorb = .nein }
+        try w.datei("src/a.txt", "A")
+        let k = try w.plan(.kopieren, quellen: [w.b.p("src/a.txt")], ziel: w.dst)
+        #expect(!k.zuege.isEmpty && !k.hinweise.contains(.quelleEndgueltig))
     }
 
     @Test func fortschrittZaehltAuchUmbenennendeZuege() throws {

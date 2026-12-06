@@ -131,6 +131,10 @@ struct CommanderAnfrageBlatt: View {
             if anfrage.veraltet > 0 {
                 Text("cmd.act.veraltet \(anfrage.veraltet)").font(AppFont.text(12)).foregroundStyle(Theme.muted)
             }
+            ForEach(Array(plan.uebersprungen.prefix(3).enumerated()), id: \.offset) { _, u in
+                Text(verbatim: "\(String(decoding: u.pfad.name, as: UTF8.self)): \(CommanderTexte.grund(u.grund))")
+                    .font(AppFont.text(12)).foregroundStyle(Theme.accentStrong).fixedSize(horizontal: false, vertical: true)
+            }
             if !plan.uebersprungen.isEmpty {
                 Text(verbatim: anfrage.aktion == .papierkorb ? tr("cmd.trash.uebersprungen \(plan.uebersprungen.count)") : (anfrage.aktion == .verschieben ? tr("cmd.mov.uebersprungen \(plan.uebersprungen.count)") : tr("cmd.act.uebersprungen \(plan.uebersprungen.count)"))).font(AppFont.text(12)).foregroundStyle(Theme.muted)
             }
@@ -272,6 +276,9 @@ struct CommanderLaufBlatt: View {
                 if f.bytesGesamt > 0 { Text("cmd.run.bytes \(Anzeige.bytes(f.bytesErledigt)) \(Anzeige.bytes(f.bytesGesamt))").foregroundStyle(Theme.muted) }
             }
             .font(AppFont.mono(12))
+            if let t = lauf.bytesProSekunde, f.bytesGesamt > 0 {
+                Text("cmd.act.tempo \(Anzeige.bytes(Int64(t)))").font(AppFont.mono(12)).foregroundStyle(Theme.muted)
+            }
             Text(verbatim: f.aktuell).font(AppFont.mono(12)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.middle)
             if lauf.abbrechend { Text("cmd.run.abbricht").font(AppFont.text(12)).foregroundStyle(Theme.accentStrong) }
             HStack {
