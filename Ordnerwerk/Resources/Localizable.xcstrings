@@ -9353,31 +9353,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Laufwerk der Quelle hat keinen Papierkorb; verschoben wird nie ohne ihn. Kopieren geht."
+            "value": "Das Laufwerk ist schreibgeschützt oder nicht zugänglich."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The source volume has no Trash; items are never moved without one. Copying works."
+            "value": "The volume is read-only or not accessible."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le volume source n’a pas de corbeille ; on ne déplace jamais sans elle. La copie fonctionne."
+            "value": "Le volume est en lecture seule ou inaccessible."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El volumen de origen no tiene papelera; nunca se mueve sin ella. Copiar sí funciona."
+            "value": "El volumen es de solo lectura o no está accesible."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il volume di origine non ha il cestino; non si sposta mai senza. Copiare funziona."
+            "value": "Il volume è di sola lettura o non accessibile."
           }
         }
       }
@@ -16378,6 +16378,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "Attenzione: il volume di origine non ha il cestino. Dopo la verifica della copia, l’originale viene eliminato definitivamente. Non si può annullare."
+          }
+        }
+      }
+    },
+    "cmd.hint.endgueltig.f8": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achtung: Dieses Laufwerk hat keinen Papierkorb. Die Einträge werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caution: this volume has no Trash. The items are deleted for good. This cannot be undone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attention : ce volume n’a pas de corbeille. Les éléments sont supprimés définitivement. Impossible à annuler."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atención: este volumen no tiene papelera. Los elementos se eliminan definitivamente. No se puede deshacer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attenzione: questo volume non ha il cestino. Gli elementi vengono eliminati definitivamente. Non si può annullare."
           }
         }
       }

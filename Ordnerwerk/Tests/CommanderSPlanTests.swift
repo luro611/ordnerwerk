@@ -337,12 +337,32 @@ import Darwin
         #expect(p.uebersprungen.first?.grund == .geschuetzt || p.uebersprungen.first?.grund == .mountpunktImOrdner)
     }
 
-    @Test func papierkorbPlanVerweigertVolumeOhnePapierkorb() throws {
+    @Test func papierkorbPlanOhnePapierkorbMeldetEndgueltigesLoeschen() throws {
         let w = try SWelt()
         try w.datei("src/a.txt")
         w.vol.aendere(0) { $0.papierkorb = .nein }
         let p = try w.plan(.papierkorb, quellen: [w.b.p("src/a.txt")])
-        #expect(p.zuege.isEmpty)
-        #expect(p.uebersprungen.first?.grund == .keinPapierkorb)
+        #expect(!p.zuege.isEmpty && p.hinweise.contains(.quelleEndgueltig))
+        #expect(!CommanderSteuerung.startetDirekt(p, veraltet: 0))
+    }
+
+    @Test func papierkorbPlanSchreibgeschuetztesLaufwerkWirdVerweigert() throws {
+        let w = try SWelt()
+        try w.datei("src/a.txt")
+        w.vol.aendere(0) { $0.papierkorb = .nein; $0.nurLesen = true }
+        let p = try w.plan(.papierkorb, quellen: [w.b.p("src/a.txt")])
+        #expect(p.zuege.isEmpty && p.uebersprungen.first?.grund == .keinPapierkorb)
+    }
+
+    @Test func f8OhnePapierkorbLoeschtDateiUndOrdnerEndgueltig() throws {
+        let w = try SWelt()
+        try w.datei("src/a.txt", "A")
+        try w.datei("src/o/x.txt", "X")
+        w.vol.aendere(0) { $0.papierkorb = .nein }
+        let p = try w.plan(.papierkorb, quellen: [w.b.p("src/a.txt"), w.b.p("src/o")])
+        let b = try w.lauf(p)
+        #expect(!FileManager.default.fileExists(atPath: w.b.p("src/a.txt")))
+        #expect(!FileManager.default.fileExists(atPath: w.b.p("src/o")))
+        #expect(b.quelleEndgueltig == 2)
     }
 }

@@ -199,17 +199,13 @@ import AppKit
         #expect(!r.nichtZurueck.isEmpty)
     }
 
-    @Test func f8UndKopierenLoeschenNieEndgueltig() throws {
+    @Test func kopierenLoeschtNieEndgueltigAuchOhnePapierkorb() throws {
         let w = try SWelt(zweiVolumes: true)
         w.vol.aendere(0) { $0.papierkorb = .nein }
         try w.datei("src/a.txt", "A")
         let k = try w.plan(.kopieren, quellen: [w.b.p("src/a.txt")], ziel: w.dst)
         _ = try w.lauf(k)
-        #expect(w.lies(w.b.p("src/a.txt")) == "A")
-        let f8 = try w.plan(.papierkorb, quellen: [w.b.p("src/a.txt")])
-        #expect(!f8.hinweise.contains(.quelleEndgueltig))
-        _ = try? w.lauf(f8)
-        #expect(w.lies(w.b.p("src/a.txt")) == "A")
+        #expect(w.lies(w.b.p("src/a.txt")) == "A" && w.lies(w.b.p("dst/a.txt")) == "A")
     }
 
     @Test func kopierenOhnePapierkorbBleibtOhneHinweis() throws {

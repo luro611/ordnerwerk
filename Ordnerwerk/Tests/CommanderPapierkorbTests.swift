@@ -95,7 +95,7 @@ import AppKit
         #expect(s.letzteAktion == nil, "nichts Zurücknehmbares")
     }
 
-    @Test func volumeOhnePapierkorbVerweigertF8UndLegtNichtsWeg() async throws {
+    @Test func volumeOhnePapierkorbZeigtBeiF8DasBlattMitEndgueltigHinweis() async throws {
         let w = try SWelt()
         try w.datei("src/a.txt", "A")
         w.vol.aendere(0) { $0.papierkorb = .nein }
@@ -105,11 +105,9 @@ import AppKit
         s.papierkorbVorbereiten()
         let a = try #require(s.anfrage)
         try await warte { !a.plant }
-        #expect(a.plan?.zuege.isEmpty == true)
-        #expect(a.plan?.uebersprungen.first?.grund == .keinPapierkorb)
-        #expect(!a.kannStarten)
-        s.bestaetigen()
-        #expect(!s.lauf.aktiv && w.lies(w.b.p("src/a.txt")) == "A")
+        #expect(a.plan?.hinweise.contains(.quelleEndgueltig) == true)
+        #expect(a.plan?.zuege.isEmpty == false)
+        #expect(w.lies(w.b.p("src/a.txt")) == "A", "bis zur Bestätigung bleibt alles stehen")
     }
 
     @Test func f8ImPapierkorbIstGesperrt() async throws {

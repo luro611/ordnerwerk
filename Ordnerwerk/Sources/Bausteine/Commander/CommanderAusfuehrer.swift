@@ -552,6 +552,23 @@ struct CommanderAusfuehrer: Sendable {
 
         /// `nil` = Baum entspricht dem Plan; sonst die Abweichung.
         /// Die Einträge unter der Wurzel des Zuges, wie der Plan sie kennt (ohne die Wurzel selbst).
+        /// F8 ohne Papierkorb: der Plan kennt nur die Wurzel (das Blatt zeigte Anzahl und Größe); der Baum wird jetzt aufgezählt,
+        /// Mountpunkte werden nicht betreten.
+        func aktuellerBaum(_ wurzel: Commander.Pfad) throws -> [Commander.Pfad: Commander.Kennung] {
+            var baum: [Commander.Pfad: Commander.Kennung] = [:]
+            guard let wk = try fs.kennung(wurzel), wk.istOrdner else { return baum }
+            var stapel = [wurzel]
+            while let ordner = stapel.popLast() {
+                if o.abbruch() { throw Commander.DateiFehler.abgebrochen }
+                for e in try fs.eintraege(in: ordner) {
+                    let p = ordner.anhaengen(e.name)
+                    baum[p] = e.kennung
+                    if e.kennung.istOrdner && e.kennung.geraet == wk.geraet { stapel.append(p) }
+                }
+            }
+            return baum
+        }
+
         func planBaum(_ z: Commander.Zug, ohne wurzel: Commander.Pfad) -> [Commander.Pfad: Commander.Kennung] {
             var erwartet: [Commander.Pfad: Commander.Kennung] = [:]
             for p in plan.zuege where p.wurzel == z.wurzel {
@@ -596,12 +613,12 @@ struct CommanderAusfuehrer: Sendable {
 
         /// Verschieben über Laufwerke: ohne Papierkorb auf der Quelle wird sie nach dem geprüften Kopieren endgültig gelöscht
         /// (Entscheidung von Lutz, 06.12.2026; das Blatt hat es angezeigt). Nur dieser Plan-Hinweis erlaubt es.
-        var endgueltigErlaubt: Bool { plan.aktion == .verschieben && plan.hinweise.contains(.quelleEndgueltig) }
+        var endgueltigErlaubt: Bool { (plan.aktion == .verschieben || plan.aktion == .papierkorb) && plan.hinweise.contains(.quelleEndgueltig) }
 
         func endgueltigLoeschen(_ z: Commander.Zug, _ q: Commander.Pfad, _ k: Commander.Kennung) throws -> ZugErgebnis {
             try absicht(z, "loeschQuelle", ["quelle": q], [("quelle", q, k)])
             do {
-                try fs.endgueltigEntfernen(q, erwartet: k, baum: planBaum(z, ohne: q))
+                try fs.endgueltigEntfernen(q, erwartet: k, baum: z.art == .papierkorb ? try aktuellerBaum(q) : planBaum(z, ohne: q))
             } catch let a as Commander.SimulierterAbsturz { throw a }
             catch {
                 unsauber[z.wurzel] = "Löschen: \(error)"
@@ -642,7 +659,7 @@ struct CommanderAusfuehrer: Sendable {
         func papierkorb(_ z: Commander.Zug) throws -> ZugErgebnis {
             guard let q = z.quelle else { return .fehler("Plan unvollständig") }
             guard try quelleNochGleich(z), let k = try fs.kennung(q) else { return .uebersprungen("Liste war veraltet: Eintrag hat sich geändert") }
-            guard CommanderPapierkorb.moeglich(fuer: q, volumes: volumes) else { return .uebersprungen("Laufwerk ohne Papierkorb") }
+            guard CommanderPapierkorb.moeglich(fuer: q, volumes: volumes) || endgueltigErlaubt else { return .uebersprungen("Laufwerk ohne Papierkorb") }
             return try inPapierkorb(z, q, k, schritt: "trashQuelle")
         }
 

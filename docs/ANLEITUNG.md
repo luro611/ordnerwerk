@@ -2,20 +2,20 @@
 
 *Werkzeugkasten für deine Ordner (Folder toolkit for Mac)*
 
-Für Einsteiger, Schritt für Schritt. Stand: Version 0.5.4.
+Für Einsteiger, Schritt für Schritt. Stand: Version 0.5.5.
 
 Ordnerwerk ist ein Werkzeugkasten für deine Ordner. Der Baustein **Aufträge** (früher „Spiegelwerk“) kopiert einen Ordner (die **Quelle**) in einen anderen Ordner (das **Ziel**), zum Beispiel von deinem Mac auf eine externe Festplatte. Dazu kommen **Duplikate** (gleiche Dateien finden), **Ordner zusammenführen** (alle Dateien aus Unterordnern in einen Ordner) und der **Commander** (zwei Ordner nebeneinander zum Kopieren, Verschieben und Aufräumen). Im Hintergrund arbeitet für das Kopieren rsync, das die App mitbringt. Du brauchst kein Terminal.
 
 ## 1. Installieren
 
-1. Lade `Ordnerwerk-0.5.4.zip` von der [Release-Seite](https://github.com/luro611/ordnerwerk/releases/latest) oder von [lurohome.de](https://lurohome.de).
+1. Lade `Ordnerwerk-0.5.5.zip` von der [Release-Seite](https://github.com/luro611/ordnerwerk/releases/latest) oder von [lurohome.de](https://lurohome.de).
 2. Doppelklick auf die ZIP-Datei entpackt sie. Es entsteht `Ordnerwerk.app`.
 3. Ziehe die App in den Ordner **Programme**.
 4. **Erster Start:** Die App ist nicht von Apple „notarisiert“ (dafür braucht es ein Entwicklerkonto, das es hier nicht gibt). Deshalb zeigt macOS eine Warnung. So öffnest du sie trotzdem:
    - Rechtsklick (oder Control-Klick) auf `Ordnerwerk` in „Programme“ → **Öffnen** → im Fenster noch einmal **Öffnen**.
    - Klappt das nicht: Systemeinstellungen → **Datenschutz & Sicherheit**, nach unten scrollen, bei Ordnerwerk auf **Trotzdem öffnen** klicken.
    - Das ist nur beim ersten Mal nötig.
-5. Optional prüfst du die Datei vor dem Öffnen im Terminal mit `shasum -a 256 Ordnerwerk-0.5.4.zip`. Die Prüfsumme steht auf der Release-Seite.
+5. Optional prüfst du die Datei vor dem Öffnen im Terminal mit `shasum -a 256 Ordnerwerk-0.5.5.zip`. Die Prüfsumme steht auf der Release-Seite.
 
 Voraussetzung: macOS 15 oder neuer, Apple Silicon oder Intel.
 
@@ -194,7 +194,7 @@ Befehle wirken auf die **markierten** Einträge des aktiven Panels, und wenn nic
 
 Verschieben auf demselben Laufwerk benennt nur um. Zwischen **zwei Laufwerken** wird erst kopiert, die Kopie geprüft und auf die Platte geschrieben, und **erst dann** kommt das Original in den Papierkorb. Bricht etwas ab, bleibt das Original unberührt.
 
-**Ausnahme: Laufwerk ohne Papierkorb.** Netzlaufwerke (zum Beispiel SMB-Freigaben von einem NAS) haben oft keinen Papierkorb. Verschiebst du von so einem Laufwerk auf ein anderes, zeigt das Fenster vorher einen roten Hinweis. Nach dem geprüften Kopieren wird das Original dann **endgültig gelöscht**. Das lässt sich nicht rückgängig machen. Die Kopie liegt zu diesem Zeitpunkt schon am Ziel.
+**Ausnahme: Laufwerk ohne Papierkorb.** Netzlaufwerke (zum Beispiel SMB-Freigaben von einem NAS) haben oft keinen Papierkorb. Verschiebst du von so einem Laufwerk auf ein anderes, zeigt das Fenster vorher einen roten Hinweis. Nach dem geprüften Kopieren wird das Original dann **endgültig gelöscht**. Dasselbe gilt für **F8 (Papierkorb)** auf einem Laufwerk ohne Papierkorb: Die Einträge werden nach der Bestätigung endgültig gelöscht. Das lässt sich nicht rückgängig machen. Die Kopie liegt zu diesem Zeitpunkt schon am Ziel.
 
 **Drag-and-drop:** Du kannst markierte Zeilen auf das andere Panel oder auf einen Ordner ziehen. Das kopiert (mit **⌘** gedrückt: Verschieben) und läuft wie F5 und F6 sofort, solange nichts zu entscheiden ist. Nach außen, zum Beispiel in den Finder, gibt der Commander nur Kopien ab.
 

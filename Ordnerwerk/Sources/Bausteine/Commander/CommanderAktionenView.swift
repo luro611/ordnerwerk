@@ -123,7 +123,7 @@ struct CommanderAnfrageBlatt: View {
             } else if anfrage.aktion == .papierkorb {
                 Text("cmd.trash.summe \(plan.anzahl) \(Anzeige.bytes(plan.summen.bytes))")
                     .font(AppFont.text(14, weight: .medium)).foregroundStyle(Theme.ink)
-                Text("cmd.trash.hinweis").font(AppFont.text(12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+                if !plan.hinweise.contains(.quelleEndgueltig) { Text("cmd.trash.hinweis").font(AppFont.text(12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true) }
             } else {
                 Text("cmd.act.summe \(plan.anzahl) \(Anzeige.bytes(plan.summen.bytes))")
                     .font(AppFont.text(14, weight: .medium)).foregroundStyle(Theme.ink)

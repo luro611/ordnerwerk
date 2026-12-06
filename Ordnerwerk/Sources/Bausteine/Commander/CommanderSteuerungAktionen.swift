@@ -473,7 +473,7 @@ enum CommanderTexte {
         case .platzErstNachLeerenDesPapierkorbs: tr("cmd.hint.platzpapierkorb")
         case .volumeOhneAtomaresAnlegen: tr("cmd.hint.atomar")
         case .attributeGehenVerloren: tr("cmd.hint.attribute")
-        case .quelleEndgueltig: tr("cmd.hint.endgueltig")
+        case .quelleEndgueltig: tr("cmd.hint.endgueltig")   // F8: siehe `hinweise(_:)`
         }
     }
 
@@ -481,6 +481,7 @@ enum CommanderTexte {
     static func hinweise(_ plan: Commander.Plan) -> [String] {
         var texte: [String] = []
         for h in plan.hinweise {
+            if h == .quelleEndgueltig, plan.aktion == .papierkorb { texte.append(tr("cmd.hint.endgueltig.f8")); continue }
             guard let t = hinweis(h), !texte.contains(t) else { continue }
             texte.append(t)
         }

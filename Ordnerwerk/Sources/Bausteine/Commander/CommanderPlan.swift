@@ -282,7 +282,9 @@ enum CommanderPlaner {
             guard let k = try fs.kennung(q) else { ueberspringen(&b, q, .nichtGefunden, wurzel: i); continue }
             if k.artWert == .sonstiges { ueberspringen(&b, q, .sonderdatei, wurzel: i); continue }
             let v = volumes.faehigkeiten(fuer: q.eltern.text)
-            guard v.papierkorb == .ja, !v.nurLesen else { ueberspringen(&b, q, .keinPapierkorb, wurzel: i); continue }
+            // Entscheidung von Lutz (06.12.2026): ohne Papierkorb auf dem Laufwerk wird endgültig gelöscht, mit Hinweis im Blatt.
+            if v.nurLesen { ueberspringen(&b, q, .keinPapierkorb, wurzel: i); continue }
+            if v.papierkorb != .ja, !b.plan.hinweise.contains(.quelleEndgueltig) { b.plan.hinweise.append(.quelleEndgueltig) }
             let z = try zaehle(q, k, fs: fs, mounts: u.mountpunkte, abbruch: abbruch)
             if z.mountpunkt { ueberspringen(&b, q, .mountpunktImOrdner, wurzel: i); continue }
             if einst.warnung { b.plan.hinweise.append(.warnungSystemordner) }
