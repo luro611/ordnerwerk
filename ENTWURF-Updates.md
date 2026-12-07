@@ -1,6 +1,6 @@
 # Entwurf: Updates in Ordnerwerk (Menü Hilfe → „Nach Updates suchen …“)
 
-Stand: 07.12.2026 · Status: **von Opus geprüft, Handtest U0 am 07.12.2026 bestanden (`docs/UPDATES.md`); wartet auf Freigabe zum Bauen**. Es wurde nichts gebaut, nichts am Projekt geändert (außer dieser Datei) und nichts auf lurohome.de angefasst. Risiko **hoch**, weil ein Update Programmcode auf fremde Macs bringt.
+Stand: 07.12.2026 · Status: **U0 bestanden, U1 bis U4 am 07.12.2026 gebaut (Abweichungen: Abschnitt 9); Opus-Prüfung des Baus, Schlüssel (Lutz), U5 und Veröffentlichung stehen aus**. Auf lurohome.de wurde nichts angefasst. Risiko **hoch**, weil ein Update Programmcode auf fremde Macs bringt.
 
 Ziel in einem Satz: Die App kann neue Versionen selbst finden, laden und die alte ersetzen, **ohne Apple-Entwicklerkonto**, ohne dass jemand heimlich etwas Falsches unterschieben kann und ohne dass die App persönliche Daten verschickt.
 
@@ -236,6 +236,22 @@ Geprüft: Sicherheit (Schlüssel, Appcast, Downgrade, HTTPS), Vereinbarkeit mit 
 8. **Probe-Schlüssel nur als Datei** (7.1): `generate_keys` im Probelauf nie aufrufen.
 
 **Die zwei „zu prüfen“-Punkte (Quarantäne/Gatekeeper, Festplattenvollzugriff nach Update) kann die Doku nicht klären.** Sie bleiben Pflicht-Handtests in U0, bevor U1 beginnt. Ebenso offen (nur per Test klärbar): Verhalten bei Abbruch mitten im Ersetzen, mitgeschickte HTTP-Kopfzeilen, deutsche und italienische Sparkle-Fenster, Vorauswahl der Erstfrage.
+
+## 9. Beim Bauen (U1 bis U4, 07.12.2026)
+
+**Von Lutz entschieden („wie empfohlen“):** die Fragen 1 bis 10 unten wie empfohlen, Frage 11 ja.
+
+Abweichungen und Ergänzungen:
+
+1. **Kein Swift Package** (statt 1.1 und 4.9): Sparkle 2.10.1 liegt wie rsync unter `Vendor/Sparkle/` (aus dem in U0 geprüften Archiv), mit Prüfsummen. Der Bau lädt nichts aus dem Internet. Zusätzlich liegt `generate_keys` dort, damit das Schlüsselskript nicht von einem Wegwerf-Ordner abhängt.
+2. **Eigener Name im Schlüsselbund** (`--account ordnerwerk`); die Option gibt es in 2.10.1.
+3. **`sign_update --verify` gibt es in 2.10.1 doch.** Geprüft wird trotzdem selbst mit CryptoKit (`Tools/update-werkzeug.swift`), weil so nur der öffentliche Schlüssel nötig ist.
+4. **Bisheriger Appcast** wird vor der Übernahme der Einträge auf unsere Unterschrift geprüft, sonst Abbruch.
+5. **Skripte mit dem echten Schlüssel** verweigern den Start ohne Terminal und aus Claude-Sitzungen (`CLAUDECODE`). Das ist eine Hürde gegen Versehen, kein Schutz gegen Absicht.
+6. **`release.sh`** bricht ohne gültigen öffentlichen Schlüssel ab; nur `--adhoc` warnt und baut weiter. Die ad-hoc-ZIP heißt `…-adhoc.zip`, damit sie nie eine veröffentlichte überschreibt.
+7. **Laufende Aufträge** (4.10): Die App prüft die app-weite Aktionssperre und hält sie bis zum Neustart (höchstens 60 Sekunden).
+8. **Fehlermeldungen** (5.4): kein zweites Fenster neben dem von Sparkle; die Angabe steht in den Einstellungen unter „Updates“. Stille Fehler der Hintergrundsuche bleiben still.
+9. Der **Datenschutzsatz in der App** (4.7) fehlt bewusst bis zum Kopfzeilen-Test in U5.
 
 ## Offene Fragen an Lutz
 

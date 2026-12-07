@@ -141,7 +141,7 @@ Der Baustein **Ordner zusammenführen** holt alle Dateien aus den Unterordnern (
 
 ![Bestätigung](bilder/11-zusammenfuehren-bestaetigen.png)
 
-7. Danach siehst du das Ergebnis. **Rückgängig** schiebt alle Dateien an ihren alten Platz zurück, soweit sie noch da sind. Das Protokoll dafür liegt im Datenordner (Abschnitt 15).
+7. Danach siehst du das Ergebnis. **Rückgängig** schiebt alle Dateien an ihren alten Platz zurück, soweit sie noch da sind. Das Protokoll dafür liegt im Datenordner (Abschnitt 16).
 
 ![Ergebnis mit Rückgängig](bilder/12-zusammenfuehren-fertig.png)
 
@@ -247,11 +247,29 @@ Im Menü stehen schon **Zeitplan**, **Verlauf**, **Wiederherstellen**, **Ordner 
 
 Im Menü **Ordnerwerk → Einstellungen …** (oder mit **⌘,**) öffnet sich ein kleines Fenster. Dort wählst du die **Sprache**: Systemsprache (Standard), Deutsch, English, Français, Español oder Italiano. Die Systemsprache folgt der Sprache deines Macs. Die neue Sprache gilt nach einem Neustart; dafür gibt es im Fenster den Knopf **Jetzt neu starten**. Deine Aufträge und Daten bleiben dabei unverändert. Einen rsync-Pfad musst du nicht einstellen, rsync ist in der App eingebaut.
 
-## 15. Wo liegen meine Daten?
+## 15. Updates
+
+Ab Version 0.6.0 kann sich Ordnerwerk selbst aktualisieren. Wer eine ältere Version hat, lädt die neue **einmal von Hand** (Abschnitt 1), danach nicht mehr.
+
+- **Beim ersten Start** fragt Ordnerwerk, ob es automatisch nach Updates suchen soll. Du kannst ruhig Nein sagen und später selbst suchen.
+- **Selbst suchen:** Menü **Hilfe → Nach Updates suchen …**.
+- **Ein- und ausschalten:** **Einstellungen** (⌘,) → **Updates** → „Täglich automatisch nach Updates suchen“. Dort steht auch, wann zuletzt gesucht wurde.
+- **Installiert wird nur, wenn du zustimmst.** Ordnerwerk spielt nichts still ein.
+- **Läuft gerade ein Auftrag**, wartet das Update, bis er fertig ist.
+- **Sicherheit:** Jedes Update und die Liste der Versionen sind unterschrieben. Stimmt die Unterschrift nicht, wird nichts installiert.
+- **Was dabei übertragen wird:** Ordnerwerk ruft die Liste der Versionen und gegebenenfalls das Update von lurohome.de ab. Ein Systemprofil deines Macs (Modell, Speicher und so weiter) wird nicht mitgeschickt. Wie bei jedem Abruf sieht der Webserver deine IP-Adresse und technische Angaben der Anfrage, etwa Programmname und Version.
+
+Klappt es nicht:
+
+- Die App muss in **Programme** liegen (nicht im Download-Ordner oder auf dem Schreibtisch).
+- In den Einstellungen unter **Updates** steht, was beim letzten Mal schiefging. Ohne Internet findet Ordnerwerk keine Updates, sonst läuft alles normal weiter.
+- Notfalls lädst du die neue Version von Hand (Abschnitt 1).
+
+## 16. Wo liegen meine Daten?
 
 Aufträge, Protokolle und das Rückgängig-Protokoll des Zusammenführens liegen unter `~/Library/Application Support/Ordnerwerk/`. Passwörter oder Zugangsdaten speichert die App nicht.
 
-## 16. Hilfe und Fehler
+## 17. Hilfe und Fehler
 
 - **„Bitte zuerst vergleichen …“:** Vorschau fehlt oder ist älter als 15 Minuten. Neu vergleichen.
 - **„Der Vergleich hatte Fehler, die Exakte Kopie ist gesperrt“:** meist fehlt der Festplattenvollzugriff (Abschnitt 2).
@@ -263,4 +281,4 @@ Fragen oder Fehler: [GitHub-Issues](https://github.com/luro611/ordnerwerk/issues
 
 ## Lizenz
 
-GPL-3.0. Enthält rsync 3.5.2 (GPL-3.0), Quelltext unter `Vendor/rsync/`.
+GPL-3.0. Enthält rsync 3.5.2 (GPL-3.0), Quelltext unter `Vendor/rsync/`, und Sparkle 2.10.1 für die Updates (MIT-Lizenz, Text unter `Vendor/Sparkle/LICENSE`).

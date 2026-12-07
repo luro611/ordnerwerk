@@ -36,6 +36,8 @@ Die App ist unnotarisiert; beim ersten Start per Rechtsklick „Öffnen“. Sie 
 
 Die App bringt **rsync 3.5.2** mit (`Contents/Resources/rsync`, universell für Apple Silicon und Intel), damit sie nicht vom rsync des Macs abhängt (das ist seit macOS 15 das eingeschränkte openrsync). rsync steht unter **GPL-3.0**, wie diese App. Der unveränderte Quelltext, die Signatur, der Lizenztext und die Bauanleitung liegen in [`Vendor/rsync/`](Vendor/rsync/QUELLE.md); nachbauen mit `Tools/build-rsync.sh`. Quelle: <https://rsync.samba.org>. Wer die App ohne den Quelltext erhalten hat, bekommt ihn auf Anfrage an info(at)lurohome.de.
 
+Für Updates ist **Sparkle 2.10.1** enthalten (MIT-Lizenz), siehe [`Vendor/Sparkle/`](Vendor/Sparkle/QUELLE.md). Wie Updates funktionieren und veröffentlicht werden: [docs/UPDATES.md](docs/UPDATES.md).
+
 In den Einstellungen lässt sich ein anderer rsync-Pfad eintragen; ohne Eintrag nimmt die App das mitgelieferte, dann Homebrew-rsync (nur 3.x), zuletzt `/usr/bin/rsync`.
 
 **Lizenz:** GPL-3.0, siehe [LICENSE](LICENSE).

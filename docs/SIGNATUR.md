@@ -31,7 +31,7 @@ Alternative ohne Skript: Schlüsselbundverwaltung → Menü „Schlüsselbundver
 Tools/release.sh
 ```
 
-Baut im Release-Modus, signiert zuerst `Contents/Resources/rsync` (Kennung `de.lurohome.Ordnerwerk.rsync`), dann die App (ohne `--deep`), prüft mit `Tools/pruefe-signatur.sh` und packt `dist/Ordnerwerk-<Version>.zip` samt `.sha256`. Fehlt das Zertifikat, bricht es ab. Mit `--adhoc` entsteht bewusst ein ad-hoc-Bau (nicht veröffentlichen).
+Baut im Release-Modus, signiert zuerst die Teile von Sparkle (von innen nach außen) und `Contents/Resources/rsync` (Kennung `de.lurohome.Ordnerwerk.rsync`), dann die App (ohne `--deep`), prüft mit `Tools/pruefe-signatur.sh` und packt `dist/Ordnerwerk-<Version>.zip` samt `.sha256`. Fehlt das Zertifikat oder der öffentliche Update-Schlüssel ([UPDATES.md](UPDATES.md)), bricht es ab. Mit `--adhoc` entsteht bewusst ein ad-hoc-Bau (`…-adhoc.zip`, nicht veröffentlichen).
 
 Der normale Bau (`xcodebuild`, Tests, Fremde, CI) bleibt ad-hoc und braucht kein Zertifikat.
 

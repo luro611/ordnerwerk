@@ -21,6 +21,15 @@ kennung() { codesign -dv "$1" 2>&1 | sed -n 's/^Identifier=//p'; }
 codesign --verify --strict "$APP" 2>/dev/null   || fehler "App-Signatur ungültig"
 codesign --verify --strict "$RSYNC" 2>/dev/null || fehler "rsync-Signatur ungültig"
 
+FW="$APP/Contents/Frameworks/Sparkle.framework"
+[ -d "$FW" ] || fehler "Sparkle.framework fehlt im Paket"
+SPARKLE_TEILE=("$FW/Versions/B/XPCServices/Downloader.xpc" "$FW/Versions/B/XPCServices/Installer.xpc"
+               "$FW/Versions/B/Autoupdate" "$FW/Versions/B/Updater.app" "$FW")
+for teil in "${SPARKLE_TEILE[@]}"; do
+  codesign --verify --strict "$teil" 2>/dev/null || fehler "Signatur ungültig: ${teil#"$APP/"}"
+done
+codesign --verify --deep --strict "$APP" 2>/dev/null || fehler "Gesamtprüfung der App (mit allen Teilen) schlägt fehl"
+
 DR_APP="$(dr "$APP")"; DR_RSYNC="$(dr "$RSYNC")"
 echo "App:   $DR_APP"
 echo "rsync: $DR_RSYNC"
@@ -39,6 +48,10 @@ else
   [ -n "$FP_APP" ] || fehler "App: kein „certificate leaf“ in der Identität"
   [ -n "$FP_RS" ]  || fehler "rsync: kein „certificate leaf“ in der Identität"
   [ "$FP_APP" = "$FP_RS" ] || fehler "App und rsync tragen verschiedene Zertifikate"
+  for teil in "${SPARKLE_TEILE[@]}"; do
+    FP_T="$(dr "$teil" | sed -n 's/.*certificate leaf = \(H"[0-9a-f]*"\).*/\1/p')"
+    [ -n "$FP_T" ] && [ "$FP_T" = "$FP_APP" ] || fehler "Nicht mit demselben Zertifikat signiert: ${teil#"$APP/"}"
+  done
   [ "$(kennung "$APP")"   = "de.lurohome.Ordnerwerk" ]       || fehler "App-Kennung stimmt nicht"
   [ "$(kennung "$RSYNC")" = "de.lurohome.Ordnerwerk.rsync" ] || fehler "rsync-Kennung stimmt nicht"
 fi

@@ -40,3 +40,9 @@ xref-*.html
 *.cer
 *.keychain
 *.keychain-db
+
+# Update-Schlüssel (EdDSA): der geheime Teil nie ins Repository
+*.eddsa
+sparkle_private*
+sparkle-key*
+probe-schluessel

@@ -25,4 +25,5 @@ Wie lurohome.de und MediaDB, maßgeblich `/Users/luro/Documents/Projekte/Webseit
 
 - Keine Zugangsdaten, SSH-Schlüssel oder privaten Pfade/Daten im Repository. Passwörter nur im macOS-Schlüsselbund.
 - Löschende rsync-Läufe (`--delete`) nur mit Probelauf-Angebot und ausdrücklicher Bestätigung.
+- **Updates unterschreibt nur Lutz** im eigenen Terminal: Claude startet nie `Tools/updates-schluessel.sh`, `Tools/update-vorbereiten.sh` ohne `--probe`, `sign_update` mit dem Schlüsselbund oder `generate_keys` (siehe `docs/UPDATES.md`).
 - Nichts pushen, ohne Lutz zu fragen.

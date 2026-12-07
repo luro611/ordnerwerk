@@ -1,6 +1,56 @@
-# Updates: Testergebnisse
+# Updates
 
-## U0: Handtest mit der Wegwerf-App „Updateprobe“ (07.12.2026)
+Ordnerwerk aktualisiert sich mit Sparkle 2 (Entwurf: [ENTWURF-Updates.md](../ENTWURF-Updates.md)). Eingebaut sind die Teile U1 bis U4; veröffentlicht ist noch keine Version mit Updater.
+
+## Einmalig: den Update-Schlüssel anlegen (nur Lutz)
+
+In der Terminal-App, nicht in einer Claude-Sitzung:
+
+```bash
+cd ~/Documents/Projekte/rsync_Backup_manager
+```
+
+```bash
+Tools/updates-schluessel.sh
+```
+
+Das Skript legt den Schlüssel im Schlüsselbund an, schreibt die Sicherung für KeePass, prüft die Sicherung und trägt den **öffentlichen** Schlüssel in `Ordnerwerk/project.yml` ein. Bis dahin sucht die App keine Updates (Menüpunkt grau), und `Tools/release.sh` bricht ab. Eine Sicherung später prüfen: `Tools/updates-schluessel.sh --pruefen <Datei>`.
+
+**Regeln:** Unterschrieben wird nur von Lutz selbst. Im Schlüsselbund-Dialog „Erlauben“, nie „Immer erlauben“. Der geheime Schlüssel gehört nie ins Repository, in ein Release oder in einen Chat. Ist er verloren, müssen alle Nutzer einmal von Hand neu laden.
+
+## Je Version
+
+1. `MARKETING_VERSION` und `CURRENT_PROJECT_VERSION` in `project.yml` erhöhen (0.6.0 = 60000, 0.6.1 = 60100), committen.
+2. `Tools/release.sh` (baut, signiert, packt `dist/Ordnerwerk-<Version>.zip`).
+3. `Tools/update-vorbereiten.sh <Version> --notizen <Datei.html>` (beim allerersten Mal zusätzlich `--erste-veroeffentlichung`). Ergebnis in `dist/update/`, nichts wird hochgeladen.
+4. Hochladen nach Ansage: GitHub-Release; auf lurohome.de **erst die ZIP, dann `appcast.xml`** (nur durch die lurohome-Sitzung). `appcast.xml` danach nicht mehr verändern, auch keine Zeilenenden.
+5. `Tools/update-pruefen.sh <Version>` (lädt von den öffentlichen Adressen und prüft).
+
+Probelauf ohne echten Schlüssel (läuft auch in den Tests): `Tools/update-vorbereiten.sh --probe`.
+
+Zurückziehen einer fehlerhaften Version: zuerst die vorige `appcast.xml` wieder hochladen, dann die ZIP.
+
+Festgelegte Adressen (Vorschlag, die lurohome-Sitzung muss sie bestätigen): `https://lurohome.de/ordnerwerk/appcast.xml` und `…/ordnerwerk/Ordnerwerk-<Version>.zip`. Ändert sich das, `SUFeedURL` in `project.yml` anpassen, **bevor** 0.6.0 gebaut wird.
+
+## Offen für U5 (Handtests vor der ersten Veröffentlichung)
+
+- [ ] Update mit einem echten Bau gegen einen Testserver auf diesem Mac (Testbau braucht andere `SUFeedURL`, Probe-Schlüssel und eine Ausnahme für http, nur für den Test)
+- [ ] `Tools/release.sh` mit Zertifikat: Prüfung aller Sparkle-Teile besteht (bisher nur ad-hoc geprüft)
+- [ ] Schlüsselskript: Anlegen, KeePass-Sicherung, Wiederherstellungstest
+- [ ] Erste Nachfrage beim Start: welcher Knopf ist mit der Eingabetaste vorgewählt? Ist es „Ja“, eigenes Blatt mit „Nein“ bauen
+- [ ] Menü Hilfe: Eintrag grau während der Suche, Anleitung noch da
+- [ ] Kaputte Signatur, ältere Nummer, Server aus
+- [ ] Echter Lauf von `update-vorbereiten.sh` und `update-pruefen.sh` gegen die öffentlichen Adressen (bisher nur der Probelauf mit Dateien auf dem Mac geprüft)
+- [ ] HTTP-Kopfzeilen mitschneiden (erst danach darf in der App stehen, dass keine Daten gesendet werden; Anleitung Abschnitt 15 prüfen)
+- [ ] Quarantäne, Gatekeeper, Festplattenvollzugriff nach dem Update (mit Ordnerwerk selbst)
+- [ ] App außerhalb von „Programme“ (Hinweisfenster), mit und ohne Administratorpasswort
+- [ ] Laufender Auftrag während des Updates (wartet, Hinweis in der Seitenleiste), Abbruch mitten im Ersetzen
+- [ ] Sparkle-Fenster in allen fünf Sprachen
+- [ ] Datenschutzerklärung auf lurohome.de passt zum Abruf (lurohome-Sitzung)
+
+## Testergebnisse
+
+### U0: Handtest mit der Wegwerf-App „Updateprobe“ (07.12.2026)
 
 Aufbau: `Tools/updateprobe/bauen.sh`, Sparkle 2.10.1 (Release-Archiv, SHA-256 geprüft), App ohne Sandbox und ohne Hardened Runtime, alle Teile von innen nach außen mit „Ordnerwerk Signatur“ signiert, Probe-Schlüssel als Datei, Server nur auf 127.0.0.1. Mac mit macOS 27.2.1, App in `/Applications`.
 

@@ -10,6 +10,8 @@ struct OrdnerwerkApp: App {
         AppOrdner.einstellungenUebernehmen()
         FontLoader.registerAll()
         _ = Sprachwahl.beimStart
+        // Zuletzt: Sparkle liest die gespeicherten Einstellungen. Hier beginnt auch die tägliche Suche.
+        _ = UpdateSteuerung.shared
     }
 
     var body: some Scene {
@@ -24,6 +26,8 @@ struct OrdnerwerkApp: App {
                 InfoMenueKnopf()
             }
             CommandGroup(replacing: .help) {
+                UpdateMenueKnopf()
+                Divider()
                 AnleitungMenueKnopf()
             }
             CommandMenu("nav.commander") {

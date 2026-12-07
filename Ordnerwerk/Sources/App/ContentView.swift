@@ -36,6 +36,9 @@ struct ContentView: View {
             }
 
             Spacer()
+            if UpdateSteuerung.shared.wache.wartet {
+                UpdateWartet().padding(.horizontal, 12).padding(.bottom, 10)
+            }
             Rectangle().fill(Theme.line).frame(height: 1)
             eintrag(.commander)
             Rectangle().fill(Theme.line).frame(height: 1)

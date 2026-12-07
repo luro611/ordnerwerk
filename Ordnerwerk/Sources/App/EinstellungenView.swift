@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// Einstellungsfenster (⌘,): bisher nur die Sprache.
+/// Einstellungsfenster (⌘,): Sprache und Updates.
 struct EinstellungenView: View {
     @State private var auswahl = Sprachwahl.gespeichert()
 
@@ -47,6 +47,10 @@ struct EinstellungenView: View {
                 .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.soft))
                 .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
             }
+
+            Rectangle().fill(Theme.line).frame(height: 1)
+
+            UpdateEinstellungen()
 
             HStack { Spacer(); Wortmarke(size: 18) }
         }
