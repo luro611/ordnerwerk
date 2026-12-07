@@ -43,7 +43,7 @@ targets:
         NSHumanReadableCopyright: "GPL-3.0 · luro · lurohome.de"
         SUFeedURL: https://lurohome.de/ordnerwerk/appcast.xml
         # Öffentlicher Update-Schlüssel (nicht geheim). Eintragen nach Tools/updates-schluessel.sh.
-        SUPublicEDKey: "HIER-OEFFENTLICHEN-UPDATE-SCHLUESSEL-EINTRAGEN"
+        SUPublicEDKey: "yFkCG8cRrHzervpw2Ppx5vapz5ZQVzOrHVjPmeJ8apY="
         # Kein SUEnableAutomaticChecks: Sparkle fragt beim ersten Start.
         SUPromptUserOnFirstLaunch: true
         SUScheduledCheckInterval: 86400
