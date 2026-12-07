@@ -249,5 +249,5 @@ Geprüft: Sicherheit (Schlüssel, Appcast, Downgrade, HTTPS), Vereinbarkeit mit 
 8. **Sparkle-Fenster in Standardform lassen?** Empfehlung: **ja** (weniger eigener Code auf dem Sicherheitsweg); nur eigene Teile in der Designsprache.
 9. **Dokumentation nur Deutsch** (wie bisher) oder in fünf Sprachen? Empfehlung: nur Deutsch, die Oberfläche selbst in fünf Sprachen.
 10. **Versionsnummer der ersten Version mit Updater:** Empfehlung **0.6.0**.
-11. **Signieren nur durch dich im eigenen Terminal** (neu nach der Opus-Prüfung, 2.4): Einverstanden, dass keine Claude-Sitzung Updates signiert? Empfehlung: **ja**.
+11. **Signieren nur durch dich im eigenen Terminal** (neu nach der Opus-Prüfung, 2.4): Einverstanden, dass keine Claude-Sitzung Updates signiert? Empfehlung: **ja**. **Entschieden (Lutz, 07.12.2026): ja.**
 12. **Zeitpunkt der Umsetzung:** nach der Prüfung dieses Entwurfs durch Opus und nach Lutz‘ Freigabe; ein Teil pro Sitzung.

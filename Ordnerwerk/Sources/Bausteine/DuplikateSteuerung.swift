@@ -13,8 +13,11 @@ final class DuplikateSteuerung {
     private(set) var ergebnis: Duplikate.Ergebnis?
     /// Je Gruppe die Pfade, die in den Papierkorb sollen. Mindestens eine Kopie je Gruppe bleibt immer unmarkiert.
     private(set) var markiert: [Int: Set<String>] = [:]
-    private(set) var markierteAnzahl = 0
-    private(set) var markierteBytes: Int64 = 0
+    /// Hat der Nutzer die Auswahl selbst geändert? Dann fragt „Vorschlag“ erst nach.
+    private(set) var eigeneAuswahl = false
+    /// Wartende Rückfrage, ob der Vorschlag die eigene Auswahl ersetzen darf.
+    private(set) var vorschlagFrage: VorschlagArt?
+    enum VorschlagArt: Equatable { case nurWaehlen, uebernehmen }
     private(set) var bericht: DuplikatPapierkorb.Ergebnis?
     private(set) var meldung: String?
     private(set) var anfrage: DuplikatPlan?
@@ -50,8 +53,8 @@ final class DuplikateSteuerung {
         meldung = nil
         abgebrochen = false
         markiert = [:]
-        markierteAnzahl = 0
-        markierteBytes = 0
+        eigeneAuswahl = false
+        vorschlagFrage = nil
         gruppenNachId = [:]
         ordnerPaare = []
         paarFilter = nil
@@ -106,12 +109,32 @@ final class DuplikateSteuerung {
             let behalten = Duplikate.standardBehalten(g).pfad
             markiert[g.id] = Set(g.dateien.map(\.pfad).filter { $0 != behalten })
         }
-        neuZaehlen()
+        eigeneAuswahl = false
+    }
+
+    /// Vorschlag aus der Oberfläche: Eigene Auswahl wird erst nach Rückfrage ersetzt.
+    func vorschlagAnfordern(_ art: VorschlagArt) {
+        if eigeneAuswahl { vorschlagFrage = art } else { vorschlagAusfuehren(art) }
+    }
+
+    func vorschlagVerwerfen() { vorschlagFrage = nil }
+
+    /// Nach „Ersetzen“ in der Rückfrage.
+    func vorschlagErsetzen(_ art: VorschlagArt) {
+        vorschlagFrage = nil
+        vorschlagAusfuehren(art)
+    }
+
+    private func vorschlagAusfuehren(_ art: VorschlagArt) {
+        switch art {
+        case .nurWaehlen: standardWaehlen()
+        case .uebernehmen: vorschlagUebernehmen()
+        }
     }
 
     func nichtsWaehlen() {
         markiert = [:]
-        neuZaehlen()
+        eigeneAuswahl = true
     }
 
     func istMarkiert(_ gruppe: Int, _ pfad: String) -> Bool { markiert[gruppe]?.contains(pfad) ?? false }
@@ -127,26 +150,31 @@ final class DuplikateSteuerung {
         guard let g = gruppenNachId[gruppe], g.dateien.contains(where: { $0.pfad == pfad }) else { return }
         if istMarkiert(gruppe, pfad) { markiert[gruppe]?.remove(pfad) }
         else if darfMarkieren(gruppe, pfad) { markiert[gruppe, default: []].insert(pfad) }
-        neuZaehlen()
+        eigeneAuswahl = true
     }
 
     /// Diese Kopie bleibt, alle anderen der Gruppe werden markiert.
     func nurBehalten(_ gruppe: Int, _ pfad: String) {
         guard let g = gruppenNachId[gruppe], g.dateien.contains(where: { $0.pfad == pfad }) else { return }
         markiert[gruppe] = Set(g.dateien.map(\.pfad).filter { $0 != pfad })
-        neuZaehlen()
+        eigeneAuswahl = true
     }
 
-    private func neuZaehlen() {
-        var n = 0
-        var b: Int64 = 0
-        for (id, pfade) in markiert {
-            n += pfade.count
-            b += Int64(pfade.count) * (gruppenNachId[id]?.groesse ?? 0)
-        }
-        markierteAnzahl = n
-        markierteBytes = b
+    // MARK: Was wirklich gelöscht würde
+
+    /// Gelöscht wird nur, was die Anzeige gerade nicht wegfiltert: In der Einzelansicht gelten Mindestgröße
+    /// und Ordnerpaar, in der Ordneransicht gibt es keinen Filter. Eingeklappte Gruppen zählen als sichtbar.
+    var loeschAuswahl: [Int: Set<String>] {
+        guard ansicht == .gruppen else { return markiert }
+        let sichtbar = Set(sichtbareGruppen.map(\.id))
+        return markiert.filter { sichtbar.contains($0.key) }
     }
+    var markierteAnzahl: Int { loeschAuswahl.values.reduce(0) { $0 + $1.count } }
+    var markierteBytes: Int64 {
+        loeschAuswahl.reduce(0) { $0 + Int64($1.value.count) * (gruppenNachId[$1.key]?.groesse ?? 0) }
+    }
+    /// Markierte Dateien, die wegen eines Filters ausgeblendet sind und deshalb bleiben.
+    var ausgeblendetMarkiert: Int { markiert.values.reduce(0) { $0 + $1.count } - markierteAnzahl }
 
     // MARK: In den Papierkorb
 
@@ -155,7 +183,7 @@ final class DuplikateSteuerung {
         meldung = nil
         guard let e = ergebnis else { return }
         do {
-            let plan = try DuplikatPlan.erstellen(gruppen: e.gruppen, markiert: markiert)
+            let plan = try DuplikatPlan.erstellen(gruppen: e.gruppen, markiert: loeschAuswahl)
             if plan.anzahl == 0 { meldung = tr("dup.err.nothing"); return }
             anfrage = plan
         } catch { meldung = tr("dup.err.plan") }
@@ -186,6 +214,8 @@ final class DuplikateSteuerung {
         zustand = .fertig
         guard var e = ergebnis else { return }
         let weg = Set(b.verschoben.map(\.pfad))
+        // Die Auswahl der übrigen (auch ausgeblendeten) Gruppen bleibt, wie der Nutzer sie hatte.
+        let vorher = markiert.values.reduce(into: Set<String>()) { $0.formUnion($1) }
         var neu: [Duplikate.Gruppe] = []
         for g in e.gruppen {
             var g = g
@@ -198,7 +228,12 @@ final class DuplikateSteuerung {
         ordnerPaare = DuplikateAnsicht.ordnerPaare(e.gruppen)
         paarFilter = nil
         eingeklappt = []
-        standardWaehlen()
+        markiert = [:]
+        for g in e.gruppen {
+            let pfade = Set(g.dateien.map(\.pfad)).intersection(vorher)
+            // Nie alle Kopien: Ist die behaltene Kopie verschwunden, wird in der Gruppe nichts markiert.
+            if !pfade.isEmpty, pfade.count < g.dateien.count { markiert[g.id] = pfade }
+        }
     }
 
     // MARK: Darstellung

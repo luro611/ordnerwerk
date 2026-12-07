@@ -345,6 +345,44 @@ final class TempOrdner {
         #expect(s.anfrage == nil)          // nichts markiert → keine Übersicht, keine Aktion
     }
 
+    @MainActor @Test func ausgeblendetesWirdNichtGeloescht() async throws {
+        let (t, _) = try aufbau()
+        let s = DuplikateSteuerung(sperreOrdner: t.url)
+        s.suchen(in: t.url)
+        while s.zustand != .fertig { try await Task.sleep(for: .milliseconds(20)) }
+        s.mindestgroesse = 1_000_000_000          // blendet alles aus
+        s.ansicht = .gruppen
+        #expect(s.markierteAnzahl == 0 && s.markierteBytes == 0)
+        #expect(s.ausgeblendetMarkiert == 3)
+        s.vorbereiten()
+        #expect(s.anfrage == nil)
+        s.vorschlagAnfordern(.uebernehmen)
+        #expect(s.anfrage == nil)
+        // In der Ordneransicht gibt es keinen Filter: Dort zählt alles.
+        s.ansicht = .ordner
+        #expect(s.markierteAnzahl == 3 && s.ausgeblendetMarkiert == 0)
+        s.vorbereiten()
+        #expect(s.anfrage?.anzahl == 3)
+    }
+
+    @MainActor @Test func vorschlagFragtBeiEigenerAuswahl() async throws {
+        let (t, _) = try aufbau()
+        let s = DuplikateSteuerung(sperreOrdner: t.url)
+        s.suchen(in: t.url)
+        while s.zustand != .fertig { try await Task.sleep(for: .milliseconds(20)) }
+        // Unveränderter Vorschlag: keine Rückfrage.
+        s.vorschlagAnfordern(.nurWaehlen)
+        #expect(s.vorschlagFrage == nil)
+        s.nichtsWaehlen()
+        s.vorschlagAnfordern(.nurWaehlen)
+        #expect(s.vorschlagFrage == .nurWaehlen && s.markierteAnzahl == 0)
+        s.vorschlagVerwerfen()
+        #expect(s.markierteAnzahl == 0)
+        s.vorschlagAnfordern(.uebernehmen)
+        s.vorschlagErsetzen(.uebernehmen)
+        #expect(s.vorschlagFrage == nil && !s.eigeneAuswahl && s.anfrage?.anzahl == 3)
+    }
+
     @MainActor @Test func abbrechenStopptDieSucheWirklich() async throws {
         let t = try TempOrdner()
         for i in 0..<6000 { try t.datei("d\(i % 40)/f\(i).txt", "x\(i)") }

@@ -10,6 +10,17 @@ struct DuplikateView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             kopf
+                .alert(Text("dup.ask.title"), isPresented: Binding(get: { s.vorschlagFrage != nil }, set: { if !$0 { s.vorschlagVerwerfen() } })) {
+                    Button("dup.ask.go") {
+                        // Erst im nächsten Durchlauf: Die Bestätigung zum Papierkorb ist ein eigenes Fenster.
+                        let art = s.vorschlagFrage
+                        s.vorschlagVerwerfen()
+                        if let art { Task { @MainActor in s.vorschlagErsetzen(art) } }
+                    }
+                    Button("run.cancel", role: .cancel) { s.vorschlagVerwerfen() }
+                } message: {
+                    Text("dup.ask.text")
+                }
             Rectangle().fill(Theme.line).frame(height: 1)
             inhalt
             if s.zustand == .fertig, let e = s.ergebnis, !e.gruppen.isEmpty {
@@ -103,7 +114,7 @@ struct DuplikateView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
-            Button("dup.apply") { s.vorschlagUebernehmen() }
+            Button("dup.apply") { s.vorschlagAnfordern(.uebernehmen) }
                 .buttonStyle(LuroKnopfStil(primaer: true))
                 .controlSize(.large)
                 .disabled(s.laeuft)
@@ -202,9 +213,13 @@ struct DuplikateView: View {
 
     private var fuss: some View {
         HStack(spacing: 10) {
-            Button("dup.default") { s.standardWaehlen() }.buttonStyle(LuroKnopfStil())
+            Button("dup.default") { s.vorschlagAnfordern(.nurWaehlen) }.buttonStyle(LuroKnopfStil())
             Button("dup.clear") { s.nichtsWaehlen() }.buttonStyle(LuroKnopfStil())
             Spacer(minLength: 8)
+            if s.ausgeblendetMarkiert > 0 {
+                Text("dup.hidden \(s.ausgeblendetMarkiert)")
+                    .font(AppFont.text(12)).foregroundStyle(Theme.accentStrong).lineLimit(2)
+            }
             Text("dup.marked \(s.markierteAnzahl) \(Anzeige.bytes(s.markierteBytes))")
                 .font(AppFont.text(12)).foregroundStyle(Theme.muted).lineLimit(1)
             Button("dup.trash") { s.vorbereiten() }
