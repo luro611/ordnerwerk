@@ -365,4 +365,57 @@ import Darwin
         #expect(!FileManager.default.fileExists(atPath: w.b.p("src/o")))
         #expect(b.quelleEndgueltig == 2)
     }
+
+    // Prüfung 07.12.2026: F8 ohne Papierkorb löscht nur, was die Übersicht gezählt hat.
+
+    @Test func f8OhnePapierkorbLaesstNachDemBlattHinzugekommenesStehen() throws {
+        let w = try SWelt()
+        try w.datei("src/o/x.txt", "X")
+        try w.datei("src/o/u/y.txt", "Y")
+        w.vol.aendere(0) { $0.papierkorb = .nein }
+        let p = try w.plan(.papierkorb, quellen: [w.b.p("src/o")])
+        #expect(p.endgueltigBaeume?[0]?.count == 3)
+        // Nach dem Blatt kommt tief unten eine Datei dazu (die Kennung des obersten Ordners ändert sich dabei nicht).
+        try w.datei("src/o/u/neu.txt", "NEU")
+        let b = try w.lauf(p)
+        #expect(b.quelleEndgueltig == 0)
+        #expect(w.lies(w.b.p("src/o/u/neu.txt")) == "NEU")
+        #expect(w.lies(w.b.p("src/o/x.txt")) == "X", "vorher geprüft: nichts angefangen zu löschen")
+        #expect(w.lies(w.b.p("src/o/u/y.txt")) == "Y")
+    }
+
+    @Test func f8OhnePapierkorbLaesstGeaenderteDateiStehen() throws {
+        let w = try SWelt()
+        try w.datei("src/o/x.txt", "X")
+        w.vol.aendere(0) { $0.papierkorb = .nein }
+        let p = try w.plan(.papierkorb, quellen: [w.b.p("src/o")])
+        try w.datei("src/o/x.txt", "anders und länger")
+        let b = try w.lauf(p)
+        #expect(b.quelleEndgueltig == 0 && w.lies(w.b.p("src/o/x.txt")) == "anders und länger")
+    }
+
+    @Test func f8OhneFestgehaltenenBaumLoeschtNichtsEndgueltig() throws {
+        let w = try SWelt()
+        try w.datei("src/a.txt", "A")
+        w.vol.aendere(0) { $0.papierkorb = .nein }
+        var p = try w.plan(.papierkorb, quellen: [w.b.p("src/a.txt")])
+        // Ein Plan ohne festgehaltenen Baum (z. B. aus einer älteren Fassung) darf nie endgültig löschen.
+        p.endgueltigBaeume = nil
+        p.hash = Commander.Plan.berechneHash(p)
+        let b = try w.lauf(p)
+        #expect(b.quelleEndgueltig == 0 && w.lies(w.b.p("src/a.txt")) == "A")
+    }
+
+    @Test func f8OhnePapierkorbUeberspringtOrdnerMitUnlesbaremUnterordner() throws {
+        let w = try SWelt()
+        try w.datei("src/o/x.txt", "X")
+        let gesperrt = try w.ordner("src/o/zu")
+        try w.datei("src/o/zu/geheim.txt", "G")
+        chmod(gesperrt, 0o000)
+        defer { chmod(gesperrt, 0o755) }
+        w.vol.aendere(0) { $0.papierkorb = .nein }
+        let p = try w.plan(.papierkorb, quellen: [w.b.p("src/o")])
+        #expect(p.zuege.isEmpty && p.uebersprungen.first?.grund == .keinZugriff)
+        #expect(!p.hinweise.contains(.quelleEndgueltig))
+    }
 }

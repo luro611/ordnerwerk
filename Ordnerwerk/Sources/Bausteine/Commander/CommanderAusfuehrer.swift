@@ -552,8 +552,7 @@ struct CommanderAusfuehrer: Sendable {
 
         /// `nil` = Baum entspricht dem Plan; sonst die Abweichung.
         /// Die Einträge unter der Wurzel des Zuges, wie der Plan sie kennt (ohne die Wurzel selbst).
-        /// F8 ohne Papierkorb: der Plan kennt nur die Wurzel (das Blatt zeigte Anzahl und Größe); der Baum wird jetzt aufgezählt,
-        /// Mountpunkte werden nicht betreten.
+        /// F8 ohne Papierkorb: der Baum jetzt (Mountpunkte werden nicht betreten), zum Vergleich mit `plan.endgueltigBaeume`.
         func aktuellerBaum(_ wurzel: Commander.Pfad) throws -> [Commander.Pfad: Commander.Kennung] {
             var baum: [Commander.Pfad: Commander.Kennung] = [:]
             guard let wk = try fs.kennung(wurzel), wk.istOrdner else { return baum }
@@ -616,9 +615,25 @@ struct CommanderAusfuehrer: Sendable {
         var endgueltigErlaubt: Bool { (plan.aktion == .verschieben || plan.aktion == .papierkorb) && plan.hinweise.contains(.quelleEndgueltig) }
 
         func endgueltigLoeschen(_ z: Commander.Zug, _ q: Commander.Pfad, _ k: Commander.Kennung) throws -> ZugErgebnis {
+            let baum: [Commander.Pfad: Commander.Kennung]
+            if z.art == .papierkorb {
+                // F8: nur, was die Übersicht gezählt hat. Der Baum muss noch genau so aussehen; sonst bleibt alles stehen
+                // (ohne diese Prüfung würde eine nach dem Blatt hinzugekommene Datei mit gelöscht).
+                guard let soll = plan.endgueltigBaeume?[z.wurzel] else { return .uebersprungen("Laufwerk ohne Papierkorb") }
+                let jetzt: [Commander.Pfad: Commander.Kennung]
+                do { jetzt = try aktuellerBaum(q) } catch Commander.DateiFehler.abgebrochen { throw Commander.DateiFehler.abgebrochen }
+                catch { return .fehler("Quelle konnte nicht gelesen werden: \(error)") }
+                guard jetzt.count == soll.count, jetzt.allSatisfy({ p, kj in soll[p].map { kj.gleich(wie: $0, inodeZaehlt: true) } ?? false }) else {
+                    unsauber[z.wurzel] = "Quelle hat sich seit der Übersicht geändert"
+                    return .uebersprungen("Quelle bleibt: hat sich seit der Übersicht geändert")
+                }
+                baum = soll
+            } else {
+                baum = planBaum(z, ohne: q)
+            }
             try absicht(z, "loeschQuelle", ["quelle": q], [("quelle", q, k)])
             do {
-                try fs.endgueltigEntfernen(q, erwartet: k, baum: z.art == .papierkorb ? try aktuellerBaum(q) : planBaum(z, ohne: q))
+                try fs.endgueltigEntfernen(q, erwartet: k, baum: baum)
             } catch let a as Commander.SimulierterAbsturz { throw a }
             catch {
                 unsauber[z.wurzel] = "Löschen: \(error)"

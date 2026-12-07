@@ -64,7 +64,7 @@ enum DuplikateAnsicht {
         }
     }
 
-    /// Ordnerpfad relativ zur Wurzel der Suche („…/“ statt des Anfangs); Wurzel selbst heißt „.“.
+    /// Ordnerpfad relativ zur Wurzel der Suche, beginnend mit dem Namen der Wurzel; die Wurzel selbst heißt nur so.
     static func relativ(_ pfad: String, zu wurzel: String?) -> String {
         guard let w = wurzel else { return pfad }
         if pfad == w { return (w as NSString).lastPathComponent }

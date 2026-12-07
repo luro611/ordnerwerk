@@ -110,6 +110,10 @@ extension Commander {
         var hinweise: [Hinweis] = []
         var summen = PlanSummen()
         var neuBytes: Int64 = 0
+        /// F8 auf einem Laufwerk ohne Papierkorb: je oberstem Eintrag (`wurzel`) der Baum unter ihm (ohne die Wurzel), so wie
+        /// ihn die Übersicht gezählt hat. Nur Einträge mit einem Baum hier dürfen endgültig gelöscht werden, und nur, wenn
+        /// der Baum beim Löschen noch genau so aussieht (Prüfung 07.12.2026). Optional, damit ältere Pläne lesbar bleiben.
+        var endgueltigBaeume: [Int: [Pfad: Kennung]]? = nil
         var hash = ""
 
         /// Wie viele vorhandene Dateien am Ziel ersetzt werden (alte Datei in den Papierkorb, 10.2).
@@ -271,6 +275,29 @@ enum CommanderPlaner {
         return (anzahl, bytes, mount)
     }
 
+    /// Der Baum unter `wurzel` (ohne sie) für das endgültige Löschen. Anders als `zaehle` bricht ein nicht lesbarer Ordner
+    /// ab (`nil`): sonst stünde im Blatt weniger, als gelöscht würde. Andere Laufwerke werden nicht betreten (der Aufrufer hat
+    /// Mountpunkte schon abgelehnt).
+    private static func endgueltigBaum(_ wurzel: Commander.Pfad, _ k: Commander.Kennung, fs: CommanderDateisystem,
+                                       abbruch: @Sendable () -> Bool) throws -> [Commander.Pfad: Commander.Kennung]? {
+        var baum: [Commander.Pfad: Commander.Kennung] = [:]
+        guard k.istOrdner else { return baum }
+        var stapel = [wurzel]
+        while let ordner = stapel.popLast() {
+            if abbruch() { throw Commander.DateiFehler.abgebrochen }
+            guard let eintraege = try? fs.eintraege(in: ordner) else { return nil }
+            for c in eintraege {
+                let pfad = ordner.anhaengen(c.name)
+                baum[pfad] = c.kennung
+                if c.kennung.istOrdner {
+                    guard c.kennung.geraet == k.geraet else { return nil }
+                    stapel.append(pfad)
+                }
+            }
+        }
+        return baum
+    }
+
     // MARK: Papierkorb
 
     private static func planePapierkorb(_ e: Commander.PlanEingabe, _ b: inout Bau, _ fs: CommanderDateisystem,
@@ -284,9 +311,14 @@ enum CommanderPlaner {
             let v = volumes.faehigkeiten(fuer: q.eltern.text)
             // Entscheidung von Lutz (06.12.2026): ohne Papierkorb auf dem Laufwerk wird endgültig gelöscht, mit Hinweis im Blatt.
             if v.nurLesen { ueberspringen(&b, q, .keinPapierkorb, wurzel: i); continue }
-            if v.papierkorb != .ja, !b.plan.hinweise.contains(.quelleEndgueltig) { b.plan.hinweise.append(.quelleEndgueltig) }
             let z = try zaehle(q, k, fs: fs, mounts: u.mountpunkte, abbruch: abbruch)
             if z.mountpunkt { ueberspringen(&b, q, .mountpunktImOrdner, wurzel: i); continue }
+            if v.papierkorb != .ja {
+                // Endgültig: genau den gezählten Baum festhalten; was beim Löschen anders aussieht, bleibt stehen.
+                guard let baum = try endgueltigBaum(q, k, fs: fs, abbruch: abbruch) else { ueberspringen(&b, q, .keinZugriff, wurzel: i); continue }
+                b.plan.endgueltigBaeume = (b.plan.endgueltigBaeume ?? [:]).merging([i: baum]) { $1 }
+                if !b.plan.hinweise.contains(.quelleEndgueltig) { b.plan.hinweise.append(.quelleEndgueltig) }
+            }
             if einst.warnung { b.plan.hinweise.append(.warnungSystemordner) }
             zug(&b, .papierkorb, quelle: q, wurzel: i, oberster: true, quellKennung: k,
                 quellEltern: elternKennung(q.eltern, &b, fs))
