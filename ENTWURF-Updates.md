@@ -1,6 +1,6 @@
 # Entwurf: Updates in Ordnerwerk (Menü Hilfe → „Nach Updates suchen …“)
 
-Stand: 07.12.2026 · Status: **von Opus geprüft (07.12.2026, Befunde eingearbeitet, siehe Abschnitt 8), wartet auf Freigabe von Lutz**. Es wurde nichts gebaut, nichts am Projekt geändert (außer dieser Datei) und nichts auf lurohome.de angefasst. Risiko **hoch**, weil ein Update Programmcode auf fremde Macs bringt.
+Stand: 07.12.2026 · Status: **von Opus geprüft, Handtest U0 am 07.12.2026 bestanden (`docs/UPDATES.md`); wartet auf Freigabe zum Bauen**. Es wurde nichts gebaut, nichts am Projekt geändert (außer dieser Datei) und nichts auf lurohome.de angefasst. Risiko **hoch**, weil ein Update Programmcode auf fremde Macs bringt.
 
 Ziel in einem Satz: Die App kann neue Versionen selbst finden, laden und die alte ersetzen, **ohne Apple-Entwicklerkonto**, ohne dass jemand heimlich etwas Falsches unterschieben kann und ohne dass die App persönliche Daten verschickt.
 
