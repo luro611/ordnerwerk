@@ -23,6 +23,9 @@ struct OrdnerwerkApp: App {
             CommandGroup(replacing: .appInfo) {
                 InfoMenueKnopf()
             }
+            CommandGroup(replacing: .help) {
+                AnleitungMenueKnopf()
+            }
             CommandMenu("nav.commander") {
                 Button("cmd.menu.ansehen") { commander?.ansehen() }
                     .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF3FunctionKey)!)), modifiers: [])
@@ -79,6 +82,10 @@ struct OrdnerwerkApp: App {
             InfoView()
         }
         .windowResizability(.contentSize)
+
+        Window("help.title", id: "anleitung") {
+            AnleitungView()
+        }
 
         Settings {
             EinstellungenView()

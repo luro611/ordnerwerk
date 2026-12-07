@@ -112,14 +112,13 @@ Der Baustein **Duplikate** sucht in einem Ordner oder auf einem ganzen Volume na
 
 1. Im Menü **Duplikate**, dann **Ordner wählen und suchen …** und den Ordner wählen.
 2. Ordnerwerk sortiert nach Größe, vergleicht dann den Anfang und zuletzt die ganze Datei (Prüfsumme SHA-256). Bei großen Ordnern kannst du den Fortschritt sehen und die Suche abbrechen.
-3. Du siehst die Gruppen gleicher Dateien und wie viel Platz frei würde.
-
-![Gruppen gleicher Dateien](bilder/07-duplikate-ergebnis.png)
-
-4. Pro Gruppe bleibt immer **mindestens eine Kopie**. **Vorschlag: älteste behalten** markiert den Rest, mit **Diese behalten** bestimmst du die Kopie selbst, **Nichts markieren** setzt alles zurück.
+3. Oben steht, wie viele Dateien doppelt sind und wie viel Platz frei werden kann. Darunter hast du zwei Ansichten:
+   - **Ordner:** welche zwei Ordner gleiche Dateien teilen, die größten zuerst. So erkennst du ganze doppelte Ordner.
+   - **Einzelne Dateien:** jede Gruppe mit Dateiname und Vorschaubild. Bei jeder Kopie steht, ob sie **bleibt** oder in den **Papierkorb** kommt. Gruppen lassen sich einklappen, und mit der Lupe zeigst du eine Datei im Finder.
+4. Pro Gruppe bleibt immer **mindestens eine Kopie**. Nach der Suche ist schon ein Vorschlag markiert (die älteste Kopie bleibt). Mit **Diese behalten** bestimmst du die Kopie selbst, **Nichts markieren** hebt alle Markierungen auf. Hast du selbst etwas geändert, fragt Ordnerwerk, bevor ein Vorschlag deine Auswahl ersetzt.
 5. **In den Papierkorb …** legt die markierten Dateien nach einer Bestätigung in den **Papierkorb des Macs**. Von dort holst du sie zurück. Vor dem Verschieben prüft Ordnerwerk, ob sich die Dateien seit der Suche geändert haben.
 
-![Bestätigung vor dem Papierkorb](bilder/08-duplikate-papierkorb.png)
+> Filterst du nach Mindestgröße oder nach einem Ordnerpaar, kommt nur das in den Papierkorb, was der Filter zeigt. Ausgeblendete Dateien bleiben.
 
 Nicht als Duplikate gelten leere Dateien, Verknüpfungen (Aliasse, Symlinks) und Dateien, die dieselbe Datei auf der Platte nur unter zwei Namen zeigen (Hardlinks).
 
@@ -206,7 +205,7 @@ Verschieben auf demselben Laufwerk benennt nur um. Zwischen **zwei Laufwerken** 
 
 - **F2** (oder **⇧F6**) benennt den Eintrag unter dem Cursor um. Es wird nie etwas ersetzt; ist der Name belegt oder ungültig (leer, mit `/` oder `:`), sagt das Blatt es sofort.
 - **F7** legt einen Ordner im Ordner des aktiven Panels an.
-- **F8** legt die markierten Einträge in den **Papierkorb des Macs**. Es geschieht sofort und lässt sich mit ⌘Z zurücknehmen. Einen endgültigen Löschbefehl gibt es im Commander nicht. Im Papierkorb selbst ist F8 gesperrt; Dateien **herausholen** geht dort mit Kopieren (F5).
+- **F8** legt die markierten Einträge in den **Papierkorb des Macs**. Es geschieht sofort und lässt sich mit ⌘Z zurücknehmen. Endgültig gelöscht wird nur auf Laufwerken ohne Papierkorb, mit rotem Hinweis vorher (siehe oben). Hat sich ein Ordner seit dem Hinweis geändert, bleibt er stehen. Im Papierkorb selbst ist F8 gesperrt; Dateien **herausholen** geht dort mit Kopieren (F5).
 - Der **Papierkorb** wird dabei vom Mac verwaltet. Ordnerwerk kann nicht zusagen, dass die Funktion „Zurücklegen“ im Finder funktioniert. Der Weg zurück ist **Rückgängig** im Commander, das sich den Ort im Papierkorb merkt. Wurde der Papierkorb inzwischen geleert, steht das dort: „nicht mehr zurückholbar“.
 
 ### Rückgängig (F10, ⌘Z) und Verlauf

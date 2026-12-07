@@ -45,6 +45,11 @@ targets:
           cp -f "$SRCROOT/../Vendor/rsync/rsync" "$RES/rsync"
           cp -f "$SRCROOT/../Vendor/rsync/COPYING" "$RES/rsync-COPYING.txt"
           /usr/bin/codesign --force --sign - "$RES/rsync"
+          # Anleitung fürs Menü „Hilfe“: eine Quelle (docs/), keine zweite Kopie im Projekt.
+          rm -rf "$RES/Anleitung"
+          mkdir -p "$RES/Anleitung"
+          cp -f "$SRCROOT/../docs/ANLEITUNG.md" "$RES/Anleitung/"
+          cp -R "$SRCROOT/../docs/bilder" "$RES/Anleitung/"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.lurohome.Ordnerwerk
