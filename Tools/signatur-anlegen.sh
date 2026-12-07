@@ -20,7 +20,7 @@ SICHERUNG="$SICHERUNGSORDNER/Ordnerwerk-Signatur.p12"
 
 VORHANDEN="$(security find-identity -p codesigning "$KEYCHAIN" 2>/dev/null || true)"
 if [[ "$VORHANDEN" == *"\"$NAME\""* ]]; then
-  echo "Das Zertifikat „$NAME“ gibt es schon im Schlüsselbund. Es wird nichts neu angelegt."
+  echo "Das Zertifikat „${NAME}“ gibt es schon im Schlüsselbund. Es wird nichts neu angelegt."
   echo "(Ein zweites Zertifikat würde die Freigabe der Nutzer wieder zurücksetzen.)"
   exit 0
 fi
@@ -67,7 +67,7 @@ chmod 600 "$SICHERUNG"
 FP="$(openssl x509 -in c.pem -noout -fingerprint -sha1 | cut -d= -f2)"
 
 echo
-echo "Fertig. Zertifikat „$NAME“ ist angelegt. SHA-1-Fingerabdruck: $FP"
+echo "Fertig. Zertifikat „${NAME}“ ist angelegt. SHA-1-Fingerabdruck: $FP"
 echo
 echo "WICHTIG – jetzt sichern:"
 echo "  Datei:    $SICHERUNG"

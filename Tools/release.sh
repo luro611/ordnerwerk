@@ -16,7 +16,7 @@ OUT="$PROJ/dist"
 case "$MODUS" in zertifikat|--adhoc) ;; *) abbruch "Unbekannte Angabe: $MODUS" ;; esac
 
 # Vor allem anderen (auch vor dem Schlüsselbund): passen Versionsnummern und Update-Schlüssel?
-BUILD="$(build_nummer "$VERSION")" || abbruch "MARKETING_VERSION „$VERSION“ ist nicht von der Form a.b.c."
+BUILD="$(build_nummer "$VERSION")" || abbruch "MARKETING_VERSION „${VERSION}“ ist nicht von der Form a.b.c."
 [ "$(aus_yml CURRENT_PROJECT_VERSION)" = "$BUILD" ] || abbruch "CURRENT_PROJECT_VERSION muss $BUILD sein (passend zu $VERSION)."
 sparkle_unveraendert
 if ! schluessel_gueltig "$(aus_yml SUPublicEDKey)"; then
@@ -33,7 +33,7 @@ ID="-"
 if [ "$MODUS" != "--adhoc" ]; then
   ID="$(security find-identity -v -p codesigning | awk -v n="\"$NAME\"" 'index($0, n) && !g {print $2; g=1}')"
   if [ -z "$ID" ]; then
-    echo "FEHLER: Zertifikat „$NAME“ fehlt oder ist nicht vertrauenswürdig."
+    echo "FEHLER: Zertifikat „${NAME}“ fehlt oder ist nicht vertrauenswürdig."
     echo "Erst Tools/signatur-anlegen.sh ausführen (oder das Zertifikat aus der Sicherung einspielen)."
     echo "Ohne Zertifikat bewusst bauen: Tools/release.sh --adhoc"
     exit 1
@@ -49,7 +49,7 @@ APP="$DD/Build/Products/Release/Ordnerwerk.app"
 
 # Von innen nach außen, ohne --deep: erst die Teile von Sparkle, dann das Framework, rsync, zuletzt die App.
 signiere() { codesign --force --preserve-metadata=entitlements --sign "$ID" "$1"; }
-[ "$MODUS" = "--adhoc" ] && echo "Signieren (ad-hoc) …" || echo "Signieren mit „$NAME“ …"
+[ "$MODUS" = "--adhoc" ] && echo "Signieren (ad-hoc) …" || echo "Signieren mit „${NAME}“ …"
 FW="$APP/Contents/Frameworks/Sparkle.framework"
 signiere "$FW/Versions/B/XPCServices/Downloader.xpc"
 signiere "$FW/Versions/B/XPCServices/Installer.xpc"

@@ -39,4 +39,19 @@ import Foundation
         p.waitUntilExit()
         #expect(p.terminationStatus != 0, "Ein ad-hoc-Bau darf als Release nicht durchgehen")
     }
+
+    /// Das Bash 3.2 von macOS zählt bei deutscher Spracheinstellung die Bytes von „“ und … zum Variablennamen:
+    /// `„$NAME“` bricht dann mit „unbound variable“ ab. Darum vor solchen Zeichen immer `${NAME}`.
+    @Test func skripteKlammernVariablenVorSonderzeichen() throws {
+        let tools = Self.projektWurzel.appendingPathComponent("Tools")
+        let dateien = try #require(FileManager.default.enumerator(at: tools, includingPropertiesForKeys: nil))
+            .compactMap { $0 as? URL }.filter { $0.pathExtension == "sh" }
+        #expect(!dateien.isEmpty)
+        let muster = /\$[A-Za-z_][A-Za-z_0-9]*[^\x{00}-\x{7F}]/.matchingSemantics(.unicodeScalar)
+        for datei in dateien {
+            for (nr, zeile) in try String(contentsOf: datei, encoding: .utf8).split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
+                #expect(zeile.firstMatch(of: muster) == nil, "\(datei.lastPathComponent):\(nr + 1): \(zeile)")
+            }
+        }
+    }
 }

@@ -48,21 +48,60 @@ Festgelegte Adressen (Vorschlag, die lurohome-Sitzung muss sie bestätigen): `ht
 
 ## Offen für U5 (Handtests vor der ersten Veröffentlichung)
 
-- [ ] Update mit einem echten Bau gegen einen Testserver auf diesem Mac (Testbau braucht andere `SUFeedURL`, Probe-Schlüssel und eine Ausnahme für http, nur für den Test)
-- [ ] `Tools/release.sh` mit Zertifikat: Prüfung aller Sparkle-Teile besteht (bisher nur ad-hoc geprüft)
+`[x]` = belegt (Ergebnisse unten), `[ ]` = offen, mit Grund.
+
+- [x] Update mit einem echten Bau gegen einen Testserver auf diesem Mac
+- [x] `Tools/release.sh` mit Zertifikat: Prüfung aller Sparkle-Teile besteht (07.12.2026, nach Behebung eines Fehlers, siehe unten). Vorsicht: Solange die Version 0.5.6 ist, überschreibt ein Lauf im Projekt die veröffentlichte `dist/Ordnerwerk-0.5.6.zip` (getestet in einer Kopie)
 - [x] Schlüsselskript: Schlüssel angelegt, in KeePass gesichert, öffentlicher Teil eingetragen (07.12.2026)
-- [ ] Erste Nachfrage beim Start: Sparkles eigene Frage hat „automatisch suchen“ als Standard. Die App fragt darum selbst (`UpdateSteuerung.ersteFrageWennNoetig`, „Nein“ mit der Eingabetaste). Prüfen: Fenster erscheint einmal, „Nein“ ist vorgewählt, Sparkles Fenster kommt nicht
-- [ ] Menü Hilfe: Eintrag grau während der Suche, Anleitung noch da
-- [ ] Kaputte Signatur, ältere Nummer, Server aus
-- [ ] Echter Lauf von `update-vorbereiten.sh` und `update-pruefen.sh` gegen die öffentlichen Adressen (bisher nur der Probelauf mit Dateien auf dem Mac geprüft)
-- [ ] HTTP-Kopfzeilen mitschneiden (erst danach darf in der App stehen, dass keine Daten gesendet werden; Anleitung Abschnitt 15 prüfen)
-- [ ] Quarantäne, Gatekeeper, Festplattenvollzugriff nach dem Update (mit Ordnerwerk selbst)
-- [ ] App außerhalb von „Programme“ (Hinweisfenster), mit und ohne Administratorpasswort
-- [ ] Laufender Auftrag während des Updates (wartet, Hinweis in der Seitenleiste), Abbruch mitten im Ersetzen. Auch: während des Laufs in der Seitenleiste wechseln (die Sperre bleibt bis zum Ende des Laufs), „Installieren beim Beenden“ und ⌘Q mitten in einem Spiegel-, Duplikat- oder Zusammenführen-Lauf (die App fragt jetzt nach)
-- [ ] Sparkle-Fenster in allen fünf Sprachen
-- [ ] Datenschutzerklärung auf lurohome.de passt zum Abruf (lurohome-Sitzung)
+- [x] Erste Nachfrage beim Start. Eine einmalige Beobachtung ließ sich nicht nachstellen (siehe unten)
+- [x] Menü Hilfe: Anleitung noch da; der Eintrag wird während der Suche **nicht** grau (so von Sparkle gewollt)
+- [x] Kaputte Signatur, veränderte Liste, ältere Nummer, Server aus
+- [ ] Echter Lauf von `update-vorbereiten.sh` und `update-pruefen.sh` gegen die öffentlichen Adressen. **Offen:** geht erst bei der Veröffentlichung (U6); bis dahin gibt es auch keinen Test über HTTPS
+- [x] HTTP-Kopfzeilen mitgeschnitten
+- [x] Quarantäne, Gatekeeper, Festplattenvollzugriff nach dem Update
+- [ ] App außerhalb von „Programme“. Hinweis und Update ohne Passwort sind belegt; **offen:** Fall mit Administratorpasswort (braucht eine App, die einem anderen Konto gehört, nur mit `sudo`) und App mit Quarantäne außerhalb von „Programme“
+- [x] Laufender Auftrag während des Updates, Installieren beim Beenden, Abbruch beim Installieren (nur Spiegel-Lauf von Hand; Duplikate und Zusammenführen nicht)
+- [x] Sparkle-Fenster in allen fünf Sprachen
+- [ ] Datenschutzerklärung auf lurohome.de. **Offen:** Sie nennt Server-Protokolle beim Seitenaufruf, den Update-Abruf der App aber nicht (Quelle `lurohome/src/impressum.html` gelesen; ein Satz dazu ist Sache der lurohome-Sitzung)
 
 ## Testergebnisse
+
+### U5: Handtests mit einem Bau von Ordnerwerk (07.12.2026)
+
+Aufbau: `Tools/updatetest/bauen.sh` baut aus einer Kopie unter `~/Ordnerwerk-Updatetest` die App „Ordnerwerk Updatetest“ 0.5.90 und das Update 0.5.99 (eigene Kennung und eigener Datenordner, Probe-Schlüssel als Datei, `http://127.0.0.1:8322`, **ad-hoc signiert**). `Tools/updatetest/server.py` liefert die Fälle aus und schreibt die Kopfzeilen mit. Das Projekt und der Release-Bau bleiben unverändert. macOS 27.2.1, App in „Programme“.
+
+| Test | Ergebnis | Beleg |
+|---|---|---|
+| Erstinstallation als Safari-Download | Quarantäne-Markierung da, Gatekeeper lehnt ab, Öffnen über die Systemeinstellungen | `xattr`, `spctl`; Lutz |
+| Erste Frage | Ein Fenster, „Nein“ vorgewählt, kein Sparkle-Fenster, beim nächsten Start keine Frage | Lutz; nachgestellt: `SUEnableAutomaticChecks = 0`, 60 s kein Abruf |
+| Update 0.5.90 → 0.5.99 | Lädt, ersetzt, startet neu; keine Quarantäne, Signatur gültig | Version, `xattr`, `codesign --verify` |
+| Ältere Nummer (0.5.80) | Nicht angeboten („Du bist auf dem neuesten Stand“) | Bildschirmfoto von Lutz |
+| ZIP mit einem veränderten Byte | Geladen, abgelehnt, Version bleibt | Server-Protokoll, Version |
+| Liste nach dem Unterschreiben verändert | Fehlermeldung, keine ZIP geladen | Server-Protokoll |
+| Server aus | Fehlermeldung; Einstellungen zeigen den Hinweis | Lutz; Bildschirmfoto |
+| Menü während der Suche | Eintrag bleibt wählbar (Sparkle holt dann das Fenster nach vorn); Anleitung da in allen 5 Sprachen | Lutz; `SPUUpdater.h` zu `canCheckForUpdates` |
+| Update während eines Spiegel-Laufs (400.000 Dateien) | Wartet, Hinweis in der Seitenleiste, bleibt nach Seitenwechsel, ⌘Q fragt „Ein Auftrag läuft noch“; Installation in derselben Sekunde, in der rsync endet; alle Dateien kopiert | zweimal (Lutz und Claude), Zeitstempel, Dateizahl |
+| Installieren beim Beenden (ohne Lauf) | Update wird beim Beenden eingespielt, kein Neustart | Version nach dem Beenden |
+| Installationsprogramm vorher abgewürgt | „Fehler beim Ausführen des Aktualisierungsprogramms“, App bleibt heil, nächster Versuch geht | Bildschirmfoto, `codesign --verify` |
+| Installationsprogramm im Moment des Beendens abgewürgt | App bleibt 0.5.90, Signatur gültig, startet; keine Reste in „Programme“ | `kill -9` per Skript. Ob genau mitten im Kopieren getroffen wurde, ist nicht belegbar |
+| App außerhalb von „Programme“ (ohne Quarantäne) | Hinweisfenster und Hinweis in den Einstellungen; Update klappt trotzdem | Bildschirmfotos, Version |
+| Sprachen | Update-Fenster de, en, fr, es, it übersetzt; „Bereit zum Installieren“ de und fr | Bildschirmfotos |
+
+**Kopfzeilen jedes Abrufs der App:** `Host`, `Accept`, `Accept-Language` (z. B. `de-DE,de;q=0.9`), `Accept-Encoding`, `Connection`, `User-Agent: Ordnerwerk Updatetest/0.5.90 Sparkle/2.10.1`. Keine Cookies, keine Abfrageparameter, kein Systemprofil. Die App sendet also Programmname, Version, Sparkle-Version und Sprache (dazu die IP-Adresse). Anleitung Abschnitt 15 passt dazu; „es werden keine Daten gesendet“ darf nirgends stehen.
+
+**Mit Zertifikat** (`release.sh` in einer Kopie, Test-App mit `bauen.sh --zertifikat`, von Lutz gestartet):
+
+| Test | Ergebnis | Beleg |
+|---|---|---|
+| `Tools/release.sh` | App, rsync und alle Sparkle-Teile tragen dasselbe Zertifikat | Ausgabe „OK: Signatur entspricht dem Modus zertifikat“, nachgeprüft mit `pruefe-signatur.sh` an der ZIP |
+| Frischer Safari-Download, „Nein“ | 2 Minuten kein Abruf | Server-Protokoll, `SUEnableAutomaticChecks = 0` |
+| Festplattenvollzugriff über das Update 0.5.90 → 0.5.99 | Bleibt: Vergleich von `~/Library/Safari` ohne Freigabe Fehler (rsync 23), mit Freigabe und nach dem Update je 256 Einträge | Bildschirmfotos; gleiche Signaturidentität, keine Quarantäne |
+
+**Gefundener Fehler (behoben):** `release.sh` brach beim Signieren mit „NAME: unbound variable“ ab. Das Bash 3.2 von macOS zählt bei deutscher Spracheinstellung die Bytes von `“` zum Variablennamen; in Läufen ohne Spracheinstellung fiel das nicht auf. Jetzt `${NAME}` in `release.sh` und `signatur-anlegen.sh`, Test `skripteKlammernVariablenVorSonderzeichen`.
+
+**Nicht nachstellbar:** Beim allerersten Durchlauf erschien nach „Nein“ laut Lutz ein Update-Fenster von allein (Abruf 21:56:47, danach Installation). Drei weitere Erststarts, einer davon als frischer Safari-Download: kein Abruf. Vor oder nach der Veröffentlichung im Blick behalten.
+
+**Nebenbefunde:** Die Versionshinweise erscheinen in jeder Sprache so, wie sie geschrieben sind. Der Kommentar in `UpdateSteuerung.swift` („Grau, solange Sparkle gerade prüft“) stimmt nicht.
 
 ### U0: Handtest mit der Wegwerf-App „Updateprobe“ (07.12.2026)
 
