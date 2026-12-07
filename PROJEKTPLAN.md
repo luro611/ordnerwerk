@@ -142,6 +142,20 @@ Idee von Lutz, über die Webseiten-Sitzung eingetragen.
 - **Umbenennung umgesetzt (05.12.2026, Version 0.4.0):** Ordner/Target/Bundle-ID `de.lurohome.Ordnerwerk`, Datenordner `~/Library/Application Support/Ordnerwerk` (übernimmt einmalig `Spiegelwerk` und `RsyncBackupManager`), Einstellungen der alten Bundle-ID werden einmalig übernommen. Offen: Bilder in `docs/bilder` zeigen noch „Spiegelwerk“ in der Seitenleiste (neu aufnehmen), Repo-Umbenennung, Release, Homepage.
 - **Weitere Funktion (Lutz, 05.12.2026): Ordner zusammenführen.** Liegen in einem Ordner mehrere Unterordner mit einzelnen Dateien, werden alle Dateien in einen einzigen Ordner verschoben (flach machen). Zu klären: Namensgleichheiten (umbenennen oder überspringen), leere Unterordner danach entfernen (nur in den Papierkorb), immer erst Vorschau, nie ohne Bestätigung.
 
+## Weitere Ordnerfunktionen aus der Linux-Welt (Ideen, 06.12.2026, noch nicht beschlossen)
+
+Funktionen, die Linux-Dateimanager (Nautilus, Dolphin, Midnight Commander) und Werkzeuge wie `ncdu` haben, der Finder aber nicht. Reihenfolge nach Nutzen:
+
+1. **Mehrfach-Umbenennen mit Mustern:** Nummerieren, Datum aus der Datei, Suchen/Ersetzen, Groß-/Kleinschreibung, immer mit Vorschau.
+2. **Platzbelegung:** Baum und Rangliste, welche Ordner den Platz fressen (wie `ncdu`/Baobab).
+3. **Sortieren nach Regeln:** Dateien in Jahr/Monat- oder Typ-Ordner einsortieren; dazu „Leere Ordner entfernen“ und „Unterordner auflösen“ (Ordner zusammenführen, siehe oben).
+4. **Suche im Panel:** Name, Muster, Größe, Datum, Dateiinhalt; Ergebnis als Liste im Commander.
+5. Später: Archive wie Ordner betreten (ZIP/TAR), Rechte und Besitzer ändern (auch rekursiv), Symlinks/Hardlinks anlegen und anzeigen, Prüfsummen anzeigen/vergleichen, Dateien teilen/zusammenfügen, Pfad kopieren, „Terminal hier öffnen“.
+6. Nicht sinnvoll: sicheres Löschen (`shred`), auf SSDs wirkungslos.
+
+**Duplikate finden ist schon gebaut** (Baustein „Duplikate“, `DuplikateView`). Der Abschnitt „Idee: Duplikate auf einer Platte finden“ oben ist überholt (Name Ordnerwerk, Baustein umgesetzt).
+**Offen (Lutz, 06.12.2026): Darstellung der Duplikate ist unübersichtlich.** Überarbeiten: Gruppenkopf mit Dateiname statt nur Größe, gemeinsamen Pfadanfang abkürzen und nur den unterscheidenden Teil zeigen, Gruppen nach Ersparnis sortieren, einklappbar, „Im Finder zeigen“ und Vorschau je Kopie, Filter (Mindestgröße, Dateityp), evtl. Ordneransicht („Ordner A und B teilen 45 Dateien“).
+
 ## Offene Fragen
 
 - Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die

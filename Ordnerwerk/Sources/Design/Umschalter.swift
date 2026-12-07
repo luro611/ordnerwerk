@@ -22,6 +22,9 @@ struct LuroUmschalter<Wert: Hashable>: View {
                 .accessibilityAddTraits(an ? .isSelected : [])
             }
         }
+        // Die Trennlinien (Rectangle) sind in der Höhe beliebig dehnbar. Ohne das hier zieht der
+        // Umschalter sich über die ganze freie Höhe (riesige Kapsel).
+        .fixedSize(horizontal: false, vertical: true)
         .background(Theme.surface)
         .clipShape(Capsule())
         .overlay(Capsule().stroke(Theme.line, lineWidth: 1))
