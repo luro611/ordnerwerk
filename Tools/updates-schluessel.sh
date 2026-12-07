@@ -1,11 +1,11 @@
 #!/bin/bash
 # Legt den Update-Schlüssel an (einmal) und prüft seine Sicherung. NUR VON LUTZ in der Terminal-App starten.
 #
-#   Tools/updates-schluessel.sh                     Schlüssel anlegen, sichern, Sicherung prüfen
-#   Tools/updates-schluessel.sh --pruefen <Datei>   eine Sicherung (z. B. aus KeePass) prüfen
+#   Tools/updates-schluessel.sh                     Schlüssel anlegen und sichern
+#   Tools/updates-schluessel.sh --pruefen <Datei>   (freiwillig) prüfen, ob eine Sicherung zum Schlüssel passt
 #
 # Der geheime Teil bleibt im Anmeldungs-Schlüsselbund. Die Sicherungsdatei landet kurz in
-# ~/Ordnerwerk-Signatur-Sicherung, nie im Projekt, und wird nach dem Test gelöscht.
+# ~/Ordnerwerk-Signatur-Sicherung, nie im Projekt, und wird gelöscht, sobald sie sicher abgelegt ist.
 # Der öffentliche Teil ist nicht geheim. Steht schon ein Schlüssel in project.yml, wird NIE ein neuer angelegt.
 set -euo pipefail
 source "$(cd "$(dirname "$0")" && pwd)/update-gemeinsam.sh"
@@ -29,8 +29,8 @@ ende() {
     echo
     echo "ACHTUNG: Die geheime Sicherungsdatei liegt noch auf dem Mac:"
     echo "  $SICHERUNG"
-    echo "Erst in KeePass sichern und prüfen (Tools/updates-schluessel.sh --pruefen <Datei aus KeePass>),"
-    echo "dann löscht das Skript sie. Nicht in andere Ordner kopieren."
+    echo "Erst sicher ablegen (KeePass oder USB-Stick), dann das Skript noch einmal starten; es löscht sie dann."
+    echo "Nicht weitergeben und nicht in andere Ordner auf dem Mac kopieren."
   fi
 }
 trap ende EXIT
@@ -132,33 +132,19 @@ echo "Die Datei passt zum Schlüssel."
 
 cat <<TEXT
 
-3/4 Jetzt in KeePass sichern
-  a) In KeePass einen neuen Eintrag „Ordnerwerk Update-Schlüssel“ anlegen
-     (gibt es ihn schon, nichts doppelt anlegen und erst Claude fragen).
-  b) Diese Datei als Anhang hineinlegen:
-       $SICHERUNG
-     (Im Finder: Gehe zu → Gehe zum Ordner …, dann ~/Ordnerwerk-Signatur-Sicherung)
-  c) KeePass speichern. Gut ist eine zweite Kopie auf einem Datenträger außerhalb des Macs.
-  d) Wiederherstellungstest: Den Anhang aus KeePass unter einem ANDEREN Namen speichern,
-     in denselben Ordner, z. B. als „test.eddsa“.
+3/4 Die Datei sicher ablegen
+  Der Ordner mit der Datei „ordnerwerk-update.eddsa“ öffnet sich gleich im Finder.
+  Leg sie an einen sicheren Ort außerhalb des Macs, z. B. als Anhang in KeePass
+  oder auf einen USB-Stick, den du gut aufhebst. Danach wird sie vom Mac gelöscht.
 
 TEXT
-while true; do
-  PROBE=""
-  read -r -p "Pfad zur Datei aus KeePass (Datei ins Fenster ziehen, Eingabetaste; leer = später): " PROBE || PROBE=""
-  PROBE="$(pfad_aus_eingabe "$PROBE")"
-  if [ -z "$PROBE" ]; then
-    echo "Später prüfen mit: Tools/updates-schluessel.sh --pruefen <Datei>"
-    break
-  fi
-  if [ "$PROBE" -ef "$SICHERUNG" ]; then echo "Das ist dieselbe Datei. Bitte die aus KeePass nehmen."; continue; fi
-  if [ -f "$PROBE" ] && sicherung_passt "$PROBE" "$OEFFENTLICH"; then
-    echo "OK: Die Sicherung aus KeePass funktioniert."
-    aufraeumen_nach_test "$PROBE"
-    break
-  fi
-  if [ -f "$PROBE" ]; then echo "Diese Datei passt nicht. Bitte noch einmal."; else echo "Datei nicht gefunden: $PROBE"; fi
-done
+open "$ORDNER" || true
+if ja_gefragt "Liegt die Datei jetzt sicher (KeePass oder USB-Stick)?"; then
+  rm -f "$SICHERUNG"
+  echo "Gelöscht. Der Schlüssel ist jetzt nur noch im Schlüsselbund und in deiner Sicherung."
+else
+  echo "Die Datei bleibt vorerst liegen. Einfach das Skript später noch einmal starten."
+fi
 
 echo
 echo "4/4 Öffentlichen Schlüssel eintragen (nicht geheim)"

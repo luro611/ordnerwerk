@@ -259,7 +259,7 @@ Abweichungen und Ergänzungen:
 11. **Wache bei Fehlern:** Ließ sich die Sperre nicht prüfen, wurde sofort installiert. Jetzt wartet die Wache.
 12. **Beenden:** Sparkle beendet die App auch ohne die Wache zu fragen (Installieren beim Beenden, erneuter Versuch; Korrektur zu 4.10: das gibt es auch mit `SUAutomaticallyUpdate = NO`). `applicationShouldTerminate` fragt darum bei jedem Lauf nach, der die Sperre hält, nicht nur beim Commander.
 13. **Erste Frage:** Sparkles eigenes Fenster hat „automatisch suchen“ als Standard. Die App fragt selbst, „Nein“ mit der Eingabetaste (5.2).
-14. **Skripte:** Das Schlüsselskript legt nie einen neuen Schlüssel an, wenn in `project.yml` schon einer steht, löscht die Klartext-Sicherung nach dem Test (nie eine Kopie außerhalb des Sicherungsordners) und versteht hineingezogene Pfade. `update-vorbereiten.sh` unterschreibt eine geprüfte Kopie der ZIP und nimmt die kleinste macOS-Version aus der App. Release-Notizen zusätzlich mit Erlaubnisliste. Die Sparkle-Prüfung umfasst alle Dateien und die Signatur des Frameworks.
+14. **Skripte:** Das Schlüsselskript legt nie einen neuen Schlüssel an, wenn in `project.yml` schon einer steht, löscht die Klartext-Sicherung, sobald sie sicher abgelegt ist (ohne Zurückspeicher-Test, zu kompliziert) und versteht hineingezogene Pfade. `update-vorbereiten.sh` unterschreibt eine geprüfte Kopie der ZIP und nimmt die kleinste macOS-Version aus der App. Release-Notizen zusätzlich mit Erlaubnisliste. Die Sparkle-Prüfung umfasst alle Dateien und die Signatur des Frameworks.
 
 ## Offene Fragen an Lutz
 

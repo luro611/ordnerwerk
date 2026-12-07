@@ -14,9 +14,9 @@ cd ~/Documents/Projekte/rsync_Backup_manager
 Tools/updates-schluessel.sh
 ```
 
-Das Skript legt den Schlüssel im Schlüsselbund an, schreibt die Sicherung für KeePass, prüft die Sicherung und trägt den **öffentlichen** Schlüssel in `Ordnerwerk/project.yml` ein. Bis dahin sucht die App keine Updates (Menüpunkt grau), und `Tools/release.sh` bricht ab. Eine Sicherung später prüfen: `Tools/updates-schluessel.sh --pruefen <Datei>`.
+Das Skript legt den Schlüssel im Schlüsselbund an, schreibt eine Sicherungsdatei, die du außerhalb des Macs ablegst (KeePass oder USB-Stick), und trägt den **öffentlichen** Schlüssel in `Ordnerwerk/project.yml` ein. Bis dahin sucht die App keine Updates (Menüpunkt grau), und `Tools/release.sh` bricht ab. Freiwillig prüfen, ob eine Sicherung passt: `Tools/updates-schluessel.sh --pruefen <Datei>`.
 
-Das Skript legt **nie** einen neuen Schlüssel an, wenn in `project.yml` schon einer steht; es prüft dann nur, ob genau dieser im Schlüsselbund steckt. Die geheime Sicherungsdatei in `~/Ordnerwerk-Signatur-Sicherung` löscht es erst nach dem erfolgreichen Wiederherstellungstest (mit Rückfrage) und warnt beim Beenden, solange sie noch da ist. Eine geprüfte Kopie außerhalb dieses Ordners (z. B. auf einem USB-Stick) wird nie gelöscht.
+Das Skript legt **nie** einen neuen Schlüssel an, wenn in `project.yml` schon einer steht; es prüft dann nur, ob genau dieser im Schlüsselbund steckt. Die geheime Sicherungsdatei in `~/Ordnerwerk-Signatur-Sicherung` löscht es, sobald du bestätigst, dass sie sicher abgelegt ist, und warnt beim Beenden, solange sie noch da ist. Ein Zurückspeichern aus KeePass ist nicht nötig (Lutz, 07.12.2026: zu kompliziert).
 
 **Neuer Mac (Schlüssel wiederherstellen):** Anhang aus KeePass in `~/Ordnerwerk-Signatur-Sicherung` speichern, dann
 
@@ -50,7 +50,7 @@ Festgelegte Adressen (Vorschlag, die lurohome-Sitzung muss sie bestätigen): `ht
 
 - [ ] Update mit einem echten Bau gegen einen Testserver auf diesem Mac (Testbau braucht andere `SUFeedURL`, Probe-Schlüssel und eine Ausnahme für http, nur für den Test)
 - [ ] `Tools/release.sh` mit Zertifikat: Prüfung aller Sparkle-Teile besteht (bisher nur ad-hoc geprüft)
-- [ ] Schlüsselskript: Anlegen, KeePass-Sicherung, Wiederherstellungstest
+- [x] Schlüsselskript: Schlüssel angelegt, in KeePass gesichert, öffentlicher Teil eingetragen (07.12.2026)
 - [ ] Erste Nachfrage beim Start: Sparkles eigene Frage hat „automatisch suchen“ als Standard. Die App fragt darum selbst (`UpdateSteuerung.ersteFrageWennNoetig`, „Nein“ mit der Eingabetaste). Prüfen: Fenster erscheint einmal, „Nein“ ist vorgewählt, Sparkles Fenster kommt nicht
 - [ ] Menü Hilfe: Eintrag grau während der Suche, Anleitung noch da
 - [ ] Kaputte Signatur, ältere Nummer, Server aus
