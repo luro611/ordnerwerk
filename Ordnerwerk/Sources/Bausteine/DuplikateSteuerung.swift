@@ -200,11 +200,13 @@ final class DuplikateSteuerung {
         anfrage = nil
         zustand = .sucht
         fortschritt = nil
-        Task { [weak self] in
+        // Die Sperre hält die Arbeit selbst, nicht nur die Steuerung: Wird die Ansicht vorher geschlossen,
+        // bleibt sie bis zum Ende gesperrt (sonst könnte ein Update mitten hinein neu starten).
+        Task { [weak self, sperre] in
             let b = await Task.detached(priority: .userInitiated) {
                 DuplikatPapierkorb.ausfuehren(plan: plan, bestaetigung: ok)
             }.value
-            self?.sperre.freigeben()
+            sperre.freigeben()
             self?.nachPapierkorb(b)
         }
     }

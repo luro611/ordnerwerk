@@ -47,7 +47,10 @@ final class RsyncRunner {
 
     var laeuft: Bool { zustand == .laeuft }
 
-    func starte(rsync: RsyncInfo, argumente: [String]) {
+    /// `halten`: bleibt bis zum Ende des rsync-Prozesses am Leben, auch wenn Runner und Ansicht vorher verschwinden.
+    /// Dafür gibt die Steuerung ihre Aktionssperre mit; sonst würde sie beim Schließen der Ansicht frei, während rsync
+    /// weiterläuft, und ein Update könnte die App mitten im Lauf neu starten (Opus-Prüfung 07.12.2026).
+    func starte(rsync: RsyncInfo, argumente: [String], halten: (any AnyObject & Sendable)? = nil) {
         guard !laeuft else { return }
         art = rsync.art
         protokoll = RsyncArguments.anzeige(rsync: rsync.pfad, argumente: argumente) + "\n\n"
@@ -85,7 +88,7 @@ final class RsyncRunner {
         huelle = h
         zustand = .laeuft
 
-        Task { [weak self] in
+        Task { [weak self, halten] in
             async let a: Void = Self.lese(h.ausgabe.fileHandleForReading, istFehler: false, runner: self)
             async let b: Void = Self.lese(h.fehler.fileHandleForReading, istFehler: true, runner: self)
             _ = await (a, b)
@@ -94,6 +97,7 @@ final class RsyncRunner {
                 return h.prozess.terminationStatus
             }.value
             self?.beende(code: code)
+            withExtendedLifetime(halten) {}
         }
     }
 

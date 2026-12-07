@@ -3,8 +3,10 @@ import Observation
 
 /// Ein Update darf keinen Lauf abbrechen (ENTWURF-Updates.md 4.10).
 ///
-/// Jeder verändernde Lauf hält die app-weite Aktionssperre. Die Wache nimmt sie vor dem Neustart selbst:
-/// Ist sie vergeben, wartet das Update. Hat die Wache sie, kann bis zum Beenden kein neuer Lauf mehr beginnen.
+/// Jeder verändernde Lauf hält die app-weite Aktionssperre, bis seine Arbeit wirklich zu Ende ist (auch wenn seine
+/// Ansicht vorher geschlossen wird). Die Wache nimmt sie vor dem Neustart selbst: Ist sie vergeben, wartet das Update.
+/// Hat die Wache sie, kann bis zum Beenden kein neuer Lauf mehr beginnen. Fragt Sparkle nicht noch einmal (z. B. beim
+/// Installieren beim Beenden), schützt `OrdnerwerkAppDelegate.applicationShouldTerminate` mit derselben Sperre.
 @MainActor
 @Observable
 final class UpdateWache {
@@ -53,16 +55,15 @@ final class UpdateWache {
         wartet = false
     }
 
-    /// `false` nur, wenn gerade ein Lauf die Sperre hält. Andere Fehler halten das Update nicht auf
-    /// (ohne Sperre startet ohnehin kein Lauf).
+    /// Hält die Wache gerade selbst die Sperre (kurz vor dem Neustart)? Dann ist sie kein laufender Auftrag.
+    var haeltSperre: Bool { sperre != nil }
+
+    /// `true` nur, wenn die Wache die Sperre jetzt hält. Jeder Fehler zählt wie „ein Lauf hält sie“: Auch wenn nur
+    /// das Öffnen der Sperrdatei scheitert (z. B. zu viele offene Dateien), kann gerade ein Lauf arbeiten.
+    /// Dann wartet das Update lieber weiter (Opus-Prüfung 07.12.2026).
     private func versucheSperre() -> Bool {
-        do {
-            sperre = try CommanderSperre.nehmen(in: ordner)
-        } catch CommanderSperre.Fehler.laeuftSchon {
-            return false
-        } catch {
-            return true
-        }
+        guard let s = try? CommanderSperre.nehmen(in: ordner) else { return false }
+        sperre = s
         // Lebt die App danach noch (Neustart kam nicht zustande), darf die Sperre nicht hängen bleiben.
         freigabe = Task { [weak self, hoechstensGehalten] in
             try? await Task.sleep(for: hoechstensGehalten)

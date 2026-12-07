@@ -118,7 +118,7 @@ final class VergleichsSteuerung {
         laufArt = .vorpruefung
         laufAuftrag = a
         startSchluessel = nil
-        runner.starte(rsync: rsync, argumente: pruefArgs)
+        runner.starte(rsync: rsync, argumente: pruefArgs, halten: sperre)
         gibSperreFreiWennNichtGestartet()
     }
 
@@ -145,7 +145,7 @@ final class VergleichsSteuerung {
         laufArt = art
         laufAuftrag = a
         startSchluessel = nil
-        runner.starte(rsync: rsync, argumente: args)
+        runner.starte(rsync: rsync, argumente: args, halten: sperre)
         gibSperreFreiWennNichtGestartet()
     }
 

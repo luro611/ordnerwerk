@@ -16,6 +16,20 @@ Tools/updates-schluessel.sh
 
 Das Skript legt den Schlüssel im Schlüsselbund an, schreibt die Sicherung für KeePass, prüft die Sicherung und trägt den **öffentlichen** Schlüssel in `Ordnerwerk/project.yml` ein. Bis dahin sucht die App keine Updates (Menüpunkt grau), und `Tools/release.sh` bricht ab. Eine Sicherung später prüfen: `Tools/updates-schluessel.sh --pruefen <Datei>`.
 
+Das Skript legt **nie** einen neuen Schlüssel an, wenn in `project.yml` schon einer steht; es prüft dann nur, ob genau dieser im Schlüsselbund steckt. Die geheime Sicherungsdatei in `~/Ordnerwerk-Signatur-Sicherung` löscht es erst nach dem erfolgreichen Wiederherstellungstest (mit Rückfrage) und warnt beim Beenden, solange sie noch da ist. Eine geprüfte Kopie außerhalb dieses Ordners (z. B. auf einem USB-Stick) wird nie gelöscht.
+
+**Neuer Mac (Schlüssel wiederherstellen):** Anhang aus KeePass in `~/Ordnerwerk-Signatur-Sicherung` speichern, dann
+
+```bash
+Tools/updates-schluessel.sh --pruefen ~/Ordnerwerk-Signatur-Sicherung/test.eddsa
+```
+
+```bash
+Vendor/Sparkle/bin/generate_keys --account ordnerwerk -f ~/Ordnerwerk-Signatur-Sicherung/test.eddsa
+```
+
+und die Datei danach löschen. Nie einen neuen Schlüssel anlegen: Alte Installationen würden ihn nicht annehmen.
+
 **Regeln:** Unterschrieben wird nur von Lutz selbst. Im Schlüsselbund-Dialog „Erlauben“, nie „Immer erlauben“. Der geheime Schlüssel gehört nie ins Repository, in ein Release oder in einen Chat. Ist er verloren, müssen alle Nutzer einmal von Hand neu laden.
 
 ## Je Version
@@ -37,14 +51,14 @@ Festgelegte Adressen (Vorschlag, die lurohome-Sitzung muss sie bestätigen): `ht
 - [ ] Update mit einem echten Bau gegen einen Testserver auf diesem Mac (Testbau braucht andere `SUFeedURL`, Probe-Schlüssel und eine Ausnahme für http, nur für den Test)
 - [ ] `Tools/release.sh` mit Zertifikat: Prüfung aller Sparkle-Teile besteht (bisher nur ad-hoc geprüft)
 - [ ] Schlüsselskript: Anlegen, KeePass-Sicherung, Wiederherstellungstest
-- [ ] Erste Nachfrage beim Start: welcher Knopf ist mit der Eingabetaste vorgewählt? Ist es „Ja“, eigenes Blatt mit „Nein“ bauen
+- [ ] Erste Nachfrage beim Start: Sparkles eigene Frage hat „automatisch suchen“ als Standard. Die App fragt darum selbst (`UpdateSteuerung.ersteFrageWennNoetig`, „Nein“ mit der Eingabetaste). Prüfen: Fenster erscheint einmal, „Nein“ ist vorgewählt, Sparkles Fenster kommt nicht
 - [ ] Menü Hilfe: Eintrag grau während der Suche, Anleitung noch da
 - [ ] Kaputte Signatur, ältere Nummer, Server aus
 - [ ] Echter Lauf von `update-vorbereiten.sh` und `update-pruefen.sh` gegen die öffentlichen Adressen (bisher nur der Probelauf mit Dateien auf dem Mac geprüft)
 - [ ] HTTP-Kopfzeilen mitschneiden (erst danach darf in der App stehen, dass keine Daten gesendet werden; Anleitung Abschnitt 15 prüfen)
 - [ ] Quarantäne, Gatekeeper, Festplattenvollzugriff nach dem Update (mit Ordnerwerk selbst)
 - [ ] App außerhalb von „Programme“ (Hinweisfenster), mit und ohne Administratorpasswort
-- [ ] Laufender Auftrag während des Updates (wartet, Hinweis in der Seitenleiste), Abbruch mitten im Ersetzen
+- [ ] Laufender Auftrag während des Updates (wartet, Hinweis in der Seitenleiste), Abbruch mitten im Ersetzen. Auch: während des Laufs in der Seitenleiste wechseln (die Sperre bleibt bis zum Ende des Laufs), „Installieren beim Beenden“ und ⌘Q mitten in einem Spiegel-, Duplikat- oder Zusammenführen-Lauf (die App fragt jetzt nach)
 - [ ] Sparkle-Fenster in allen fünf Sprachen
 - [ ] Datenschutzerklärung auf lurohome.de passt zum Abruf (lurohome-Sitzung)
 

@@ -6,7 +6,7 @@
 #   Tools/update-pruefen.sh <Version> --appcast <Datei> --zip <Datei> [--schluessel <öffentlich>]   (Dateien auf dem Mac)
 set -euo pipefail
 source "$(cd "$(dirname "$0")" && pwd)/update-gemeinsam.sh"
-hilfe() { sed -n '2,7p' "$0"; }
+hilfe() { awk 'NR>1 && /^#/ {print; next} NR>1 {exit}' "$0"; }
 
 VERSION=""; APPCAST=""; ZIP=""; OEFFENTLICH=""; WERKZEUG=""
 while [ $# -gt 0 ]; do

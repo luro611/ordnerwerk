@@ -86,12 +86,13 @@ final class ZusammenfuehrenSteuerung {
         guard sperre.nehmen(grund: "Ordnerwerk Zusammenführen") else { meldung = AktionsSperrenHalter.meldung; return }
         arbeitet = true
         let speicher = speicher, papierkorb = papierkorb
-        Task { [weak self] in
+        // Die Sperre hält die Arbeit selbst: Wird die Ansicht vorher geschlossen, bleibt sie bis zum Ende gesperrt.
+        Task { [weak self, sperre] in
             let b = await Task.detached(priority: .userInitiated) {
                 Zusammenfuehren.ausfuehren(v, bestaetigung: ok, speicher: speicher, papierkorb: papierkorb)
             }.value
+            sperre.freigeben()
             guard let self else { return }
-            self.sperre.freigeben()
             self.arbeitet = false
             self.bericht = b
             self.vorschau = nil
@@ -106,10 +107,10 @@ final class ZusammenfuehrenSteuerung {
         guard sperre.nehmen(grund: "Ordnerwerk Zusammenführen") else { meldung = AktionsSperrenHalter.meldung; return }
         arbeitet = true
         let speicher = speicher
-        Task { [weak self] in
+        Task { [weak self, sperre] in
             let b = await Task.detached(priority: .userInitiated) { Zusammenfuehren.rueckgaengig(p, speicher: speicher) }.value
+            sperre.freigeben()
             guard let self else { return }
-            self.sperre.freigeben()
             self.arbeitet = false
             self.rueckgaengigBericht = b
             self.bericht = nil

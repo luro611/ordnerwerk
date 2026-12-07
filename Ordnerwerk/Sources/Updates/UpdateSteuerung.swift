@@ -60,6 +60,30 @@ final class UpdateSteuerung {
         controller.checkForUpdates(nil)
     }
 
+    /// Sparkle speichert die Antwort auf „automatisch suchen?“ unter diesem Schlüssel (auch wenn wir selbst fragen).
+    static let antwortSchluessel = "SUEnableAutomaticChecks"
+
+    /// Erste Frage nur, solange es noch keine Antwort gibt.
+    static func ersteFrageNoetig(_ defaults: UserDefaults) -> Bool {
+        defaults.object(forKey: antwortSchluessel) == nil
+    }
+
+    /// Statt Sparkles Erstfrage (dort ist „automatisch suchen“ mit der Eingabetaste vorgewählt) fragt die App selbst,
+    /// mit „Nein“ als Standard (Entscheidung von Lutz, ENTWURF-Updates.md 5.2 und Frage 2). Bis zur Antwort sucht
+    /// Ordnerwerk nicht von selbst.
+    func ersteFrageWennNoetig() {
+        guard controller != nil, Self.ersteFrageNoetig(.standard) else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, Self.ersteFrageNoetig(.standard) else { return }
+            let a = NSAlert()
+            a.messageText = tr("update.frage.titel")
+            a.informativeText = tr("update.frage.text")
+            a.addButton(withTitle: tr("update.frage.nein"))   // erster Knopf = Eingabetaste
+            a.addButton(withTitle: tr("update.frage.ja"))
+            self.setzeAutomatisch(a.runModal() == .alertSecondButtonReturn)
+        }
+    }
+
     /// Einmalig, wenn die App nicht in „Programme“ liegt: dann kann Sparkle sie nicht sauber ersetzen.
     private func hinweisZumOrt() {
         let schluessel = "updates.ortHinweisGezeigt"
@@ -107,6 +131,9 @@ final class UpdateDelegat: NSObject, SPUUpdaterDelegate {
         nonisolated(unsafe) let installieren = installHandler
         return steuerung?.wache.aufschieben { installieren() } ?? false
     }
+
+    /// Nie Sparkles eigene Erstfrage: Die App fragt selbst, mit „Nein“ als Standard (`ersteFrageWennNoetig`).
+    func updaterShouldPromptForPermissionToCheck(forUpdates updater: SPUUpdater) -> Bool { false }
 
     func updater(_ updater: SPUUpdater, didFinishUpdateCycleFor updateCheck: SPUUpdateCheck, error: (any Error)?) {
         steuerung?.zyklusBeendet(error)

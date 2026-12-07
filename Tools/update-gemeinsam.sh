@@ -9,8 +9,8 @@ KONTO="ordnerwerk"
 
 abbruch() { echo "FEHLER: $*" >&2; exit 1; }
 
-# Wert „NAME: "…"“ aus project.yml.
-aus_yml() { sed -nE "s/^[[:space:]]*$1:[[:space:]]*\"?([^\"#]*[^\"# ])\"?[[:space:]]*\$/\1/p" "$YML" | head -1; }
+# Wert „NAME: "…"“ aus project.yml (ein Kommentar dahinter ist erlaubt).
+aus_yml() { sed -nE "s/^[[:space:]]*$1:[[:space:]]*\"?([^\"#]*[^\"# ])\"?[[:space:]]*(#.*)?\$/\1/p" "$YML" | head -1; }
 
 # Haupt×1.000.000 + Neben×10.000 + Fehler×100; Neben und Fehler unter 100.
 build_nummer() {
@@ -26,9 +26,15 @@ schluessel_gueltig() {
   [ "$(printf '%s' "$1" | base64 -D 2>/dev/null | wc -c | tr -d ' ')" = 32 ]
 }
 
+# Die Prüfsummen decken die Programme ab; deren (ad-hoc-)Signaturen versiegeln alle übrigen Dateien des Frameworks
+# (Nibs, Texte, Info.plists). codesign prüft also den Rest, auch in den XPC-Diensten.
 sparkle_unveraendert() {
   ( cd "$SPARKLE" && shasum -a 256 -c --status sparkle.sha256 ) \
     || abbruch "Die Sparkle-Programme in Vendor/Sparkle stimmen nicht mit ihren Prüfsummen überein."
+  [ "$(readlink "$SPARKLE/Sparkle.framework/Versions/Current")" = "B" ] \
+    || abbruch "Vendor/Sparkle/Sparkle.framework/Versions/Current zeigt nicht auf B."
+  /usr/bin/codesign --verify --deep --strict "$SPARKLE/Sparkle.framework" 2>/dev/null \
+    || abbruch "Dateien in Vendor/Sparkle/Sparkle.framework wurden verändert (codesign --verify schlägt fehl)."
 }
 
 # Alles, was den echten Schlüssel benutzt, startet nur ein Mensch im eigenen Terminal (ENTWURF-Updates.md 2.4).
@@ -38,7 +44,30 @@ nur_von_hand() {
   fi
 }
 
-ja_gefragt() { local a; read -r -p "$1 (ja/nein) " a; [ "$a" = "ja" ]; }
+# Nur „ja“ (oder „j“, groß oder klein) zählt. Alles andere ist ein Nein und wird angesagt, damit nichts still endet.
+ja_gefragt() {
+  local a=""
+  read -r -p "$1 (ja/nein) " a || a=""
+  a="$(printf '%s' "$a" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
+  case "$a" in ja|j) return 0 ;; esac
+  echo "→ nicht bestätigt (Antwort: „${a:-leer}“)."
+  return 1
+}
+
+# Pfad aus einer Eingabe im Terminal (Datei ins Fenster gezogen oder getippt): Leerraum, Anführungszeichen und die
+# \-Maskierung des Terminals (z. B. „\ “, „\(“, „\'“) weg, ~ auflösen.
+pfad_aus_eingabe() {
+  local p="$1"
+  p="${p%"${p##*[![:space:]]}"}"
+  p="${p#"${p%%[![:space:]]*}"}"
+  case "$p" in
+    \"*\") p="${p#\"}"; p="${p%\"}" ;;
+    \'*\') p="${p#\'}"; p="${p%\'}" ;;
+    *) p="$(printf '%s' "$p" | sed 's/\\\(.\)/\1/g')" ;;
+  esac
+  case "$p" in "~"|"~/"*) p="$HOME${p#\~}" ;; esac
+  printf '%s\n' "$p"
+}
 
 # Baut das Prüfwerkzeug einmal nach $1.
 baue_werkzeug() {

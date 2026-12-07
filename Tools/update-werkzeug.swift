@@ -85,6 +85,27 @@ func notizen(_ pfad: String) throws -> String {
     if klein.range(of: #"\son[a-z]+\s*="#, options: .regularExpression) != nil {
         throw Fehler("In den Release-Notizen sind keine on…-Angaben erlaubt.")
     }
+    // Zusätzlich eine Erlaubnisliste: Eine Liste des Verbotenen ist nie vollständig (svg, style=, srcset, Zeichen-
+    // Codes …). Erlaubt sind nur einfache Text-Elemente; Angaben nur als href="https://…" an Links.
+    let erlaubt: Set<String> = ["h1", "h2", "h3", "h4", "h5", "h6", "p", "br", "hr", "ul", "ol", "li", "b", "i", "em",
+                                "strong", "code", "pre", "blockquote", "small", "sub", "sup", "span", "div", "a"]
+    if klein.contains("<!") || klein.contains("<?") {
+        throw Fehler("In den Release-Notizen sind keine Kommentare oder Sonderangaben erlaubt.")
+    }
+    let tag = try NSRegularExpression(pattern: #"<\s*(/?)\s*([a-z0-9]*)([^>]*)(>?)"#)
+    for m in tag.matches(in: klein, range: NSRange(klein.startIndex..., in: klein)) {
+        let teil = { (i: Int) in Range(m.range(at: i), in: klein).map { String(klein[$0]) } ?? "" }
+        let name = teil(2), rest = teil(3)
+        guard teil(4) == ">", erlaubt.contains(name) else {
+            throw Fehler("In den Release-Notizen ist das Element „<\(teil(1))\(name)“ nicht erlaubt.")
+        }
+        let angaben = rest.trimmingCharacters(in: .whitespaces)
+        if angaben.isEmpty || angaben == "/" { continue }
+        guard name == "a", teil(1).isEmpty,
+              angaben.range(of: #"^href\s*=\s*"https://[^"<>&\s]+"$"#, options: .regularExpression) != nil else {
+            throw Fehler("In den Release-Notizen ist die Angabe „\(angaben)“ nicht erlaubt (nur href=\"https://…\" an Links).")
+        }
+    }
     return text
 }
 

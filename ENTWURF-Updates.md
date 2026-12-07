@@ -253,6 +253,14 @@ Abweichungen und Ergänzungen:
 8. **Fehlermeldungen** (5.4): kein zweites Fenster neben dem von Sparkle; die Angabe steht in den Einstellungen unter „Updates“. Stille Fehler der Hintergrundsuche bleiben still.
 9. Der **Datenschutzsatz in der App** (4.7) fehlt bewusst bis zum Kopfzeilen-Test in U5.
 
+**Opus-Prüfung von U1 bis U4 (07.12.2026), behoben:**
+
+10. **Sperre hing an der Ansicht:** Wechselte man mitten im Lauf die Seitenleiste, wurde die Steuerung samt Sperre freigegeben, der Lauf ging weiter und ein Update hätte neu gestartet. Jetzt hält der laufende Vorgang selbst die Sperre (rsync-Lauf, Duplikate, Zusammenführen); auch das Aufräumen im Papierkorb nimmt sie.
+11. **Wache bei Fehlern:** Ließ sich die Sperre nicht prüfen, wurde sofort installiert. Jetzt wartet die Wache.
+12. **Beenden:** Sparkle beendet die App auch ohne die Wache zu fragen (Installieren beim Beenden, erneuter Versuch; Korrektur zu 4.10: das gibt es auch mit `SUAutomaticallyUpdate = NO`). `applicationShouldTerminate` fragt darum bei jedem Lauf nach, der die Sperre hält, nicht nur beim Commander.
+13. **Erste Frage:** Sparkles eigenes Fenster hat „automatisch suchen“ als Standard. Die App fragt selbst, „Nein“ mit der Eingabetaste (5.2).
+14. **Skripte:** Das Schlüsselskript legt nie einen neuen Schlüssel an, wenn in `project.yml` schon einer steht, löscht die Klartext-Sicherung nach dem Test (nie eine Kopie außerhalb des Sicherungsordners) und versteht hineingezogene Pfade. `update-vorbereiten.sh` unterschreibt eine geprüfte Kopie der ZIP und nimmt die kleinste macOS-Version aus der App. Release-Notizen zusätzlich mit Erlaubnisliste. Die Sparkle-Prüfung umfasst alle Dateien und die Signatur des Frameworks.
+
 ## Offene Fragen an Lutz
 
 1. **Sparkle 2 als Weg?** Empfehlung: **ja**, nach den Handtests aus U0; fallen sie schlecht aus (Gatekeeper fragt bei jedem Update, Freigabe weg), gehen wir auf „nur Hinweis“ (Variante C).

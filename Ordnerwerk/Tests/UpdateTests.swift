@@ -213,6 +213,97 @@ private let gueltigerSchluessel = Data(repeating: 7, count: 32).base64EncodedStr
         await warteBis { frei(o) }
         #expect(frei(o))
     }
+
+    /// Lässt sich die Sperre gar nicht prüfen (Ordner nicht anlegbar), wird NICHT sofort installiert.
+    @Test func beiFehlerWirdGewartetStattInstalliert() throws {
+        let datei = ordner()
+        try Data("x".utf8).write(to: datei)
+        defer { try? FileManager.default.removeItem(at: datei) }
+        let w = UpdateWache(ordner: datei.appendingPathComponent("unmoeglich"), takt: .seconds(60))
+        var gerufen = false
+        #expect(w.aufschieben { gerufen = true })
+        #expect(w.wartet)
+        #expect(!w.haeltSperre)
+        #expect(!gerufen)
+        w.zuruecksetzen()
+    }
+
+    @Test func beendenFragtNurBeiFremdemLauf() throws {
+        let o = ordner()
+        #expect(!OrdnerwerkAppDelegate.laeuftEinAuftrag(ordner: o, wacheHaeltSperre: false), "frei")
+        let lauf = try CommanderSperre.nehmen(in: o)
+        #expect(OrdnerwerkAppDelegate.laeuftEinAuftrag(ordner: o, wacheHaeltSperre: false), "ein Lauf hält die Sperre")
+        #expect(!OrdnerwerkAppDelegate.laeuftEinAuftrag(ordner: o, wacheHaeltSperre: true), "die Wache selbst hält sie")
+        lauf.freigeben()
+        #expect(!OrdnerwerkAppDelegate.laeuftEinAuftrag(ordner: o, wacheHaeltSperre: false))
+    }
+
+    /// Verschwindet die Ansicht mitten im Lauf, hält der laufende Prozess die Sperre weiter, bis er fertig ist.
+    @Test func laufHaeltDieSperreAuchOhneAnsicht() async throws {
+        let o = ordner()
+        weak var schwach: AktionsSperrenHalter?
+        do {
+            let halter = AktionsSperrenHalter(ordner: o)
+            #expect(halter.nehmen(grund: "Test"))
+            schwach = halter
+            let runner = RsyncRunner()
+            runner.starte(rsync: RsyncInfo(pfad: "/bin/sleep", versionsZeile: "", art: .openrsync), argumente: ["0.4"], halten: halter)
+        }
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(!frei(o), "Runner und Ansicht sind weg, sleep läuft noch")
+        #expect(schwach != nil)
+        await warteBis { frei(o) }
+        #expect(frei(o), "nach dem Ende des Prozesses frei")
+    }
+}
+
+@MainActor @Suite struct UpdateErsteFrageTests {
+    @Test func ersteFrageNurOhneAntwort() throws {
+        let name = "ordnerwerk-test-\(UUID().uuidString)"
+        let d = try #require(UserDefaults(suiteName: name))
+        defer { d.removePersistentDomain(forName: name) }
+        #expect(UpdateSteuerung.ersteFrageNoetig(d))
+        d.set(false, forKey: UpdateSteuerung.antwortSchluessel)
+        #expect(!UpdateSteuerung.ersteFrageNoetig(d), "„Nein“ ist auch eine Antwort")
+    }
+
+    /// Sparkles eigene Erstfrage hat „Ja“ als Standard; der Delegat schaltet sie ab.
+    @Test func sparklesErstfrageIstAus() {
+        let d = UpdateDelegat(nil)
+        let sel = NSSelectorFromString("updaterShouldPromptForPermissionToCheckForUpdates:")
+        #expect(d.responds(to: sel), "sonst fragt Sparkle selbst, mit „Ja“ vorgewählt")
+    }
+}
+
+@Suite struct UpdateSkriptHelferTests {
+    private func pfad(_ eingabe: String) throws -> String {
+        let q = eingabe.replacingOccurrences(of: "'", with: "'\\''")
+        return try gemeinsam("pfad_aus_eingabe '\(q)'").ausgabe.trimmingCharacters(in: .newlines)
+    }
+
+    @Test func hineingezogenePfade() throws {
+        #expect(try pfad(#"/a/Ordner\ mit\ Leer/test\ \(1\).eddsa "#) == "/a/Ordner mit Leer/test (1).eddsa")
+        #expect(try pfad(#"/a/it\'s.eddsa"#) == "/a/it's.eddsa")
+        #expect(try pfad(#"/a/a\&b.eddsa  "#) == "/a/a&b.eddsa")
+        #expect(try pfad(#""/a/b c.eddsa""#) == "/a/b c.eddsa")
+        #expect(try pfad("'/a/b c.eddsa'") == "/a/b c.eddsa")
+        #expect(try pfad("~/x y.eddsa") == NSHomeDirectory() + "/x y.eddsa")
+        #expect(try pfad("") == "")
+    }
+
+    @Test(arguments: [("ja", true), ("Ja", true), ("J", true), ("JA", true), ("nein", false), ("", false), ("jaa", false)])
+    func rueckfrage(antwort: String, ja: Bool) throws {
+        let r = try gemeinsam("printf '%s\\n' '\(antwort)' | ja_gefragt Frage")
+        #expect((r.status == 0) == ja, "\(r.ausgabe)")
+        if !ja { #expect(r.ausgabe.contains("nicht bestätigt")) }
+    }
+
+    @Test func ymlMitKommentar() throws {
+        let yml = FileManager.default.temporaryDirectory.appendingPathComponent("yml-\(UUID().uuidString).yml")
+        defer { try? FileManager.default.removeItem(at: yml) }
+        try "  MARKETING_VERSION: \"0.6.0\"   # erste mit Updater\n  X: abc # k\n".write(to: yml, atomically: true, encoding: .utf8)
+        #expect(try gemeinsam("YML='\(yml.path)'; aus_yml MARKETING_VERSION; aus_yml X").ausgabe == "0.6.0\nabc\n")
+    }
 }
 
 /// Probelauf der Skripte mit Wegwerf-Schlüssel. Der Schlüsselbund wird dabei nicht benutzt.
@@ -223,7 +314,7 @@ private let gueltigerSchluessel = Data(repeating: 7, count: 32).base64EncodedStr
         let r = try starte(["Tools/update-vorbereiten.sh", "--probe", aus.path])
         #expect(r.status == 0, "\(r.ausgabe)")
         #expect(r.ausgabe.contains("PROBE OK"))
-        #expect(r.ausgabe.components(separatedBy: "abgelehnt: ").count == 8, "sieben Gegenproben")
+        #expect(r.ausgabe.components(separatedBy: "abgelehnt: ").count == 9, "acht Gegenproben")
 
         let doc = try XMLDocument(contentsOf: aus.appendingPathComponent("appcast.xml"))
         let items = try doc.nodes(forXPath: "/rss/channel/item").compactMap { $0 as? XMLElement }

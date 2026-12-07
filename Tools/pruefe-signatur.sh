@@ -1,5 +1,5 @@
 #!/bin/bash
-# Prüft die Signatur einer gebauten Ordnerwerk.app.
+# Prüft die Signatur einer gebauten Ordnerwerk.app ab 0.6.0 (mit Sparkle; ältere Bauten ohne Sparkle.framework fallen durch).
 # Aufruf: Tools/pruefe-signatur.sh <Pfad/zu/Ordnerwerk.app> [--adhoc]
 #   ohne --adhoc: erwartet die Zertifikat-Signatur (Release). Fehler, wenn die Identität („designated
 #                 requirement“) am cdhash hängt, wenn App und rsync verschiedene Zertifikate tragen

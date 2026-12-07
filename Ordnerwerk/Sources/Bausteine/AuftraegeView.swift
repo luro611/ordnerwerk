@@ -585,6 +585,11 @@ struct PapierkorbAnsicht: View {
     }
 
     private func aufraeumen() async {
+        // Endgültiges Löschen ist ein verändernder Lauf: app-weite Sperre wie alle anderen (auch gegen ein Update
+        // mitten im Löschen). Sie gehört dieser Funktion und bleibt bis zum Ende, auch wenn das Blatt zugeht.
+        let sperre = AktionsSperrenHalter()
+        guard sperre.nehmen(grund: "Ordnerwerk Papierkorb") else { hinweis = AktionsSperrenHalter.meldung; return }
+        defer { sperre.freigeben() }
         arbeitet = true
         defer { arbeitet = false }
         let ziel = auftrag.ziel, id = auftrag.id, tage = wahl.tage

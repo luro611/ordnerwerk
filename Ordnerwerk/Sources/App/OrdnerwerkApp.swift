@@ -108,15 +108,44 @@ private struct InfoMenueKnopf: View {
 /// ⌘Q mitten in einem Lauf: erst fragen, dann sauber abbrechen (nie einfach beenden, 10.11).
 @MainActor
 final class OrdnerwerkAppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        UpdateSteuerung.shared.ersteFrageWennNoetig()
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let register = CommanderLaufRegister.shared
-        guard let st = register.stand else { return .terminateNow }
+        if let st = register.stand {
+            let a = NSAlert()
+            a.messageText = tr("cmd.quit.titel \(st.erledigt) \(st.gesamt)")
+            a.addButton(withTitle: tr("cmd.quit.weiter"))
+            a.addButton(withTitle: tr("cmd.quit.beenden"))
+            guard a.runModal() == .alertSecondButtonReturn else { return .terminateCancel }
+            register.abbrechenUndMelden { NSApp.reply(toApplicationShouldTerminate: true) }
+            return .terminateLater
+        }
+        // Die übrigen Läufe (Spiegeln, Duplikate, Zusammenführen, Papierkorb) halten nur die app-weite Sperre.
+        // Auch Sparkle beendet die App manchmal, ohne die Update-Wache zu fragen (Installieren beim Beenden,
+        // erneuter Versuch). Darum wird hier noch einmal geschaut (Opus-Prüfung 07.12.2026).
+        guard Self.laeuftEinAuftrag(wacheHaeltSperre: UpdateSteuerung.shared.wache.haeltSperre) else { return .terminateNow }
         let a = NSAlert()
-        a.messageText = tr("cmd.quit.titel \(st.erledigt) \(st.gesamt)")
+        a.messageText = tr("quit.lauf.titel")
+        a.informativeText = tr("quit.lauf.text")
         a.addButton(withTitle: tr("cmd.quit.weiter"))
-        a.addButton(withTitle: tr("cmd.quit.beenden"))
-        guard a.runModal() == .alertSecondButtonReturn else { return .terminateCancel }
-        register.abbrechenUndMelden { NSApp.reply(toApplicationShouldTerminate: true) }
-        return .terminateLater
+        a.addButton(withTitle: tr("quit.lauf.beenden"))
+        return a.runModal() == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
+    }
+
+    /// Hält gerade ein Auftrag die app-weite Sperre? Hält die Update-Wache sie selbst, läuft keiner.
+    /// Lässt sich die Sperre aus einem anderen Grund nicht prüfen, wird nicht gefragt (sonst ließe sich die App nie beenden).
+    nonisolated static func laeuftEinAuftrag(ordner: URL = Commander.Journal.standardOrdner, wacheHaeltSperre: Bool) -> Bool {
+        if wacheHaeltSperre { return false }
+        do {
+            try CommanderSperre.nehmen(in: ordner).freigeben()
+            return false
+        } catch CommanderSperre.Fehler.laeuftSchon {
+            return true
+        } catch {
+            return false
+        }
     }
 }
