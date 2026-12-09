@@ -115,6 +115,11 @@ Der Baustein **Duplikate** sucht in einem Ordner oder auf einem ganzen Volume na
 3. Oben steht, wie viele Dateien doppelt sind und wie viel Platz frei werden kann. Darunter hast du zwei Ansichten:
    - **Ordner:** welche zwei Ordner gleiche Dateien teilen, die größten zuerst. So erkennst du ganze doppelte Ordner.
    - **Einzelne Dateien:** jede Gruppe mit Dateiname und Vorschaubild. Bei jeder Kopie steht, ob sie **bleibt** oder in den **Papierkorb** kommt. Gruppen lassen sich einklappen, und mit der Lupe zeigst du eine Datei im Finder.
+
+   ![Duplikate, Ansicht Ordner: welche Ordner gleiche Dateien teilen](bilder/07-duplikate-ordner.png)
+
+   ![Duplikate, Ansicht Einzeln: jede Gruppe mit Vorschaubild, „bleibt“ und „kommt in den Papierkorb“](bilder/08-duplikate-einzeln.png)
+
 4. Pro Gruppe bleibt immer **mindestens eine Kopie**. Nach der Suche ist schon ein Vorschlag markiert (die älteste Kopie bleibt). Mit **Diese behalten** bestimmst du die Kopie selbst, **Nichts markieren** hebt alle Markierungen auf. Hast du selbst etwas geändert, fragt Ordnerwerk, bevor ein Vorschlag deine Auswahl ersetzt.
 5. **In den Papierkorb …** legt die markierten Dateien nach einer Bestätigung in den **Papierkorb des Macs**. Von dort holst du sie zurück. Vor dem Verschieben prüft Ordnerwerk, ob sich die Dateien seit der Suche geändert haben.
 
