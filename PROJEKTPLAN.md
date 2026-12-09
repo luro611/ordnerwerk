@@ -247,6 +247,15 @@ Ziel: Zugriffsrechte (lesen, schreiben, ausführen für Besitzer, Gruppe, Andere
 2. Wörter-Bestätigung bei „mit Unterordnern“, Warnungen und ab 100 Einträgen so in Ordnung?
 3. Eigener Baustein „Rechte“ in der Seitenleiste (Empfehlung) oder nur ein Punkt im Commander-Menü?
 
+### Später, Punkt 5: Archive wie Ordner betreten (09.12.2026, Entwurf und Bau)
+
+Baustein „Archive“ mit eigenem Eintrag in der Seitenleiste (`Archive.swift`, `ArchiveSteuerung.swift`, `ArchiveView.swift`). Risiko mittel (nur das Entpacken schreibt, in einen neuen Ordner).
+- **Betreten (nur lesen):** ZIP, TAR, TGZ, TAR.GZ, TAR.BZ2, TAR.XZ. Der Inhalt wird mit dem Systemwerkzeug `/usr/bin/bsdtar` (libarchive, `-tvf`, UTF-8) aufgelistet und wie ein Ordner gezeigt: Ebene für Ebene mit Pfadleiste, „..“, Größe, Datum, Links als Link. Fehlende Zwischenordner (ZIP) werden ergänzt. Einträge mit „..“ oder absolutem Pfad werden abgelehnt und gezählt. Obergrenze 200.000 Einträge. Nichts wird beim Betreten entpackt oder geschrieben.
+- **Entpacken in einen Ordner:** alles oder die Auswahl (Dateien/Ordner der Ansicht). Es entsteht **immer ein neuer Ordner** (Name des Archivs ohne Endung, bei Bedarf „Name 2“) im gewählten Zielordner; nie wird etwas überschrieben (`bsdtar -k`, neuer Ordner). `bsdtar` verweigert von sich aus „..“, absolute Pfade und das Schreiben durch Links nach außen (Zip-Slip); Besitzer aus dem Archiv wird nicht übernommen (`--no-same-owner`).
+- **Vorschau und Bestätigung:** Zielordner, Anzahl der Einträge und entpackte Größe; gesperrt, wenn der Platz nicht reicht (Größe plus 10 %), der Zielordner fehlt oder nichts gewählt ist. Bestätigungsobjekt nur bei passender Anzahl. Aktionssperre. Abbrechen jederzeit; ein unvollständiger Ordner geht in den Papierkorb.
+- **Protokoll und Rückgängig:** Protokoll (JSON, Unterordner `Archive`) mit Zielordner und einem Fingerabdruck (SHA-256 über Pfad, Größe, Zeit aller entpackten Einträge). Rückgängig legt den neuen Ordner in den Papierkorb, aber nur, wenn der Fingerabdruck noch stimmt (nichts hinzugekommen, nichts geändert).
+- **Nicht dabei:** Archive schreiben oder ändern, RAR/7z, verschlüsselte Archive (bsdtar meldet einen Fehler).
+
 ## Offene Fragen
 
 - Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die

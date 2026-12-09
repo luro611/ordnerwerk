@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Jede Funktion des „Taschenmessers“ ist ein Baustein.
 enum Baustein: String, CaseIterable, Identifiable {
-    case auftraege, zeitplan, verlauf, wiederherstellen, commander, pruefen, duplikate, zusammenfuehren, umbenennen, platzbelegung, aufraeumen, links, rechte
+    case auftraege, zeitplan, verlauf, wiederherstellen, commander, pruefen, duplikate, zusammenfuehren, umbenennen, platzbelegung, aufraeumen, links, rechte, archive
 
     var id: String { rawValue }
 
@@ -21,6 +21,7 @@ enum Baustein: String, CaseIterable, Identifiable {
         case .aufraeumen: "nav.aufraeumen"
         case .links: "nav.links"
         case .rechte: "nav.rechte"
+        case .archive: "nav.archive"
         }
     }
 
@@ -39,11 +40,12 @@ enum Baustein: String, CaseIterable, Identifiable {
         case .aufraeumen: "sparkles"
         case .links: "link"
         case .rechte: "lock.shield"
+        case .archive: "archivebox"
         }
     }
 
     /// Bausteine, die schon gebaut sind; die übrigen zeigen einen Platzhalter.
-    var verfuegbar: Bool { self == .auftraege || self == .duplikate || self == .zusammenfuehren || self == .umbenennen || self == .platzbelegung || self == .aufraeumen || self == .links || self == .rechte || self == .commander }
+    var verfuegbar: Bool { self == .auftraege || self == .duplikate || self == .zusammenfuehren || self == .umbenennen || self == .platzbelegung || self == .aufraeumen || self == .links || self == .rechte || self == .archive || self == .commander }
 }
 
 /// Platzhalter für Bausteine, die später kommen.

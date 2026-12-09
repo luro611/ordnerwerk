@@ -1,0 +1,340 @@
+import Foundation
+import CryptoKit
+import Darwin
+
+/// Baustein „Archive“: ZIP- und TAR-Archive wie einen Ordner ansehen (nur lesen) und in einen neuen Ordner entpacken.
+/// Gearbeitet wird mit dem Systemwerkzeug `bsdtar` (libarchive). Beim Entpacken: erst Vorschau, dann Bestätigung, immer ein
+/// neuer Ordner (nie überschreiben), Protokoll mit Fingerabdruck, Rückgängig nur bei unverändertem Ergebnis (Papierkorb).
+enum Archive {
+    struct Bestaetigung: Sendable { fileprivate init() {} }
+
+    static let bsdtar = "/usr/bin/bsdtar"
+    static let maxEintraege = 200_000
+    static let endungen = ["zip", "tar", "tgz", "tar.gz", "tbz", "tbz2", "tar.bz2", "txz", "tar.xz"]
+
+    static func istArchiv(_ name: String) -> Bool {
+        let n = name.lowercased()
+        return endungen.contains { n.hasSuffix("." + $0) }
+    }
+
+    /// Name des Archivs ohne Endung („foo.tar.gz“ → „foo“).
+    static func basisName(_ name: String) -> String {
+        let n = name.lowercased()
+        for e in endungen.sorted(by: { $0.count > $1.count }) where n.hasSuffix("." + e) && name.count > e.count + 1 {
+            return String(name.dropLast(e.count + 1))
+        }
+        return name
+    }
+
+    // MARK: Inhalt lesen
+
+    struct Eintrag: Sendable, Equatable, Identifiable {
+        var id: String { pfad }
+        /// Pfad im Archiv, ohne „./“ vorn und ohne „/“ hinten.
+        let pfad: String
+        let istOrdner: Bool
+        let istLink: Bool
+        let linkZiel: String?
+        let groesse: Int64
+        let datum: String
+        var name: String { (pfad as NSString).lastPathComponent }
+    }
+
+    struct Inhalt: Sendable, Equatable {
+        var eintraege: [Eintrag] = []
+        /// Zeilen, die nicht gelesen werden konnten, und abgelehnte Pfade („..“, absolut).
+        var abgelehnt = 0
+        var abgeschnitten = false
+        var gesamtGroesse: Int64 { eintraege.reduce(0) { $0 + $1.groesse } }
+    }
+
+    private static let zeilenMuster = try! NSRegularExpression(
+        pattern: #"^([-dlbcpsh])[rwxsStT-]{9}[+@.]?\s+\d+\s+\S+\s+\S+\s+(\d+)\s+(\w{3}\s+\d{1,2}\s+(?:\d{1,2}:\d{2}|\d{4}))\s(.*)$"#)
+
+    /// Eine Zeile von `bsdtar -tvf`. `nil`, wenn sie nicht lesbar ist oder der Pfad abgelehnt wird (dann `abgelehnt` setzen).
+    static func zeile(_ z: String) -> (eintrag: Eintrag?, gelesen: Bool) {
+        let ns = z as NSString
+        guard let m = zeilenMuster.firstMatch(in: z, range: NSRange(location: 0, length: ns.length)) else { return (nil, false) }
+        let art = ns.substring(with: m.range(at: 1))
+        let groesse = Int64(ns.substring(with: m.range(at: 2))) ?? 0
+        let datum = ns.substring(with: m.range(at: 3)).split(separator: " ").joined(separator: " ")
+        var name = ns.substring(with: m.range(at: 4))
+        var ziel: String?
+        if art == "l", let r = name.range(of: " -> ", options: .backwards) {
+            ziel = String(name[r.upperBound...]); name = String(name[..<r.lowerBound])
+        }
+        guard let pfad = normalisiere(name) else { return (nil, true) }
+        return (Eintrag(pfad: pfad, istOrdner: art == "d" || name.hasSuffix("/"), istLink: art == "l", linkZiel: ziel,
+                        groesse: art == "d" ? 0 : groesse, datum: datum), true)
+    }
+
+    /// Entfernt „./“ und „/“ am Ende; `nil` bei leer, absolut oder mit „..“.
+    static func normalisiere(_ name: String) -> String? {
+        var n = name
+        while n.hasPrefix("./") { n.removeFirst(2) }
+        while n.hasSuffix("/") { n.removeLast() }
+        if n.isEmpty || n == "." { return nil }
+        if n.hasPrefix("/") { return nil }
+        if n.split(separator: "/", omittingEmptySubsequences: false).contains("..") { return nil }
+        return n
+    }
+
+    enum Fehler: Error, Equatable { case nichtLesbar, werkzeugFehlt }
+
+    private static func umgebung() -> [String: String] { ["LC_ALL": "en_US.UTF-8", "PATH": "/usr/bin:/bin"] }
+
+    /// Liest das Inhaltsverzeichnis. Läuft synchron, im Hintergrund aufrufen. Verändert nichts.
+    static func lesen(archiv: String, abbruch: () -> Bool = { Task.isCancelled }) throws -> Inhalt {
+        guard FileManager.default.isExecutableFile(atPath: bsdtar) else { throw Fehler.werkzeugFehlt }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: bsdtar)
+        p.arguments = ["--numeric-owner", "-tvf", archiv]
+        p.environment = umgebung()
+        let aus = Pipe()
+        p.standardOutput = aus
+        p.standardError = FileHandle.nullDevice
+        p.standardInput = FileHandle.nullDevice
+        do { try p.run() } catch { throw Fehler.werkzeugFehlt }
+        var inh = Inhalt()
+        var rest = Data()
+        var vorhanden = Set<String>()
+        func verarbeite(_ zeilen: [Substring]) {
+            for z in zeilen where !z.isEmpty {
+                let (e, gelesen) = zeile(String(z))
+                if let e {
+                    if inh.eintraege.count >= maxEintraege { inh.abgeschnitten = true; continue }
+                    if vorhanden.insert(e.pfad).inserted { inh.eintraege.append(e) }
+                } else { _ = gelesen; inh.abgelehnt += 1 }
+            }
+        }
+        while true {
+            if abbruch() { p.terminate(); p.waitUntilExit(); throw CancellationError() }
+            let d = aus.fileHandleForReading.availableData
+            if d.isEmpty { break }
+            rest.append(d)
+            var teile = String(decoding: rest, as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: false)
+            let letzte = teile.removeLast()
+            rest = Data(letzte.utf8)
+            verarbeite(teile)
+            if inh.abgeschnitten, inh.eintraege.count >= maxEintraege { p.terminate(); break }
+        }
+        verarbeite([Substring(String(decoding: rest, as: UTF8.self))])
+        p.waitUntilExit()
+        if inh.eintraege.isEmpty, p.terminationStatus != 0 || inh.abgelehnt > 0 { throw Fehler.nichtLesbar }
+        return inh
+    }
+
+    // MARK: Ordneransicht
+
+    struct Kind: Sendable, Equatable, Identifiable {
+        var id: String { pfad }
+        let pfad: String
+        let name: String
+        let istOrdner: Bool
+        let istLink: Bool
+        /// Datei: Größe. Ordner: Summe aller Dateien darin.
+        let groesse: Int64
+        /// Ordner: Anzahl der Einträge darin (alle Ebenen).
+        let anzahl: Int
+        let datum: String
+    }
+
+    /// Der Inhalt einer Ebene („“ = oberste). Zwischenordner, die im Archiv nicht eigens stehen, werden ergänzt.
+    static func ebene(_ inh: Inhalt, pfad: String) -> [Kind] {
+        let vorn = pfad.isEmpty ? "" : pfad + "/"
+        var d: [String: (ordner: Bool, link: Bool, groesse: Int64, anzahl: Int, datum: String)] = [:]
+        for e in inh.eintraege where e.pfad.hasPrefix(vorn) && e.pfad.count > vorn.count {
+            let rest = e.pfad.dropFirst(vorn.count)
+            let teile = rest.split(separator: "/", maxSplits: 1, omittingEmptySubsequences: true)
+            guard let erste = teile.first else { continue }
+            let name = String(erste)
+            var x = d[name] ?? (false, false, 0, 0, "")
+            if teile.count == 2 {
+                x.ordner = true; x.anzahl += 1; x.groesse += e.groesse
+            } else {
+                x.ordner = x.ordner || e.istOrdner; x.link = e.istLink; x.datum = e.datum
+                if !e.istOrdner { x.groesse += e.groesse }
+            }
+            d[name] = x
+        }
+        return d.map { Kind(pfad: vorn + $0.key, name: $0.key, istOrdner: $0.value.ordner, istLink: $0.value.link,
+                            groesse: $0.value.groesse, anzahl: $0.value.anzahl, datum: $0.value.datum) }
+            .sorted { x, y in
+                if x.istOrdner != y.istOrdner { return x.istOrdner }
+                return x.name.localizedStandardCompare(y.name) == .orderedAscending
+            }
+    }
+
+    // MARK: Vorschau
+
+    enum Konflikt: String, Sendable, Equatable { case zielFehlt, nichtsGewaehlt, zuWenigPlatz, zuViele, nichtLesbar }
+
+    struct Vorschau: Sendable, Equatable {
+        let archiv: String
+        let zielBasis: String
+        /// Name des neuen Ordners.
+        let zielName: String
+        /// Gewählte Pfade im Archiv; `nil` = alles.
+        let auswahl: [String]?
+        let anzahl: Int
+        let groesse: Int64
+        let konflikt: Konflikt?
+        var zielPfad: String { zielBasis + "/" + zielName }
+        func bestaetigen(angezeigteAnzahl: Int) -> Bestaetigung? {
+            guard konflikt == nil, anzahl > 0, angezeigteAnzahl == anzahl else { return nil }
+            return Bestaetigung()
+        }
+    }
+
+    /// Was gehört zur Auswahl? Ein gewählter Ordner bringt alles darunter mit.
+    static func gewaehlt(_ inh: Inhalt, auswahl: [String]?) -> [Eintrag] {
+        guard let a = auswahl else { return inh.eintraege }
+        return inh.eintraege.filter { e in a.contains { e.pfad == $0 || e.pfad.hasPrefix($0 + "/") } }
+    }
+
+    static func vorschau(inhalt: Inhalt, archiv: String, zielBasis: String, auswahl: [String]?,
+                         freierPlatz: (String) -> Int64? = Archive.freierPlatz) -> Vorschau {
+        let sel = gewaehlt(inhalt, auswahl: auswahl)
+        let groesse = sel.reduce(0) { $0 + $1.groesse }
+        let basisOk = DateiStat.lese(zielBasis)?.art == .ordner
+        let belegt = Set(((try? FileManager.default.contentsOfDirectory(atPath: zielBasis)) ?? []).map(Zusammenfuehren.namensSchluessel))
+        let wunsch = basisName((archiv as NSString).lastPathComponent)
+        let name = belegt.contains(Zusammenfuehren.namensSchluessel(wunsch)) ? Zusammenfuehren.freierName(wunsch, belegt: belegt) : wunsch
+        var k: Konflikt?
+        if !basisOk { k = .zielFehlt }
+        else if sel.isEmpty { k = .nichtsGewaehlt }
+        else if inhalt.abgeschnitten { k = .zuViele }
+        else if let frei = freierPlatz(zielBasis), frei < groesse + groesse / 10 { k = .zuWenigPlatz }
+        return Vorschau(archiv: archiv, zielBasis: zielBasis, zielName: name, auswahl: auswahl, anzahl: sel.count, groesse: groesse, konflikt: k)
+    }
+
+    static func freierPlatz(_ pfad: String) -> Int64? {
+        try? URL(fileURLWithPath: pfad).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage
+    }
+
+    // MARK: Protokoll
+
+    struct Protokoll: Codable, Sendable, Equatable, Identifiable {
+        var id: UUID
+        var datum: Date
+        var archiv: String
+        var ziel: String
+        var anzahl: Int
+        /// SHA-256 über Pfad, Größe, Zeit und Art aller Einträge im Zielordner nach dem Entpacken.
+        var fingerabdruck: String
+        var rueckgaengigAm: Date?
+    }
+
+    struct ProtokollSpeicher: Sendable {
+        let ordner: URL
+        static var standard: ProtokollSpeicher {
+            ProtokollSpeicher(ordner: AppOrdner.basis.appendingPathComponent("Archive", isDirectory: true))
+        }
+        private func datei(_ id: UUID) -> URL { ordner.appendingPathComponent("\(id.uuidString).json") }
+        private var encoder: JSONEncoder { let e = JSONEncoder(); e.dateEncodingStrategy = .iso8601; return e }
+        private var decoder: JSONDecoder { let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601; return d }
+        func speichern(_ p: Protokoll) throws {
+            try FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
+            try encoder.encode(p).write(to: datei(p.id), options: .atomic)
+        }
+        func alle() -> [Protokoll] {
+            let urls = (try? FileManager.default.contentsOfDirectory(at: ordner, includingPropertiesForKeys: nil)) ?? []
+            return urls.filter { $0.pathExtension == "json" }
+                .compactMap { try? decoder.decode(Protokoll.self, from: Data(contentsOf: $0)) }
+                .sorted { $0.datum > $1.datum }
+        }
+    }
+
+    /// Fingerabdruck eines Ordners: SHA-256 über sortierte Zeilen „Pfad|Art|Größe|Zeit“ aller Einträge darunter.
+    static func fingerabdruck(_ ordner: String, abbruch: () -> Bool = { false }) -> String? {
+        guard let en = FileManager.default.enumerator(atPath: ordner) else { return nil }
+        var zeilen: [String] = []
+        for case let rel as String in en {
+            if abbruch() { return nil }
+            guard let st = DateiStat.lese(ordner + "/" + rel) else { continue }
+            zeilen.append("\(rel)|\(st.art)|\(st.art == .ordner ? 0 : st.groesse)|\(st.art == .ordner ? 0 : st.geaendertNs)")
+        }
+        zeilen.sort()
+        return SHA256.hash(data: Data(zeilen.joined(separator: "\n").utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    struct Bericht: Sendable, Equatable {
+        enum Ausgang: Sendable, Equatable { case fertig, abgebrochen, fehler }
+        var ausgang: Ausgang
+        var protokoll: Protokoll?
+        /// Erste Meldungen von `bsdtar` (Warnungen oder Fehler).
+        var hinweise: [String] = []
+        var zielPfad: String
+    }
+
+    /// `bsdtar`-Muster für einen Pfad: Zeichen, die dort als Muster gelten, werden mit „\“ entwertet.
+    static func muster(_ pfad: String) -> String {
+        var s = ""
+        for c in pfad { if "\\*?[]".contains(c) { s.append("\\") }; s.append(c) }
+        return s
+    }
+
+    // MARK: Entpacken
+
+    typealias Papierkorb = Zusammenfuehren.Papierkorb
+
+    /// Entpackt in einen neuen Ordner. Überschreibt nie (neuer Ordner, `-k`). Bei Abbruch oder Fehler geht der unvollständige
+    /// Ordner in den Papierkorb.
+    static func entpacken(_ v: Vorschau, bestaetigung: Bestaetigung, speicher: ProtokollSpeicher,
+                          papierkorb: Papierkorb = Zusammenfuehren.systemPapierkorb,
+                          abbruch: () -> Bool = { false }) -> Bericht {
+        let ziel = v.zielPfad
+        guard mkdir(ziel, 0o755) == 0 else {
+            return Bericht(ausgang: .fehler, protokoll: nil, hinweise: [String(cString: strerror(errno))], zielPfad: ziel)
+        }
+        let logURL = FileManager.default.temporaryDirectory.appendingPathComponent("ordnerwerk-bsdtar-\(UUID().uuidString).log")
+        FileManager.default.createFile(atPath: logURL.path, contents: nil)
+        defer { try? FileManager.default.removeItem(at: logURL) }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: bsdtar)
+        var args = ["-x", "-k", "--no-same-owner", "-f", v.archiv, "-C", ziel]
+        if let a = v.auswahl { args += ["--"] + a.map(muster) }
+        p.arguments = args
+        p.environment = umgebung()
+        p.standardInput = FileHandle.nullDevice
+        p.standardOutput = FileHandle.nullDevice
+        let log = try? FileHandle(forWritingTo: logURL)
+        p.standardError = log ?? FileHandle.nullDevice
+        func aufraeumen(_ ausgang: Bericht.Ausgang, _ hinweise: [String]) -> Bericht {
+            _ = try? papierkorb(URL(fileURLWithPath: ziel))
+            return Bericht(ausgang: ausgang, protokoll: nil, hinweise: hinweise, zielPfad: ziel)
+        }
+        do { try p.run() } catch { return aufraeumen(.fehler, [error.localizedDescription]) }
+        while p.isRunning {
+            if abbruch() { p.terminate(); p.waitUntilExit(); try? log?.close(); return aufraeumen(.abgebrochen, []) }
+            usleep(100_000)
+        }
+        try? log?.close()
+        let meldungen = ((try? String(contentsOf: logURL, encoding: .utf8)) ?? "").split(separator: "\n").prefix(5).map(String.init)
+        // Nichts entpackt und Fehlerstatus: Ordner weg, Fehler melden.
+        let leer = ((try? FileManager.default.contentsOfDirectory(atPath: ziel)) ?? []).isEmpty
+        if p.terminationStatus != 0 && leer { return aufraeumen(.fehler, meldungen) }
+        guard let fp = fingerabdruck(ziel) else { return aufraeumen(.abgebrochen, meldungen) }
+        let proto = Protokoll(id: UUID(), datum: Date(), archiv: v.archiv, ziel: ziel, anzahl: v.anzahl, fingerabdruck: fp, rueckgaengigAm: nil)
+        try? speicher.speichern(proto)
+        return Bericht(ausgang: .fertig, protokoll: proto, hinweise: meldungen, zielPfad: ziel)
+    }
+
+    // MARK: Rückgängig
+
+    enum RueckgaengigErgebnis: Sendable, Equatable { case zurueck, fehlt, geaendert, fehler, schonErledigt }
+
+    /// Legt den entpackten Ordner in den Papierkorb, aber nur, wenn noch alles genau so darin liegt wie nach dem Entpacken.
+    static func rueckgaengig(_ p: Protokoll, speicher: ProtokollSpeicher, papierkorb: Papierkorb = Zusammenfuehren.systemPapierkorb) -> RueckgaengigErgebnis {
+        guard p.rueckgaengigAm == nil else { return .schonErledigt }
+        guard DateiStat.lese(p.ziel)?.art == .ordner else { return .fehlt }
+        guard fingerabdruck(p.ziel) == p.fingerabdruck else { return .geaendert }
+        do {
+            guard try papierkorb(URL(fileURLWithPath: p.ziel)) != nil else { return .fehler }
+        } catch { return .fehler }
+        var neu = p
+        neu.rueckgaengigAm = Date()
+        try? speicher.speichern(neu)
+        return .zurueck
+    }
+}

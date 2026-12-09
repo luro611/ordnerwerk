@@ -222,6 +222,17 @@ Der Baustein **Rechte** ändert, wer eine Datei oder einen Ordner **lesen, schre
 
 Was **nie** passiert: Symlinks werden nicht verfolgt und nicht verändert, andere Volumes und der Inhalt von Paketen (`.app` usw.) bleiben unberührt, Sonderbits (setuid, setgid, sticky), ACLs und Flags bleiben, Systemordner und dein Benutzerordner selbst sind gesperrt. Es werden nur Einträge geändert, die dir gehören, und du kannst dich nicht selbst aussperren (der Besitzer braucht lesen, bei Ordnern auch ausführen).
 
+## 9f. Archive wie Ordner ansehen und entpacken
+
+Der Baustein **Archive** zeigt den Inhalt eines **ZIP-** oder **TAR-Archivs** (auch `.tgz`, `.tar.gz`, `.tar.bz2`, `.tar.xz`) wie einen Ordner, ohne etwas zu entpacken.
+
+1. **Archiv wählen …** Die Liste zeigt die oberste Ebene. Ein Doppelklick auf einen Ordner geht hinein, „Eine Ebene nach oben“ und die Pfadleiste oben gehen zurück. Zu jedem Eintrag siehst du Größe und Datum, bei Ordnern die Anzahl der Einträge darin.
+2. **Alles entpacken …** oder, nach Markieren, **Auswahl entpacken …**: Du wählst einen Zielordner. Die App legt darin einen **neuen Ordner** an (Name des Archivs, bei Bedarf „Name 2“) und zeigt zuerst, wie viele Einträge und wie viel Platz es sind. Ist nicht genug Platz frei, ist „Entpacken“ gesperrt.
+3. Erst nach deiner **Bestätigung** wird entpackt. Es wird nie etwas überschrieben. Pfade mit `..` oder aus dem Archiv heraus werden abgelehnt, und Besitzer aus dem Archiv werden nicht übernommen.
+4. **Rückgängig** legt den neuen Ordner in den Papierkorb, aber nur, wenn darin nichts hinzugekommen oder verändert wurde. Bricht du das Entpacken ab, geht der unvollständige Ordner in den Papierkorb.
+
+Archive werden hier nur gelesen, nie verändert. RAR, 7z und verschlüsselte Archive werden nicht unterstützt.
+
 ## 10. Commander: zwei Ordner nebeneinander
 
 Der Baustein **Commander** zeigt zwei Ordner nebeneinander (links und rechts), wie die klassischen Zwei-Fenster-Dateimanager. Du kopierst, verschiebst, benennst um, legst Ordner an und räumst auf, am liebsten mit der Tastatur. Die Maus geht auch. Der Commander verändert nur, was du ausdrücklich bestätigst, und **löscht nie etwas endgültig**, mit einer Ausnahme beim Verschieben (siehe unten).
