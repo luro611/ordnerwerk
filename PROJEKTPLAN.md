@@ -213,6 +213,38 @@ Baustein „Links“ mit eigenem Eintrag in der Seitenleiste (`Links.swift`, `Li
 - **Anzeigen:** Ordner (optional mit Unterordnern und versteckten Dateien): Symlinks mit Ziel und „Ziel fehlt“, Aliase mit aufgelöstem Ziel, Hardlinks (Dateien mit mehr als einem Namen) mit Anzahl. Liest nur, höchstens 5000 Funde.
 - Risiko niedrig bis mittel (legt nur neue Namen an).
 
+### Später, Punkt 4: Rechte (und Gruppe) ändern, Detailentwurf, Risiko HOCH (09.12.2026, noch NICHT gebaut, wartet auf Freigabe durch Lutz)
+
+Ziel: Zugriffsrechte (lesen, schreiben, ausführen für Besitzer, Gruppe, Andere) und die Gruppe von Dateien und Ordnern ändern, auch rekursiv. Falsche Rechte können Programme kaputtmachen oder Daten freigeben. Deshalb die strengsten Regeln der App.
+
+**Umfang**
+- Eigener Baustein „Rechte“ mit Eintrag in der Seitenleiste. Auswahl: ein oder mehrere Dateien/Ordner (Auswahlfenster) oder ein Ordner mit Inhalt („mit Unterordnern“).
+- Rechte als 3×3-Kästchen (lesen/schreiben/ausführen für Besitzer, Gruppe, Andere) mit Anzeige der Oktalzahl; bei Ordnern mit Inhalt **getrennt für Ordner und für Dateien** (typisch Ordner 755, Dateien 644). Schalter „Unverändert lassen“ je Spalte.
+- **Gruppe** wechseln nur auf eine Gruppe, in der der angemeldete Benutzer selbst Mitglied ist (das darf macOS ohne Administrator).
+- **Besitzer (`chown`) wird nicht gebaut:** Er lässt sich auf macOS nur als Administrator ändern. Die App fragt nie nach einem Administratorpasswort. Der Besitzer wird nur angezeigt. (Frage 1 an Lutz.)
+- Nicht angefasst werden nie: die Sonderbits (setuid, setgid, sticky), ACLs, Flags (z. B. „gesperrt“) und erweiterte Attribute. Symlinks werden nie verfolgt und nie verändert (übersprungen und gezählt). Mountpunkte und andere Volumes werden bei „mit Unterordnern“ nicht betreten.
+
+**Sperren (Konflikte, rot, nicht ausführbar)**
+- Nur Einträge, die dem angemeldeten Benutzer gehören (`st_uid` gleich Benutzer). Fremde Einträge werden in der Vorschau als „gehört nicht dir“ gezeigt und übersprungen.
+- **Kein Aussperren:** Das Ergebnis muss dem Besitzer Lesen enthalten, bei Ordnern Lesen und Ausführen; sonst Konflikt.
+- Gesperrte Orte: `/System`, `/usr`, `/bin`, `/sbin`, `/etc`, `/var`, `/private`, `/Library`, `/Applications`, `/Volumes` selbst, die Wurzel `/`, der Benutzerordner selbst und `~/Library` (nur Unterordner davon sind wählbar, nie rekursiv der Benutzerordner), der Datenordner von Ordnerwerk. Dieselbe Schutzliste wie im Commander (`CommanderSchutz`), soweit passend.
+- Warnung (kein Verbot, gelb, verlangt die Wörter-Bestätigung): Ergebnis ist für „Andere“ schreibbar; Ordner bekommen kein „ausführen“ mehr (nicht mehr betretbar); mehr als 1000 Einträge.
+
+**Ablauf**
+1. **Vorschau** (verändert nichts): Tabelle Pfad, Art, alt → neu (z. B. `rw-r--r--` → `rwxr-xr-x`, Gruppe alt → neu), Zähler „wird geändert / ist schon so / übersprungen“. Läuft im Hintergrund mit Abbrechen.
+2. **Bestätigung:** Bestätigungsobjekt nur bei passender angezeigter Anzahl und ohne Konflikt. Bei „mit Unterordnern“, bei Warnungen oder ab 100 Einträgen zusätzlich die **Wörter-Bestätigung** (Wort eintippen, wie bei Löschläufen; Wort in allen fünf Sprachen, geprüft vom `SprachenTests`).
+3. **Ausführen** (`AktionsSperrenHalter`): Das **Protokoll wird vor dem Ändern geschrieben** (alter und neuer Wert je Eintrag, Inode, Gerät, Änderungszeit) und danach fortgeschrieben, damit auch ein Abbruch oder Absturz mittendrin rückgängig zu machen ist. Je Eintrag: öffnen mit `O_NOFOLLOW` (kein Link), `fstat` noch einmal prüfen (gleiche Inode/Gerät, Modus unverändert gegenüber der Vorschau, sonst überspringen und melden), dann `fchmod`/`fchown` auf dem offenen Handle (kein Wettlauf mit dem Pfad). Abbruch jederzeit zwischen zwei Einträgen.
+4. **Rückgängig:** stellt alten Modus und alte Gruppe wieder her, **nur** wenn der Eintrag noch dieselbe Inode hat und Modus/Gruppe noch dem neuen Wert entsprechen (sonst hat jemand dazwischen etwas geändert: überspringen und melden). Ein Lauf ist nur einmal rückgängig zu machen.
+
+**Tests (Swift Testing, nur temporäre Ordner)**: Vorschau ändert nichts; Konflikte (Aussperren, fremder Besitzer per `st_uid`-Ersatz, gesperrter Ort); Bestätigung nur bei passender Anzahl; Rekursion ohne Symlinks und ohne Volume-Wechsel; Sonderbits bleiben; Protokoll steht vor der Änderung; Rückgängig mit und ohne Änderung dazwischen; Abbruch mittendrin; Wörter-Bestätigung.
+
+**Prüfung:** Wegen Risiko hoch prüft Opus zuerst diesen Entwurf, danach den Diff; vor einem Release zusätzlich Fable (Rechte und Rollen).
+
+**Fragen an Lutz:**
+1. Besitzer (`chown`) weglassen, weil er Administratorrechte bräuchte? (Empfehlung: ja, weglassen.)
+2. Wörter-Bestätigung bei „mit Unterordnern“, Warnungen und ab 100 Einträgen so in Ordnung?
+3. Eigener Baustein „Rechte“ in der Seitenleiste (Empfehlung) oder nur ein Punkt im Commander-Menü?
+
 ## Offene Fragen
 
 - Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die
