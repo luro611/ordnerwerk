@@ -31,6 +31,7 @@ struct CommanderView: View {
             case .lauf: CommanderLaufBlatt(steuerung: s, lauf: s.lauf)
             }
         }
+        .sheet(item: Binding(get: { s.suche }, set: { s.suche = $0 }), onDismiss: { s.fokusZurueck() }) { x in CommanderSucheBlatt(steuerung: s, s: x) }
         .sheet(isPresented: $s.verlaufOffen, onDismiss: { s.fokusZurueck() }) { CommanderVerlaufBlatt(steuerung: s) }
         .sheet(isPresented: $s.wiederanlaufOffen, onDismiss: { s.fokusZurueck() }) { CommanderWiederanlaufBlatt(steuerung: s) }
         .sheet(item: $s.oeffnenFrage, onDismiss: { s.fokusZurueck() }) { f in CommanderOeffnenFrageBlatt(steuerung: s, frage: f) }

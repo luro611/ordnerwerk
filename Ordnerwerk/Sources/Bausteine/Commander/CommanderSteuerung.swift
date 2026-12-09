@@ -48,6 +48,8 @@ final class CommanderSteuerung {
     @ObservationIgnored let oeffner: any CommanderOeffner
     @ObservationIgnored var sitzungsJournale: Set<URL> = []
     var verlaufOffen = false
+    /// Offene Suche (⌘F), nur lesend.
+    var suche: CommanderSucheSteuerung?
     var verlauf: [CommanderVerlauf.Eintrag] = []
     var verlaufLaedt = false
     /// Ergebnis eines Zurücknehmens aus dem Verlauf, je Journal.

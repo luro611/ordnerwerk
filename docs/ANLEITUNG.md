@@ -270,6 +270,16 @@ Verschieben auf demselben Laufwerk benennt nur um. Zwischen **zwei Laufwerken** 
 
 **F9** vergleicht den Ordner des aktiven Panels mit dem des anderen und **markiert** die Unterschiede: neue, geänderte oder nur hier vorhandene Dateien (Menü **Commander → Vergleichen**). Gleich große Dateien lassen sich auf Wunsch mit Prüfsumme vergleichen. Der Vergleich ändert nichts.
 
+### Suchen (⌘F)
+
+**⌘F** (oder **Commander → Suchen …**) öffnet die Suche. Sie sucht im Ordner des aktiven Panels und in allen Unterordnern und **ändert nichts**.
+
+- **Name:** ein Teil des Namens oder ein Muster (`*` für beliebig viele Zeichen, `?` für eines, zum Beispiel `Rechnung*.pdf`). Groß-/Kleinschreibung und Akzente zählen nicht.
+- **Text in der Datei:** sucht im Inhalt von Textdateien bis 20 MB. Programme, Bilder und andere Binärdateien werden dabei übersprungen.
+- **Filter:** nur Dateien oder nur Ordner, Größe von/bis (in MB), geändert von/bis, Versteckte mit einbeziehen.
+- Die Treffer erscheinen während der Suche in der Liste (höchstens 5000). **Zum Ordner** (oder Doppelklick) springt das aktive Panel in den Ordner des Treffers und setzt den Cursor darauf. Von dort aus kopierst, verschiebst und löschst du wie gewohnt. Die Lupe zeigt den Treffer im Finder.
+- Verknüpfungen werden nicht verfolgt, und in Programme (`.app`) wird nicht hineingesucht.
+
 ### Sicherheitsregeln
 
 - Es läuft immer nur **eine** verändernde Aktion. Auch die anderen Bausteine starten nicht, solange eine läuft.
