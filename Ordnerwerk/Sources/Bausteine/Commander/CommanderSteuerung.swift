@@ -49,8 +49,9 @@ final class CommanderSteuerung {
     @ObservationIgnored var sitzungsJournale: Set<URL> = []
     var verlaufOffen = false
     /// Offene Suche (⌘F), nur lesend.
-    var suche: CommanderSucheSteuerung?
-    var pruefsummen: CommanderPruefsummenSteuerung?
+    /// Wird das Blatt geschlossen (auch vom System), endet die Arbeit dahinter.
+    var suche: CommanderSucheSteuerung? { didSet { if suche !== oldValue { oldValue?.abbrechen() } } }
+    var pruefsummen: CommanderPruefsummenSteuerung? { didSet { if pruefsummen !== oldValue { oldValue?.abbrechen() } } }
     var verlauf: [CommanderVerlauf.Eintrag] = []
     var verlaufLaedt = false
     /// Ergebnis eines Zurücknehmens aus dem Verlauf, je Journal.

@@ -85,4 +85,14 @@ import CryptoKit
         #expect(s.pruefsummen != nil && s.blattOffen)
         s.pruefsummen?.abbrechen()
     }
+
+    @Test func schliessenDesBlattsBrichtDieBerechnungAb() {
+        let ds = CommanderPruefsummenSteuerung(dateien: [.init(pfad: "/nichts", name: "x", groesse: 1)], uebersprungen: 0)
+        let st = CommanderSteuerung(defaults: UserDefaults(suiteName: "pf-\(UUID().uuidString)")!)
+        st.pruefsummen = ds
+        ds.berechnen()
+        #expect(ds.laeuft)
+        st.pruefsummen = nil
+        #expect(!ds.laeuft)
+    }
 }

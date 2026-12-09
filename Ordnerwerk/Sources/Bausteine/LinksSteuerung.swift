@@ -33,6 +33,7 @@ final class LinksSteuerung {
     private(set) var anzeigeMeldung: String?
     private var erzeugung = 0
     private var task: Task<Void, Never>?
+    private var zeichen: Abbruchzeichen?
 
     private let speicher: Links.ProtokollSpeicher
     private let papierkorb: Zusammenfuehren.Papierkorb
@@ -111,14 +112,16 @@ final class LinksSteuerung {
 
     private func neuLesen() {
         task?.cancel()
+        zeichen?.setzen()
         ergebnis = nil; anzeigeMeldung = nil
         guard let w = wurzel else { liest = false; return }
         erzeugung += 1
         let gen = erzeugung, u = unterordner, v = versteckte
+        let z = Abbruchzeichen(); zeichen = z
         liest = true
         task = Task { [weak self] in
             _ = await Zugriff.bereitMachen(w.path)
-            let r = await Task.detached(priority: .userInitiated) { Result { try Links.finden(wurzel: w, unterordner: u, versteckte: v) } }.value
+            let r = await Task.detached(priority: .userInitiated) { Result { try Links.finden(wurzel: w, unterordner: u, versteckte: v, abbruch: { z.gesetzt }) } }.value
             guard let self, gen == self.erzeugung else { return }
             self.liest = false
             switch r {

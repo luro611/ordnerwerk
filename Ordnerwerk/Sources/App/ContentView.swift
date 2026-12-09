@@ -16,6 +16,7 @@ struct ContentView: View {
             case .platzbelegung: PlatzbelegungView()
             case .aufraeumen: AufraeumenView()
             case .links: LinksView()
+            case .rechte: RechteView()
             case .commander: CommanderView()
             default: BausteinPlatzhalter(baustein: auswahl)
             }
