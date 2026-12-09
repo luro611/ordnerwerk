@@ -52,7 +52,9 @@ struct Siegel: View {
 extension View {
     /// Systemknopf: `primaer` = hervorgehobener Standardknopf, sonst normaler Knopf.
     @ViewBuilder func knopf(_ primaer: Bool = false) -> some View {
-        if primaer { self.buttonStyle(.borderedProminent) } else { self.buttonStyle(.bordered) }
+        // fixedSize: Knopftitel werden in langen Sprachen (es, it, fr) nie abgeschnitten, wie beim früheren Knopfstil.
+        if primaer { self.buttonStyle(.borderedProminent).fixedSize(horizontal: true, vertical: false) }
+        else { self.buttonStyle(.bordered).fixedSize(horizontal: true, vertical: false) }
     }
 
     /// Systemeingabefeld.
