@@ -18,6 +18,7 @@ struct ContentView: View {
             case .links: LinksView()
             case .rechte: RechteView()
             case .archive: ArchiveView()
+            case .teilen: TeilenView()
             case .commander: CommanderView()
             default: BausteinPlatzhalter(baustein: auswahl)
             }

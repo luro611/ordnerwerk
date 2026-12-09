@@ -256,6 +256,13 @@ Baustein „Archive“ mit eigenem Eintrag in der Seitenleiste (`Archive.swift`,
 - **Protokoll und Rückgängig:** Protokoll (JSON, Unterordner `Archive`) mit Zielordner und einem Fingerabdruck (SHA-256 über Pfad, Größe, Zeit aller entpackten Einträge). Rückgängig legt den neuen Ordner in den Papierkorb, aber nur, wenn der Fingerabdruck noch stimmt (nichts hinzugekommen, nichts geändert).
 - **Nicht dabei:** Archive schreiben oder ändern, RAR/7z, verschlüsselte Archive (bsdtar meldet einen Fehler).
 
+### Später, Punkt 6: Dateien teilen und zusammenfügen (09.12.2026, Entwurf und Bau)
+
+Baustein „Teilen“ mit eigenem Eintrag in der Seitenleiste (`Teilen.swift`, `TeilenSteuerung.swift`, `TeilenView.swift`), zwei Reiter. Risiko mittel (legt nur Neues an).
+- **Teilen:** Datei, Größe je Teil (MB), Zielordner. Es entsteht ein neuer Ordner „Name (geteilt)“ mit `Name.partNNN` und `Name.teile.json` (Manifest: Name, Größe, SHA-256 gesamt und je Teil). Höchstens 10.000 Teile, Platzprüfung, Quelle wird vor und nach dem Lesen auf Größe und Zeit geprüft (sonst wird alles verworfen). O_EXCL für jede Teildatei.
+- **Zusammenfügen:** Manifest oder irgendein Teil (`.partNNN`, `.NNN`) wählen; alle Teile im selben Ordner werden gesucht (Lücken, falsche Größen gesperrt). Schreiben in eine Hilfsdatei im Zielordner, dabei SHA-256 je Teil und gesamt prüfen, dann `renamex_np(RENAME_EXCL)` an den Namen; bei falscher Prüfsumme keine Datei, der beschädigte Teil wird genannt. Manifest-Namen mit „/“ oder „..“ werden abgelehnt.
+- Vorschau, Bestätigungsobjekt nur bei passender Anzahl, Aktionssperre, Protokoll (Unterordner `Teilen`), Rückgängig in den Papierkorb nur bei unverändertem Ergebnis (Ordner: Fingerabdruck, Datei: Inode, Größe, Zeit). Abbruch: Unfertiges in den Papierkorb.
+
 ## Offene Fragen
 
 - Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die

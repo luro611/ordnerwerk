@@ -233,6 +233,16 @@ Der Baustein **Archive** zeigt den Inhalt eines **ZIP-** oder **TAR-Archivs** (a
 
 Archive werden hier nur gelesen, nie verändert. RAR, 7z und verschlüsselte Archive werden nicht unterstützt.
 
+## 9g. Dateien teilen und zusammenfügen
+
+Der Baustein **Teilen** zerlegt eine große Datei in gleich große Teile (zum Verschicken oder für kleine Datenträger) und fügt Teile wieder zusammen. Das Original und die Teile bleiben dabei unverändert.
+
+**Teilen:** Datei wählen, **Größe je Teil** eintragen (oder eine Schnellwahl wie 700 MB oder 4 GB) und einen **Zielordner** wählen. Die Vorschau nennt die Zahl der Teile. Nach der Bestätigung entsteht im Zielordner ein **neuer Ordner** „Name (geteilt)“ mit den Teilen `Name.part001`, `Name.part002` … und der Datei `Name.teile.json`. Darin stehen Name, Größe und SHA-256-Prüfsummen von jedem Teil und vom Ganzen. Ändert sich die Datei währenddessen, wird nichts behalten.
+
+**Zusammenfügen:** Wähle die Datei `….teile.json` (oder irgendeinen Teil `….part001` bzw. `….001`; auch Teile aus anderen Programmen mit `.001`, `.002` gehen) und einen Zielordner. Die App findet alle Teile im selben Ordner und zeigt, was fehlt oder die falsche Größe hat. Zusammengefügt wird erst in eine Hilfsdatei; stimmt eine Prüfsumme nicht (ein Teil beschädigt), entsteht **keine** Datei, und die App nennt den beschädigten Teil. Gibt es den Namen im Zielordner schon, heißt die neue Datei „Name 2.ext“; es wird nie etwas überschrieben.
+
+**Rückgängig** legt den neuen Ordner oder die neue Datei in den Papierkorb, aber nur, wenn sie noch unverändert sind. Abbrechen ist jederzeit möglich; Unfertiges geht in den Papierkorb.
+
 ## 10. Commander: zwei Ordner nebeneinander
 
 Der Baustein **Commander** zeigt zwei Ordner nebeneinander (links und rechts), wie die klassischen Zwei-Fenster-Dateimanager. Du kopierst, verschiebst, benennst um, legst Ordner an und räumst auf, am liebsten mit der Tastatur. Die Maus geht auch. Der Commander verändert nur, was du ausdrücklich bestätigst, und **löscht nie etwas endgültig**, mit einer Ausnahme beim Verschieben (siehe unten).
