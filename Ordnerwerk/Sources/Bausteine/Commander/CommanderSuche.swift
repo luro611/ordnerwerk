@@ -26,9 +26,11 @@ final class CommanderSucheSteuerung {
 
     init(wurzel: String) { self.wurzel = wurzel }
 
-    private static func bytes(_ mb: String) -> Int64? {
-        guard let d = Double(mb.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)), d >= 0 else { return nil }
-        return Int64(d * 1_048_576)
+    /// MB-Eingabe → Bytes. „inf“, „nan“ und riesige Zahlen dürfen nicht abstürzen (Int64(Double) bricht sonst ab).
+    nonisolated static func bytes(_ mb: String) -> Int64? {
+        guard let d = Double(mb.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)),
+              d.isFinite, d >= 0 else { return nil }
+        return Int64(min(d, 1e9) * 1_048_576)
     }
 
     var kriterien: Suche.Kriterien {
@@ -71,7 +73,7 @@ final class CommanderSucheSteuerung {
 extension CommanderSteuerung {
     /// ⌘F: Suche unterhalb des Ordners im aktiven Panel.
     func sucheOeffnen() {
-        guard !blattOffen, !aktivesPanel.pfad.isEmpty else { return }
+        guard !blattOffen, !verlaufOffen, !wiederanlaufOffen, !aktivesPanel.pfad.isEmpty else { return }   // nie zwei Blätter zugleich
         suche = CommanderSucheSteuerung(wurzel: aktivesPanel.pfad)
     }
 

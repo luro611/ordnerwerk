@@ -112,4 +112,12 @@ import Foundation
         s.suchen()
         #expect(!s.laeuft && s.meldung != nil && s.treffer.isEmpty)
     }
+
+    @Test func groessenEingabeStuerztNichtAb() {
+        #expect(CommanderSucheSteuerung.bytes("inf") == nil)
+        #expect(CommanderSucheSteuerung.bytes("nan") == nil)
+        #expect(CommanderSucheSteuerung.bytes("-1") == nil)
+        #expect(CommanderSucheSteuerung.bytes("1e300") != nil)       // wird begrenzt statt abzustürzen
+        #expect(CommanderSucheSteuerung.bytes("1,5") == 1_572_864)
+    }
 }
