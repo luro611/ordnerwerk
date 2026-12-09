@@ -49,6 +49,8 @@ struct OrdnerwerkApp: App {
                     .disabled(commander == nil)
                 Button("cmd.menu.pfadkopieren") { commander?.pfadKopieren() }
                     .disabled(commander == nil)
+                Button("cmd.menu.pruefsummen") { commander?.pruefsummenOeffnen() }
+                    .disabled(commander == nil || commander?.blattOffen == true)
                 Button("cmd.menu.terminal") { commander?.terminalHierOeffnen() }
                     .disabled(commander == nil)
                 Divider()

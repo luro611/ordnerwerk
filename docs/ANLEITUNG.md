@@ -280,6 +280,10 @@ Verschieben auf demselben Laufwerk benennt nur um. Zwischen **zwei Laufwerken** 
 - Die Treffer erscheinen während der Suche in der Liste (höchstens 5000). **Zum Ordner** (oder Doppelklick) springt das aktive Panel in den Ordner des Treffers und setzt den Cursor darauf. Von dort aus kopierst, verschiebst und löschst du wie gewohnt. Die Lupe zeigt den Treffer im Finder.
 - Verknüpfungen werden nicht verfolgt, und in Programme (`.app`) wird nicht hineingesucht.
 
+### Prüfsummen (SHA-256)
+
+Markiere eine oder mehrere Dateien (oder stelle den Cursor darauf) und wähle im Menü **Commander → Prüfsummen …** oder im Rechtsklick-Menü **Prüfsummen**. Das Blatt rechnet die SHA-256-Summe jeder Datei aus (bis zu 20 Dateien, mit Fortschritt und Abbrechen). Sind **zwei oder mehr Dateien** gewählt, steht unten, ob alle Summen **gleich** sind; gleiche Summen heißen: gleicher Inhalt. Auf einer Download-Seite steht oft eine Summe: Füge sie im Feld darunter ein, dann zeigt jede Datei **passt** oder **passt nicht**. Die Summe darf auch als `sha256:…` oder mit Dateinamen dahinter eingefügt werden. **Summen kopieren** legt sie als Text in die Zwischenablage. Ordner, Links und Pakete werden ausgelassen. Das Blatt liest nur und verändert nichts.
+
 ### Sicherheitsregeln
 
 - Es läuft immer nur **eine** verändernde Aktion. Auch die anderen Bausteine starten nicht, solange eine läuft.

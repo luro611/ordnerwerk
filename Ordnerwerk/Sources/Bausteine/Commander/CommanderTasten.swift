@@ -181,6 +181,7 @@ enum CommanderKontextmenue {
         p.append(.trenner)
         p.append(Punkt(titel: "cmd.ctx.finder", befehl: .imFinder, symbol: "folder"))
         p.append(Punkt(titel: "cmd.ctx.pfad", befehl: .pfadKopieren, symbol: "link"))
+        if e.art == .datei && !e.istPaket { p.append(Punkt(titel: "cmd.ctx.pruefsummen", befehl: .pruefsummen, symbol: "number")) }
         p.append(Punkt(titel: "cmd.ctx.terminal", befehl: .terminalHier, symbol: "terminal"))
         p.append(Punkt(titel: "cmd.ctx.info", befehl: .info, symbol: "info.circle"))
         return p

@@ -50,6 +50,7 @@ final class CommanderSteuerung {
     var verlaufOffen = false
     /// Offene Suche (⌘F), nur lesend.
     var suche: CommanderSucheSteuerung?
+    var pruefsummen: CommanderPruefsummenSteuerung?
     var verlauf: [CommanderVerlauf.Eintrag] = []
     var verlaufLaedt = false
     /// Ergebnis eines Zurücknehmens aus dem Verlauf, je Journal.
@@ -196,6 +197,7 @@ final class CommanderSteuerung {
         case .info: infoOeffnen(von: seite)
         case .imFinder: imFinderZeigen(von: seite)
         case .pfadKopieren: pfadKopieren(von: seite)
+        case .pruefsummen: pruefsummenOeffnen(von: seite)
         case .terminalHier: terminalHierOeffnen(von: seite)
         }
     }

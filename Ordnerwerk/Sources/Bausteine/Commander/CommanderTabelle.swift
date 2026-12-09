@@ -28,7 +28,7 @@ enum CommanderBefehl: Equatable {
     case ansehen                                    // F3, ⌘Y: Schnellansicht, bei Ordnern Info mit Größe
     case oeffnen                                    // F4, Enter auf Dateien: Standard-App (Programme nur nach Rückfrage)
     case info                                       // Kontextmenü, ⌘I
-    case imFinder, pfadKopieren, terminalHier                  // Kontextmenü
+    case imFinder, pfadKopieren, terminalHier, pruefsummen                  // Kontextmenü
 }
 
 /// Die Panelliste: `NSTableView` mit eigenen, selbst gezeichneten Zeilen (Gate G1, 10.8/10.9).

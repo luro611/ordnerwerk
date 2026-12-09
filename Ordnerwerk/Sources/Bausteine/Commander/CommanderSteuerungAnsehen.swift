@@ -36,7 +36,7 @@ extension CommanderSteuerung {
     }
 
     /// Eine Aktion, die ein Blatt braucht, läuft nur, wenn keines offen ist und kein Lauf arbeitet.
-    var blattOffen: Bool { anfrage != nil || lauf.aktiv || oeffnenFrage != nil || info != nil || musterDialog != nil || suche != nil }
+    var blattOffen: Bool { anfrage != nil || lauf.aktiv || oeffnenFrage != nil || info != nil || musterDialog != nil || suche != nil || pruefsummen != nil }
 
     /// Enter auf dieser Zeile öffnet statt zu betreten: Dateien, Pakete, Sonderdateien, Links auf Dateien.
     func oeffnetAlsDatei(_ p: CommanderPanel, zeile: Int) -> Bool {

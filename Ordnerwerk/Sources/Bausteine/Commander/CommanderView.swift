@@ -32,6 +32,7 @@ struct CommanderView: View {
             }
         }
         .sheet(item: Binding(get: { s.suche }, set: { s.suche = $0 }), onDismiss: { s.fokusZurueck() }) { x in CommanderSucheBlatt(steuerung: s, s: x) }
+        .sheet(item: Binding(get: { s.pruefsummen }, set: { s.pruefsummen = $0 }), onDismiss: { s.fokusZurueck() }) { x in CommanderPruefsummenBlatt(steuerung: s, s: x) }
         .sheet(isPresented: $s.verlaufOffen, onDismiss: { s.fokusZurueck() }) { CommanderVerlaufBlatt(steuerung: s) }
         .sheet(isPresented: $s.wiederanlaufOffen, onDismiss: { s.fokusZurueck() }) { CommanderWiederanlaufBlatt(steuerung: s) }
         .sheet(item: $s.oeffnenFrage, onDismiss: { s.fokusZurueck() }) { f in CommanderOeffnenFrageBlatt(steuerung: s, frage: f) }

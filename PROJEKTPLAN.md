@@ -199,6 +199,12 @@ Funktionen, die Linux-Dateimanager (Nautilus, Dolphin, Midnight Commander) und W
 - „Pfad kopieren“ gab es schon (`pfadKopieren`, Kontextmenü und Menü Commander).
 - Neu: **„Terminal hier öffnen“** (Kontextmenü und Menü Commander, `terminalHier`). Ziel: Steht der Cursor auf einem Ordner (ohne Markierung, kein Paket), dieser Ordner, sonst der Ordner des Panels. Öffnet die Terminal-App über `NSWorkspace` (Protokoll `CommanderOeffner.oeffneTerminal`, im Test ersetzt). Verändert nichts, keine Sperre nötig. Risiko niedrig.
 
+### Später, Punkt 2: Prüfsummen anzeigen und vergleichen (09.12.2026, gebaut)
+
+- Im Commander (Sheet wie die Suche, Menü „Prüfsummen …“ und Kontextmenü auf Dateien): SHA-256 der markierten Dateien (bis 20), streamend mit der vorhandenen `Pruefsumme.sha256`, Fortschritt, abbrechbar.
+- Vergleich: bei zwei oder mehr Dateien „alle gleich“ oder „verschieden“; zusätzlich Feld „Erwartete Summe“ (nimmt auch `sha256:…`, sha256sum- und shasum-Zeilen), je Datei „passt“ oder „passt nicht“. „Summen kopieren“ im Format von `shasum -a 256`.
+- Liest nur, keine Sperre, kein Protokoll. Risiko niedrig. Kein eigener Seitenleisten-Eintrag (eine Datei- und Panel-Funktion wie die Suche).
+
 ## Offene Fragen
 
 - Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die
