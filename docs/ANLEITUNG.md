@@ -180,6 +180,22 @@ Der Baustein **Platzbelegung** zeigt, welche Ordner und Dateien den meisten Plat
 
 Gezählt wird der **wirklich belegte Platz** auf der Platte. Eine Datei mit mehreren festen Verknüpfungen zählt nur einmal, Verknüpfungen (Symlinks) werden nicht verfolgt, Programme wie `Foto.app` erscheinen als **eine** Zeile, und andere Laufwerke innerhalb des Ordners werden übersprungen.
 
+## 9c. Aufräumen: sortieren und leere Ordner
+
+Der Baustein **Aufräumen** hat zwei Reiter. Bei beiden siehst du **vorher**, was passiert, und es gibt **Rückgängig**. Nichts wird überschrieben oder endgültig gelöscht.
+
+**Sortieren**
+1. Im Menü **Aufräumen**, **Ordner wählen …**, Reiter **Sortieren**.
+2. Wähle, wonach sortiert wird: **nach Jahr/Monat** (Änderungs- oder Erstellungsdatum, es entstehen Ordner wie `2026/12`) oder **nach Art** (Bilder, Dokumente, Filme, Musik, Archive, Sonstiges).
+3. Die Liste zeigt für jede Datei den Zielordner. Ist dort der Name schon vergeben, bekommt die Datei eine Nummer („Foto 2.jpg“).
+4. **Sortieren …** fragt noch einmal nach und verschiebt dann. Sortiert werden nur die Dateien direkt im gewählten Ordner. Unterordner auflösen geht im Baustein **Ordner zusammenführen**.
+
+**Leere Ordner**
+1. Reiter **Leere Ordner**. Die App listet Ordner ohne Inhalt. Eine versteckte `.DS_Store` zählt als leer, auch bei ineinander liegenden leeren Ordnern. Programme (`.app`) und Verknüpfungen gelten nie als leer.
+2. Hake ab, was in den **Papierkorb** soll, und bestätige. Seit dem Suchen neu gefüllte Ordner bleiben stehen.
+
+**Rückgängig** setzt die letzte Aktion zurück, soweit die Dateien oder Ordner noch da und unverändert sind. Beim Sortieren verschwinden dabei auch die neu angelegten, wieder leeren Ordner.
+
 ## 10. Commander: zwei Ordner nebeneinander
 
 Der Baustein **Commander** zeigt zwei Ordner nebeneinander (links und rechts), wie die klassischen Zwei-Fenster-Dateimanager. Du kopierst, verschiebst, benennst um, legst Ordner an und räumst auf, am liebsten mit der Tastatur. Die Maus geht auch. Der Commander verändert nur, was du ausdrücklich bestätigst, und **löscht nie etwas endgültig**, mit einer Ausnahme beim Verschieben (siehe unten).

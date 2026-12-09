@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Jede Funktion des „Taschenmessers“ ist ein Baustein.
 enum Baustein: String, CaseIterable, Identifiable {
-    case auftraege, zeitplan, verlauf, wiederherstellen, commander, pruefen, duplikate, zusammenfuehren, umbenennen, platzbelegung
+    case auftraege, zeitplan, verlauf, wiederherstellen, commander, pruefen, duplikate, zusammenfuehren, umbenennen, platzbelegung, aufraeumen
 
     var id: String { rawValue }
 
@@ -18,6 +18,7 @@ enum Baustein: String, CaseIterable, Identifiable {
         case .zusammenfuehren: "nav.zusammenfuehren"
         case .umbenennen: "nav.umbenennen"
         case .platzbelegung: "nav.platzbelegung"
+        case .aufraeumen: "nav.aufraeumen"
         }
     }
 
@@ -33,11 +34,12 @@ enum Baustein: String, CaseIterable, Identifiable {
         case .zusammenfuehren: "square.stack.3d.down.right"
         case .umbenennen: "character.cursor.ibeam"
         case .platzbelegung: "chart.bar.doc.horizontal"
+        case .aufraeumen: "sparkles"
         }
     }
 
     /// Bausteine, die schon gebaut sind; die übrigen zeigen einen Platzhalter.
-    var verfuegbar: Bool { self == .auftraege || self == .duplikate || self == .zusammenfuehren || self == .umbenennen || self == .platzbelegung || self == .commander }
+    var verfuegbar: Bool { self == .auftraege || self == .duplikate || self == .zusammenfuehren || self == .umbenennen || self == .platzbelegung || self == .aufraeumen || self == .commander }
 }
 
 /// Platzhalter für Bausteine, die später kommen.
