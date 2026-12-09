@@ -169,6 +169,17 @@ Der Baustein **Umbenennen** benennt viele Dateien auf einmal um, nach Regeln, di
 5. **Umbenennen …** fragt noch einmal nach. Es wird **nie etwas überschrieben**, und nur die Namen ändern sich.
 6. **Rückgängig** gibt allen Dateien ihren alten Namen zurück, soweit sie noch da und unverändert sind. Das Protokoll liegt im Datenordner (Abschnitt 16).
 
+## 9b. Platz belegt: was frisst den Speicher?
+
+Der Baustein **Platzbelegung** zeigt, welche Ordner und Dateien den meisten Platz belegen. Er **liest nur** und verändert nichts.
+
+1. Im Menü **Platzbelegung**, **Ordner wählen …** (ein Ordner oder ein ganzes Laufwerk). Das Messen läuft im Hintergrund, mit **Abbrechen**.
+2. Du bekommst eine **Rangliste**: das Größte steht oben, ein Balken und eine Prozentzahl zeigen den Anteil am Ordner.
+3. Ein **Klick auf einen Ordner** geht eine Ebene tiefer. Oben führen der Pfeil und die Pfadleiste zurück.
+4. **Im Finder zeigen** (auch im Rechtsklick-Menü einer Zeile) öffnet die Stelle im Finder. Gelöscht wird hier nichts; dafür gibt es den Commander und die Duplikate.
+
+Gezählt wird der **wirklich belegte Platz** auf der Platte. Eine Datei mit mehreren festen Verknüpfungen zählt nur einmal, Verknüpfungen (Symlinks) werden nicht verfolgt, Programme wie `Foto.app` erscheinen als **eine** Zeile, und andere Laufwerke innerhalb des Ordners werden übersprungen.
+
 ## 10. Commander: zwei Ordner nebeneinander
 
 Der Baustein **Commander** zeigt zwei Ordner nebeneinander (links und rechts), wie die klassischen Zwei-Fenster-Dateimanager. Du kopierst, verschiebst, benennst um, legst Ordner an und räumst auf, am liebsten mit der Tastatur. Die Maus geht auch. Der Commander verändert nur, was du ausdrücklich bestätigst, und **löscht nie etwas endgültig**, mit einer Ausnahme beim Verschieben (siehe unten).

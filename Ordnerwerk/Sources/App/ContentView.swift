@@ -13,6 +13,7 @@ struct ContentView: View {
             case .duplikate: DuplikateView()
             case .zusammenfuehren: ZusammenfuehrenView()
             case .umbenennen: UmbenennenView()
+            case .platzbelegung: PlatzbelegungView()
             case .commander: CommanderView()
             default: BausteinPlatzhalter(baustein: auswahl)
             }
