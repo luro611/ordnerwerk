@@ -196,6 +196,20 @@ Der Baustein **Aufräumen** hat zwei Reiter. Bei beiden siehst du **vorher**, wa
 
 **Rückgängig** setzt die letzte Aktion zurück, soweit die Dateien oder Ordner noch da und unverändert sind. Beim Sortieren verschwinden dabei auch die neu angelegten, wieder leeren Ordner.
 
+## 9d. Links anlegen und anzeigen
+
+Der Baustein **Links** in der Seitenleiste hat zwei Reiter.
+
+**Anlegen:** Wähle ein oder mehrere **Originale** (Dateien oder Ordner) und den **Ordner**, in dem der Link liegen soll. Dann die Art:
+
+- **Symlink:** ein Verweis auf den Pfad des Originals (auch für Ordner). Wird das Original verschoben oder gelöscht, zeigt er ins Leere. Mit „Relativer Pfad“ steht im Link ein Weg wie `../daten/a.txt`, der auch passt, wenn du beide Ordner zusammen verschiebst.
+- **Alias:** wie „Alias erzeugen“ im Finder; findet das Original auch nach dem Verschieben.
+- **Hardlink:** ein zweiter Name für dieselbe Datei, ohne Kopie. Nur für Dateien und nur auf demselben Datenträger.
+
+Bei genau einem Original kannst du dem Link einen eigenen Namen geben, sonst heißt er wie das Original. Die Vorschau zeigt jeden Link mit seinem Ziel; Konflikte (Name schon vergeben, Original fehlt, Hardlink auf einen Ordner) stehen rot dabei, und „Links anlegen …“ ist gesperrt, bis keiner mehr offen ist. Erst nach deiner Bestätigung wird etwas angelegt. Es wird nie etwas überschrieben. **Rückgängig** legt die Links in den Papierkorb, solange sie noch unverändert sind; das Original wird nie angefasst.
+
+**Anzeigen:** Wähle einen Ordner. Die Liste zeigt alle Symlinks, Aliase und Hardlinks darin (auf Wunsch mit Unterordnern und versteckten Dateien), bei Links das Ziel, **Ziel fehlt** bei kaputten Links und bei Hardlinks, wie viele Namen die Datei hat. Das Anzeigen liest nur.
+
 ## 10. Commander: zwei Ordner nebeneinander
 
 Der Baustein **Commander** zeigt zwei Ordner nebeneinander (links und rechts), wie die klassischen Zwei-Fenster-Dateimanager. Du kopierst, verschiebst, benennst um, legst Ordner an und räumst auf, am liebsten mit der Tastatur. Die Maus geht auch. Der Commander verändert nur, was du ausdrücklich bestätigst, und **löscht nie etwas endgültig**, mit einer Ausnahme beim Verschieben (siehe unten).

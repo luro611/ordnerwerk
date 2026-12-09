@@ -205,6 +205,14 @@ Funktionen, die Linux-Dateimanager (Nautilus, Dolphin, Midnight Commander) und W
 - Vergleich: bei zwei oder mehr Dateien „alle gleich“ oder „verschieden“; zusätzlich Feld „Erwartete Summe“ (nimmt auch `sha256:…`, sha256sum- und shasum-Zeilen), je Datei „passt“ oder „passt nicht“. „Summen kopieren“ im Format von `shasum -a 256`.
 - Liest nur, keine Sperre, kein Protokoll. Risiko niedrig. Kein eigener Seitenleisten-Eintrag (eine Datei- und Panel-Funktion wie die Suche).
 
+### Später, Punkt 3: Links anlegen und anzeigen (09.12.2026, gebaut)
+
+Baustein „Links“ mit eigenem Eintrag in der Seitenleiste (`Links.swift`, `LinksSteuerung.swift`, `LinksView.swift`), zwei Reiter.
+- **Anlegen:** ein oder mehrere Originale, Zielordner, Art **Symlink** (absolut oder relativ), **Alias** (Finder-Alias, erst unter Hilfsnamen geschrieben, dann `renamex_np(RENAME_EXCL)`) oder **Hardlink** (nur Dateien, nur dasselbe Volume). Vorschau je Link mit Konflikten (Original fehlt, Ordner fehlt, Name leer/ungültig/vorhanden/doppelt, Hardlink auf Ordner oder anderes Volume); Bestätigungsobjekt nur bei passender Anzahl und ohne Konflikt. Überschreibt nie (`symlink`, `link` und `RENAME_EXCL` scheitern bei vorhandenem Namen). Protokoll (JSON, Unterordner `Links`), Aktionssperre.
+- **Rückgängig:** Link in den Papierkorb, nur wenn noch unverändert (Symlink: gleiches Ziel; Hardlink/Alias: gleiche Inode, bei Alias auch Größe und Zeit). Original wird nie angefasst.
+- **Anzeigen:** Ordner (optional mit Unterordnern und versteckten Dateien): Symlinks mit Ziel und „Ziel fehlt“, Aliase mit aufgelöstem Ziel, Hardlinks (Dateien mit mehr als einem Namen) mit Anzahl. Liest nur, höchstens 5000 Funde.
+- Risiko niedrig bis mittel (legt nur neue Namen an).
+
 ## Offene Fragen
 
 - Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die
