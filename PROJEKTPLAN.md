@@ -156,6 +156,44 @@ Funktionen, die Linux-Dateimanager (Nautilus, Dolphin, Midnight Commander) und W
 **Duplikate finden ist schon gebaut** (Baustein „Duplikate“, `DuplikateView`). Der Abschnitt „Idee: Duplikate auf einer Platte finden“ oben ist überholt (Name Ordnerwerk, Baustein umgesetzt).
 **Offen (Lutz, 06.12.2026): Darstellung der Duplikate ist unübersichtlich.** Überarbeiten: Gruppenkopf mit Dateiname statt nur Größe, gemeinsamen Pfadanfang abkürzen und nur den unterscheidenden Teil zeigen, Gruppen nach Ersparnis sortieren, einklappbar, „Im Finder zeigen“ und Vorschau je Kopie, Filter (Mindestgröße, Dateityp), evtl. Ordneransicht („Ordner A und B teilen 45 Dateien“).
 
+### Entwürfe der neuen Ordner-Bausteine (09.12.2026, Reihenfolge mit Lutz festgelegt)
+
+**Reihenfolge (Lutz, 09.12.2026):** 1 Umbenennen, 2 Platzbelegung, 3 Aufräumen (Sortieren, Leere Ordner), 4 Suche im Commander, danach die „später“-Punkte. Jeder Baustein bekommt einen **eigenen Eintrag in der Seitenleiste** (Ausnahme: die Suche kommt in den Commander). Kein Schreddern.
+
+**Gemeinsame Regeln für alle verändernden Bausteine** (Vorbild: Baustein „Zusammenführen“, `Zusammenfuehren.swift`):
+- Erst **Vorschau** (verändert nichts), dann **ausdrückliche Bestätigung** (Bestätigungsobjekt, das nur entsteht, wenn die angezeigte Anzahl zur Vorschau passt), dann Ausführen.
+- **Nie überschreiben**, nie endgültig löschen (Papierkorb), nur innerhalb eines Volumes.
+- Jede Ausführung schreibt ein **Protokoll** (JSON im Datenordner der App, je Baustein ein Unterordner) und ist mit „Rückgängig“ umkehrbar, soweit die Dateien noch unverändert sind.
+- Die app-weite Aktionssperre (`AktionsSperrenHalter`) gilt; Ordnerzugriff über `Zugriff.bereitMachen`.
+- Tests mit Swift Testing, alle Texte in de/en/fr/es/it, Abschnitt in `docs/ANLEITUNG.md` mit Bild.
+
+**1. Umbenennen (Mehrfach-Umbenennen)** – `Umbenennen.swift`, `UmbenennenSteuerung.swift`, `UmbenennenView.swift`
+- Eingabe: Ordner wählen (nur Dateien direkt darin, optional mit Unterordnern), Filter „nur Endung …“, versteckte Dateien aus.
+- Regeln, die nacheinander wirken (Liste, Reihenfolge änderbar): Suchen/Ersetzen (Text), Groß-/Kleinschreibung (alles klein, GROSS, Erster Buchstabe), Nummerieren (Start, Schritt, Stellen, vorn/hinten), Datum einfügen (Änderungsdatum oder Aufnahmedatum, Format wählbar), Text vorn/hinten anhängen, Leerzeichen zu Unterstrich. Die Endung bleibt unberührt (Schalter „Endung mit ändern“ aus).
+- **Vorschau-Tabelle** „Alt → Neu“ live beim Tippen. Zeilen mit Konflikt (Name doppelt, schon vorhanden, leer, zu lang, enthält „/“) sind rot und werden nicht ausgeführt; „Start“ ist gesperrt, solange Konflikte offen sind (Lutz kann sie über die Regeln beheben).
+- Ausführen: Zug für Zug mit `renamex_np(RENAME_EXCL)` (überschreibt nie). Tauschen (a→b, b→a) über Zwischennamen. Wird ein Name mitten im Lauf belegt, wird dieser Eintrag übersprungen und im Bericht genannt.
+- Protokoll mit Alt/Neu, Größe, Änderungszeit; **Rückgängig** benennt zurück, wenn die Datei noch unter dem neuen Namen und unverändert ist.
+- Risiko mittel (nur Namen, nie Inhalt).
+
+**2. Platzbelegung** – `Platzbelegung.swift`, `…Steuerung`, `…View`
+- Ordner oder ganzes Volume wählen; Lauf im Hintergrund mit Fortschritt und Abbrechen; liest nur (verändert nichts, keine Sperre nötig).
+- Anzeige: **Rangliste** der größten Unterordner und Dateien (Balken mit Anteil), Klick geht eine Ebene tiefer, „Im Finder zeigen“. Zählt echte Belegung (`st_blocks`), Hardlinks nur einmal, Symlinks nicht folgen, Pakete (.app) als eine Zeile.
+- Später optional: Treemap-Bild. Löschen gehört nicht hierher (dafür Commander/Duplikate).
+- Risiko niedrig.
+
+**3. Aufräumen** – zwei Reiter in einem Baustein
+- **Sortieren nach Regeln:** Dateien eines Ordners in Unterordner einsortieren: nach Jahr/Monat (Änderungs- oder Aufnahmedatum), nach Typ (Bilder, Dokumente, Filme, Musik, Archive, Sonstiges). Vorschau als Liste „Datei → Zielordner“, Namenskonflikte mit „Name 2“ wie beim Zusammenführen. Verschieben auf demselben Volume, Protokoll, Rückgängig.
+- **Leere Ordner finden:** Liste der leeren Ordner (nur `.DS_Store` zählt als leer, auch verschachtelt leer); Auswahl in den **Papierkorb** nach Bestätigung, Rückgängig holt sie zurück.
+- **Unterordner auflösen** gibt es schon: Baustein „Zusammenführen“. Im Aufräumen steht dafür nur ein Hinweis mit Sprung dorthin.
+- Risiko mittel (verschiebt viele Dateien; Vorschau und Rückgängig sind Pflicht).
+
+**4. Suche im Panel (Commander)**
+- Suchfeld im aktiven Panel (⌘F): Name (Teil oder Muster mit `*`/`?`), Größe von/bis, Änderungsdatum von/bis, Dateityp, **Inhalt** (Text, nur Textdateien bis 20 MB). Läuft im Hintergrund unterhalb des Panelordners, abbrechbar.
+- Ergebnis als Liste im Panel (Spalte „Ordner“), Eintrag lässt sich markieren und wie jeder andere Panel-Eintrag kopieren, verschieben, in den Papierkorb legen. „Zum Ordner springen“ beendet die Suche.
+- Risiko niedrig bis mittel (Eingriff in die Panel-Tabelle des Commanders; verändert selbst nichts).
+
+**Später (je ein kleiner Block, Reihenfolge nach Nutzen):** Pfad kopieren und „Terminal hier öffnen“ (Commander-Menü); Prüfsummen anzeigen und vergleichen (SHA-256, Datei oder zwei Dateien); Rechte und Besitzer ändern (auch rekursiv, mit Vorschau, Risiko hoch: Rechte, nur nach ausdrücklicher Bestätigung); Links anlegen und anzeigen (Symlink, Alias, Hardlink); Archive wie Ordner betreten (ZIP/TAR, nur lesen, Entpacken in einen Ordner); Dateien teilen und zusammenfügen. Je Punkt vor dem Bau ein eigener kurzer Entwurf.
+
 ## Offene Fragen
 
 - Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die
