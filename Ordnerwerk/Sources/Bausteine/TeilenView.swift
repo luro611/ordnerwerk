@@ -35,7 +35,7 @@ struct TeilenView: View {
             Picker("", selection: Bindable(s).reiter) {
                 Text("tei.tab.split").tag(TeilenSteuerung.Reiter.teilen)
                 Text("tei.tab.join").tag(TeilenSteuerung.Reiter.zusammenfuegen)
-            }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 360)
+            }.pickerStyle(.segmented).labelsHidden().fixedSize()
             if s.reiter == .teilen { teilenKopf } else { fuegenKopf }
             HStack(spacing: 10) {
                 Button("tei.choose.target") { if let u = ordnerWaehlen() { s.waehleZiel(u) } }

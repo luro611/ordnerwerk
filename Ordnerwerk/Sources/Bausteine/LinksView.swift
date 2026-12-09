@@ -41,7 +41,7 @@ struct LinksView: View {
                 Text("lnk.tab.create").tag(LinksSteuerung.Reiter.anlegen)
                 Text("lnk.tab.show").tag(LinksSteuerung.Reiter.anzeigen)
             }
-            .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 360)
+            .pickerStyle(.segmented).labelsHidden().fixedSize()
             if s.reiter == .anlegen { anlegenKopf } else { anzeigenKopf }
         }
         .padding(.horizontal, 28).padding(.vertical, 22)
@@ -68,13 +68,13 @@ struct LinksView: View {
                 Picker("", selection: Bindable(s).art) {
                     ForEach(Links.Art.allCases, id: \.self) { Text(ls("lnk.art." + $0.rawValue)).tag($0) }
                 }
-                .labelsHidden().frame(width: 220)
+                .labelsHidden().fixedSize()
                 if s.art == .symlink {
                     Toggle("lnk.opt.relative", isOn: Bindable(s).relativ).toggleStyle(.checkbox).font(.system(size: 12))
                 }
                 Spacer(minLength: 0)
             }
-            Text(ls("lnk.hint." + s.art.rawValue)).font(.system(size: 12)).foregroundStyle(Theme.muted).frame(maxWidth: 720, alignment: .leading)
+            Text(ls("lnk.hint." + s.art.rawValue)).font(.system(size: 12)).foregroundStyle(Theme.muted).frame(maxWidth: 720, alignment: .leading).fixedSize(horizontal: false, vertical: true)
             if s.nameMoeglich {
                 TextField("lnk.name", text: Bindable(s).name).luroFeld().frame(maxWidth: 360)
             }
@@ -96,7 +96,7 @@ struct LinksView: View {
                         Text("lnk.filter.all").tag(Links.Art?.none)
                         ForEach(Links.Art.allCases, id: \.self) { Text(ls("lnk.art." + $0.rawValue)).tag(Links.Art?.some($0)) }
                     }
-                    .labelsHidden().frame(width: 220)
+                    .labelsHidden().fixedSize()
                     Toggle("lnk.opt.sub", isOn: Bindable(s).unterordner).toggleStyle(.checkbox).font(.system(size: 12))
                     Toggle("auf.opt.hidden", isOn: Bindable(s).versteckte).toggleStyle(.checkbox).font(.system(size: 12))
                     Spacer(minLength: 0)

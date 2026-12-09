@@ -50,13 +50,13 @@ struct AufraeumenView: View {
                     Text("auf.tab.sort").tag(AufraeumenSteuerung.Reiter.sortieren)
                     Text("auf.tab.empty").tag(AufraeumenSteuerung.Reiter.leere)
                 }
-                .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 360)
+                .pickerStyle(.segmented).labelsHidden().fixedSize()
                 if s.reiter == .sortieren {
                     HStack(spacing: 14) {
                         Picker("", selection: Bindable(s).modus) {
                             ForEach(Aufraeumen.Modus.allCases, id: \.self) { Text(ls("auf.mode." + $0.rawValue)).tag($0) }
                         }
-                        .labelsHidden().frame(width: 260)
+                        .labelsHidden().fixedSize()
                         Toggle("auf.opt.hidden", isOn: Bindable(s).versteckte).toggleStyle(.checkbox).font(.system(size: 12))
                         Spacer(minLength: 0)
                     }

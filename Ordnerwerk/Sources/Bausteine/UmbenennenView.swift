@@ -77,7 +77,7 @@ struct UmbenennenView: View {
                     Picker("", selection: $r.art) {
                         ForEach(Umbenennen.Regel.Art.allCases, id: \.self) { Text(ls("ren.kind." + $0.rawValue)).tag($0) }
                     }
-                    .labelsHidden().frame(width: 190)
+                    .labelsHidden().fixedSize()
                     felder($r)
                     Spacer(minLength: 0)
                     Button { s.regelVerschieben(r.id, um: -1) } label: { Image(systemName: "chevron.up") }
@@ -103,7 +103,7 @@ struct UmbenennenView: View {
             Picker("", selection: r.schreibweise) {
                 ForEach(Umbenennen.Schreibweise.allCases, id: \.self) { Text(ls("ren.case." + $0.rawValue)).tag($0) }
             }
-            .labelsHidden().frame(width: 200)
+            .labelsHidden().fixedSize()
         case .nummer:
             zahlFeld("ren.f.start", r.start)
             zahlFeld("ren.f.step", r.schritt)
@@ -114,11 +114,11 @@ struct UmbenennenView: View {
             Picker("", selection: r.datumQuelle) {
                 ForEach(Umbenennen.DatumQuelle.allCases, id: \.self) { Text(ls("ren.src." + $0.rawValue)).tag($0) }
             }
-            .labelsHidden().frame(width: 160)
+            .labelsHidden().fixedSize()
             Picker("", selection: r.datumFormat) {
                 ForEach(Umbenennen.DatumFormat.allCases, id: \.self) { Text(verbatim: $0.muster).tag($0) }
             }
-            .labelsHidden().frame(width: 190)
+            .labelsHidden().fixedSize()
             TextField("ren.f.sep", text: r.trenner).luroFeld().frame(width: 60)
             Toggle("ren.f.front", isOn: r.vorn).toggleStyle(.checkbox).font(.system(size: 12))
         case .text:

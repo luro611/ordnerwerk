@@ -176,6 +176,8 @@ Der Baustein **Platzbelegung** zeigt, welche Ordner und Dateien den meisten Plat
 1. Im Menü **Platzbelegung**, **Ordner wählen …** (ein Ordner oder ein ganzes Laufwerk). Das Messen läuft im Hintergrund, mit **Abbrechen**.
 2. Du bekommst eine **Rangliste**: das Größte steht oben, ein Balken und eine Prozentzahl zeigen den Anteil am Ordner.
 3. Ein **Klick auf einen Ordner** geht eine Ebene tiefer. Oben führen der Pfeil und die Pfadleiste zurück.
+![Rangliste der größten Ordner](bilder/18-platzbelegung.png)
+
 4. **Im Finder zeigen** (auch im Rechtsklick-Menü einer Zeile) öffnet die Stelle im Finder. Gelöscht wird hier nichts; dafür gibt es den Commander und die Duplikate.
 
 Gezählt wird der **wirklich belegte Platz** auf der Platte. Eine Datei mit mehreren festen Verknüpfungen zählt nur einmal, Verknüpfungen (Symlinks) werden nicht verfolgt, Programme wie `Foto.app` erscheinen als **eine** Zeile, und andere Laufwerke innerhalb des Ordners werden übersprungen.
@@ -188,6 +190,8 @@ Der Baustein **Aufräumen** hat zwei Reiter. Bei beiden siehst du **vorher**, wa
 1. Im Menü **Aufräumen**, **Ordner wählen …**, Reiter **Sortieren**.
 2. Wähle, wonach sortiert wird: **nach Jahr/Monat** (Änderungs- oder Erstellungsdatum, es entstehen Ordner wie `2026/12`) oder **nach Art** (Bilder, Dokumente, Filme, Musik, Archive, Sonstiges).
 3. Die Liste zeigt für jede Datei den Zielordner. Ist dort der Name schon vergeben, bekommt die Datei eine Nummer („Foto 2.jpg“).
+![Sortieren nach Jahr und Monat, Vorschau mit Zielordnern](bilder/19-aufraeumen-sortieren.png)
+
 4. **Sortieren …** fragt noch einmal nach und verschiebt dann. Sortiert werden nur die Dateien direkt im gewählten Ordner. Unterordner auflösen geht im Baustein **Ordner zusammenführen**.
 
 **Leere Ordner**

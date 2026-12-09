@@ -126,7 +126,7 @@ struct CommanderSucheBlatt: View {
             HStack(spacing: 10) {
                 Picker("", selection: b.art) {
                     ForEach(Suche.Art.allCases, id: \.self) { Text(LocalizedStringKey("cmd.suche.art." + $0.rawValue)).tag($0) }
-                }.labelsHidden().frame(width: 130)
+                }.labelsHidden().fixedSize()
                 Text("cmd.suche.groesse").font(.system(size: 12)).foregroundStyle(Theme.muted)
                 TextField("cmd.suche.von", text: b.groesseVonMB).luroFeld().frame(width: 64)
                 Text(verbatim: "–").foregroundStyle(Theme.muted)

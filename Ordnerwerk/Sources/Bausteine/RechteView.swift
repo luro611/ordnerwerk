@@ -60,7 +60,7 @@ struct RechteView: View {
                 Text("rch.unchanged").tag(gid_t?.none)
                 ForEach(s.gruppen, id: \.self) { Text(verbatim: Rechte.gruppenName($0)).tag(gid_t?.some($0)) }
             }
-            .labelsHidden().frame(width: 180)
+            .labelsHidden().fixedSize()
             Text("rch.owner.note").font(.system(size: 11)).foregroundStyle(Theme.muted).frame(width: 180, alignment: .leading)
         }
     }
