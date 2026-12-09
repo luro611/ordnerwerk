@@ -24,13 +24,13 @@ struct Eyebrow: View {
     }
 }
 
-/// Wortmarke lu*ro* als Link zu lurohome.de (Teil des Logos, darum mit eigener Schrift und Terrakotta).
+/// Wortmarke lu*ro* als Link zu lurohome.de (Teil des Logos, darum mit eigener Schrift Instrument Serif und Terrakotta; einzige eingebettete Schrift).
 struct Wortmarke: View {
     var size: CGFloat = 20
     var body: some View {
         Link(destination: URL(string: "https://lurohome.de")!) {
-            (Text("lu").font(.system(size: size, design: .serif)).foregroundColor(Theme.ink)
-             + Text("ro").font(.system(size: size, design: .serif).italic()).foregroundColor(Theme.logoAkzent))
+            (Text("lu").font(.custom("InstrumentSerif-Regular", size: size)).foregroundColor(Theme.ink)
+             + Text("ro").font(.custom("InstrumentSerif-Italic", size: size)).foregroundColor(Theme.logoAkzent))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("luro · lurohome.de")
@@ -57,9 +57,4 @@ extension View {
 
     /// Systemeingabefeld.
     func luroFeld() -> some View { textFieldStyle(.roundedBorder) }
-
-    /// Hinweiskasten in Systemoptik (flache Fläche, kein Rahmen).
-    func hinweisKasten(_ farbe: Color = Theme.soft) -> some View {
-        background(RoundedRectangle(cornerRadius: Theme.radius).fill(farbe))
-    }
 }

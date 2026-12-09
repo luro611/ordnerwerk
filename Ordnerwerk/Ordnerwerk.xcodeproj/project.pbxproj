@@ -51,8 +51,10 @@
 		49526A16B5545CAEDA50BB9C /* OrdnerwerkApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 203F225816B61E75E61E7454 /* OrdnerwerkApp.swift */; };
 		4D7766D12C98928AF25ACDAE /* CommanderPanelTabelle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9719FCA0EFEE2981F2738F94 /* CommanderPanelTabelle.swift */; };
 		4EC96FA6C8E77D694AAF5667 /* ZusammenfuehrenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 859B7B1CF3117A4839A8DC29 /* ZusammenfuehrenView.swift */; };
+		4ED5D4DD828928B4744E9882 /* InstrumentSerif-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 6042A1CC50C31CAB2A465CDC /* InstrumentSerif-Regular.otf */; };
 		51261513EF2E076E99ADE35E /* AnleitungTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 741326AD21E22008D4F536B4 /* AnleitungTests.swift */; };
 		52E4BDCEBF04610DFC57DD54 /* ItemizeParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA7D67E5B170BB612D4F13EF /* ItemizeParser.swift */; };
+		5516481521111A30F89DD9FB /* OFL-InstrumentSerif.txt in Resources */ = {isa = PBXBuildFile; fileRef = C355257534633FD5321660F9 /* OFL-InstrumentSerif.txt */; };
 		55887A06991971B74BDECC45 /* CommanderVerlauf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 782126A04F3C2A7B32775F32 /* CommanderVerlauf.swift */; };
 		55CB993F697AC9C8D0CDDD88 /* Sparkle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 689D8C573332944EB9B545CE /* Sparkle.framework */; };
 		590FBFA983BA924BD1060520 /* DurchlaufTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125A92AFD5AA8887577FAE18 /* DurchlaufTests.swift */; };
@@ -60,6 +62,7 @@
 		5A37B13110232E051EDC37AD /* CommanderGrundtypen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EF78C50BAD82C2E2081F3C1 /* CommanderGrundtypen.swift */; };
 		5D3D08FBF9A8CE1786D0ECE7 /* CommanderKopierenSteuerungTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBB36BD364B8639FBF62B373 /* CommanderKopierenSteuerungTests.swift */; };
 		6082D42A28206C16317A7C8B /* Commander.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2AFBEAEE7B77DBC746F6E95 /* Commander.swift */; };
+		6328DC4730B80C872D0113F8 /* InstrumentSerif-Italic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 93E0C150C5845E998188D7EE /* InstrumentSerif-Italic.otf */; };
 		65675E99B2711F1DF3EB57B3 /* CommanderAnsichtTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19DAAC74319ED5320B422D0 /* CommanderAnsichtTests.swift */; };
 		65AC50809C337406D2FC53B7 /* CommanderRueckgaengig.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3D9392C8EAE96A657AD4387 /* CommanderRueckgaengig.swift */; };
 		7200BCF4C5B15E1E0B819E8E /* Sprachwahl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1266C09A1D8755ACFB76773C /* Sprachwahl.swift */; };
@@ -193,6 +196,7 @@
 		5972D008025EAE5EECFAB23B /* CommanderSteuerungAktionen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderSteuerungAktionen.swift; sourceTree = "<group>"; };
 		5B493BCFB9FB1E872EF2A9D9 /* Dateisystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dateisystem.swift; sourceTree = "<group>"; };
 		5EB9569AE7FF68286E0C5986 /* EintragsListe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EintragsListe.swift; sourceTree = "<group>"; };
+		6042A1CC50C31CAB2A465CDC /* InstrumentSerif-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InstrumentSerif-Regular.otf"; sourceTree = "<group>"; };
 		64C707F45C83B892B7393A19 /* CommanderPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderPanelView.swift; sourceTree = "<group>"; };
 		64EB6B5555A306AFD58B2FB9 /* CommanderAnsicht.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderAnsicht.swift; sourceTree = "<group>"; };
 		65A271728EC1F8C13D854E8E /* DuplikateAnsichtTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuplikateAnsichtTests.swift; sourceTree = "<group>"; };
@@ -211,6 +215,7 @@
 		89C987886192025BEC731BCD /* TempoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TempoTests.swift; sourceTree = "<group>"; };
 		8BF1D71EA4E24B27B50E02D8 /* CommanderJournal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderJournal.swift; sourceTree = "<group>"; };
 		8FE0865C1684CCC403E682FD /* Papierkorb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Papierkorb.swift; sourceTree = "<group>"; };
+		93E0C150C5845E998188D7EE /* InstrumentSerif-Italic.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InstrumentSerif-Italic.otf"; sourceTree = "<group>"; };
 		95186DA668395FAB43144FA7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9719FCA0EFEE2981F2738F94 /* CommanderPanelTabelle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderPanelTabelle.swift; sourceTree = "<group>"; };
 		9BBB050825B9EF0EC707C9E5 /* AktionsSperre.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AktionsSperre.swift; sourceTree = "<group>"; };
@@ -224,6 +229,7 @@
 		BC26E87AA836250DBE5D662D /* Notbremse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notbremse.swift; sourceTree = "<group>"; };
 		BEE0CAACA6589EA7DF376B29 /* CommanderSKillPunktTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderSKillPunktTests.swift; sourceTree = "<group>"; };
 		C137E1BC5568A5FE3729252F /* CommanderSTestHilfe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderSTestHilfe.swift; sourceTree = "<group>"; };
+		C355257534633FD5321660F9 /* OFL-InstrumentSerif.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-InstrumentSerif.txt"; sourceTree = "<group>"; };
 		C63C8869DE55F75488D94C33 /* OrdnerwerkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OrdnerwerkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C70CC9469BC60366873C03B8 /* UpdateViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateViews.swift; sourceTree = "<group>"; };
 		CA558BFCD52501844438D1FC /* ZusammenfuehrenSteuerung.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZusammenfuehrenSteuerung.swift; sourceTree = "<group>"; };
@@ -367,6 +373,7 @@
 				95186DA668395FAB43144FA7 /* Assets.xcassets */,
 				73031FEB6D7C30890D6E86DA /* Info.plist */,
 				FDBDCD54B533F001D28A12BA /* Localizable.xcstrings */,
+				ED84D095F73E5BC97DB41ADE /* Fonts */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -472,6 +479,16 @@
 				C63C8869DE55F75488D94C33 /* OrdnerwerkTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		ED84D095F73E5BC97DB41ADE /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				93E0C150C5845E998188D7EE /* InstrumentSerif-Italic.otf */,
+				6042A1CC50C31CAB2A465CDC /* InstrumentSerif-Regular.otf */,
+				C355257534633FD5321660F9 /* OFL-InstrumentSerif.txt */,
+			);
+			path = Fonts;
 			sourceTree = "<group>";
 		};
 		F98ED883516CD0412481B271 /* App */ = {
@@ -588,7 +605,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				1F03E2373F28BCC78BDA68B8 /* Assets.xcassets in Resources */,
+				6328DC4730B80C872D0113F8 /* InstrumentSerif-Italic.otf in Resources */,
+				4ED5D4DD828928B4744E9882 /* InstrumentSerif-Regular.otf in Resources */,
 				BA02D929CD9E9103C8A6AFFE /* Localizable.xcstrings in Resources */,
+				5516481521111A30F89DD9FB /* OFL-InstrumentSerif.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

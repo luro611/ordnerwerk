@@ -129,7 +129,7 @@ struct DuplikateView: View {
             LuroUmschalter(auswahl: Binding(get: { s.ansicht }, set: { s.ansicht = $0 }),
                            optionen: [(wert: DuplikateSteuerung.Ansicht.ordner, titel: LocalizedStringKey("dup.view.folders")),
                                       (wert: DuplikateSteuerung.Ansicht.gruppen, titel: LocalizedStringKey("dup.view.files"))])
-                .frame(width: 220, height: 28)
+                .frame(maxWidth: 260)
             if s.ansicht == .gruppen {
                 Text("dup.minsize").font(.system(size: 12)).foregroundStyle(Theme.muted)
                 Picker("", selection: Binding(get: { s.mindestgroesse }, set: { s.mindestgroesse = $0 })) {

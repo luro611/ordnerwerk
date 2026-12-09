@@ -6,7 +6,7 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             seitenleiste
-                .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 280)
+                .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 230)
         } detail: {
             switch auswahl {
             case .auftraege: AuftraegeView()
@@ -23,7 +23,7 @@ struct ContentView: View {
             Section {
                 ForEach(Baustein.allCases) { b in
                     Label(b.titel, systemImage: b.symbol)
-                        .foregroundStyle(b.verfuegbar ? Theme.ink : Theme.muted)
+                        .foregroundStyle(b.verfuegbar ? .primary : .secondary)
                         .tag(b)
                 }
             } header: {

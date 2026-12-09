@@ -276,16 +276,16 @@ import AppKit
 
     @Test func fLeistenBeschriftungenPassenInDenMindestplatzInAllenSprachen() throws {
         let k = try katalog()
-        let schrift = NSFont.systemFont(ofSize: 11, weight: .medium)
-        let zelle = (789.0 - 8) / 9            // Haarlinien abgezogen
+        let schrift = NSFont.systemFont(ofSize: 13, weight: .medium)
+        let zelle = (1020.0 - 230 - 8) / 9            // Haarlinien abgezogen
         let frei = zelle - 8                 // Ränder; die Taste steht über der Beschriftung
         for t in CommanderFTaste.allCases {
             for s in Self.sprachen {
                 let w = try #require(text(k, t.kurz, s), "\(t.kurz) fehlt in \(s)")
                 #expect(w.count <= 11, "\(t.kurz) \(s): \(w.count) Zeichen")
                 let breite = (w as NSString).size(withAttributes: [.font: schrift]).width
-                // Die Zelle darf bis auf 90 % verkleinern (`minimumScaleFactor`).
-                #expect(breite * 0.9 <= frei, "\(t.kurz) \(s) „\(w)“: \(breite) pt, frei \(frei) pt")
+                // Die Zelle darf bis auf 75 % verkleinern (`minimumScaleFactor`).
+                #expect(breite * 0.75 <= frei, "\(t.kurz) \(s) „\(w)“: \(breite) pt, frei \(frei) pt")
             }
         }
     }

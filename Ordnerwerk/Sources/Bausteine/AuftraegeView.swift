@@ -45,28 +45,19 @@ struct AuftraegeView: View {
             }
             .padding(16)
             Divider()
-            ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(speicher.auftraege) { a in
-                        Button { if !steuerung.laeuft { auswahl = a.id } } label: {
-                            Text(a.name.isEmpty ? String(localized: "job.untitled") : a.name)
-                                .font(.system(size: 13, weight: auswahl == a.id ? .medium : .regular))
-                                .foregroundStyle(Theme.ink)
-                                .lineLimit(1)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.horizontal, 16).padding(.vertical, 9)
-                                .background(auswahl == a.id ? Theme.soft : Color.clear)
-                        }
-                        .buttonStyle(.plain)
+            List(selection: Binding<Auftrag.ID?>(get: { auswahl }, set: { if !steuerung.laeuft { auswahl = $0 } })) {
+                ForEach(speicher.auftraege) { a in
+                    Text(a.name.isEmpty ? String(localized: "job.untitled") : a.name)
+                        .lineLimit(1)
+                        .tag(a.id)
                         .contextMenu {
                             Button("job.delete", role: .destructive) { loeschen(a.id) }
                                 .disabled(steuerung.laeuft)
                         }
-                    }
                 }
             }
+            .listStyle(.inset)
         }
-        .background(Theme.surface)
     }
 
     // MARK: Detail

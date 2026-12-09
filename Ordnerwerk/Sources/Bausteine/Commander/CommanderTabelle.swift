@@ -179,7 +179,7 @@ final class CommanderTabelle: NSTableView {
 
 // MARK: Zeichnen
 
-/// Zeilenhintergrund: Cursorzeile in `soft` mit 2-pt-Balken (Terrakotta im aktiven Panel, Haarlinienfarbe sonst).
+/// Zeilenhintergrund: Cursorzeile in `soft` mit 2-pt-Balken (Akzentfarbe im aktiven Panel, Haarlinienfarbe sonst).
 final class CommanderZeilenKoerper: NSTableRowView {
     var panelAktiv = true
     override var isEmphasized: Bool { get { false } set {} }
@@ -210,7 +210,6 @@ enum CommanderMasse {
     static let name = NSFont.systemFont(ofSize: 13)
     static let nameFett = NSFont.systemFont(ofSize: 13, weight: .semibold)
     static let zahl = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
-    static let klein = NSFont.systemFont(ofSize: 11)
 }
 
 /// Eine Zeile: Markierungspunkt, Symbol, Name, Größe, Datum; selbst gezeichnet, nur für sichtbare Zeilen angelegt.
@@ -285,7 +284,7 @@ final class CommanderZeilenZelle: NSView {
         case .eintrag(let e):
             let farbe = markiert ? Theme.NS.accent : Theme.NS.ink
             if markiert {
-                // Punkt und Terrakotta: nicht nur Farbe (Farbenblindheit).
+                // Punkt und Akzentfarbe: nicht nur Farbe (Farbenblindheit).
                 Theme.NS.accent.setFill()
                 NSBezierPath(ovalIn: NSRect(x: m.markierungX - 3, y: b.height / 2 - 3, width: 6, height: 6)).fill()
             }

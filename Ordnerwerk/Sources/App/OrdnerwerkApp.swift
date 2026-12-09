@@ -8,6 +8,10 @@ struct OrdnerwerkApp: App {
 
     init() {
         AppOrdner.einstellungenUebernehmen()
+        // Nur für die Wortmarke (Logo): Instrument Serif.
+        if let urls = Bundle.main.urls(forResourcesWithExtension: "otf", subdirectory: nil) {
+            CTFontManagerRegisterFontURLs(urls as CFArray, .process, true, nil)
+        }
         _ = Sprachwahl.beimStart
         // Zuletzt: Sparkle liest die gespeicherten Einstellungen. Hier beginnt auch die tägliche Suche.
         _ = UpdateSteuerung.shared
@@ -18,7 +22,6 @@ struct OrdnerwerkApp: App {
             ContentView()
                 .environment(speicher)
                 .frame(minWidth: 1020, minHeight: 620)
-                .background(Theme.bg)
         }
         .commands {
             CommandGroup(replacing: .appInfo) {

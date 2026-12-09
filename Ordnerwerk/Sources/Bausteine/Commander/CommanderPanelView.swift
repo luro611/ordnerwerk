@@ -237,7 +237,7 @@ struct CommanderPanelView: View {
             HStack(spacing: 8) {
                 if panel.markAnzahl > 0 {
                     Text("cmd.info.marked \(panel.markAnzahl) \(panel.eintragsAnzahl) \(Anzeige.bytes(panel.markBytes))")
-                        .foregroundStyle(Theme.warnung)
+                        .foregroundStyle(Theme.accent)
                 } else {
                     Text("cmd.info.count \(panel.eintragsAnzahl)")
                 }

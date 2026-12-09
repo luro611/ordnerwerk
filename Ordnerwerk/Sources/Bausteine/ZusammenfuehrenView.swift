@@ -62,7 +62,7 @@ struct ZusammenfuehrenView: View {
                     LuroUmschalter(auswahl: Bindable(s).regel,
                                    optionen: [(Zusammenfuehren.Konfliktregel.umbenennen, "merge.rule.rename"),
                                               (Zusammenfuehren.Konfliktregel.ueberspringen, "merge.rule.skip")])
-                        .frame(width: 280)
+                        .frame(maxWidth: 320)
                     Spacer(minLength: 0)
                 }
                 HStack(spacing: 20) {

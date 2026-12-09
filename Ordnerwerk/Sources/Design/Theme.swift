@@ -16,8 +16,8 @@ enum Theme {
     static let line = Color(nsColor: NS.line)
     /// Akzent des Systems (Auswahl, Knöpfe).
     static let accent = Color.accentColor
-    /// Hinweis und Fehler (Warnfarbe des Systems).
-    static let warnung = Color(nsColor: .systemOrange)
+    /// Hinweis und Fehler (Rot des Systems, gut lesbar).
+    static let warnung = Color(nsColor: .systemRed)
     /// Zurückhaltende Fläche für Hinweiskästen und Auswahl ohne Fokus.
     static let soft = Color(nsColor: NS.soft)
     /// Terrakotta, nur für das Logo (Wortmarke).

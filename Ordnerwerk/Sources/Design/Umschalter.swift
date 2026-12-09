@@ -13,6 +13,5 @@ struct LuroUmschalter<Wert: Hashable>: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .fixedSize()
     }
 }
