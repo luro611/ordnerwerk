@@ -39,7 +39,7 @@ struct ZusammenfuehrenView: View {
             Eyebrow("nav.zusammenfuehren")
             AkzentTitel(lead: "merge.lead", accent: "merge.accent", size: 34)
             Text("merge.intro").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 720, alignment: .leading)
             HStack(spacing: 10) {
                 Button("merge.choose") { if let u = ordnerWaehlen() { Task { _ = await Zugriff.bereitMachen(u.path); s.waehleOrdner(u) } } }
                     .knopf(s.wurzel == nil).disabled(s.arbeitet)

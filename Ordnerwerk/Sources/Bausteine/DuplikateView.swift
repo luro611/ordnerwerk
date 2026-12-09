@@ -43,7 +43,7 @@ struct DuplikateView: View {
             Eyebrow("nav.duplikate")
             AkzentTitel(lead: "dup.lead", accent: "dup.accent", size: 34)
             Text("dup.intro").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 720, alignment: .leading)
             HStack(spacing: 10) {
                 Button("dup.choose") { if let u = ordnerWaehlen() { Task { _ = await Zugriff.bereitMachen(u.path); s.suchen(in: u) } } }
                     .knopf(s.wurzel == nil).disabled(s.laeuft)
