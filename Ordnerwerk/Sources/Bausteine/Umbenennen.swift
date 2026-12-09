@@ -210,8 +210,9 @@ enum Umbenennen {
             case .satzanfang: return s.prefix(1).uppercased() + s.dropFirst().lowercased()
             }
         case .nummer:
-            let n = r.start + r.schritt * index
-            let zahl = String(format: "%0\(max(1, min(r.stellen, 12)))d", n)
+            // &* und &+: übergroße Eingaben dürfen nie zum Absturz führen; „ld“, weil Int 64 Bit breit ist.
+            let n = r.start &+ r.schritt &* index
+            let zahl = String(format: "%0\(max(1, min(r.stellen, 12)))ld", n)
             return r.vorn ? zahl + r.trenner + s : s + r.trenner + zahl
         case .datum:
             let ns = r.datumQuelle == .geaendert ? e.geaendertNs : e.erstelltNs
@@ -357,11 +358,14 @@ enum Umbenennen {
         let r = umbenennenBatch(umgekehrt)
         b.zurueck = r.fertig.count
         b.uebersprungen = r.uebersprungen
-        // Wiederholbar sind nur Dateien, die an ihrem Platz stehen, deren alter Name aber belegt war.
-        let offen = Set(r.uebersprungen.filter { $0.grund == .nameVorhanden || $0.grund == .fehler }.map(\.pfad))
+        // Wiederholbar bleibt alles, was nicht zurückbenannt wurde und nicht „fehlt“ oder „geändert“ ist
+        // (auch ein Schritt, dessen Datei nach einem Fehler unter einem Zwischennamen liegt, geht nicht verloren).
+        let fertigNach = Set(r.fertig.map(\.von))
+        let aufgegeben = Set(r.uebersprungen.filter { $0.grund == .fehlt || $0.grund == .geaendert }.map(\.pfad))
+        let rest = p.schritte.filter { !fertigNach.contains($0.nach) && !aufgegeben.contains($0.nach) }
         var neu = p
-        if offen.isEmpty { neu.rueckgaengigAm = Date() }
-        else { neu.schritte = p.schritte.filter { offen.contains($0.nach) } }
+        if rest.isEmpty { neu.rueckgaengigAm = Date() }
+        else { neu.schritte = rest }
         try? speicher.speichern(neu)
         return b
     }

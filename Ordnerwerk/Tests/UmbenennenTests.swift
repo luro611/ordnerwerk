@@ -202,4 +202,25 @@ import Foundation
         let leer = try vorschau(t, .init(regeln: []))
         #expect(leer.bestaetigen(angezeigteAnzahl: 0) == nil)
     }
+
+    @Test func nummerMitRiesigenWertenStuerztNichtAb() {
+        let e = U.Eintrag(ordner: "/x", name: "a.txt", groesse: 0, geaendertNs: 0, erstelltNs: 0)
+        let r = regel(.nummer) { $0.start = Int.max; $0.schritt = Int.max; $0.stellen = 3 }
+        _ = U.anwenden(r, auf: "a", e, index: 5)                          // darf nicht abstürzen
+        let gross = regel(.nummer) { $0.start = 3_000_000_000; $0.stellen = 3; $0.trenner = "-" }
+        #expect(U.anwenden(gross, auf: "a", e, index: 0) == "a-3000000000")   // kein 32-Bit-Abschneiden
+    }
+
+    @Test func rueckgaengigBehaeltSchritteMitFehler() throws {
+        let t = try TempOrdner(), ort = try ProtokollOrt()
+        try t.datei("a b.txt", "A"); try t.datei("c d.txt", "C")
+        _ = try lauf(t, .init(regeln: [regel(.leerzeichen)]), speicher: ort)
+        // Ordner nicht beschreibbar: das Zurückbenennen scheitert mit einem Fehler (kein „fehlt“/„geändert“).
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: t.url.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: t.url.path) }
+        let r = U.rueckgaengig(try #require(ort.s.alle().first), speicher: ort.s)
+        #expect(r.zurueck == 0)
+        #expect(ort.s.alle().first?.schritte.count == 2)
+        #expect(ort.s.alle().first?.rueckgaengigAm == nil)
+    }
 }
