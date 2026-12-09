@@ -56,13 +56,13 @@ Festgelegte Adressen (Vorschlag, die lurohome-Sitzung muss sie bestätigen): `ht
 - [x] Erste Nachfrage beim Start. Eine einmalige Beobachtung ließ sich nicht nachstellen (siehe unten)
 - [x] Menü Hilfe: Anleitung noch da; der Eintrag wird während der Suche **nicht** grau (so von Sparkle gewollt)
 - [x] Kaputte Signatur, veränderte Liste, ältere Nummer, Server aus
-- [ ] Echter Lauf von `update-vorbereiten.sh` und `update-pruefen.sh` gegen die öffentlichen Adressen. **Offen:** geht erst bei der Veröffentlichung (U6); bis dahin gibt es auch keinen Test über HTTPS
+- [x] Echter Lauf von `update-vorbereiten.sh` (Lutz) und `update-pruefen.sh` (Claude) gegen die öffentlichen Adressen: 09.12.2026 bei der Veröffentlichung von 0.6.0, OK
 - [x] HTTP-Kopfzeilen mitgeschnitten
 - [x] Quarantäne, Gatekeeper, Festplattenvollzugriff nach dem Update
 - [ ] App außerhalb von „Programme“. Hinweis und Update ohne Passwort sind belegt; **offen:** Fall mit Administratorpasswort (braucht eine App, die einem anderen Konto gehört, nur mit `sudo`) und App mit Quarantäne außerhalb von „Programme“
 - [x] Laufender Auftrag während des Updates, Installieren beim Beenden, Abbruch beim Installieren (nur Spiegel-Lauf von Hand; Duplikate und Zusammenführen nicht)
 - [x] Sparkle-Fenster in allen fünf Sprachen
-- [ ] Datenschutzerklärung auf lurohome.de. **Offen:** Sie nennt Server-Protokolle beim Seitenaufruf, den Update-Abruf der App aber nicht (Quelle `lurohome/src/impressum.html` gelesen; ein Satz dazu ist Sache der lurohome-Sitzung)
+- [x] Datenschutzerklärung auf lurohome.de: Satz zum Update-Abruf seit 09.12.2026 online
 
 ## Testergebnisse
 
