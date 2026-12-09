@@ -6,7 +6,7 @@ Mac-App für Backups mit rsync (Oberfläche auf Deutsch, Englisch, Französisch,
 
 <img src="Ordnerwerk/Resources/Assets.xcassets/Siegel.imageset/siegel-hell.svg" width="96" alt="Ordnerwerk · powered by luro HOMELAB">
 
-**Status:** Version 0.7.0: neues Aussehen im Stil des macOS-Finders, Updates mit Sparkle (Update-Fenster, automatische Suche nur nach Zustimmung), Vergleichen, Kopieren, Exakte Kopie, Papierkorb aufräumen, Duplikate finden, Ordner zusammenführen, eigenes rsync 3.5.2 im Paket (siehe [PROJEKTPLAN.md](PROJEKTPLAN.md)).
+**Status:** Version 0.8.0: neue Bausteine Umbenennen, Platzbelegung, Aufräumen, Suche, Prüfsummen, Links, Rechte, Archive und Teilen; neues Aussehen im Stil des macOS-Finders, Updates mit Sparkle (Update-Fenster, automatische Suche nur nach Zustimmung), Vergleichen, Kopieren, Exakte Kopie, Papierkorb aufräumen, Duplikate finden, Ordner zusammenführen, eigenes rsync 3.5.2 im Paket (siehe [PROJEKTPLAN.md](PROJEKTPLAN.md)).
 
 ## Commander (zwei Ordner nebeneinander)
 
