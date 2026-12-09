@@ -110,7 +110,7 @@ struct RechteView: View {
             }
             .padding(.horizontal, 28).padding(.vertical, 12)
             Divider()
-            // Nur die ersten 500 Zeilen zeigen: Die Liste ist eine Übersicht, ausgeführt wird immer alles Angezeigte (Zahl oben).
+            // Nur die ersten 500 Zeilen zeigen; die Zahl oben gilt für alle Einträge, die geändert werden.
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(v.zeilen.filter { $0.aendert || $0.konflikt != nil }.prefix(500)) { z in
                     VStack(alignment: .leading, spacing: 1) {

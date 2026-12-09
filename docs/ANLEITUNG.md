@@ -210,6 +210,18 @@ Bei genau einem Original kannst du dem Link einen eigenen Namen geben, sonst hei
 
 **Anzeigen:** Wähle einen Ordner. Die Liste zeigt alle Symlinks, Aliase und Hardlinks darin (auf Wunsch mit Unterordnern und versteckten Dateien), bei Links das Ziel, **Ziel fehlt** bei kaputten Links und bei Hardlinks, wie viele Namen die Datei hat. Das Anzeigen liest nur.
 
+## 9e. Rechte ändern
+
+Der Baustein **Rechte** ändert, wer eine Datei oder einen Ordner **lesen, schreiben und ausführen** darf, und zu welcher **Gruppe** sie gehören. Das ist ein heikler Eingriff: Falsche Rechte können Programme kaputtmachen oder Daten für andere öffnen. Deshalb gelten hier die strengsten Regeln der App.
+
+1. Wähle Dateien oder Ordner. Mit **Mit Unterordnern und allem Inhalt** werden auch alle darin liegenden Einträge geändert.
+2. Hake **Rechte der Dateien ändern** und/oder **Rechte der Ordner ändern** an und setze die Kästchen (lesen, schreiben, ausführen für Besitzer, Gruppe, Andere). Typisch: Ordner `rwxr-xr-x` (755), Dateien `rw-r--r--` (644). Dazu kannst du die **Gruppe** wechseln, aber nur auf eine Gruppe, in der du selbst bist. Den **Besitzer** ändert die App nie; das erlaubt macOS nur mit Administratorpasswort.
+3. Die **Vorschau** zeigt je Eintrag „alt → neu“ und oben, wie viele Einträge geändert werden, wie viele schon so sind und wie viele übersprungen werden. Es ändert sich noch nichts.
+4. „Rechte ändern …“ öffnet die **Bestätigung**. Bei **Unterordnern**, bei **Warnungen** (z. B. „alle anderen dürfen schreiben“, Programmpakete, Programme/Library) und ab **100 Einträgen** musst du zusätzlich das Wort **ÄNDERN** (in deiner Sprache) eintippen.
+5. Vor dem Ändern schreibt die App ein **Protokoll** (alter und neuer Wert je Eintrag). **Rückgängig** stellt die alten Rechte und Gruppen wieder her, aber nur bei Einträgen, die noch genau so dastehen, wie der Lauf sie gesetzt hat. Hat jemand dazwischen etwas geändert, bleibt der Eintrag unberührt und wird gemeldet.
+
+Was **nie** passiert: Symlinks werden nicht verfolgt und nicht verändert, andere Volumes und der Inhalt von Paketen (`.app` usw.) bleiben unberührt, Sonderbits (setuid, setgid, sticky), ACLs und Flags bleiben, Systemordner und dein Benutzerordner selbst sind gesperrt. Es werden nur Einträge geändert, die dir gehören, und du kannst dich nicht selbst aussperren (der Besitzer braucht lesen, bei Ordnern auch ausführen).
+
 ## 10. Commander: zwei Ordner nebeneinander
 
 Der Baustein **Commander** zeigt zwei Ordner nebeneinander (links und rechts), wie die klassischen Zwei-Fenster-Dateimanager. Du kopierst, verschiebst, benennst um, legst Ordner an und räumst auf, am liebsten mit der Tastatur. Die Maus geht auch. Der Commander verändert nur, was du ausdrücklich bestätigst, und **löscht nie etwas endgültig**, mit einer Ausnahme beim Verschieben (siehe unten).

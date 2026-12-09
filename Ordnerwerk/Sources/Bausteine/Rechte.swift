@@ -145,7 +145,7 @@ enum Rechte {
 
         for wurzel in pfade {
             if abbruch() { throw CancellationError() }
-            let top = (wurzel as NSString).standardizingPath
+            let top = wurzel.count > 1 && wurzel.hasSuffix("/") ? String(wurzel.dropLast()) : wurzel
             var st = stat()
             guard lstat(top, &st) == 0 else { weg += 1; continue }
             let typ = st.st_mode & S_IFMT
@@ -173,8 +173,9 @@ enum Rechte {
                     guard gesehen.insert(p).inserted else { continue }
                     if zeilen.count >= maxEintraege { zuViele = true; break }
                     if t == S_IFDIR {
-                        aufnehmen(p, s, .ordner, gesperrt: false, warnungen: wa)
-                        if CommanderVerzeichnis.istPaketName(n) { weg += 1 } else { stapel.append(p) }   // Paketinneres bleibt unberührt
+                        let paket = CommanderVerzeichnis.istPaketName(n)
+                        aufnehmen(p, s, .ordner, gesperrt: false, warnungen: paket && !wa.contains(.paket) ? wa + [.paket] : wa)
+                        if paket { weg += 1 } else { stapel.append(p) }                                  // Paketinneres bleibt unberührt
                     } else {
                         aufnehmen(p, s, .datei, gesperrt: false, warnungen: wa)
                     }
@@ -237,26 +238,19 @@ enum Rechte {
 
     // MARK: Ändern
 
-    /// Öffnet einen Eintrag ohne Links zu folgen. Wenn Lesen nicht erlaubt ist (Rechte 000), nur zum Ändern der Rechte.
-    private static func oeffne(_ pfad: String, art: Art) -> Int32 {
-        var fd = open(pfad, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
-        if fd < 0 { fd = open(pfad, O_EVTONLY | O_NOFOLLOW | O_CLOEXEC) }
-        return fd
-    }
-
-    /// Setzt Modus und Gruppe über das offene Handle. `erwartet`: Modus und Gruppe, die der Eintrag jetzt noch haben muss.
-    private static func setze(pfad: String, art: Art, inode: UInt64, geraet: Int32, erwartet: (modus: UInt16, gid: UInt32),
+    /// Setzt Modus und Gruppe, ohne Links zu folgen (`AT_SYMLINK_NOFOLLOW`). Davor wird der Eintrag noch einmal mit `lstat`
+    /// geprüft (gleiche Inode, gleicher Besitzer, Modus und Gruppe wie erwartet). Über ein offenes Handle geht es nicht überall:
+    /// Dateien ohne jedes Recht (000) lassen sich auf macOS gar nicht öffnen.
+    private static func setze(pfad: String, inode: UInt64, geraet: Int32, erwartet: (modus: UInt16, gid: UInt32),
                               ziel: (modus: UInt16, gid: UInt32), uid: uid_t) -> Umbenennen.Grund? {
-        let fd = oeffne(pfad, art: art)
-        guard fd >= 0 else { return errno == ENOENT ? .fehlt : .fehler }
-        defer { close(fd) }
         var st = stat()
-        guard fstat(fd, &st) == 0 else { return .fehler }
-        guard UInt64(st.st_ino) == inode, Int32(st.st_dev) == geraet, st.st_uid == uid,
+        guard lstat(pfad, &st) == 0 else { return errno == ENOENT ? .fehlt : .fehler }
+        let typ = st.st_mode & S_IFMT
+        guard typ == S_IFREG || typ == S_IFDIR, UInt64(st.st_ino) == inode, Int32(st.st_dev) == geraet, st.st_uid == uid,
               UInt16(st.st_mode & 0o7777) == erwartet.modus, st.st_gid == erwartet.gid else { return .geaendert }
-        if ziel.gid != st.st_gid, fchown(fd, uid_t.max, ziel.gid) != 0 { return .fehler }
-        if ziel.modus != erwartet.modus, fchmod(fd, mode_t(ziel.modus)) != 0 {
-            if ziel.gid != st.st_gid { _ = fchown(fd, uid_t.max, st.st_gid) }          // halbe Änderung zurücknehmen
+        if ziel.gid != st.st_gid, fchownat(AT_FDCWD, pfad, uid_t.max, ziel.gid, AT_SYMLINK_NOFOLLOW) != 0 { return .fehler }
+        if ziel.modus != erwartet.modus, fchmodat(AT_FDCWD, pfad, mode_t(ziel.modus), AT_SYMLINK_NOFOLLOW) != 0 {
+            if ziel.gid != st.st_gid { _ = fchownat(AT_FDCWD, pfad, uid_t.max, st.st_gid, AT_SYMLINK_NOFOLLOW) }   // halbe Änderung zurücknehmen
             return .fehler
         }
         return nil
@@ -277,7 +271,7 @@ enum Rechte {
         var uebersprungen: [Umbenennen.Uebersprungen] = []
         for (z, s) in zip(ziele, alle) {
             if abbruch() { break }
-            if let grund = setze(pfad: z.pfad, art: z.art, inode: z.inode, geraet: z.geraet, erwartet: (z.altModus, z.altGid),
+            if let grund = setze(pfad: z.pfad, inode: z.inode, geraet: z.geraet, erwartet: (z.altModus, z.altGid),
                                  ziel: (z.neuModus, z.neuGid), uid: uid) {
                 uebersprungen.append(.init(pfad: z.pfad, grund: grund))
             } else { fertig.append(s) }
@@ -307,18 +301,13 @@ enum Rechte {
         for s in p.schritte {
             guard DateiStat.lese(s.pfad) != nil else { b.uebersprungen.append(.init(pfad: s.pfad, grund: .fehlt)); continue }
             var st = stat()
-            let fd = oeffne(s.pfad, art: .datei)
-            guard fd >= 0 else { b.uebersprungen.append(.init(pfad: s.pfad, grund: .fehler)); rest.append(s); continue }
-            let ok = fstat(fd, &st) == 0
-            close(fd)
-            guard ok else { b.uebersprungen.append(.init(pfad: s.pfad, grund: .fehler)); rest.append(s); continue }
+            guard lstat(s.pfad, &st) == 0 else { b.uebersprungen.append(.init(pfad: s.pfad, grund: .fehler)); rest.append(s); continue }
             let jetzt = (modus: UInt16(st.st_mode & 0o7777), gid: UInt32(st.st_gid))
             if jetzt == (s.altModus, s.altGid) { continue }                                   // nichts zu tun
             guard UInt64(st.st_ino) == s.inode, Int32(st.st_dev) == s.geraet, jetzt == (s.neuModus, s.neuGid) else {
                 b.uebersprungen.append(.init(pfad: s.pfad, grund: .geaendert)); continue
             }
-            let art: Art = st.st_mode & S_IFMT == S_IFDIR ? .ordner : .datei
-            if let g = setze(pfad: s.pfad, art: art, inode: s.inode, geraet: s.geraet, erwartet: (s.neuModus, s.neuGid),
+            if let g = setze(pfad: s.pfad, inode: s.inode, geraet: s.geraet, erwartet: (s.neuModus, s.neuGid),
                              ziel: (s.altModus, s.altGid), uid: uid) {
                 b.uebersprungen.append(.init(pfad: s.pfad, grund: g)); if g == .fehler { rest.append(s) }
             } else { b.zurueck += 1 }

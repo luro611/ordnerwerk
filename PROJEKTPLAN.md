@@ -213,7 +213,7 @@ Baustein „Links“ mit eigenem Eintrag in der Seitenleiste (`Links.swift`, `Li
 - **Anzeigen:** Ordner (optional mit Unterordnern und versteckten Dateien): Symlinks mit Ziel und „Ziel fehlt“, Aliase mit aufgelöstem Ziel, Hardlinks (Dateien mit mehr als einem Namen) mit Anzahl. Liest nur, höchstens 5000 Funde.
 - Risiko niedrig bis mittel (legt nur neue Namen an).
 
-### Später, Punkt 4: Rechte (und Gruppe) ändern, Detailentwurf, Risiko HOCH (09.12.2026, noch NICHT gebaut, wartet auf Freigabe durch Lutz)
+### Später, Punkt 4: Rechte (und Gruppe) ändern, Detailentwurf, Risiko HOCH (09.12.2026, von Lutz freigegeben und gebaut: Besitzer weglassen, Wörter-Bestätigung, eigener Baustein „Rechte“)
 
 Ziel: Zugriffsrechte (lesen, schreiben, ausführen für Besitzer, Gruppe, Andere) und die Gruppe von Dateien und Ordnern ändern, auch rekursiv. Falsche Rechte können Programme kaputtmachen oder Daten freigeben. Deshalb die strengsten Regeln der App.
 
@@ -240,7 +240,9 @@ Ziel: Zugriffsrechte (lesen, schreiben, ausführen für Besitzer, Gruppe, Andere
 
 **Prüfung:** Wegen Risiko hoch prüft Opus zuerst diesen Entwurf, danach den Diff; vor einem Release zusätzlich Fable (Rechte und Rollen).
 
-**Fragen an Lutz:**
+**Umsetzung:** `Rechte.swift`, `RechteSteuerung.swift`, `RechteView.swift`. Abweichung vom Entwurf: Ändern per `lstat`-Prüfung und `fchmodat`/`fchownat` mit `AT_SYMLINK_NOFOLLOW` statt über ein offenes Handle, weil sich Dateien ohne jedes Recht (000) auf macOS nicht öffnen lassen. Wort: ÄNDERN/CHANGE/MODIFIER/CAMBIAR/MODIFICA.
+
+**Fragen an Lutz (beantwortet: 1 ja, 2 ja, 3 ja):**
 1. Besitzer (`chown`) weglassen, weil er Administratorrechte bräuchte? (Empfehlung: ja, weglassen.)
 2. Wörter-Bestätigung bei „mit Unterordnern“, Warnungen und ab 100 Einträgen so in Ordnung?
 3. Eigener Baustein „Rechte“ in der Seitenleiste (Empfehlung) oder nur ein Punkt im Commander-Menü?
