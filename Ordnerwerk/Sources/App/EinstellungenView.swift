@@ -11,7 +11,7 @@ struct EinstellungenView: View {
         VStack(alignment: .leading, spacing: 18) {
             AkzentTitel(lead: "einstellungen.lead", accent: "einstellungen.accent", size: 30)
 
-            Rectangle().fill(Theme.line).frame(height: 1)
+            Divider()
 
             VStack(alignment: .leading, spacing: 8) {
                 Eyebrow("einstellungen.sprache")
@@ -30,25 +30,24 @@ struct EinstellungenView: View {
                 .onChange(of: auswahl) { _, neu in neu.speichern() }
 
                 Text("einstellungen.sprache.hinweis")
-                    .font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                    .font(.system(size: 12)).foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             if neustartNoetig {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("einstellungen.neustart.text")
-                        .font(AppFont.text(12)).foregroundStyle(Theme.ink)
+                        .font(.system(size: 12)).foregroundStyle(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     Button("einstellungen.neustart.knopf") { Self.neuStarten() }
-                        .buttonStyle(LuroKnopfStil(primaer: true))
+                        .knopf(true)
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.soft))
-                .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
             }
 
-            Rectangle().fill(Theme.line).frame(height: 1)
+            Divider()
 
             UpdateEinstellungen()
 

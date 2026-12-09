@@ -1,47 +1,48 @@
 import SwiftUI
 import AppKit
 
-/// Farben und Schriften nach lurohome.de (style.css), hell und dunkel.
+/// Systemfarben für die ganze Oberfläche (Apple-Designsprache wie der Finder, Entscheidung von Lutz 09.12.2026).
+/// Hell/Dunkel und die Akzentfarbe kommen vom System. Nur das Logo hat eigene Farben (`Theme.logoAkzent`).
 enum Theme {
+    /// Fensterhintergrund.
     static let bg = Color(nsColor: NS.bg)
+    /// Hintergrund von Listen, Feldern und Seitenband-ähnlichen Flächen.
     static let surface = Color(nsColor: NS.surface)
-    static let ink = Color(nsColor: NS.ink)
-    static let muted = Color(nsColor: NS.muted)
+    /// Haupttext.
+    static let ink = Color.primary
+    /// Nebentext.
+    static let muted = Color.secondary
+    /// Trennlinie.
     static let line = Color(nsColor: NS.line)
-    static let accent = Color(nsColor: NS.accent)
-    static let accentStrong = Color(nsColor: NS.accentStrong)
+    /// Akzent des Systems (Auswahl, Knöpfe).
+    static let accent = Color.accentColor
+    /// Hinweis und Fehler (Warnfarbe des Systems).
+    static let warnung = Color(nsColor: .systemOrange)
+    /// Zurückhaltende Fläche für Hinweiskästen und Auswahl ohne Fokus.
     static let soft = Color(nsColor: NS.soft)
+    /// Terrakotta, nur für das Logo (Wortmarke).
+    static let logoAkzent = Color(nsColor: NS.logoAkzent)
 
-    /// Dieselben Farben als `NSColor` (für AppKit-Ansichten wie die Panelliste im Commander). Hier stehen die Werte, die `Color`-Fassungen oben leiten sich daraus ab.
+    /// Dieselben Farben als `NSColor` (für AppKit-Ansichten wie die Panelliste im Commander).
     enum NS {
-        static let bg = NSColor.dynamic(light: 0xf5f2ed, dark: 0x1d1b1a)
-        static let surface = NSColor.dynamic(light: 0xfffdf9, dark: 0x282523)
-        static let ink = NSColor.dynamic(light: 0x242321, dark: 0xf6f0e8)
-        static let muted = NSColor.dynamic(light: 0x77736c, dark: 0xb8aea4)
-        static let line = NSColor.dynamic(light: 0xd9d3ca, dark: 0x49413b)
-        static let accent = NSColor.dynamic(light: 0xc75d3b, dark: 0xe47a55)
-        static let accentStrong = NSColor.dynamic(light: 0xa7472c, dark: 0xf09a76)
-        static let soft = NSColor.dynamic(light: 0xeee8df, dark: 0x352e2a)
-    }
-
-    /// Kleiner Radius (2 px) wie auf der Webseite.
-    static let radius: CGFloat = 2
-}
-
-extension Color {
-    static func dynamic(light: UInt32, dark: UInt32) -> Color {
-        Color(nsColor: NSColor.dynamic(light: light, dark: dark))
-    }
-}
-
-extension NSColor {
-    static func dynamic(light: UInt32, dark: UInt32) -> NSColor {
-        NSColor(name: nil) { appearance in
-            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            return NSColor(hex: isDark ? dark : light)
+        static let bg = NSColor.windowBackgroundColor
+        static let surface = NSColor.controlBackgroundColor
+        static let ink = NSColor.labelColor
+        static let muted = NSColor.secondaryLabelColor
+        static let line = NSColor.separatorColor
+        static let accent = NSColor.controlAccentColor
+        static let soft = NSColor.unemphasizedSelectedContentBackgroundColor
+        static let logoAkzent = NSColor(name: nil) { appearance in
+            let dunkel = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            return NSColor(hex: dunkel ? 0xe47a55 : 0xc75d3b)
         }
     }
 
+    /// Radius für Hinweiskästen (wie die Systemsteuerelemente).
+    static let radius: CGFloat = 6
+}
+
+extension NSColor {
     convenience init(hex: UInt32) {
         self.init(
             srgbRed: CGFloat((hex >> 16) & 0xff) / 255,
@@ -49,37 +50,5 @@ extension NSColor {
             blue: CGFloat(hex & 0xff) / 255,
             alpha: 1
         )
-    }
-}
-
-/// Die vier Schriftfamilien (statische OTF-Schnitte, im Programm eingebettet).
-enum AppFont {
-    static func serif(_ size: CGFloat, italic: Bool = false) -> Font {
-        .custom(italic ? "InstrumentSerif-Italic" : "InstrumentSerif-Regular", size: size)
-    }
-    static func text(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        switch weight {
-        case .semibold, .bold: .custom("Inter-SemiBold", size: size)
-        case .medium: .custom("Inter-Medium", size: size)
-        default: .custom("Inter-Regular", size: size)
-        }
-    }
-    static func label(_ size: CGFloat, weight: Font.Weight = .medium) -> Font {
-        switch weight {
-        case .semibold, .bold: .custom("Archivo-SemiBold", size: size)
-        case .regular: .custom("Archivo-Regular", size: size)
-        default: .custom("Archivo-Medium", size: size)
-        }
-    }
-    static func mono(_ size: CGFloat, medium: Bool = false) -> Font {
-        .custom(medium ? "GeistMono-Medium" : "GeistMono-Regular", size: size)
-    }
-}
-
-/// Registriert die mitgelieferten OTF-Schriften beim Start.
-enum FontLoader {
-    static func registerAll() {
-        guard let urls = Bundle.main.urls(forResourcesWithExtension: "otf", subdirectory: nil) else { return }
-        CTFontManagerRegisterFontURLs(urls as CFArray, .process, true, nil)
     }
 }

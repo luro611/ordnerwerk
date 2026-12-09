@@ -20,7 +20,7 @@ struct AnleitungView: View {
                     Eyebrow("help.title")
                     ForEach(kapitel, id: \.id) { k in
                         Button { ziel = k.id } label: {
-                            Text(verbatim: k.titel).font(AppFont.label(12, weight: .medium)).foregroundStyle(Theme.ink)
+                            Text(verbatim: k.titel).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.ink)
                                 .multilineTextAlignment(.leading)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .contentShape(Rectangle())
@@ -32,12 +32,12 @@ struct AnleitungView: View {
             }
             .frame(width: 240)
             .background(Theme.surface)
-            Rectangle().fill(Theme.line).frame(width: 1)
+            Divider()
             ScrollViewReader { leser in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
                         if bloecke.isEmpty {
-                            Text("help.missing").font(AppFont.text(13)).foregroundStyle(Theme.muted)
+                            Text("help.missing").font(.system(size: 13)).foregroundStyle(Theme.muted)
                         }
                         ForEach(Array(bloecke.enumerated()), id: \.offset) { i, b in
                             block(b).id(i)
@@ -56,7 +56,7 @@ struct AnleitungView: View {
             }
         }
         .background(Theme.bg)
-        .tint(Theme.accent)
+        
         .frame(minWidth: 720, idealWidth: 980, minHeight: 480, idealHeight: 760)
     }
 
@@ -72,20 +72,20 @@ struct AnleitungView: View {
         switch b {
         case .ueberschrift(let ebene, let t):
             inline(t)
-                .font(AppFont.serif(ebene == 1 ? 34 : (ebene == 2 ? 26 : 20))).foregroundStyle(Theme.ink)
+                .font((ebene == 1 ? Font.largeTitle : (ebene == 2 ? Font.title2 : Font.title3)).weight(.semibold)).foregroundStyle(Theme.ink)
                 .padding(.top, ebene == 1 ? 0 : 16)
         case .absatz(let t):
-            inline(t).font(AppFont.text(13)).foregroundStyle(Theme.ink).lineSpacing(3)
+            inline(t).font(.system(size: 13)).foregroundStyle(Theme.ink).lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
         case .punkt(let einzug, let zeichen, let t):
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(verbatim: zeichen).font(AppFont.mono(11)).foregroundStyle(Theme.muted).frame(width: 22, alignment: .trailing)
-                inline(t).font(AppFont.text(13)).foregroundStyle(Theme.ink).lineSpacing(3)
+                Text(verbatim: zeichen).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted).frame(width: 22, alignment: .trailing)
+                inline(t).font(.system(size: 13)).foregroundStyle(Theme.ink).lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.leading, CGFloat(einzug) * 14)
         case .hinweis(let t):
-            inline(t).font(AppFont.text(13)).foregroundStyle(Theme.muted)
+            inline(t).font(.system(size: 13)).foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(10).frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.soft)
@@ -101,11 +101,11 @@ struct AnleitungView: View {
                 ForEach(Array(zeilen.enumerated()), id: \.offset) { i, zeile in
                     GridRow {
                         ForEach(Array(zeile.enumerated()), id: \.offset) { _, zelle in
-                            inline(zelle).font(AppFont.text(12, weight: i == 0 ? .semibold : .regular))
+                            inline(zelle).font(.system(size: 12, weight: i == 0 ? .semibold : .regular))
                                 .foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    Rectangle().fill(Theme.line).frame(height: 1).gridCellUnsizedAxes(.horizontal)
+                    Divider().gridCellUnsizedAxes(.horizontal)
                 }
             }
         }

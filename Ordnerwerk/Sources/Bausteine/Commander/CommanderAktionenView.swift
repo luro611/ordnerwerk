@@ -27,11 +27,11 @@ struct CommanderAnfrageBlatt: View {
                 if !plan.konflikte.isEmpty { konflikte(plan) }
                 if plan.hinweise.contains(where: { if case .iCloud = $0 { true } else { false } }) {
                     Toggle("cmd.act.icloudladen", isOn: $anfrage.iCloudLaden)
-                        .toggleStyle(.checkbox).font(AppFont.text(12))
+                        .toggleStyle(.checkbox).font(.system(size: 12))
                         .onChange(of: anfrage.iCloudLaden) { _, _ in steuerung.planNeu() }
                 }
             }
-            if let f = anfrage.fehlertext { Text(f).font(AppFont.text(12)).foregroundStyle(Theme.accentStrong) }
+            if let f = anfrage.fehlertext { Text(f).font(.system(size: 12)).foregroundStyle(Theme.warnung) }
             knoepfe
         }
         .padding(24).frame(width: 600)
@@ -58,11 +58,11 @@ struct CommanderAnfrageBlatt: View {
 
     private var quellen: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("cmd.act.von").font(AppFont.label(11, weight: .semibold)).textCase(.uppercase).tracking(0.8).foregroundStyle(Theme.muted)
+            Text("cmd.act.von").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(Array(anfrage.namen.enumerated()), id: \.offset) { _, n in
-                        Text(verbatim: n).font(AppFont.mono(12)).foregroundStyle(Theme.ink).lineLimit(1).truncationMode(.middle)
+                        Text(verbatim: n).font(.system(size: 12, design: .monospaced)).foregroundStyle(Theme.ink).lineLimit(1).truncationMode(.middle)
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -76,9 +76,9 @@ struct CommanderAnfrageBlatt: View {
     private var namensfeld: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(anfrage.aktion == .umbenennen ? "cmd.ren.name" : "cmd.mkd.name")
-                .font(AppFont.label(11, weight: .semibold)).textCase(.uppercase).tracking(0.8).foregroundStyle(Theme.muted)
+                .font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
             TextField(anfrage.aktion == .umbenennen ? "cmd.ren.prompt" : "cmd.mkd.prompt", text: $anfrage.neuerName)
-                .luroFeld().font(AppFont.mono(13)).focused($namensFokus)
+                .luroFeld().font(.system(size: 13, design: .monospaced)).focused($namensFokus)
                 .onSubmit { if anfrage.kannStarten { steuerung.bestaetigen() } }
                 .onChange(of: anfrage.neuerName) { _, _ in steuerung.planNeu() }
                 .onAppear { namensFokus = true }
@@ -87,12 +87,12 @@ struct CommanderAnfrageBlatt: View {
 
     private var zielfeld: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("cmd.act.nach").font(AppFont.label(11, weight: .semibold)).textCase(.uppercase).tracking(0.8).foregroundStyle(Theme.muted)
+            Text("cmd.act.nach").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
             HStack(spacing: 8) {
                 TextField("cmd.act.ziel.prompt", text: $anfrage.zielText)
-                    .luroFeld().font(AppFont.mono(12))
+                    .luroFeld().font(.system(size: 12, design: .monospaced))
                     .onSubmit { steuerung.planNeu() }
-                Button("cmd.act.ziel.pruefen") { steuerung.planNeu() }.buttonStyle(LuroKnopfStil())
+                Button("cmd.act.ziel.pruefen") { steuerung.planNeu() }.knopf()
             }
         }
     }
@@ -102,41 +102,41 @@ struct CommanderAnfrageBlatt: View {
             if let plan = anfrage.plan, !anfrage.plant {
                 if !plan.fehler.isEmpty {
                     ForEach(Array(plan.fehler.enumerated()), id: \.offset) { _, f in
-                        Text(CommanderTexte.planFehler(f)).font(AppFont.text(12)).foregroundStyle(Theme.accentStrong)
+                        Text(CommanderTexte.planFehler(f)).font(.system(size: 12)).foregroundStyle(Theme.warnung)
                     }
                 } else if plan.zuege.isEmpty {
-                    Text("cmd.ren.nichts").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                    Text("cmd.ren.nichts").font(.system(size: 12)).foregroundStyle(Theme.muted)
                 }
             }
-            if anfrage.veraltet > 0 { Text("cmd.act.veraltet \(anfrage.veraltet)").font(AppFont.text(12)).foregroundStyle(Theme.muted) }
+            if anfrage.veraltet > 0 { Text("cmd.act.veraltet \(anfrage.veraltet)").font(.system(size: 12)).foregroundStyle(Theme.muted) }
         } else if anfrage.plant {
-            HStack(spacing: 8) { ProgressView().controlSize(.small); Text("cmd.act.plant").font(AppFont.mono(11)).foregroundStyle(Theme.muted) }
+            HStack(spacing: 8) { ProgressView().controlSize(.small); Text("cmd.act.plant").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted) }
         } else if let plan = anfrage.plan {
             if !plan.fehler.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(plan.fehler.enumerated()), id: \.offset) { _, f in
-                        Text(CommanderTexte.planFehler(f)).font(AppFont.text(12)).foregroundStyle(Theme.accentStrong)
+                        Text(CommanderTexte.planFehler(f)).font(.system(size: 12)).foregroundStyle(Theme.warnung)
                     }
                 }
             } else if plan.zuege.isEmpty {
-                Text(verbatim: anfrage.aktion == .papierkorb ? tr("cmd.trash.nichts") : (anfrage.aktion == .verschieben ? tr("cmd.mov.nichts") : tr("cmd.act.nichts"))).font(AppFont.text(13)).foregroundStyle(Theme.muted)
+                Text(verbatim: anfrage.aktion == .papierkorb ? tr("cmd.trash.nichts") : (anfrage.aktion == .verschieben ? tr("cmd.mov.nichts") : tr("cmd.act.nichts"))).font(.system(size: 13)).foregroundStyle(Theme.muted)
             } else if anfrage.aktion == .papierkorb {
                 Text("cmd.trash.summe \(plan.anzahl) \(Anzeige.bytes(plan.summen.bytes))")
-                    .font(AppFont.text(14, weight: .medium)).foregroundStyle(Theme.ink)
-                if !plan.hinweise.contains(.quelleEndgueltig) { Text("cmd.trash.hinweis").font(AppFont.text(12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true) }
+                    .font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink)
+                if !plan.hinweise.contains(.quelleEndgueltig) { Text("cmd.trash.hinweis").font(.system(size: 12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true) }
             } else {
                 Text("cmd.act.summe \(plan.anzahl) \(Anzeige.bytes(plan.summen.bytes))")
-                    .font(AppFont.text(14, weight: .medium)).foregroundStyle(Theme.ink)
+                    .font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink)
             }
             if anfrage.veraltet > 0 {
-                Text("cmd.act.veraltet \(anfrage.veraltet)").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                Text("cmd.act.veraltet \(anfrage.veraltet)").font(.system(size: 12)).foregroundStyle(Theme.muted)
             }
             ForEach(Array(plan.uebersprungen.prefix(3).enumerated()), id: \.offset) { _, u in
                 Text(verbatim: "\(String(decoding: u.pfad.name, as: UTF8.self)): \(CommanderTexte.grund(u.grund))")
-                    .font(AppFont.text(12)).foregroundStyle(Theme.accentStrong).fixedSize(horizontal: false, vertical: true)
+                    .font(.system(size: 12)).foregroundStyle(Theme.warnung).fixedSize(horizontal: false, vertical: true)
             }
             if !plan.uebersprungen.isEmpty {
-                Text(verbatim: anfrage.aktion == .papierkorb ? tr("cmd.trash.uebersprungen \(plan.uebersprungen.count)") : (anfrage.aktion == .verschieben ? tr("cmd.mov.uebersprungen \(plan.uebersprungen.count)") : tr("cmd.act.uebersprungen \(plan.uebersprungen.count)"))).font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                Text(verbatim: anfrage.aktion == .papierkorb ? tr("cmd.trash.uebersprungen \(plan.uebersprungen.count)") : (anfrage.aktion == .verschieben ? tr("cmd.mov.uebersprungen \(plan.uebersprungen.count)") : tr("cmd.act.uebersprungen \(plan.uebersprungen.count)"))).font(.system(size: 12)).foregroundStyle(Theme.muted)
             }
         }
     }
@@ -148,7 +148,7 @@ struct CommanderAnfrageBlatt: View {
                 ForEach(Array(texte.enumerated()), id: \.offset) { _, t in
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Image(systemName: "exclamationmark.triangle").font(.system(size: 10)).foregroundStyle(Theme.accent)
-                        Text(t).font(AppFont.text(12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+                        Text(t).font(.system(size: 12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -159,21 +159,21 @@ struct CommanderAnfrageBlatt: View {
     private func konflikte(_ plan: Commander.Plan) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("cmd.act.konflikte \(plan.konflikte.count)").font(AppFont.text(13, weight: .medium)).foregroundStyle(Theme.ink)
+                Text("cmd.act.konflikte \(plan.konflikte.count)").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
                 Spacer()
-                Button("cmd.act.alleueberspringen") { setzeAlle(.ueberspringen) }.buttonStyle(LuroKnopfStil())
-                Button("cmd.act.allebehalten") { setzeAlle(.beideBehalten) }.buttonStyle(LuroKnopfStil())
+                Button("cmd.act.alleueberspringen") { setzeAlle(.ueberspringen) }.knopf()
+                Button("cmd.act.allebehalten") { setzeAlle(.beideBehalten) }.knopf()
                 if plan.ersetzenMoeglich {
-                    Button("cmd.act.alleersetzen") { steuerung.alleErsetzenFragen() }.buttonStyle(LuroKnopfStil())
+                    Button("cmd.act.alleersetzen") { steuerung.alleErsetzenFragen() }.knopf()
                 }
             }
             if !plan.ersetzenMoeglich && anfrage.aktion != .papierkorb {
-                Text("cmd.act.ersetzen.gesperrt").font(AppFont.text(11)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+                Text("cmd.act.ersetzen.gesperrt").font(.system(size: 11)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
             if plan.ersetzenAnzahl > 0 {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 10)).foregroundStyle(Theme.accent)
-                    Text("cmd.act.ersetzen.hinweis \(plan.ersetzenAnzahl)").font(AppFont.text(12, weight: .medium)).foregroundStyle(Theme.ink)
+                    Text("cmd.act.ersetzen.hinweis \(plan.ersetzenAnzahl)").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -196,9 +196,9 @@ struct CommanderAnfrageBlatt: View {
     private func konfliktZeile(_ k: Commander.Konflikt) -> some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: String(decoding: k.quelle.name, as: UTF8.self)).font(AppFont.mono(12)).foregroundStyle(Theme.ink)
+                Text(verbatim: String(decoding: k.quelle.name, as: UTF8.self)).font(.system(size: 12, design: .monospaced)).foregroundStyle(Theme.ink)
                     .lineLimit(1).truncationMode(.middle)
-                Text(konfliktText(k)).font(AppFont.text(11)).foregroundStyle(Theme.muted).lineLimit(1)
+                Text(konfliktText(k)).font(.system(size: 11)).foregroundStyle(Theme.muted).lineLimit(1)
             }
             Spacer(minLength: 8)
             Picker("", selection: Binding(
@@ -211,7 +211,7 @@ struct CommanderAnfrageBlatt: View {
             .labelsHidden().pickerStyle(.menu).fixedSize()
         }
         .padding(.horizontal, 10).padding(.vertical, 5)
-        .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
+        .overlay(alignment: .bottom) { Divider() }
     }
 
     private func konfliktText(_ k: Commander.Konflikt) -> String {
@@ -246,13 +246,13 @@ struct CommanderAnfrageBlatt: View {
             if anfrage.systemWarnung {
                 // Stufe C (10.5): Enter wählt „Abbrechen“, nicht das Kopieren.
                 Spacer()
-                Button("run.cancel") { steuerung.anfrageVerwerfen() }.keyboardShortcut(.defaultAction).buttonStyle(LuroKnopfStil(primaer: true))
-                Button(startTitel) { steuerung.bestaetigen() }.buttonStyle(LuroKnopfStil()).disabled(!anfrage.kannStarten)
+                Button("run.cancel") { steuerung.anfrageVerwerfen() }.keyboardShortcut(.defaultAction).knopf(true)
+                Button(startTitel) { steuerung.bestaetigen() }.knopf().disabled(!anfrage.kannStarten)
             } else {
                 Spacer()
-                Button("run.cancel") { steuerung.anfrageVerwerfen() }.buttonStyle(LuroKnopfStil())
+                Button("run.cancel") { steuerung.anfrageVerwerfen() }.knopf()
                 Button(startTitel) { steuerung.bestaetigen() }.keyboardShortcut(.defaultAction)
-                    .buttonStyle(LuroKnopfStil(primaer: true)).disabled(!anfrage.kannStarten)
+                    .knopf(true).disabled(!anfrage.kannStarten)
             }
         }
     }
@@ -268,23 +268,23 @@ struct CommanderLaufBlatt: View {
         let f = lauf.fortschritt
         VStack(alignment: .leading, spacing: 14) {
             Eyebrow("nav.commander")
-            Text(lauf.titel).font(AppFont.serif(24)).foregroundStyle(Theme.ink)
-            ProgressView(value: lauf.anteil).tint(Theme.accent)
+            Text(lauf.titel).font(Font.title2.weight(.semibold)).foregroundStyle(Theme.ink)
+            ProgressView(value: lauf.anteil)
             HStack {
                 Text("cmd.run.eintraege \(f.eintraegeErledigt) \(f.eintraegeGesamt)").foregroundStyle(Theme.ink)
                 Spacer()
                 if f.bytesGesamt > 0 { Text("cmd.run.bytes \(Anzeige.bytes(f.bytesErledigt)) \(Anzeige.bytes(f.bytesGesamt))").foregroundStyle(Theme.muted) }
             }
-            .font(AppFont.mono(12))
+            .font(.system(size: 12, design: .monospaced))
             if let t = lauf.bytesProSekunde, f.bytesGesamt > 0 {
-                Text("cmd.act.tempo \(Anzeige.bytes(Int64(t)))").font(AppFont.mono(12)).foregroundStyle(Theme.muted)
+                Text("cmd.act.tempo \(Anzeige.bytes(Int64(t)))").font(.system(size: 12, design: .monospaced)).foregroundStyle(Theme.muted)
             }
-            Text(verbatim: f.aktuell).font(AppFont.mono(12)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.middle)
-            if lauf.abbrechend { Text("cmd.run.abbricht").font(AppFont.text(12)).foregroundStyle(Theme.accentStrong) }
+            Text(verbatim: f.aktuell).font(.system(size: 12, design: .monospaced)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.middle)
+            if lauf.abbrechend { Text("cmd.run.abbricht").font(.system(size: 12)).foregroundStyle(Theme.warnung) }
             HStack {
                 Spacer()
                 Button("run.cancel") { steuerung.abbrechenLauf() }.keyboardShortcut(.cancelAction)
-                    .buttonStyle(LuroKnopfStil()).disabled(lauf.abbrechend)
+                    .knopf().disabled(lauf.abbrechend)
             }
         }
         .padding(24).frame(width: 480)
@@ -302,15 +302,15 @@ struct CommanderBerichtKarte: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: bericht.fehler > 0 ? "exclamationmark.triangle" : "checkmark.circle")
-                .font(.system(size: 13)).foregroundStyle(bericht.fehler > 0 ? Theme.accentStrong : Theme.accent)
-            Text(zusammenfassung).font(AppFont.text(12)).foregroundStyle(Theme.ink).lineLimit(2)
+                .font(.system(size: 13)).foregroundStyle(bericht.fehler > 0 ? Theme.warnung : Theme.accent)
+            Text(zusammenfassung).font(.system(size: 12)).foregroundStyle(Theme.ink).lineLimit(2)
             Spacer(minLength: 8)
             if !bericht.zeilen.isEmpty || !bericht.zurueckZeilen.isEmpty {
-                Button("cmd.rep.details") { steuerung.detailsOffen = true }.buttonStyle(LuroKnopfStil())
+                Button("cmd.rep.details") { steuerung.detailsOffen = true }.knopf()
             }
             if bericht.rueckgaengigMoeglich && bericht.zurueck == nil {
                 Button("cmd.rep.rueckgaengig") { steuerung.rueckgaengig() }
-                    .buttonStyle(LuroKnopfStil()).disabled(steuerung.rueckgaengigLaeuft)
+                    .knopf().disabled(steuerung.rueckgaengigLaeuft)
             }
             Button { steuerung.bericht = nil } label: { Image(systemName: "xmark").font(.system(size: 10, weight: .medium)) }
                 .buttonStyle(.plain).foregroundStyle(Theme.muted).help(Text("cmd.rep.schliessen"))
@@ -351,18 +351,18 @@ struct CommanderDetailsBlatt: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(bericht.zeilen + bericht.zurueckZeilen) { z in
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Text(verbatim: z.name).font(AppFont.mono(12)).foregroundStyle(z.fehler ? Theme.accentStrong : Theme.ink)
+                            Text(verbatim: z.name).font(.system(size: 12, design: .monospaced)).foregroundStyle(z.fehler ? Theme.warnung : Theme.ink)
                                 .lineLimit(1).truncationMode(.middle).frame(maxWidth: 240, alignment: .leading)
-                            Text(verbatim: z.grund).font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                            Text(verbatim: z.grund).font(.system(size: 12)).foregroundStyle(Theme.muted)
                             Spacer(minLength: 0)
                         }
                         .padding(.vertical, 4)
-                        .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
+                        .overlay(alignment: .bottom) { Divider() }
                     }
                 }
             }
             .frame(height: 280)
-            HStack { Spacer(); Button("cmd.rep.schliessen") { steuerung.detailsOffen = false }.keyboardShortcut(.defaultAction).buttonStyle(LuroKnopfStil(primaer: true)) }
+            HStack { Spacer(); Button("cmd.rep.schliessen") { steuerung.detailsOffen = false }.keyboardShortcut(.defaultAction).knopf(true) }
         }
         .padding(24).frame(width: 640)
         .background(Theme.bg)

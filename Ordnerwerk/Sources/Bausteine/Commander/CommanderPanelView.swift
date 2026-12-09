@@ -16,11 +16,11 @@ struct CommanderPanelView: View {
         VStack(spacing: 0) {
             Rectangle().fill(aktiv ? Theme.accent : Theme.line).frame(height: aktiv ? 2 : 1)
             kopf
-            Rectangle().fill(Theme.line).frame(height: 1)
+            Divider()
             spaltenkopf
-            Rectangle().fill(Theme.line).frame(height: 1)
+            Divider()
             inhalt
-            Rectangle().fill(Theme.line).frame(height: 1)
+            Divider()
             fuss
         }
         .background(Theme.surface)
@@ -40,7 +40,7 @@ struct CommanderPanelView: View {
             if eingabeAktiv {
                 TextField("cmd.pfad.prompt", text: $eingabe)
                     .luroFeld()
-                    .font(AppFont.mono(12))
+                    .font(.system(size: 12, design: .monospaced))
                     .focused($feldFokus)
                     .onSubmit { panel.gehe(zu: eingabe); beendeEingabe() }
                     .onExitCommand { beendeEingabe() }
@@ -115,12 +115,12 @@ struct CommanderPanelView: View {
     private var pfadleiste: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 0) {
-                Button { panel.gehe(zu: "/") } label: { Text(verbatim: "/").font(AppFont.mono(12)).foregroundStyle(Theme.muted) }
+                Button { panel.gehe(zu: "/") } label: { Text(verbatim: "/").font(.system(size: 12, design: .monospaced)).foregroundStyle(Theme.muted) }
                     .buttonStyle(.plain)
                 ForEach(Array(segmente.enumerated()), id: \.element.id) { i, s in
-                    if i > 0 { Text(verbatim: "›").font(AppFont.mono(12)).foregroundStyle(Theme.line).padding(.horizontal, 4) }
+                    if i > 0 { Text(verbatim: "›").font(.system(size: 12, design: .monospaced)).foregroundStyle(Theme.line).padding(.horizontal, 4) }
                     Button { panel.gehe(zu: s.pfad) } label: {
-                        Text(verbatim: s.name).font(AppFont.mono(12, medium: i == segmente.count - 1))
+                        Text(verbatim: s.name).font(.system(size: 12, weight: (i == segmente.count - 1) ? .medium : .regular, design: .monospaced))
                             .foregroundStyle(i == segmente.count - 1 ? Theme.ink : Theme.muted)
                     }.buttonStyle(.plain)
                 }
@@ -155,7 +155,7 @@ struct CommanderPanelView: View {
         let aktivSpalte = panel.sortierung.spalte == spalte
         return Button { panel.sortiere(nach: spalte) } label: {
             HStack(spacing: 3) {
-                Text(titel).font(AppFont.label(11, weight: .semibold)).textCase(.uppercase).tracking(0.8)
+                Text(titel).font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(aktivSpalte ? Theme.ink : Theme.muted)
                 if aktivSpalte {
                     Image(systemName: panel.sortierung.aufsteigend ? "chevron.up" : "chevron.down")
@@ -179,26 +179,26 @@ struct CommanderPanelView: View {
 
     @ViewBuilder private var listenHinweis: some View {
         if panel.zustand == .liest {
-            HStack(spacing: 8) { ProgressView().controlSize(.small); Text("cmd.status.liest").font(AppFont.mono(11)).foregroundStyle(Theme.muted) }
+            HStack(spacing: 8) { ProgressView().controlSize(.small); Text("cmd.status.liest").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted) }
                 .padding(.top, 36)
         } else if let m = panel.meldung {
             Text(m == .nichtGefunden ? "cmd.fehler.nichtgefunden" : "cmd.fehler.keinordner")
-                .font(AppFont.text(12)).foregroundStyle(Theme.accentStrong).padding(.top, 36)
+                .font(.system(size: 12)).foregroundStyle(Theme.warnung).padding(.top, 36)
         } else if panel.zustand == .fertig && panel.eintragsAnzahl == 0 {
-            Text("cmd.leer").font(AppFont.text(12)).foregroundStyle(Theme.muted).padding(.top, 36)
+            Text("cmd.leer").font(.system(size: 12)).foregroundStyle(Theme.muted).padding(.top, 36)
         }
     }
 
     private var zugriffKarte: some View {
         VStack(alignment: .leading, spacing: 10) {
             Image(systemName: "lock").font(.system(size: 20)).foregroundStyle(Theme.accent)
-            Text("cmd.zugriff.titel").font(AppFont.serif(24)).foregroundStyle(Theme.ink)
-            Text("cmd.zugriff.text").font(AppFont.text(13)).foregroundStyle(Theme.muted)
+            Text("cmd.zugriff.titel").font(Font.title2.weight(.semibold)).foregroundStyle(Theme.ink)
+            Text("cmd.zugriff.text").font(.system(size: 13)).foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
             Button("cmd.zugriff.knopf") {
                 if let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") { NSWorkspace.shared.open(u) }
-            }.buttonStyle(LuroKnopfStil(primaer: true))
-            Button("cmd.zugriff.hoch") { panel.hoch() }.buttonStyle(LuroKnopfStil())
+            }.knopf(true)
+            Button("cmd.zugriff.hoch") { panel.hoch() }.knopf()
             Spacer()
         }
         .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -213,9 +213,9 @@ struct CommanderPanelView: View {
 
     private func hinweisKarte(titel: LocalizedStringKey, text: Text) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(titel).font(AppFont.serif(24)).foregroundStyle(Theme.ink)
-            text.font(AppFont.text(13)).foregroundStyle(Theme.muted)
-            Button("cmd.zugriff.hoch") { panel.hoch() }.buttonStyle(LuroKnopfStil())
+            Text(titel).font(Font.title2.weight(.semibold)).foregroundStyle(Theme.ink)
+            text.font(.system(size: 13)).foregroundStyle(Theme.muted)
+            Button("cmd.zugriff.hoch") { panel.hoch() }.knopf()
             Spacer()
         }
         .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -228,23 +228,23 @@ struct CommanderPanelView: View {
             if let h = hinweis {
                 HStack(spacing: 6) {
                     Image(systemName: h.symbol).font(.system(size: 10)).foregroundStyle(Theme.accent)
-                    Text(h.text).font(AppFont.text(11)).foregroundStyle(Theme.muted).lineLimit(1)
+                    Text(h.text).font(.system(size: 11)).foregroundStyle(Theme.muted).lineLimit(1)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 10).padding(.vertical, 4)
-                Rectangle().fill(Theme.line).frame(height: 1)
+                Divider()
             }
             HStack(spacing: 8) {
                 if panel.markAnzahl > 0 {
                     Text("cmd.info.marked \(panel.markAnzahl) \(panel.eintragsAnzahl) \(Anzeige.bytes(panel.markBytes))")
-                        .foregroundStyle(Theme.accentStrong)
+                        .foregroundStyle(Theme.warnung)
                 } else {
                     Text("cmd.info.count \(panel.eintragsAnzahl)")
                 }
                 Spacer(minLength: 8)
                 if let f = panel.freierPlatz { Text("cmd.info.free \(Anzeige.bytes(f))") }
             }
-            .font(AppFont.mono(11)).foregroundStyle(Theme.muted).lineLimit(1)
+            .font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted).lineLimit(1)
             .padding(.horizontal, 10).frame(height: 24)
         }
     }

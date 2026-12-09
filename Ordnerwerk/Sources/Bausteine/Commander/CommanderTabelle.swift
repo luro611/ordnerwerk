@@ -207,14 +207,10 @@ enum CommanderMasse {
 }
 
 @MainActor enum CommanderSchriften {
-    static func nsFont(_ name: String, _ groesse: CGFloat, fallback: NSFont.Weight = .regular, mono: Bool = false) -> NSFont {
-        NSFont(name: name, size: groesse)
-            ?? (mono ? NSFont.monospacedSystemFont(ofSize: groesse, weight: fallback) : NSFont.systemFont(ofSize: groesse, weight: fallback))
-    }
-    static let name = nsFont("Inter-Regular", 13)
-    static let nameFett = nsFont("Inter-SemiBold", 13, fallback: .semibold)
-    static let zahl = nsFont("GeistMono-Regular", 11, mono: true)
-    static let klein = nsFont("GeistMono-Regular", 11, mono: true)
+    static let name = NSFont.systemFont(ofSize: 13)
+    static let nameFett = NSFont.systemFont(ofSize: 13, weight: .semibold)
+    static let zahl = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
+    static let klein = NSFont.systemFont(ofSize: 11)
 }
 
 /// Eine Zeile: Markierungspunkt, Symbol, Name, Größe, Datum; selbst gezeichnet, nur für sichtbare Zeilen angelegt.

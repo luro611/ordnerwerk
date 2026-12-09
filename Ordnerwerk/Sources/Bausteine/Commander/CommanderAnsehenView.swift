@@ -22,14 +22,14 @@ struct CommanderFLeiste: View {
         return Button { steuerung.fuehreAus(t.befehl, in: steuerung.aktiv) } label: {
             // Taste über der Beschriftung: so passt auch „Umbenennen“ oder „Verschieben“ in die schmale Zelle (Mindestfenster).
             VStack(spacing: 2) {
-                Text(verbatim: t.taste).font(AppFont.mono(13, medium: true)).foregroundStyle(an ? Theme.accent : Theme.muted)
-                Text(LocalizedStringKey(t.kurz)).font(AppFont.label(13, weight: .medium)).foregroundStyle(an ? Theme.ink : Theme.muted)
+                Text(verbatim: t.taste).font(.system(size: 13, weight: .medium, design: .monospaced)).foregroundStyle(an ? Theme.accent : Theme.muted)
+                Text(LocalizedStringKey(t.kurz)).font(.system(size: 13, weight: .medium)).foregroundStyle(an ? Theme.ink : Theme.muted)
                     .lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal, 4)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Capsule().fill(an ? Theme.bg : Color.clear))
-            .overlay(Capsule().stroke(Theme.line, lineWidth: 1))
-            .contentShape(Capsule())
+            .background(RoundedRectangle(cornerRadius: Theme.radius).fill(an ? Color(nsColor: .controlColor) : Color.clear))
+            .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.radius))
         }
         .buttonStyle(.plain)
         .disabled(!an)
@@ -52,23 +52,23 @@ struct CommanderOeffnenFrageBlatt: View {
             if frage.art == .skript { AkzentTitel(lead: "cmd.open.skript.lead", accent: "cmd.open.skript.accent", size: 26) }
             else { AkzentTitel(lead: "cmd.open.prog.lead", accent: "cmd.open.prog.accent", size: 26) }
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: frage.name).font(AppFont.mono(13, medium: true)).foregroundStyle(Theme.ink)
+                Text(verbatim: frage.name).font(.system(size: 13, weight: .medium, design: .monospaced)).foregroundStyle(Theme.ink)
                     .lineLimit(2).truncationMode(.middle)
-                Text(verbatim: frage.pfad).font(AppFont.mono(11)).foregroundStyle(Theme.muted)
+                Text(verbatim: frage.pfad).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
                     .lineLimit(2).truncationMode(.middle)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(10).background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))
             .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
             Text(frage.art == .skript ? "cmd.open.skript.text" : "cmd.open.prog.text")
-                .font(AppFont.text(13)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+                .font(.system(size: 13)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
                 // Der Standardknopf ist „Abbrechen“ (Enter), nie „Öffnen“.
                 Button("cmd.open.ja") { steuerung.oeffnenBestaetigen() }
-                    .buttonStyle(LuroKnopfStil()).disabled(!frage.freigegeben)
+                    .knopf().disabled(!frage.freigegeben)
                 Button("run.cancel") { steuerung.oeffnenAbbrechen() }
-                    .keyboardShortcut(.defaultAction).keyboardShortcut(.cancelAction).buttonStyle(LuroKnopfStil(primaer: true))
+                    .keyboardShortcut(.defaultAction).keyboardShortcut(.cancelAction).knopf(true)
             }
         }
         .padding(24).frame(width: 520)
@@ -97,26 +97,26 @@ struct CommanderInfoBlatt: View {
         VStack(alignment: .leading, spacing: 14) {
             Eyebrow("nav.commander")
             AkzentTitel(lead: "cmd.inf.lead", accent: "cmd.inf.accent", size: 26)
-            Text(verbatim: info.daten.name).font(AppFont.mono(13, medium: true)).foregroundStyle(Theme.ink)
+            Text(verbatim: info.daten.name).font(.system(size: 13, weight: .medium, design: .monospaced)).foregroundStyle(Theme.ink)
                 .lineLimit(2).truncationMode(.middle)
             VStack(alignment: .leading, spacing: 6) {
                 zeile("cmd.inf.art", Text(artText))
-                zeile("cmd.inf.pfad", Text(verbatim: info.daten.pfad).font(AppFont.mono(11)))
-                if let z = info.daten.linkZiel { zeile("cmd.inf.linkziel", Text(verbatim: z).font(AppFont.mono(11))) }
+                zeile("cmd.inf.pfad", Text(verbatim: info.daten.pfad).font(.system(size: 11, design: .monospaced)))
+                if let z = info.daten.linkZiel { zeile("cmd.inf.linkziel", Text(verbatim: z).font(.system(size: 11, design: .monospaced))) }
                 if info.daten.art != .ordner {
                     zeile("cmd.inf.groesse", Text(verbatim: "\(Anzeige.bytes(info.daten.groesse))  (\(info.daten.groesse.formatted()) B)"))
                 }
                 zeile("cmd.inf.geaendert", Text(verbatim: datum(info.daten.geaendertNs)))
                 zeile("cmd.inf.erstellt", Text(verbatim: datum(info.daten.erstelltNs)))
                 zeile("cmd.inf.rechte", Text(verbatim: "\(info.daten.rechteText)  ·  \(String(info.daten.modus & 0o7777, radix: 8))  ·  \(info.daten.besitzer)")
-                    .font(AppFont.mono(11)))
+                    .font(.system(size: 11, design: .monospaced)))
                 if info.daten.nurInICloud { zeile("cmd.inf.icloud", Text("cmd.inf.icloud.text")) }
             }
             if info.daten.art == .ordner { ordnergroesse }
             HStack {
                 Spacer()
                 Button("cmd.inf.schliessen") { steuerung.infoSchliessen() }
-                    .keyboardShortcut(.defaultAction).keyboardShortcut(.cancelAction).buttonStyle(LuroKnopfStil(primaer: true))
+                    .keyboardShortcut(.defaultAction).keyboardShortcut(.cancelAction).knopf(true)
             }
         }
         .padding(24).frame(width: 520)
@@ -140,9 +140,9 @@ struct CommanderInfoBlatt: View {
 
     private func zeile(_ titel: LocalizedStringKey, _ wert: Text) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(titel).font(AppFont.label(11, weight: .semibold)).textCase(.uppercase).tracking(0.8)
+            Text(titel).font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Theme.muted).frame(width: 100, alignment: .leading)
-            wert.font(AppFont.text(12)).foregroundStyle(Theme.ink).lineLimit(3).truncationMode(.middle)
+            wert.font(.system(size: 12)).foregroundStyle(Theme.ink).lineLimit(3).truncationMode(.middle)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -150,26 +150,26 @@ struct CommanderInfoBlatt: View {
     /// Größe des Ordnerbaums: Knopf, Fortschritt mit Abbrechen, Ergebnis.
     private var ordnergroesse: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Rectangle().fill(Theme.line).frame(height: 1)
+            Divider()
             HStack(spacing: 10) {
-                Text("cmd.inf.ordnergroesse").font(AppFont.label(11, weight: .semibold)).textCase(.uppercase).tracking(0.8)
+                Text("cmd.inf.ordnergroesse").font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Theme.muted)
                 Spacer()
                 if info.rechnet {
                     ProgressView().controlSize(.small)
-                    Button("run.cancel") { steuerung.groesseAbbrechen() }.buttonStyle(LuroKnopfStil())
+                    Button("run.cancel") { steuerung.groesseAbbrechen() }.knopf()
                 } else {
                     Button(info.groesse == nil ? "cmd.inf.berechnen" : "cmd.inf.neuberechnen") { steuerung.groesseBerechnen() }
-                        .buttonStyle(LuroKnopfStil())
+                        .knopf()
                 }
             }
             if let g = info.groesse {
                 Text("cmd.inf.summe \(g.dateien) \(g.ordner) \(Anzeige.bytes(g.bytes))")
-                    .font(AppFont.text(14, weight: .medium)).foregroundStyle(Theme.ink)
-                Text("cmd.inf.belegt \(Anzeige.bytes(g.belegt))").font(AppFont.text(12)).foregroundStyle(Theme.muted)
-                if g.links > 0 { Text("cmd.inf.links \(g.links)").font(AppFont.text(12)).foregroundStyle(Theme.muted) }
-                if g.uebersprungen > 0 { Text("cmd.inf.uebersprungen \(g.uebersprungen)").font(AppFont.text(12)).foregroundStyle(Theme.muted) }
-                if g.abgebrochen { Text("cmd.inf.abgebrochen").font(AppFont.text(12)).foregroundStyle(Theme.accentStrong) }
+                    .font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink)
+                Text("cmd.inf.belegt \(Anzeige.bytes(g.belegt))").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                if g.links > 0 { Text("cmd.inf.links \(g.links)").font(.system(size: 12)).foregroundStyle(Theme.muted) }
+                if g.uebersprungen > 0 { Text("cmd.inf.uebersprungen \(g.uebersprungen)").font(.system(size: 12)).foregroundStyle(Theme.muted) }
+                if g.abgebrochen { Text("cmd.inf.abgebrochen").font(.system(size: 12)).foregroundStyle(Theme.warnung) }
             }
         }
     }

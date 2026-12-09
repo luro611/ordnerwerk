@@ -8,7 +8,6 @@ struct OrdnerwerkApp: App {
 
     init() {
         AppOrdner.einstellungenUebernehmen()
-        FontLoader.registerAll()
         _ = Sprachwahl.beimStart
         // Zuletzt: Sparkle liest die gespeicherten Einstellungen. Hier beginnt auch die tägliche Suche.
         _ = UpdateSteuerung.shared

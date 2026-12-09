@@ -157,7 +157,7 @@ Der Baustein **Commander** zeigt zwei Ordner nebeneinander (links und rechts), w
 ### Der Aufbau
 
 - Oben in jedem Panel stehen **Ort** (Ordner-Symbol: Benutzerordner, Schreibtisch, Laufwerke, zuletzt besucht), **Zurück/Vor** und der **Pfad**. Mit **⌘L** tippst du einen Pfad ein.
-- In der Mitte die Liste mit **Name, Größe, Geändert**. Ein Klick auf die Spaltenüberschrift sortiert. Ordner stehen zuerst. Das **aktive** Panel hat oben eine Terrakotta-Linie.
+- In der Mitte die Liste mit **Name, Größe, Geändert**. Ein Klick auf die Spaltenüberschrift sortiert. Ordner stehen zuerst. Das **aktive** Panel hat oben eine Linie in der Akzentfarbe des Systems.
 - Unter dem Panel zeigt eine Zeile, wie viele Einträge **markiert** sind und wie viel Platz frei ist. Darunter steht die **Leiste mit den Funktionstasten** (F2 bis F10). Jede Zelle ist anklickbar und grau, wenn der Befehl gerade nicht geht.
 
 > Auf Mac-Tastaturen sind F-Tasten oft Helligkeit und Lautstärke. Halte **fn** dazu (zum Beispiel **fn+F5**), oder stelle in den Systemeinstellungen unter Tastatur ein, dass F-Tasten Standardtasten sind. Alle Befehle stehen auch im Menü **Commander** in der Menüleiste.

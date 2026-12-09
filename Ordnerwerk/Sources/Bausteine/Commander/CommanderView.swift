@@ -9,13 +9,13 @@ struct CommanderView: View {
     var body: some View {
         VStack(spacing: 0) {
             if hoehe >= 700 { titel }
-            Rectangle().fill(Theme.line).frame(height: 1)
+            Divider()
             HStack(spacing: 0) {
                 CommanderPanelView(panel: s.links, steuerung: s)
-                Rectangle().fill(Theme.line).frame(width: 1)
+                Divider()
                 CommanderPanelView(panel: s.rechts, steuerung: s)
             }
-            Rectangle().fill(Theme.line).frame(height: 1)
+            Divider()
             meldungen
             CommanderFLeiste(steuerung: s)
         }
@@ -43,22 +43,22 @@ struct CommanderView: View {
     @ViewBuilder private var meldungen: some View {
         if !s.unterbrochene.isEmpty {
             CommanderWiederanlaufBanner(steuerung: s)
-            Rectangle().fill(Theme.line).frame(height: 1)
+            Divider()
         }
         if let h = s.hinweisText {
             HStack {
-                Image(systemName: "exclamationmark.triangle").font(.system(size: 12)).foregroundStyle(Theme.accentStrong)
-                Text(verbatim: h).font(AppFont.text(12)).foregroundStyle(Theme.ink).lineLimit(2)
+                Image(systemName: "exclamationmark.triangle").font(.system(size: 12)).foregroundStyle(Theme.warnung)
+                Text(verbatim: h).font(.system(size: 12)).foregroundStyle(Theme.ink).lineLimit(2)
                 Spacer()
                 Button { s.hinweisText = nil } label: { Image(systemName: "xmark").font(.system(size: 10, weight: .medium)) }
                     .buttonStyle(.plain).foregroundStyle(Theme.muted)
             }
             .padding(.horizontal, 16).padding(.vertical, 7).background(Theme.surface)
-            Rectangle().fill(Theme.line).frame(height: 1)
+            Divider()
         }
         if let b = s.bericht {
             CommanderBerichtKarte(steuerung: s, bericht: b)
-            Rectangle().fill(Theme.line).frame(height: 1)
+            Divider()
         }
     }
 
@@ -67,7 +67,7 @@ struct CommanderView: View {
             Eyebrow("nav.commander")
             AkzentTitel(lead: "cmd.lead", accent: "cmd.accent", size: 24)
             Spacer()
-            Button("cmd.verlauf.knopf") { s.verlaufOeffnen() }.buttonStyle(LuroKnopfStil())
+            Button("cmd.verlauf.knopf") { s.verlaufOeffnen() }.knopf()
         }
         .padding(.horizontal, 20).padding(.vertical, 10)
     }
@@ -88,15 +88,15 @@ private struct MusterBlatt: View {
         VStack(alignment: .leading, spacing: 12) {
             Eyebrow(dialog.markieren ? "cmd.muster.markieren" : "cmd.muster.aufheben")
             TextField("cmd.muster.prompt", text: $dialog.text)
-                .luroFeld().font(AppFont.mono(13)).focused($fokus)
+                .luroFeld().font(.system(size: 13, design: .monospaced)).focused($fokus)
                 .onSubmit { steuerung.wendeMusterAn(dialog) }
-            Text("cmd.muster.hilfe").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+            Text("cmd.muster.hilfe").font(.system(size: 12)).foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
-                Button("run.cancel") { steuerung.musterDialog = nil }.keyboardShortcut(.cancelAction).buttonStyle(LuroKnopfStil())
+                Button("run.cancel") { steuerung.musterDialog = nil }.keyboardShortcut(.cancelAction).knopf()
                 Button("cmd.muster.anwenden") { steuerung.wendeMusterAn(dialog) }
-                    .keyboardShortcut(.defaultAction).buttonStyle(LuroKnopfStil(primaer: true))
+                    .keyboardShortcut(.defaultAction).knopf(true)
                     .disabled(dialog.text.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }

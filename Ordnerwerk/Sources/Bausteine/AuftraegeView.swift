@@ -19,7 +19,7 @@ struct AuftraegeView: View {
     var body: some View {
         HStack(spacing: 0) {
             liste.frame(width: 220)
-            Rectangle().fill(Theme.line).frame(width: 1)
+            Divider()
             detail
         }
         .task { await rsyncPruefen() }
@@ -44,13 +44,13 @@ struct AuftraegeView: View {
                     .help(Text("job.new"))
             }
             .padding(16)
-            Rectangle().fill(Theme.line).frame(height: 1)
+            Divider()
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(speicher.auftraege) { a in
                         Button { if !steuerung.laeuft { auswahl = a.id } } label: {
                             Text(a.name.isEmpty ? String(localized: "job.untitled") : a.name)
-                                .font(AppFont.text(13, weight: auswahl == a.id ? .medium : .regular))
+                                .font(.system(size: 13, weight: auswahl == a.id ? .medium : .regular))
                                 .foregroundStyle(Theme.ink)
                                 .lineLimit(1)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -85,8 +85,8 @@ struct AuftraegeView: View {
         VStack(spacing: 18) {
             Siegel(size: 260)
             AkzentTitel(lead: "heading.auftraege.lead", accent: "heading.auftraege.accent", size: 36)
-            Text("job.noneselected").font(AppFont.text(13)).foregroundStyle(Theme.muted)
-            Button("job.new") { neu() }.buttonStyle(LuroKnopfStil(primaer: true))
+            Text("job.noneselected").font(.system(size: 13)).foregroundStyle(Theme.muted)
+            Button("job.new") { neu() }.knopf(true)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -108,17 +108,17 @@ struct AuftraegeView: View {
                 DisclosureGroup {
                     VStack(alignment: .leading, spacing: 6) {
                         TextEditor(text: auftrag.ausnahmen)
-                            .font(AppFont.mono(11))
+                            .font(.system(size: 11, design: .monospaced))
                             .scrollContentBackground(.hidden)
                             .frame(height: 90)
                             .padding(6)
                             .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))
                             .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
-                        Text("job.exclude.hint").font(AppFont.text(11)).foregroundStyle(Theme.muted)
+                        Text("job.exclude.hint").font(.system(size: 11)).foregroundStyle(Theme.muted)
                     }
                     .padding(.top, 6)
                 } label: {
-                    Text("job.exclude").font(AppFont.label(12)).foregroundStyle(Theme.muted)
+                    Text("job.exclude").font(.system(size: 12)).foregroundStyle(Theme.muted)
                 }
 
                 rsyncZeile
@@ -129,46 +129,46 @@ struct AuftraegeView: View {
                 VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
                     Button("run.compare") { if let i = info { steuerung.vergleichen(a, rsync: i) } }
-                        .buttonStyle(LuroKnopfStil(primaer: true))
+                        .knopf(true)
                         .disabled(!frei)
                     Button("run.copy") { if let i = info { steuerung.kopieren(a, rsync: i) } }
-                        .buttonStyle(LuroKnopfStil())
+                        .knopf()
                         .disabled(!frei || !gueltig)
                     Button("run.exact") { exaktPruefen(a) }
-                        .buttonStyle(LuroKnopfStil())
+                        .knopf()
                         .disabled(!frei || !gueltig)
                     Button("run.cancel") { steuerung.abbrechen() }
-                        .buttonStyle(LuroKnopfStil())
+                        .knopf()
                         .disabled(!steuerung.laeuft)
                     Spacer(minLength: 0)
                 }
                 statusText
                 }
                 }
-                Text("run.hint").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                Text("run.hint").font(.system(size: 12)).foregroundStyle(Theme.muted)
                 HStack {
                     Button("trash.button") { zeigePapierkorb = true }
-                        .buttonStyle(LuroKnopfStil())
+                        .knopf()
                         .disabled(!frei || a.ziel.isEmpty)
                     Spacer()
                 }
 
                 if let m = steuerung.meldung {
                     Text(m)
-                        .font(AppFont.text(12, weight: .medium))
-                        .foregroundStyle(Theme.accentStrong)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Theme.warnung)
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.accent, lineWidth: 1))
+                        .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.warnung.opacity(0.15)))
                 }
 
                 if let p = steuerung.runner.fortschritt, steuerung.laeuft {
                     ProgressView(value: p) {
                         if let g = steuerung.runner.geschwindigkeit {
-                            Text(g).font(AppFont.mono(11)).foregroundStyle(Theme.muted)
+                            Text(g).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
                         }
                     }
-                    .tint(Theme.accent)
+                    
                 }
 
                 ergebnis
@@ -205,7 +205,7 @@ struct AuftraegeView: View {
                 reiterKnopf(.protokoll, "tab.log", nil)
                 Spacer(minLength: 0)
             }
-            Rectangle().fill(Theme.line).frame(height: 1)
+            Divider()
             if reiter != .protokoll && !steuerung.kopieAbgeschlossen {
                 HStack(spacing: 10) {
                     TextField("search", text: $suche).luroFeld()
@@ -219,14 +219,14 @@ struct AuftraegeView: View {
 
             if steuerung.kopieAbgeschlossen && reiter != .protokoll {
                 Text("result.synced \(alle.count)")
-                    .font(AppFont.text(12)).foregroundStyle(Theme.ink).padding(12)
+                    .font(.system(size: 12)).foregroundStyle(Theme.ink).padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))
                     .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
             } else if reiter == .protokoll {
                 ScrollView {
                     Text(steuerung.runner.protokoll.isEmpty ? " " : steuerung.runner.protokoll)
-                        .font(AppFont.mono(11)).foregroundStyle(Theme.ink)
+                        .font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.ink)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
@@ -244,8 +244,8 @@ struct AuftraegeView: View {
     private func reiterKnopf(_ r: Reiter, _ titel: LocalizedStringKey, _ n: Int?) -> some View {
         Button { reiter = r } label: {
             HStack(spacing: 6) {
-                Text(titel).font(AppFont.label(13, weight: reiter == r ? .semibold : .medium)).lineLimit(1)
-                if let n { Text("\(n)").font(AppFont.mono(11)).foregroundStyle(Theme.muted).lineLimit(1) }
+                Text(titel).font(.system(size: 13, weight: reiter == r ? .semibold : .medium)).lineLimit(1)
+                if let n { Text("\(n)").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted).lineLimit(1) }
             }
             .foregroundStyle(reiter == r ? Theme.accent : Theme.ink)
             .fixedSize()
@@ -267,7 +267,7 @@ struct AuftraegeView: View {
         // Während des Laufs wird nichts gefiltert und sortiert (bei 100.000 Einträgen würde das jeden Zwischenstand bremsen).
         if steuerung.laeuft {
             return AnyView(Text("list.running")
-                .font(AppFont.text(12)).foregroundStyle(Theme.muted).padding(12)
+                .font(.system(size: 12)).foregroundStyle(Theme.muted).padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))
                 .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1)))
@@ -280,7 +280,7 @@ struct AuftraegeView: View {
         return VStack(alignment: .leading, spacing: 0) {
             if l.isEmpty {
                 Text(alle.isEmpty ? "list.empty.none" : "list.empty.filter")
-                    .font(AppFont.text(12)).foregroundStyle(Theme.muted).padding(12)
+                    .font(.system(size: 12)).foregroundStyle(Theme.muted).padding(12)
             }
             ScrollView {
                 LazyVStack(spacing: 0) {
@@ -288,19 +288,19 @@ struct AuftraegeView: View {
                         HStack(spacing: 10) {
                             Image(systemName: e.art == .ordner ? "folder" : (e.art == .link ? "link" : "doc"))
                                 .foregroundStyle(Theme.muted).frame(width: 16)
-                            Text(e.pfad).font(AppFont.mono(11)).foregroundStyle(Theme.ink)
+                            Text(e.pfad).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.ink)
                                 .lineLimit(1).truncationMode(.middle)
                             Spacer()
                             if let g = e.groesse, e.art != .ordner {
                                 Text(ByteCountFormatter.string(fromByteCount: g, countStyle: .file))
-                                    .font(AppFont.mono(11)).foregroundStyle(Theme.muted)
+                                    .font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
                             }
                         }
                         .padding(.horizontal, 12).padding(.vertical, 5)
                         Rectangle().fill(Theme.line.opacity(0.5)).frame(height: 0.5)
                     }
                     if l.count > Self.maxZeilen {
-                        Text("list.more \(l.count - Self.maxZeilen)").font(AppFont.text(11))
+                        Text("list.more \(l.count - Self.maxZeilen)").font(.system(size: 11))
                             .foregroundStyle(Theme.muted).padding(10)
                     }
                 }
@@ -317,10 +317,10 @@ struct AuftraegeView: View {
         return VStack(alignment: .leading, spacing: 3) {
             if !alle.isEmpty {
                 Text("sum.line \(zahl(.neu)) \(zahl(.geaendert)) \(zahl(.nurImZiel)) \(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))")
-                    .font(AppFont.mono(11, medium: true)).foregroundStyle(Theme.ink)
+                    .font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(Theme.ink)
             }
             if nurEig > 0 {
-                Text("sum.props \(nurEig)").font(AppFont.text(11)).foregroundStyle(Theme.muted)
+                Text("sum.props \(nurEig)").font(.system(size: 11)).foregroundStyle(Theme.muted)
             }
         }
     }
@@ -329,42 +329,42 @@ struct AuftraegeView: View {
 
     private func feld<Inhalt: View>(_ titel: LocalizedStringKey, @ViewBuilder _ inhalt: () -> Inhalt) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(titel).font(AppFont.label(12)).foregroundStyle(Theme.muted)
+            Text(titel).font(.system(size: 12)).foregroundStyle(Theme.muted)
             inhalt()
         }
     }
 
     private func pfadFeld(_ text: Binding<String>) -> some View {
         HStack(spacing: 8) {
-            TextField("", text: text).font(AppFont.mono(12)).luroFeld()
+            TextField("", text: text).font(.system(size: 12, design: .monospaced)).luroFeld()
             Button("job.choose") { if let p = ordnerWaehlen() { text.wrappedValue = p; Task { _ = await Zugriff.bereitMachen(p) } } }
-                .buttonStyle(LuroKnopfStil())
+                .knopf()
         }
     }
 
     private var rsyncZeile: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text("rsync").font(AppFont.label(12)).foregroundStyle(Theme.muted)
+            Text("rsync").font(.system(size: 12)).foregroundStyle(Theme.muted)
             switch rsyncInfo {
             case .success(let i):
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(i.pfad) · \(i.versionsZeile)").font(AppFont.mono(11)).foregroundStyle(Theme.ink)
+                    Text("\(i.pfad) · \(i.versionsZeile)").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.ink)
                     if i.istMitgeliefert {
-                        Text("rsync.bundled").font(AppFont.text(11)).foregroundStyle(Theme.muted)
+                        Text("rsync.bundled").font(.system(size: 11)).foregroundStyle(Theme.muted)
                     }
                     if i.art == .openrsync {
-                        Text("rsync.old").font(AppFont.text(11)).foregroundStyle(Theme.accentStrong)
+                        Text("rsync.old").font(.system(size: 11)).foregroundStyle(Theme.warnung)
                     }
                 }
             case .failure(.nichtGefunden(let p)):
-                Text("rsync.missing \(p)").font(AppFont.text(11)).foregroundStyle(Theme.accentStrong)
+                Text("rsync.missing \(p)").font(.system(size: 11)).foregroundStyle(Theme.warnung)
             case .failure(.fehlgeschlagen(let t)):
-                Text(t).font(AppFont.mono(11)).foregroundStyle(Theme.accentStrong)
+                Text(t).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.warnung)
             case nil:
                 Text("…").foregroundStyle(Theme.muted)
             }
             Spacer()
-            Button("rsync.test") { Task { await rsyncPruefen() } }.buttonStyle(LuroKnopfStil())
+            Button("rsync.test") { Task { await rsyncPruefen() } }.knopf()
         }
     }
 
@@ -380,7 +380,7 @@ struct AuftraegeView: View {
             case .nichtGestartet(let t): Text(t)
             }
         }
-        .font(AppFont.label(12)).foregroundStyle(Theme.muted)
+        .font(.system(size: 12)).foregroundStyle(Theme.muted)
     }
 
     // MARK: Aktionen
@@ -444,26 +444,26 @@ struct ExaktBestaetigung: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             AkzentTitel(lead: "confirm.lead", accent: "confirm.accent", size: 30)
-            Text("confirm.text \(pruefung.loeschungen)").font(AppFont.text(13)).foregroundStyle(Theme.ink)
+            Text("confirm.text \(pruefung.loeschungen)").font(.system(size: 13)).foregroundStyle(Theme.ink)
             VStack(alignment: .leading, spacing: 4) {
-                Text("job.source").font(AppFont.label(11)).foregroundStyle(Theme.muted)
-                Text(auftrag.quelle).font(AppFont.mono(11)).foregroundStyle(Theme.ink)
-                Text("job.dest").font(AppFont.label(11)).foregroundStyle(Theme.muted).padding(.top, 4)
-                Text(auftrag.ziel).font(AppFont.mono(11)).foregroundStyle(Theme.ink)
+                Text("job.source").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                Text(auftrag.quelle).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.ink)
+                Text("job.dest").font(.system(size: 11)).foregroundStyle(Theme.muted).padding(.top, 4)
+                Text(auftrag.ziel).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.ink)
             }
-            Text("confirm.trash").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+            Text("confirm.trash").font(.system(size: 12)).foregroundStyle(Theme.muted)
             if pruefung.tippenNoetig {
-                Text("confirm.type \(pruefung.zielEintraege)").font(AppFont.text(12, weight: .medium))
-                    .foregroundStyle(Theme.accentStrong)
+                Text("confirm.type \(pruefung.zielEintraege)").font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Theme.warnung)
                 TextField("", text: $eingabe).luroFeld()
             }
             HStack {
                 Spacer()
                 Button("run.cancel", action: abbrechen)
-                    .buttonStyle(LuroKnopfStil(primaer: true))
+                    .knopf(true)
                     .keyboardShortcut(.defaultAction)
                 Button("confirm.go", action: start)
-                    .buttonStyle(LuroKnopfStil())
+                    .knopf()
                     .disabled(!bereit)
             }
         }
@@ -505,24 +505,24 @@ struct PapierkorbAnsicht: View {
         let b = betroffen()
         return VStack(alignment: .leading, spacing: 14) {
             AkzentTitel(lead: "trash.lead", accent: "trash.accent", size: 30)
-            Text("trash.hint").font(AppFont.text(12)).foregroundStyle(Theme.muted)
-            Text(auftrag.ziel).font(AppFont.mono(11)).foregroundStyle(Theme.ink)
+            Text("trash.hint").font(.system(size: 12)).foregroundStyle(Theme.muted)
+            Text(auftrag.ziel).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.ink)
 
             if !geladen {
                 ProgressView().controlSize(.small)
             } else if !erreichbar {
-                Text("trash.err.unreachable").font(AppFont.text(13)).foregroundStyle(Theme.accentStrong)
+                Text("trash.err.unreachable").font(.system(size: 13)).foregroundStyle(Theme.warnung)
             } else if staende.isEmpty {
-                Text("trash.empty").font(AppFont.text(13)).foregroundStyle(Theme.muted)
+                Text("trash.empty").font(.system(size: 13)).foregroundStyle(Theme.muted)
             } else {
                 ScrollView {
                     VStack(spacing: 0) {
                         ForEach(staende) { s in
                             HStack {
-                                Text(s.name).font(AppFont.mono(11)).foregroundStyle(Theme.ink)
+                                Text(s.name).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.ink)
                                 Spacer()
                                 Text("trash.items \(s.eintraege) \(ByteCountFormatter.string(fromByteCount: s.bytes, countStyle: .file))")
-                                    .font(AppFont.mono(11)).foregroundStyle(Theme.muted)
+                                    .font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
                             }
                             .padding(.horizontal, 10).padding(.vertical, 5)
                             Rectangle().fill(Theme.line.opacity(0.5)).frame(height: 0.5)
@@ -533,10 +533,10 @@ struct PapierkorbAnsicht: View {
                 .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))
                 .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
                 Text("trash.total \(staende.count) \(groesse(staende))")
-                    .font(AppFont.mono(11, medium: true)).foregroundStyle(Theme.ink)
+                    .font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(Theme.ink)
 
                 HStack {
-                    Text("trash.older").font(AppFont.label(12)).foregroundStyle(Theme.muted)
+                    Text("trash.older").font(.system(size: 12)).foregroundStyle(Theme.muted)
                     Picker("", selection: $wahl) {
                         Text("trash.d7").tag(Wahl.tage7)
                         Text("trash.d30").tag(Wahl.tage30)
@@ -548,19 +548,19 @@ struct PapierkorbAnsicht: View {
             }
 
             if let h = hinweis {
-                Text(h).font(AppFont.text(12, weight: .medium)).foregroundStyle(Theme.accentStrong)
+                Text(h).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.warnung)
             }
 
             HStack {
                 Spacer()
                 Button("trash.close", action: schliessen)
-                    .buttonStyle(LuroKnopfStil(primaer: true))
+                    .knopf(true)
                     .keyboardShortcut(.defaultAction)
                     .disabled(arbeitet)
                 Button("trash.clean") {
                     if b.isEmpty { hinweis = tr("trash.nothing") } else { hinweis = nil; bestaetigt = b; fragen = true }
                 }
-                .buttonStyle(LuroKnopfStil())
+                .knopf()
                 .disabled(!geladen || staende.isEmpty || arbeitet)
             }
         }

@@ -21,10 +21,10 @@ struct DuplikateView: View {
                 } message: {
                     Text("dup.ask.text")
                 }
-            Rectangle().fill(Theme.line).frame(height: 1)
+            Divider()
             inhalt
             if s.zustand == .fertig, let e = s.ergebnis, !e.gruppen.isEmpty {
-                Rectangle().fill(Theme.line).frame(height: 1)
+                Divider()
                 fuss
             }
         }
@@ -42,16 +42,16 @@ struct DuplikateView: View {
         VStack(alignment: .leading, spacing: 10) {
             Eyebrow("nav.duplikate")
             AkzentTitel(lead: "dup.lead", accent: "dup.accent", size: 34)
-            Text("dup.intro").font(AppFont.text(13)).foregroundStyle(Theme.muted)
+            Text("dup.intro").font(.system(size: 13)).foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 Button("dup.choose") { if let u = ordnerWaehlen() { Task { _ = await Zugriff.bereitMachen(u.path); s.suchen(in: u) } } }
-                    .buttonStyle(LuroKnopfStil(primaer: s.wurzel == nil)).disabled(s.laeuft)
+                    .knopf(s.wurzel == nil).disabled(s.laeuft)
                 if s.laeuft && s.anfrage == nil {
-                    Button("run.cancel") { s.abbrechen() }.buttonStyle(LuroKnopfStil())
+                    Button("run.cancel") { s.abbrechen() }.knopf()
                 }
                 if let w = s.wurzel {
-                    Text(w.path).font(AppFont.mono(11)).foregroundStyle(Theme.muted)
+                    Text(w.path).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
                         .lineLimit(1).truncationMode(.middle)
                 }
                 Spacer(minLength: 0)
@@ -63,7 +63,7 @@ struct DuplikateView: View {
 
     @ViewBuilder private var inhalt: some View {
         if let m = s.meldung {
-            hinweis(Text(verbatim: m), farbe: Theme.accentStrong)
+            hinweis(Text(verbatim: m), farbe: Theme.warnung)
         }
         if s.laeuft {
             VStack(alignment: .leading, spacing: 10) {
@@ -75,7 +75,7 @@ struct DuplikateView: View {
                     }
                 } else { Text("dup.progress.start") }
             }
-            .font(AppFont.text(13)).foregroundStyle(Theme.muted)
+            .font(.system(size: 13)).foregroundStyle(Theme.muted)
             .padding(28)
             Spacer()
         } else if let e = s.ergebnis {
@@ -86,9 +86,9 @@ struct DuplikateView: View {
                 Spacer()
             } else {
                 zusammenfassung(e)
-                Rectangle().fill(Theme.line).frame(height: 1)
+                Divider()
                 leiste
-                Rectangle().fill(Theme.line).frame(height: 1)
+                Divider()
                 if s.ansicht == .ordner { ordnerListe } else { gruppenListe }
             }
         } else {
@@ -98,7 +98,7 @@ struct DuplikateView: View {
     }
 
     private func hinweis(_ t: Text, farbe: Color) -> some View {
-        t.font(AppFont.text(13)).foregroundStyle(farbe)
+        t.font(.system(size: 13)).foregroundStyle(farbe)
             .padding(.horizontal, 28).padding(.top, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -108,14 +108,14 @@ struct DuplikateView: View {
         HStack(alignment: .center, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("dup.headline \(DuplikateAnsicht.ueberzaehlige(e.gruppen)) \(Anzeige.bytes(e.ersparnis))")
-                    .font(AppFont.serif(24)).foregroundStyle(Theme.ink)
+                    .font(Font.title2.weight(.semibold)).foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("dup.headline.sub").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                Text("dup.headline.sub").font(.system(size: 12)).foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             Button("dup.apply") { s.vorschlagAnfordern(.uebernehmen) }
-                .buttonStyle(LuroKnopfStil(primaer: true))
+                .knopf(true)
                 .controlSize(.large)
                 .disabled(s.laeuft)
                 .help(Text("dup.apply.help"))
@@ -131,7 +131,7 @@ struct DuplikateView: View {
                                       (wert: DuplikateSteuerung.Ansicht.gruppen, titel: LocalizedStringKey("dup.view.files"))])
                 .frame(width: 220, height: 28)
             if s.ansicht == .gruppen {
-                Text("dup.minsize").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                Text("dup.minsize").font(.system(size: 12)).foregroundStyle(Theme.muted)
                 Picker("", selection: Binding(get: { s.mindestgroesse }, set: { s.mindestgroesse = $0 })) {
                     Text("dup.min.all").tag(Int64(0))
                     ForEach([Int64(1_000_000), 10_000_000, 100_000_000], id: \.self) { n in
@@ -140,8 +140,8 @@ struct DuplikateView: View {
                 }
                 .pickerStyle(.menu).labelsHidden().frame(width: 100)
                 Spacer(minLength: 8)
-                Button("dup.collapse") { s.alleEinklappen() }.buttonStyle(LuroKnopfStil())
-                Button("dup.expand") { s.alleAusklappen() }.buttonStyle(LuroKnopfStil())
+                Button("dup.collapse") { s.alleEinklappen() }.knopf()
+                Button("dup.expand") { s.alleAusklappen() }.knopf()
             } else {
                 Spacer(minLength: 0)
             }
@@ -157,11 +157,11 @@ struct DuplikateView: View {
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
-                        Text("dup.pairs.hint").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                        Text("dup.pairs.hint").font(.system(size: 12)).foregroundStyle(Theme.muted)
                             .padding(.horizontal, 28).padding(.vertical, 10)
                         ForEach(s.ordnerPaare) { p in
                             PaarZeile(paar: p, wurzel: s.wurzel?.path, s: s)
-                            Rectangle().fill(Theme.line).frame(height: 1)
+                            Divider()
                         }
                     }
                 }
@@ -175,12 +175,12 @@ struct DuplikateView: View {
             if let p = s.paarFilter {
                 HStack(spacing: 10) {
                     Text("dup.filter.pair \(DuplikateAnsicht.relativ(p.a, zu: s.wurzel?.path)) \(DuplikateAnsicht.relativ(p.b, zu: s.wurzel?.path))")
-                        .font(AppFont.mono(11)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.middle)
+                        .font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.middle)
                     Spacer(minLength: 8)
-                    Button("dup.filter.clear") { s.paarFilterLoeschen() }.buttonStyle(LuroKnopfStil())
+                    Button("dup.filter.clear") { s.paarFilterLoeschen() }.knopf()
                 }
                 .padding(.horizontal, 28).padding(.vertical, 8)
-                Rectangle().fill(Theme.line).frame(height: 1)
+                Divider()
             }
             if sichtbar.isEmpty {
                 hinweis(Text("dup.list.empty"), farbe: Theme.muted)
@@ -190,7 +190,7 @@ struct DuplikateView: View {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(sichtbar) { g in
                             GruppenZeile(gruppe: g, s: s)
-                            Rectangle().fill(Theme.line).frame(height: 1)
+                            Divider()
                         }
                     }
                 }
@@ -201,10 +201,10 @@ struct DuplikateView: View {
     private func berichtZeile(_ b: DuplikatPapierkorb.Ergebnis) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("dup.report \(b.verschoben.count) \(Anzeige.bytes(b.bytes))")
-                .font(AppFont.text(13, weight: .medium)).foregroundStyle(Theme.ink)
+                .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
             if !b.uebersprungen.isEmpty {
                 Text("dup.report.skipped \(b.uebersprungen.count)")
-                    .font(AppFont.text(12)).foregroundStyle(Theme.accentStrong)
+                    .font(.system(size: 12)).foregroundStyle(Theme.warnung)
             }
         }
         .padding(.horizontal, 28).padding(.top, 16)
@@ -213,17 +213,17 @@ struct DuplikateView: View {
 
     private var fuss: some View {
         HStack(spacing: 10) {
-            Button("dup.default") { s.vorschlagAnfordern(.nurWaehlen) }.buttonStyle(LuroKnopfStil())
-            Button("dup.clear") { s.nichtsWaehlen() }.buttonStyle(LuroKnopfStil())
+            Button("dup.default") { s.vorschlagAnfordern(.nurWaehlen) }.knopf()
+            Button("dup.clear") { s.nichtsWaehlen() }.knopf()
             Spacer(minLength: 8)
             if s.ausgeblendetMarkiert > 0 {
                 Text("dup.hidden \(s.ausgeblendetMarkiert)")
-                    .font(AppFont.text(12)).foregroundStyle(Theme.accentStrong).lineLimit(2)
+                    .font(.system(size: 12)).foregroundStyle(Theme.warnung).lineLimit(2)
             }
             Text("dup.marked \(s.markierteAnzahl) \(Anzeige.bytes(s.markierteBytes))")
-                .font(AppFont.text(12)).foregroundStyle(Theme.muted).lineLimit(1)
+                .font(.system(size: 12)).foregroundStyle(Theme.muted).lineLimit(1)
             Button("dup.trash") { s.vorbereiten() }
-                .buttonStyle(LuroKnopfStil(primaer: true))
+                .knopf(true)
                 .disabled(s.markierteAnzahl == 0 || s.laeuft)
         }
         .padding(.horizontal, 28).padding(.vertical, 12)
@@ -250,17 +250,17 @@ private struct PaarZeile: View {
             Image(systemName: "folder.fill.badge.plus").foregroundStyle(Theme.accent).font(.system(size: 18))
             VStack(alignment: .leading, spacing: 3) {
                 Text("dup.pair \(DuplikateAnsicht.relativ(paar.a, zu: wurzel)) \(DuplikateAnsicht.relativ(paar.b, zu: wurzel)) \(paar.anzahl)")
-                    .font(AppFont.text(13, weight: .medium)).foregroundStyle(Theme.ink)
+                    .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("dup.pair.size \(Anzeige.bytes(paar.bytes))")
-                    .font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                    .font(.system(size: 12)).foregroundStyle(Theme.muted)
             }
             Spacer(minLength: 8)
             Button { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: paar.a), URL(fileURLWithPath: paar.b)]) } label: {
                 Image(systemName: "magnifyingglass")
             }
             .buttonStyle(.plain).foregroundStyle(Theme.muted).help(Text("dup.finder"))
-            Button("dup.pair.show") { s.zeigeGruppen(von: paar) }.buttonStyle(LuroKnopfStil())
+            Button("dup.pair.show") { s.zeigeGruppen(von: paar) }.knopf()
         }
         .padding(.horizontal, 28).padding(.vertical, 12)
     }
@@ -282,12 +282,12 @@ private struct GruppenZeile: View {
                     VorschauBild(pfad: gruppe.dateien[0].pfad)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: (gruppe.dateien[0].pfad as NSString).lastPathComponent)
-                            .font(AppFont.text(13, weight: .medium)).foregroundStyle(Theme.ink)
+                            .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
                             .lineLimit(1).truncationMode(.middle)
                         HStack(spacing: 8) {
-                            Text(Anzeige.bytes(gruppe.groesse)).font(AppFont.mono(11, medium: true)).foregroundStyle(Theme.ink)
+                            Text(Anzeige.bytes(gruppe.groesse)).font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(Theme.ink)
                             Text("dup.group \(gruppe.dateien.count) \(Anzeige.bytes(gruppe.ersparnis))")
-                                .font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                                .font(.system(size: 12)).foregroundStyle(Theme.muted)
                         }
                     }
                     Spacer(minLength: 8)
@@ -315,21 +315,21 @@ private struct GruppenZeile: View {
             .disabled(!s.darfMarkieren(gruppe.id, d.pfad))
             .help(Text("dup.toggle.help"))
             Text(markiert ? "dup.trashed" : "dup.stays")
-                .font(AppFont.label(12, weight: .semibold))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(markiert ? Theme.accent : Theme.ink)
                 .lineLimit(1).frame(width: 170, alignment: .leading)
-            Text(verbatim: kurz).font(AppFont.mono(11)).foregroundStyle(markiert ? Theme.muted : Theme.ink)
+            Text(verbatim: kurz).font(.system(size: 11, design: .monospaced)).foregroundStyle(markiert ? Theme.muted : Theme.ink)
                 .lineLimit(1).truncationMode(.middle)
                 .help(Text(verbatim: d.pfad))
             Spacer(minLength: 8)
             Text(d.datum.formatted(date: .abbreviated, time: .omitted))
-                .font(AppFont.text(11)).foregroundStyle(Theme.muted).lineLimit(1)
+                .font(.system(size: 11)).foregroundStyle(Theme.muted).lineLimit(1)
             Button { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: d.pfad)]) } label: {
                 Image(systemName: "magnifyingglass")
             }
             .buttonStyle(.plain).foregroundStyle(Theme.muted).help(Text("dup.finder"))
             if markiert {
-                Button("dup.keep") { s.nurBehalten(gruppe.id, d.pfad) }.buttonStyle(LuroKnopfStil())
+                Button("dup.keep") { s.nurBehalten(gruppe.id, d.pfad) }.knopf()
             }
         }
         .padding(.leading, 24)

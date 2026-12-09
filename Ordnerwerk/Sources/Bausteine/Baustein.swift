@@ -42,8 +42,8 @@ struct BausteinPlatzhalter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Eyebrow("eyebrow.baustein")
-            Text(baustein.titel).font(AppFont.serif(40)).foregroundStyle(Theme.ink)
-            Text("soon.title").font(AppFont.text(14)).foregroundStyle(Theme.muted)
+            Text(baustein.titel).font(Font.largeTitle.weight(.semibold)).foregroundStyle(Theme.ink)
+            Text("soon.title").font(.system(size: 14)).foregroundStyle(Theme.muted)
             Spacer()
         }
         .frame(maxWidth: .infinity, alignment: .leading)

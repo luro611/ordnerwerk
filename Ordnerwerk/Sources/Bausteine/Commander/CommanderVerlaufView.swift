@@ -14,9 +14,9 @@ struct CommanderVerlaufBlatt: View {
         VStack(alignment: .leading, spacing: 12) {
             Eyebrow("nav.commander")
             AkzentTitel(lead: "cmd.verlauf.lead", accent: "cmd.verlauf.accent", size: 26)
-            Text("cmd.verlauf.hinweis").font(AppFont.text(12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            Text("cmd.verlauf.hinweis").font(.system(size: 12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             if steuerung.verlauf.isEmpty {
-                Text(steuerung.verlaufLaedt ? "" : tr("cmd.verlauf.leer")).font(AppFont.text(13)).foregroundStyle(Theme.muted)
+                Text(steuerung.verlaufLaedt ? "" : tr("cmd.verlauf.leer")).font(.system(size: 13)).foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity, minHeight: 80, alignment: .center)
             } else {
                 ScrollView {
@@ -28,7 +28,7 @@ struct CommanderVerlaufBlatt: View {
             HStack {
                 Spacer()
                 Button("cmd.rep.schliessen") { steuerung.verlaufOffen = false }.keyboardShortcut(.defaultAction)
-                    .buttonStyle(LuroKnopfStil(primaer: true))
+                    .knopf(true)
             }
         }
         .padding(24).frame(width: 660)
@@ -43,20 +43,20 @@ struct CommanderVerlaufBlatt: View {
     private func zeile(_ e: CommanderVerlauf.Eintrag) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: CommanderVerlaufTexte.aktion(e.aktion)).font(AppFont.text(13, weight: .medium)).foregroundStyle(Theme.ink)
-                Text(verbatim: untertitel(e)).font(AppFont.mono(11)).foregroundStyle(Theme.muted).lineLimit(2)
+                Text(verbatim: CommanderVerlaufTexte.aktion(e.aktion)).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
+                Text(verbatim: untertitel(e)).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted).lineLimit(2)
                 if let t = steuerung.verlaufErgebnis[e.url] {
-                    Text(verbatim: t).font(AppFont.text(11)).foregroundStyle(Theme.accentStrong)
+                    Text(verbatim: t).font(.system(size: 11)).foregroundStyle(Theme.warnung)
                 }
             }
             Spacer(minLength: 8)
             if e.kannZurueck {
                 Button("cmd.verlauf.zuruecknehmen") { frage = e }
-                    .buttonStyle(LuroKnopfStil()).disabled(steuerung.rueckgaengigLaeuft || steuerung.lauf.aktiv)
+                    .knopf().disabled(steuerung.rueckgaengigLaeuft || steuerung.lauf.aktiv)
             }
         }
         .padding(.horizontal, 10).padding(.vertical, 7)
-        .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
+        .overlay(alignment: .bottom) { Divider() }
     }
 
     private func untertitel(_ e: CommanderVerlauf.Eintrag) -> String {
@@ -78,10 +78,10 @@ struct CommanderWiederanlaufBanner: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "exclamationmark.triangle").font(.system(size: 13)).foregroundStyle(Theme.accentStrong)
-            Text("cmd.wa.banner \(steuerung.unterbrochene.count)").font(AppFont.text(12)).foregroundStyle(Theme.ink).lineLimit(2)
+            Image(systemName: "exclamationmark.triangle").font(.system(size: 13)).foregroundStyle(Theme.warnung)
+            Text("cmd.wa.banner \(steuerung.unterbrochene.count)").font(.system(size: 12)).foregroundStyle(Theme.ink).lineLimit(2)
             Spacer(minLength: 8)
-            Button("cmd.wa.ansehen") { steuerung.wiederanlaufOeffnen() }.buttonStyle(LuroKnopfStil(primaer: true))
+            Button("cmd.wa.ansehen") { steuerung.wiederanlaufOeffnen() }.knopf(true)
         }
         .padding(.horizontal, 16).padding(.vertical, 7)
         .background(Theme.surface)
@@ -103,19 +103,19 @@ struct CommanderWiederanlaufBlatt: View {
         VStack(alignment: .leading, spacing: 12) {
             Eyebrow("nav.commander")
             AkzentTitel(lead: "cmd.wa.lead", accent: "cmd.wa.accent", size: 26)
-            Text("cmd.wa.hinweis").font(AppFont.text(12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            Text("cmd.wa.hinweis").font(.system(size: 12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(steuerung.unterbrochene, id: \.url) { karte($0) }
                 }
             }
             .frame(minHeight: 120, maxHeight: 340)
-            if let m = steuerung.wiederanlaufMeldung { Text(verbatim: m).font(AppFont.text(12)).foregroundStyle(Theme.accentStrong) }
+            if let m = steuerung.wiederanlaufMeldung { Text(verbatim: m).font(.system(size: 12)).foregroundStyle(Theme.warnung) }
             HStack {
                 if steuerung.wiederanlaufArbeitet { ProgressView().controlSize(.small) }
                 Spacer()
                 Button("cmd.rep.schliessen") { steuerung.wiederanlaufOffen = false }.keyboardShortcut(.defaultAction)
-                    .buttonStyle(LuroKnopfStil(primaer: true))
+                    .knopf(true)
             }
         }
         .padding(24).frame(width: 680)
@@ -130,23 +130,23 @@ struct CommanderWiederanlaufBlatt: View {
     private func karte(_ b: CommanderWiederanlauf.Befund) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             let wann = b.start.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? "–"
-            Text(verbatim: tr("cmd.wa.vom \(CommanderVerlaufTexte.aktion(b.aktion)) \(wann)")).font(AppFont.text(14, weight: .medium)).foregroundStyle(Theme.ink)
-            if b.beschaedigt { Text("cmd.wa.beschaedigt").font(AppFont.text(12)).foregroundStyle(Theme.accentStrong) }
+            Text(verbatim: tr("cmd.wa.vom \(CommanderVerlaufTexte.aktion(b.aktion)) \(wann)")).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink)
+            if b.beschaedigt { Text("cmd.wa.beschaedigt").font(.system(size: 12)).foregroundStyle(Theme.warnung) }
             if b.offene.isEmpty && b.zwischendateien.isEmpty {
-                Text("cmd.wa.nichts").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                Text("cmd.wa.nichts").font(.system(size: 12)).foregroundStyle(Theme.muted)
             }
             ForEach(Array(b.offene.enumerated()), id: \.offset) { _, o in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(verbatim: "#\(o.nr)").font(AppFont.mono(11)).foregroundStyle(Theme.muted)
-                    Text(verbatim: CommanderVerlaufTexte.status(o.status)).font(AppFont.text(12)).foregroundStyle(Theme.ink)
+                    Text(verbatim: "#\(o.nr)").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
+                    Text(verbatim: CommanderVerlaufTexte.status(o.status)).font(.system(size: 12)).foregroundStyle(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if !b.zwischendateien.isEmpty {
-                Text("cmd.wa.zwischen \(b.zwischendateien.count)").font(AppFont.text(12)).foregroundStyle(Theme.muted)
+                Text("cmd.wa.zwischen \(b.zwischendateien.count)").font(.system(size: 12)).foregroundStyle(Theme.muted)
             }
             ForEach(b.halbe, id: \.nr) { h in
-                Text("cmd.wa.halbzeile \(h.ziel.text)").font(AppFont.mono(11)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.middle)
+                Text("cmd.wa.halbzeile \(h.ziel.text)").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.middle)
             }
             FlowKnoepfe {
                 if b.angebote.contains(.erledigtesEintragen) { knopf(tr("cmd.wa.erledigt"), b, .erledigtesEintragen) }
@@ -166,7 +166,7 @@ struct CommanderWiederanlaufBlatt: View {
 
     private func knopf(_ titel: String, _ b: CommanderWiederanlauf.Befund, _ s: CommanderWiederanlauf.Schritt) -> some View {
         Button(titel) { frage = Frage(url: b.url, schritt: s, titel: titel) }
-            .buttonStyle(LuroKnopfStil()).disabled(steuerung.wiederanlaufArbeitet)
+            .knopf().disabled(steuerung.wiederanlaufArbeitet)
     }
 }
 
