@@ -30,6 +30,8 @@ enum Platzbelegung {
                        fortschritt: (Fortschritt) -> Void = { _ in }) throws -> Knoten {
         var sicht = Sicht()
         var st = stat()
+        // Eine als Symlink gewählte Wurzel würde sonst als leere Datei gemessen.
+        let wurzel = URL(fileURLWithPath: echterPfad(wurzel))
         guard lstat(wurzel.path, &st) == 0 else { throw CocoaError(.fileReadNoSuchFile) }
         let wurzelGeraet = st.st_dev
         var gemeldet = Date.distantPast

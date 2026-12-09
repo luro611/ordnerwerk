@@ -74,4 +74,12 @@ import Foundation
         _ = try messen(t)
         #expect(try FileManager.default.contentsOfDirectory(atPath: t.url.path) == ["a.txt"])
     }
+
+    @Test func symlinkAlsWurzelWirdAufgeloest() throws {
+        let t = try TempOrdner()
+        try t.ordner("echt"); try t.datei("echt/a.bin", String(repeating: "x", count: 20000))
+        try FileManager.default.createSymbolicLink(atPath: t.pfad("lnk"), withDestinationPath: t.pfad("echt"))
+        let k = try Platzbelegung.messen(wurzel: URL(fileURLWithPath: t.pfad("lnk")), abbruch: { false })
+        #expect(k.istOrdner && k.dateien == 1 && k.bytes > 0)
+    }
 }

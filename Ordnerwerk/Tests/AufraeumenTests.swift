@@ -162,4 +162,25 @@ import Foundation
         #expect(v.bestaetigen(auswahl: l, angezeigteAnzahl: 2) == nil)
         #expect(v.bestaetigen(auswahl: [.init(pfad: "/x", anzahl: 1)], angezeigteAnzahl: 1) == nil)
     }
+
+    @Test func rueckgaengigHoltKeinFremdesAusDemPapierkorb() throws {
+        let t = try TempOrdner(), o = try Ort()
+        try t.ordner("leer")
+        let l = try A.leereFinden(wurzel: t.url, abbruch: { false })
+        let fake = t.url.appendingPathComponent("korb"); try FileManager.default.createDirectory(at: fake, withIntermediateDirectories: true)
+        let korb: A.Papierkorb = { url in
+            let z = fake.appendingPathComponent(url.lastPathComponent)
+            try FileManager.default.moveItem(at: url, to: z); return z
+        }
+        let v = A.LeereVorschau(wurzel: t.url.path, ordner: l)
+        let b = A.inPapierkorb(l, wurzel: v.wurzel, bestaetigung: try #require(v.bestaetigen(auswahl: l, angezeigteAnzahl: 1)),
+                               speicher: o.s, papierkorb: korb)
+        // Papierkorb geleert, später liegt dort ein anderer Ordner mit Inhalt unter demselben Namen.
+        try FileManager.default.removeItem(atPath: fake.appendingPathComponent("leer").path)
+        try t.ordner("korb/leer"); try t.datei("korb/leer/wichtig.txt")
+        let r = A.rueckgaengig(b.protokoll, speicher: o.s)
+        #expect(r.zurueck == 0)
+        #expect(!FileManager.default.fileExists(atPath: t.pfad("leer")))
+        #expect(FileManager.default.fileExists(atPath: t.pfad("korb/leer/wichtig.txt")))
+    }
 }

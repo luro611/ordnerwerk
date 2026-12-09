@@ -263,6 +263,8 @@ enum Aufraeumen {
         case .leereOrdner:
             for s in p.schritte {
                 guard DateiStat.lese(s.nach) != nil else { b.uebersprungen.append(.init(pfad: s.nach, grund: .fehlt)); continue }
+                // Im Papierkorb kann inzwischen etwas anderes unter diesem Namen liegen: nur zurück, wenn es noch leer ist.
+                guard nurLeer(s.nach) else { b.uebersprungen.append(.init(pfad: s.nach, grund: .geaendert)); continue }
                 let eltern = (s.von as NSString).deletingLastPathComponent
                 guard DateiStat.lese(eltern)?.art == .ordner else { b.uebersprungen.append(.init(pfad: s.von, grund: .fehler)); rest.append(s); continue }
                 if renamex_np(s.nach, s.von, UInt32(RENAME_EXCL)) == 0 { b.zurueck += 1 }
