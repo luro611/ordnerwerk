@@ -14,6 +14,8 @@ import AppKit
     var ergebnis = true
     func oeffne(_ pfad: String) -> Bool { geoeffnet.append(pfad); return ergebnis }
     func zeigeImFinder(_ pfade: [String]) { imFinder.append(pfade) }
+    var terminal: [String] = []
+    func oeffneTerminal(in ordner: String) { terminal.append(ordner) }
     func kopiere(text: String) { kopiert.append(text) }
 }
 
@@ -230,7 +232,7 @@ import AppKit
     @Test func kontextmenueNennenDieErwartetenBefehle() {
         let p = CommanderKontextmenue.punkte(zeile: eintrag("a.txt"), imPapierkorb: false, hatAnderesPanel: true, nurLesen: false)
         let b = p.compactMap(\.befehl)
-        #expect(b == [.oeffnen, .ansehen, .kopieren, .verschieben, .umbenennen, .papierkorb, .imFinder, .pfadKopieren, .info])
+        #expect(b == [.oeffnen, .ansehen, .kopieren, .verschieben, .umbenennen, .papierkorb, .imFinder, .pfadKopieren, .terminalHier, .info])
         #expect(p.filter(\.aktiv).count == p.count)
         #expect(p.filter(\.istTrenner).count == 2)
         // Ordner: kein Ansehen (Quick Look), Info zeigt die Größe.
@@ -441,6 +443,18 @@ import AppKit
         #expect(Set((o.kopiert.first ?? "").split(separator: "\n").map(String.init)) == [w.b.p("src/a.txt"), w.b.p("src/b.txt")])
         s.fuehreAus(.imFinder, in: .links)
         #expect(Set(o.imFinder.first ?? []) == [w.b.p("src/a.txt"), w.b.p("src/b.txt")])
+    }
+
+    @Test func terminalHierOeffnetOrdnerUnterCursorSonstPanelOrdner() async throws {
+        let w = try SWelt(); try w.datei("src/a.txt", "A"); try w.datei("src/unter/b.txt", "B")
+        let o = TestOeffner(); let s = steuerung(w, o)
+        try await bereit(s, w)
+        try setzeCursor(s, "unter")
+        s.fuehreAus(.terminalHier, in: .links)
+        try setzeCursor(s, "a.txt")
+        s.fuehreAus(.terminalHier, in: .links)
+        #expect(o.terminal == [w.b.p("src/unter"), w.b.p("src")])
+        #expect(w.lies(w.b.p("src/a.txt")) == "A")
     }
 
     @Test func rechtsklickAufUnmarkierteZeileHebtFremdeMarkierungAuf() async throws {

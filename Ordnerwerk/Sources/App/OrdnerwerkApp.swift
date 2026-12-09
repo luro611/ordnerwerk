@@ -49,6 +49,8 @@ struct OrdnerwerkApp: App {
                     .disabled(commander == nil)
                 Button("cmd.menu.pfadkopieren") { commander?.pfadKopieren() }
                     .disabled(commander == nil)
+                Button("cmd.menu.terminal") { commander?.terminalHierOeffnen() }
+                    .disabled(commander == nil)
                 Divider()
                 Button("cmd.menu.kopieren") { commander?.kopierenVorbereiten() }
                     .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF5FunctionKey)!)), modifiers: [])

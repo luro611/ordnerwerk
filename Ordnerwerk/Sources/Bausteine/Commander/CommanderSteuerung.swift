@@ -196,6 +196,7 @@ final class CommanderSteuerung {
         case .info: infoOeffnen(von: seite)
         case .imFinder: imFinderZeigen(von: seite)
         case .pfadKopieren: pfadKopieren(von: seite)
+        case .terminalHier: terminalHierOeffnen(von: seite)
         }
     }
 

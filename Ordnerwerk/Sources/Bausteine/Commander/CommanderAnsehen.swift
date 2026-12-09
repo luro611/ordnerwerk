@@ -208,12 +208,19 @@ protocol CommanderOeffner: AnyObject {
     func oeffne(_ pfad: String) -> Bool
     func zeigeImFinder(_ pfade: [String])
     func kopiere(text: String)
+    /// „Terminal hier öffnen“: ein neues Terminal-Fenster im Ordner.
+    func oeffneTerminal(in ordner: String)
 }
 
 @MainActor
 final class SystemOeffner: CommanderOeffner {
     func oeffne(_ pfad: String) -> Bool { NSWorkspace.shared.open(URL(fileURLWithPath: pfad)) }
     func zeigeImFinder(_ pfade: [String]) { NSWorkspace.shared.activateFileViewerSelecting(pfade.map { URL(fileURLWithPath: $0) }) }
+    func oeffneTerminal(in ordner: String) {
+        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") else { return }
+        NSWorkspace.shared.open([URL(fileURLWithPath: ordner, isDirectory: true)], withApplicationAt: app,
+                                configuration: NSWorkspace.OpenConfiguration())
+    }
     func kopiere(text: String) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)

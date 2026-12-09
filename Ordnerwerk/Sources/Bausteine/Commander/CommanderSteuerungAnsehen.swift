@@ -159,6 +159,19 @@ extension CommanderSteuerung {
         if !p.isEmpty { oeffner.kopiere(text: p.joined(separator: "\n")) }
     }
 
+    /// „Terminal hier öffnen“: steht der Cursor auf einem Ordner (ohne Markierung), dieser Ordner, sonst der Ordner des Panels.
+    /// Pakete (.app) zählen als Datei. Verändert nichts.
+    func terminalZiel(von seite: CommanderPanel.Seite? = nil) -> String? {
+        let p = panel(seite ?? aktiv)
+        guard !p.pfad.isEmpty, p.zustand == .fertig else { return nil }
+        if p.markierte.isEmpty, let (e, pfad) = eintragUnterCursor(p), e.art == .ordner, !e.istPaket { return pfad }
+        return p.pfad
+    }
+
+    func terminalHierOeffnen(von seite: CommanderPanel.Seite? = nil) {
+        if let z = terminalZiel(von: seite) { oeffner.oeffneTerminal(in: z) }
+    }
+
     // MARK: Kontextmenü und F-Leiste
 
     /// Menüpunkte für die angeklickte Zeile (Rechtsklick).

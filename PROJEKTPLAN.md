@@ -194,6 +194,11 @@ Funktionen, die Linux-Dateimanager (Nautilus, Dolphin, Midnight Commander) und W
 
 **Später (je ein kleiner Block, Reihenfolge nach Nutzen):** Pfad kopieren und „Terminal hier öffnen“ (Commander-Menü); Prüfsummen anzeigen und vergleichen (SHA-256, Datei oder zwei Dateien); Rechte und Besitzer ändern (auch rekursiv, mit Vorschau, Risiko hoch: Rechte, nur nach ausdrücklicher Bestätigung); Links anlegen und anzeigen (Symlink, Alias, Hardlink); Archive wie Ordner betreten (ZIP/TAR, nur lesen, Entpacken in einen Ordner); Dateien teilen und zusammenfügen. Je Punkt vor dem Bau ein eigener kurzer Entwurf.
 
+### Später, Punkt 1: Pfad kopieren und „Terminal hier öffnen“ (09.12.2026, gebaut)
+
+- „Pfad kopieren“ gab es schon (`pfadKopieren`, Kontextmenü und Menü Commander).
+- Neu: **„Terminal hier öffnen“** (Kontextmenü und Menü Commander, `terminalHier`). Ziel: Steht der Cursor auf einem Ordner (ohne Markierung, kein Paket), dieser Ordner, sonst der Ordner des Panels. Öffnet die Terminal-App über `NSWorkspace` (Protokoll `CommanderOeffner.oeffneTerminal`, im Test ersetzt). Verändert nichts, keine Sperre nötig. Risiko niedrig.
+
 ## Offene Fragen
 
 - Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die
