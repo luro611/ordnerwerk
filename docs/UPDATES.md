@@ -21,11 +21,11 @@ Das Skript legt **nie** einen neuen Schlüssel an, wenn in `project.yml` schon e
 **Neuer Mac (Schlüssel wiederherstellen):** Anhang aus KeePass in `~/Ordnerwerk-Signatur-Sicherung` speichern, dann
 
 ```bash
-Tools/updates-schluessel.sh --pruefen ~/Ordnerwerk-Signatur-Sicherung/test.eddsa
+Tools/updates-schluessel.sh --pruefen ~/Ordnerwerk-Signatur-Sicherung/ordnerwerk-update.eddsa
 ```
 
 ```bash
-Vendor/Sparkle/bin/generate_keys --account ordnerwerk -f ~/Ordnerwerk-Signatur-Sicherung/test.eddsa
+Vendor/Sparkle/bin/generate_keys --account ordnerwerk -f ~/Ordnerwerk-Signatur-Sicherung/ordnerwerk-update.eddsa
 ```
 
 und die Datei danach löschen. Nie einen neuen Schlüssel anlegen: Alte Installationen würden ihn nicht annehmen.
@@ -42,7 +42,7 @@ und die Datei danach löschen. Nie einen neuen Schlüssel anlegen: Alte Installa
 
 Probelauf ohne echten Schlüssel (läuft auch in den Tests): `Tools/update-vorbereiten.sh --probe`.
 
-Zurückziehen einer fehlerhaften Version: zuerst die vorige `appcast.xml` wieder hochladen, dann die ZIP.
+Zurückziehen einer fehlerhaften Version: zuerst die vorige `appcast.xml` wieder hochladen, dann die ZIP. Das schützt nur, wer noch nicht aktualisiert hat: Sparkle spielt nie eine ältere Nummer ein. Wer die fehlerhafte Version schon hat, bekommt nur eine höhere (also bei einem Fehler in 0.6.0 eine 0.6.1 vorbereiten).
 
 Festgelegte Adressen (Vorschlag, die lurohome-Sitzung muss sie bestätigen): `https://lurohome.de/ordnerwerk/appcast.xml` und `…/ordnerwerk/Ordnerwerk-<Version>.zip`. Ändert sich das, `SUFeedURL` in `project.yml` anpassen, **bevor** 0.6.0 gebaut wird.
 
