@@ -109,9 +109,7 @@ struct DuplikateView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("dup.headline \(DuplikateAnsicht.ueberzaehlige(e.gruppen)) \(Anzeige.bytes(e.ersparnis))")
                     .font(Font.title2.weight(.semibold)).foregroundStyle(Theme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
                 Text("dup.headline.sub").font(.system(size: 12)).foregroundStyle(Theme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             Button("dup.apply") { s.vorschlagAnfordern(.uebernehmen) }

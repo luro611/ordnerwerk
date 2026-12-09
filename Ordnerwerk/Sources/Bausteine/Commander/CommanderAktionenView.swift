@@ -34,7 +34,7 @@ struct CommanderAnfrageBlatt: View {
             if let f = anfrage.fehlertext { Text(f).font(.system(size: 12)).foregroundStyle(Theme.warnung) }
             knoepfe
         }
-        .padding(24).frame(width: 600)
+        .padding(24).frame(width: 720)
         .background(Theme.bg)
         .onExitCommand { steuerung.anfrageVerwerfen() }
         .confirmationDialog(Text("cmd.act.ersetzen.titel"), isPresented: Binding(get: { anfrage.alleErsetzenFrage },
