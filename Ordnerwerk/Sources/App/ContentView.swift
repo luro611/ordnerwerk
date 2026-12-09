@@ -21,7 +21,7 @@ struct ContentView: View {
     private var seitenleiste: some View {
         List(selection: Binding<Baustein?>(get: { auswahl }, set: { if let b = $0 { auswahl = b } })) {
             Section {
-                ForEach(Baustein.allCases) { b in
+                ForEach(Baustein.allCases.filter { $0 != .commander }) { b in
                     Label(b.titel, systemImage: b.symbol)
                         .foregroundStyle(b.verfuegbar ? .primary : .secondary)
                         .tag(b)
@@ -37,6 +37,9 @@ struct ContentView: View {
         .listStyle(.sidebar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
+                Divider()
+                commanderZeile
+                Divider()
                 if UpdateSteuerung.shared.wache.wartet { UpdateWartet() }
                 HStack {
                     Text("v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
@@ -47,6 +50,22 @@ struct ContentView: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
         }
+    }
+
+    /// Der Commander steht abgesetzt unten im Seitenband, mit eigener Trennlinie (Wunsch von Lutz, 09.12.2026).
+    private var commanderZeile: some View {
+        let b = Baustein.commander
+        let an = auswahl == b
+        return Button { auswahl = b } label: {
+            Label(b.titel, systemImage: b.symbol)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 8).padding(.vertical, 5)
+                .foregroundStyle(an ? Color.white : Color.primary)
+                .background(RoundedRectangle(cornerRadius: 6).fill(an ? Color.accentColor : Color.clear))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(an ? .isSelected : [])
     }
 }
 
