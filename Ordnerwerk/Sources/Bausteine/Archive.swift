@@ -251,6 +251,7 @@ enum Archive {
         var zeilen: [String] = []
         for case let rel as String in en {
             if abbruch() { return nil }
+            if (rel as NSString).lastPathComponent == ".DS_Store" { continue }   // legt der Finder beim bloßen Ansehen an
             guard let st = DateiStat.lese(ordner + "/" + rel) else { continue }
             zeilen.append("\(rel)|\(st.art)|\(st.art == .ordner ? 0 : st.groesse)|\(st.art == .ordner ? 0 : st.geaendertNs)")
         }

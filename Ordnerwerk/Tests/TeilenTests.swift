@@ -191,4 +191,9 @@ import CryptoKit
         try Data("x".utf8).write(to: URL(fileURLWithPath: p2.ziel + "/extra.txt"))
         #expect(T.rueckgaengig(p2, speicher: o.s, papierkorb: o.papierkorb) == .geaendert)
     }
+
+    @Test func datumsEndungIstKeinTeil() throws {
+        let t = try TempOrdner(); try t.datei("dump.20241231", "x")
+        #expect(throws: T.SatzFehler.nichtErkannt) { try T.satzFinden(ausDatei: t.pfad("dump.20241231")) }
+    }
 }

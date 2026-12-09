@@ -249,7 +249,13 @@ enum Rechte {
         guard typ == S_IFREG || typ == S_IFDIR, UInt64(st.st_ino) == inode, Int32(st.st_dev) == geraet, st.st_uid == uid,
               UInt16(st.st_mode & 0o7777) == erwartet.modus, st.st_gid == erwartet.gid else { return .geaendert }
         if ziel.gid != st.st_gid, fchownat(AT_FDCWD, pfad, uid_t.max, ziel.gid, AT_SYMLINK_NOFOLLOW) != 0 { return .fehler }
-        if ziel.modus != erwartet.modus, fchmodat(AT_FDCWD, pfad, mode_t(ziel.modus), AT_SYMLINK_NOFOLLOW) != 0 {
+        // Ein Gruppenwechsel löscht auf macOS setuid/setgid von allein: den Modus danach neu lesen und notfalls nachsetzen.
+        var jetzt = erwartet.modus
+        if ziel.gid != st.st_gid {
+            var s2 = stat()
+            if lstat(pfad, &s2) == 0 { jetzt = UInt16(s2.st_mode & 0o7777) }
+        }
+        if ziel.modus != jetzt, fchmodat(AT_FDCWD, pfad, mode_t(ziel.modus), AT_SYMLINK_NOFOLLOW) != 0 {
             if ziel.gid != st.st_gid { _ = fchownat(AT_FDCWD, pfad, uid_t.max, st.st_gid, AT_SYMLINK_NOFOLLOW) }   // halbe Änderung zurücknehmen
             return .fehler
         }

@@ -234,7 +234,8 @@ enum Teilen {
         let alle = ((try? FileManager.default.contentsOfDirectory(atPath: ordner)) ?? [])
         var nummern: [Int: String] = [:]
         for n in alle { if let (p, nr, b) = zerlege(n), p == prefix, b == breite, nr > 0 { nummern[nr] = n } }
-        guard let letzte = nummern.keys.max(), gueltigerDateiname(prefix) else { throw SatzFehler.nichtErkannt }
+        // „dump.20241231“ ist kein Teil Nr. 20 Millionen: mehr als maxTeile gibt es nie.
+        guard let letzte = nummern.keys.max(), letzte <= maxTeile, gueltigerDateiname(prefix) else { throw SatzFehler.nichtErkannt }
         var teile: [Satz.Eintrag] = []
         var fehlend: [String] = []
         for nr in 1...letzte {

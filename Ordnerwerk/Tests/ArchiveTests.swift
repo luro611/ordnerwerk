@@ -186,4 +186,11 @@ import Foundation
         try t.datei("o/b/c.txt", "x")
         #expect(A.fingerabdruck(t.pfad("o")) != f2)
     }
+
+    @Test func dsStoreAendertDenFingerabdruckNicht() throws {
+        let t = try TempOrdner(); try t.datei("a.txt", "A")
+        let vorher = Archive.fingerabdruck(t.url.path)
+        try t.datei(".DS_Store", "finder")
+        #expect(Archive.fingerabdruck(t.url.path) == vorher)
+    }
 }

@@ -202,6 +202,15 @@ import Darwin
         }
     }
 
+    @Test func gruppenwechselBehaeltSetgid() throws {
+        let t = try TempOrdner(), o = try Ort(); let p = try t.datei("a.txt").path
+        chmod(p, 0o2644)
+        guard m(p) == 0o2644, let andere = R.eigeneGruppen().first(where: { $0 != g(p) }) else { return }   // sonst nicht prüfbar
+        let b = try laufe(try vor([p], e(gruppe: andere)), o)
+        #expect(b.geaendert == 1 && g(p) == andere)
+        #expect(m(p) == 0o2644)
+    }
+
     @Test func besitzerWirdNieGeaendert() throws {
         let t = try TempOrdner(), o = try Ort(); let p = try t.datei("a.txt").path
         var st = stat(); lstat(p, &st); let uid = st.st_uid
