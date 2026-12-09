@@ -1,6 +1,6 @@
 # Updates
 
-Ordnerwerk aktualisiert sich mit Sparkle 2 (Entwurf: [ENTWURF-Updates.md](../ENTWURF-Updates.md)). Eingebaut sind die Teile U1 bis U4; veröffentlicht ist noch keine Version mit Updater.
+Ordnerwerk aktualisiert sich mit Sparkle 2 (Entwurf: [ENTWURF-Updates.md](../ENTWURF-Updates.md)). Eingebaut sind die Teile U1 bis U4; die erste Version mit Updater ist 0.6.0.
 
 ## Einmalig: den Update-Schlüssel anlegen (nur Lutz)
 
@@ -51,7 +51,7 @@ Festgelegte Adressen (Vorschlag, die lurohome-Sitzung muss sie bestätigen): `ht
 `[x]` = belegt (Ergebnisse unten), `[ ]` = offen, mit Grund.
 
 - [x] Update mit einem echten Bau gegen einen Testserver auf diesem Mac
-- [x] `Tools/release.sh` mit Zertifikat: Prüfung aller Sparkle-Teile besteht (07.12.2026, nach Behebung eines Fehlers, siehe unten). Vorsicht: Solange die Version 0.5.6 ist, überschreibt ein Lauf im Projekt die veröffentlichte `dist/Ordnerwerk-0.5.6.zip` (getestet in einer Kopie)
+- [x] `Tools/release.sh` mit Zertifikat: Prüfung aller Sparkle-Teile besteht (07.12.2026, nach Behebung eines Fehlers, siehe unten). Vorsicht: Solange die Version 0.5.6 war, überschreibt ein Lauf im Projekt die veröffentlichte `dist/Ordnerwerk-0.5.6.zip` (getestet in einer Kopie)
 - [x] Schlüsselskript: Schlüssel angelegt, in KeePass gesichert, öffentlicher Teil eingetragen (07.12.2026)
 - [x] Erste Nachfrage beim Start. Eine einmalige Beobachtung ließ sich nicht nachstellen (siehe unten)
 - [x] Menü Hilfe: Anleitung noch da; der Eintrag wird während der Suche **nicht** grau (so von Sparkle gewollt)
