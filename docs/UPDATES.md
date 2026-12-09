@@ -120,3 +120,7 @@ Aufbau: `Tools/updateprobe/bauen.sh`, Sparkle 2.10.1 (Release-Archiv, SHA-256 ge
 **Entscheidung nach U0: Sparkle 2 (Variante A).** Plan B („nur Hinweis“) wird nicht gebraucht.
 
 **Nicht abgedeckt, bleibt für U5:** erste Installation als Browser-Download (hier ohne Quarantäne kopiert), App außerhalb von `/Applications`, Abbruch mitten im Ersetzen, kaputte Signatur, ältere Nummer, HTTP-Kopfzeilen, laufender Auftrag während des Updates.
+
+### U7: erstes echtes Update über das Menü (09.12.2026)
+
+Die installierte 0.6.0 hat über Hilfe, Nach Updates suchen die öffentlich veröffentlichte 0.7.0 gefunden und installiert. Danach zeigt `/Applications/Ordnerwerk.app` die Version 0.7.0 (Build 70000). Vorher prüfte `Tools/update-pruefen.sh 0.7.0` die öffentlichen Adressen (Liste und ZIP richtig unterschrieben, SHA-256 fee4bdc3…e90). Damit ist der Weg Veröffentlichen, Finden, Installieren einmal vollständig bestätigt.
