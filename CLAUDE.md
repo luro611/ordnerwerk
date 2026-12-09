@@ -19,7 +19,7 @@ Native Mac-App (Swift/SwiftUI), früher „rsync Backup Manager“, dann „Spie
 
 ## Designsprache
 
-Wie lurohome.de und MediaDB, maßgeblich `/Users/luro/Documents/Projekte/Webseiten/lurohome/src/style.css` (Farben hell und dunkel, Haarlinien, Radien 2 px, Terrakotta nur als Akzent). Schriften in der App als OTF aus `lurohome/src/fonts/otf/` einbetten (Instrument Serif, Inter, Archivo, Geist Mono), nie die variablen TTF. Marke luro: Siegel kompakt und Wortmarke lu*ro* mit Link zu https://lurohome.de (siehe globale CLAUDE.md).
+**Ausnahme von der globalen lurohome-Designsprache, Entscheidung von Lutz am 09.12.2026 (gilt nur für Ordnerwerk):** Die App folgt der Apple-Designsprache und sieht aus wie der macOS Finder: native SwiftUI/AppKit-Steuerelemente, Systemschrift (SF), Systemfarben, Systemakzentfarbe, echte Seitenleiste, Listen und Symbolleiste, Hell und Dunkel automatisch. Eigen bleibt nur das Logo (Ordnerwerk-Siegel oben in der Seitenleiste) und die luro-Wortmarke lu*ro* unten (Link zu https://lurohome.de). Keine eigenen Farben, Schriften (OTF) oder Haarlinien-Stile mehr in der Oberfläche. Anleitungsbilder in `docs/bilder` entsprechend neu aufnehmen. Die globale CLAUDE.md bleibt unverändert; die frühere lurohome-Vorgabe gilt für Ordnerwerk nicht mehr.
 
 ## Regeln
 
