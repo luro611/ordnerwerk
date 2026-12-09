@@ -150,6 +150,25 @@ Der Baustein **Ordner zusammenführen** holt alle Dateien aus den Unterordnern (
 
 ![Ergebnis mit Rückgängig](bilder/12-zusammenfuehren-fertig.png)
 
+## 9a. Dateien umbenennen
+
+Der Baustein **Umbenennen** benennt viele Dateien auf einmal um, nach Regeln, die du selbst zusammenstellst. Praktisch für Fotos („IMG 4021“ zu „Urlaub 4021“), Rechnungen oder Downloads.
+
+1. Im Menü **Umbenennen**, **Ordner wählen …**. Wahlweise **Mit Unterordnern**, **Versteckte Dateien** und **Nur Endungen** (zum Beispiel `jpg, png`).
+2. Stelle unter **Regeln** zusammen, was geschehen soll. Die Regeln wirken **von oben nach unten** auf jeden Namen. Mit den Pfeilen änderst du die Reihenfolge, mit **−** nimmst du eine Regel weg:
+   - **Suchen und ersetzen** (mit oder ohne Beachten der Groß-/Kleinschreibung),
+   - **Groß-/Kleinschreibung** (alles klein, ALLES GROSS, Jedes Wort Groß, Erster Buchstabe groß),
+   - **Nummerieren** (Start, Schritt, Stellen, Trenner, vorn oder hinten),
+   - **Datum einfügen** (Änderungs- oder Erstellungsdatum der Datei, in drei Schreibweisen),
+   - **Text davor/dahinter** und **Leerzeichen ersetzen**.
+3. Die **Endung** bleibt, wie sie ist. Nur mit **Endung mit ändern** gilt eine Regel auch für sie.
+4. Unten siehst du sofort **vorher und nachher**. Es passiert noch nichts. Rot markierte Zeilen haben einen **Konflikt** (Name doppelt, schon vergeben, leer, zu lang). Solange einer offen ist, bleibt **Umbenennen …** gesperrt; ändere dann die Regeln.
+
+![Vorschau mit zwei Regeln, vorher und nachher](bilder/17-umbenennen-vorschau.png)
+
+5. **Umbenennen …** fragt noch einmal nach. Es wird **nie etwas überschrieben**, und nur die Namen ändern sich.
+6. **Rückgängig** gibt allen Dateien ihren alten Namen zurück, soweit sie noch da und unverändert sind. Das Protokoll liegt im Datenordner (Abschnitt 16).
+
 ## 10. Commander: zwei Ordner nebeneinander
 
 Der Baustein **Commander** zeigt zwei Ordner nebeneinander (links und rechts), wie die klassischen Zwei-Fenster-Dateimanager. Du kopierst, verschiebst, benennst um, legst Ordner an und räumst auf, am liebsten mit der Tastatur. Die Maus geht auch. Der Commander verändert nur, was du ausdrücklich bestätigst, und **löscht nie etwas endgültig**, mit einer Ausnahme beim Verschieben (siehe unten).
