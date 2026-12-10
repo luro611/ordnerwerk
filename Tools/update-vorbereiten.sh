@@ -86,7 +86,9 @@ if [ "$PROBE" = 1 ]; then
 fi
 
 # ---- echter Lauf ----
-nur_von_hand
+# Von Hand im Terminal, oder von Claude nach dem ausdrücklichen Ja von Lutz für genau diese Version
+# (Lutz, 10.12.2026): ORDNERWERK_UPDATE_JA=<Version> vor dem Aufruf. Gilt nur für diese eine Version.
+if [ -z "$VERSION" ] || [ "${ORDNERWERK_UPDATE_JA:-}" != "$VERSION" ]; then nur_von_hand; fi
 [ -n "$VERSION" ] || { hilfe; exit 1; }
 BUILD="$(build_nummer "$VERSION")" || abbruch "Keine gültige Version: $VERSION"
 [ -z "$NOTIZEN" ] || [ -f "$NOTIZEN" ] || abbruch "Notizen nicht gefunden: $NOTIZEN"
