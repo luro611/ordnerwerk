@@ -25,5 +25,5 @@ Native Mac-App (Swift/SwiftUI), früher „rsync Backup Manager“, dann „Spie
 
 - Keine Zugangsdaten, SSH-Schlüssel oder privaten Pfade/Daten im Repository. Passwörter nur im macOS-Schlüsselbund.
 - Löschende rsync-Läufe (`--delete`) nur mit Probelauf-Angebot und ausdrücklicher Bestätigung.
-- **Updates unterschreibt nur Lutz** im eigenen Terminal: Claude startet nie `Tools/updates-schluessel.sh`, `Tools/update-vorbereiten.sh` ohne `--probe`, `sign_update` mit dem Schlüsselbund oder `generate_keys` (siehe `docs/UPDATES.md`).
+- **Update-Signatur (Lutz, 10.12.2026, ersetzt „nur Lutz im Terminal“):** Claude startet `Tools/update-vorbereiten.sh <Version> --notizen …` selbst, aber **erst nach dem ausdrücklichen Ja von Lutz je Release** („unterschreiben“); das Ja gilt nur für diese Version. Schlüsselbund-Fragen beantwortet Lutz mit „Erlauben“ (nie „Immer erlauben“). **Weiter nie durch Claude:** `Tools/updates-schluessel.sh`, `generate_keys`, das Anlegen oder Ändern des Update-Schlüssels, und der Upload auf lurohome.de (macht der lurohome-Chat, Lutz bestätigt dort). Siehe `docs/UPDATES.md`.
 - Nichts pushen, ohne Lutz zu fragen.
