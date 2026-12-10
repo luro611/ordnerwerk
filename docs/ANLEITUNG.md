@@ -2,20 +2,20 @@
 
 *Werkzeugkasten für deine Ordner (Folder toolkit for Mac)*
 
-Für Einsteiger, Schritt für Schritt. Stand: Version 0.8.1.
+Für Einsteiger, Schritt für Schritt. Stand: Version 0.8.2.
 
 Ordnerwerk ist ein Werkzeugkasten für deine Ordner. Der Baustein **Aufträge** (früher „Spiegelwerk“) kopiert einen Ordner (die **Quelle**) in einen anderen Ordner (das **Ziel**), zum Beispiel von deinem Mac auf eine externe Festplatte. Dazu kommen **Duplikate** (gleiche Dateien finden), **Ordner zusammenführen** (alle Dateien aus Unterordnern in einen Ordner) und der **Commander** (zwei Ordner nebeneinander zum Kopieren, Verschieben und Aufräumen). Im Hintergrund arbeitet für das Kopieren rsync, das die App mitbringt. Du brauchst kein Terminal.
 
 ## 1. Installieren
 
-1. Lade `Ordnerwerk-0.8.1.zip` von der [Release-Seite](https://github.com/luro611/ordnerwerk/releases/latest) oder von [lurohome.de](https://lurohome.de).
+1. Lade `Ordnerwerk-0.8.2.zip` von der [Release-Seite](https://github.com/luro611/ordnerwerk/releases/latest) oder von [lurohome.de](https://lurohome.de).
 2. Doppelklick auf die ZIP-Datei entpackt sie. Es entsteht `Ordnerwerk.app`.
 3. Ziehe die App in den Ordner **Programme**.
 4. **Erster Start:** Die App ist nicht von Apple „notarisiert“ (dafür braucht es ein Entwicklerkonto, das es hier nicht gibt). Deshalb zeigt macOS eine Warnung. So öffnest du sie trotzdem:
    - Rechtsklick (oder Control-Klick) auf `Ordnerwerk` in „Programme“ → **Öffnen** → im Fenster noch einmal **Öffnen**.
    - Klappt das nicht: Systemeinstellungen → **Datenschutz & Sicherheit**, nach unten scrollen, bei Ordnerwerk auf **Trotzdem öffnen** klicken.
    - Das ist nur beim ersten Mal nötig.
-5. Optional prüfst du die Datei vor dem Öffnen im Terminal mit `shasum -a 256 Ordnerwerk-0.8.1.zip`. Die Prüfsumme steht auf der Release-Seite.
+5. Optional prüfst du die Datei vor dem Öffnen im Terminal mit `shasum -a 256 Ordnerwerk-0.8.2.zip`. Die Prüfsumme steht auf der Release-Seite.
 
 Voraussetzung: macOS 15 oder neuer, Apple Silicon oder Intel.
 
@@ -243,6 +243,8 @@ Der Baustein **Archive** zeigt den Inhalt eines **ZIP-** oder **TAR-Archivs** (a
 
 Archive werden hier nur gelesen, nie verändert. RAR, 7z und verschlüsselte Archive werden nicht unterstützt.
 
+![Archive: ein ZIP wie einen Ordner ansehen, mit den Knöpfen zum Entpacken](bilder/21-archive.png)
+
 ## 9g. Dateien teilen und zusammenfügen
 
 Der Baustein **Teilen** zerlegt eine große Datei in gleich große Teile (zum Verschicken oder für kleine Datenträger) und fügt Teile wieder zusammen. Das Original und die Teile bleiben dabei unverändert.
@@ -253,6 +255,8 @@ Der Baustein **Teilen** zerlegt eine große Datei in gleich große Teile (zum Ve
 
 **Rückgängig** legt den neuen Ordner oder die neue Datei in den Papierkorb, aber nur, wenn sie noch unverändert sind. Abbrechen ist jederzeit möglich; Unfertiges geht in den Papierkorb.
 
+![Teilen: Vorschau mit Anzahl der Teile und Zielordner](bilder/22-teilen.png)
+
 ## 9h. Komprimieren: Dateien zu ZIP packen
 
 Der Baustein **Komprimieren** packt Dateien und Ordner zu einer ZIP-Datei. Die Originale bleiben unverändert, und es wird nichts überschrieben: Gibt es den Namen schon, heißt das neue ZIP „Name 2.zip“.
@@ -261,7 +265,7 @@ Der Baustein **Komprimieren** packt Dateien und Ordner zu einer ZIP-Datei. Die O
 
 1. **Dateien und Ordner wählen …**, dann **Zielordner wählen …**. Der Zielordner darf nicht in einer der gewählten Quellen liegen.
 2. **Für Windows aufräumen** (eingeschaltet): lässt Mac-Hilfsdateien weg (`.DS_Store`, `._`-Dateien, `__MACOSX`). Sonst sehen Windows-Nutzer lauter fremde Dateien im ZIP.
-3. **Mit Passwort verschlüsseln (AES-256):** verschlüsselt den Inhalt. Die Dateinamen bleiben sichtbar. Das Passwort wird zweimal eingegeben und nirgends gespeichert; ohne Passwort ist der Inhalt nicht zu retten. Der Finder und der Windows-Explorer können solche ZIPs nicht öffnen, dafür braucht man 7-Zip oder WinZip. Mit Passwort müssen alle gewählten Dateien im selben Ordner liegen.
+3. **Mit Passwort verschlüsseln (AES-256):** verschlüsselt den Inhalt. Die Dateinamen bleiben sichtbar. Das Passwort wird zweimal eingegeben und nirgends gespeichert; ohne Passwort ist der Inhalt nicht zu retten. Der Finder und der Windows-Explorer können solche ZIPs nicht öffnen, dafür braucht man 7-Zip oder WinZip. Mit Passwort müssen alle gewählten Dateien im selben Ordner liegen. Auch der Baustein **Archive** kann solche ZIPs noch nicht öffnen; entpacke sie mit 7-Zip.
 4. **Gleich in Teile zerlegen:** schneidet das ZIP in Stücke (z. B. 700 MB oder 4 GB), etwa für Mail, USB-Stick oder FAT32. Das Ergebnis ist ein Ordner wie im Baustein „Teilen“ und lässt sich dort wieder zusammenfügen. Ist das ZIP kleiner als ein Teil, bleibt es ganz.
 5. **Packen …** zeigt vorher, wie viele Einträge gepackt werden, und fragt noch einmal nach. **Rückgängig** legt das Ergebnis in den Papierkorb, aber nur, wenn es unverändert ist.
 
@@ -350,6 +354,8 @@ Verschieben auf demselben Laufwerk benennt nur um. Zwischen **zwei Laufwerken** 
 - **Filter:** nur Dateien oder nur Ordner, Größe von/bis (in MB), geändert von/bis, Versteckte mit einbeziehen.
 - Die Treffer erscheinen während der Suche in der Liste (höchstens 5000). **Zum Ordner** (oder Doppelklick) springt das aktive Panel in den Ordner des Treffers und setzt den Cursor darauf. Von dort aus kopierst, verschiebst und löschst du wie gewohnt. Die Lupe zeigt den Treffer im Finder.
 - Verknüpfungen werden nicht verfolgt, und in Programme (`.app`) wird nicht hineingesucht.
+
+![Suche im Commander mit Trefferliste](bilder/23-commander-suche.png)
 
 ### Prüfsummen (SHA-256)
 

@@ -263,6 +263,14 @@ Baustein „Teilen“ mit eigenem Eintrag in der Seitenleiste (`Teilen.swift`, `
 - **Zusammenfügen:** Manifest oder irgendein Teil (`.partNNN`, `.NNN`) wählen; alle Teile im selben Ordner werden gesucht (Lücken, falsche Größen gesperrt). Schreiben in eine Hilfsdatei im Zielordner, dabei SHA-256 je Teil und gesamt prüfen, dann `renamex_np(RENAME_EXCL)` an den Namen; bei falscher Prüfsumme keine Datei, der beschädigte Teil wird genannt. Manifest-Namen mit „/“ oder „..“ werden abgelehnt.
 - Vorschau, Bestätigungsobjekt nur bei passender Anzahl, Aktionssperre, Protokoll (Unterordner `Teilen`), Rückgängig in den Papierkorb nur bei unverändertem Ergebnis (Ordner: Fingerabdruck, Datei: Inode, Größe, Zeit). Abbruch: Unfertiges in den Papierkorb.
 
+### Später, Punkt 7: Komprimieren (0.8.1, gebaut)
+
+Baustein „Komprimieren“ in der Seitenleiste (`Komprimieren.swift`, `KomprimierenSteuerung.swift`, `KomprimierenView.swift`). Risiko mittel (legt nur Neues an). ZIP mit `bsdtar`; Mac-Hilfsdateien (`.DS_Store`, `._`, `__MACOSX`) lassen sich weglassen; Passwort (AES-256) über das mitgelieferte 7-Zip (arm64, auf Intel-Macs ausgeblendet); optional gleich in Teile zerlegen (wie Baustein „Teilen“). Vorschau, Bestätigung, Aktionssperre, Protokoll, Rückgängig in den Papierkorb nur bei unverändertem Ergebnis. Offen: Der Baustein „Archive“ kann verschlüsselte ZIPs noch nicht öffnen.
+
+### Seitenleiste (10.12.2026, Wunsch von Lutz)
+
+Vier Bereiche: **Backup und Restore** (Aufträge, Zeitplan, Verlauf, Wiederherstellen, Backup prüfen), **Ordneraktionen** (Duplikate, Ordner zusammenführen, Umbenennen, Platzbelegung), **Komprimieren** (Komprimieren, Teilen, Archive), **Dateimanager** (Commander).
+
 ## Offene Fragen
 
 - Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die
