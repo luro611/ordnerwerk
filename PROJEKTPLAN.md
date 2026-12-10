@@ -282,6 +282,29 @@ Bisher: Platzhalter in der Seitenleiste; ein Lauf schreibt nur eine `.log`-Datei
 
 **Umsetzung:** `Verlauf.swift`, `VerlaufView.swift`, `Zeitplan.swift` (Modell und `LaunchAgents`), `ZeitplanView.swift`, `GeplanterLauf.swift` (Lauf ohne Fenster, Einstieg `OrdnerwerkStart` mit `--auftrag <ID>` und `--hand`). Abweichungen vom Entwurf: Höchstzahl 2000 statt 200 Einträge (ein stündlicher Plan füllt 200 in 8 Tagen); ein Klick auf die Mitteilung öffnet nur die App, nicht den Verlauf; geplante Läufe prüfen vorher selbst, ob Ziel und Quelle da sind (kein Vergleich). Die Pläne werden beim Start der App und bei jeder Änderung mit den LaunchAgents abgeglichen (`ZeitplanAbgleich`); fremde Dateien in `~/Library/LaunchAgents` bleiben unberührt.
 
+### ENTWURF 11.12.2026: Mehrere Stände und Wiederherstellen (Risiko mittel bis hoch, wartet auf Freigabe von Lutz)
+
+**Ausgangslage:** Ein Auftrag spiegelt Quelle → Ziel in einen Ordner (Papierkorb im Ziel schützt Überschriebenes). Es gibt keine älteren Stände und keinen Weg zurück außer von Hand im Finder.
+
+**Block A: Mehrere Stände (`rsync --link-dest`)**
+- Je Auftrag wählbar: **Spiegel** (wie bisher, Standard, ändert nichts an bestehenden Aufträgen) oder **Mit Ständen**.
+- Mit Ständen: Das Ziel enthält `Staende/2026-12-11_0300/` je Lauf und einen Verweis `Staende/neuester`. Ein Lauf kopiert zuerst nach `…_0300.unfertig` mit `--link-dest=<vorheriger Stand>` (unveränderte Dateien sind Hardlinks und kosten keinen Platz) und benennt erst nach Erfolg um. Abbruch oder Fehler hinterlässt nie einen halben Stand, der wie ein guter aussieht.
+- **Hardlink-Prüfung** vor dem ersten Lauf (Testdatei und Link im Ziel): Kann das Ziel keine Hardlinks (exFAT, FAT, manche Netzlaufwerke), ist „Mit Ständen“ gesperrt und die App sagt warum.
+- **Vergleichen** zeigt, was gegenüber dem neuesten Stand neu oder geändert ist („Nur im Ziel“ entfällt: Stände löschen nichts). Die Exakte Kopie (`--delete`) gibt es im Stände-Modus nicht.
+- **Zeitplan** funktioniert unverändert: Jeder geplante Lauf legt einen neuen Stand an, löscht also nichts.
+- **Alte Stände entfernen:** nur von Hand im Baustein, mit Liste (Datum, Größe, was dabei frei wird; Hardlinks beachtet), Wörter-Bestätigung und Papierkorb-Hinweis; die letzten 3 Stände und der neueste sind geschützt. Keine automatische Aufbewahrungsregel in dieser Version.
+- Protokoll und Verlauf nennen den Stand (Name des Ordners).
+
+**Block B: Wiederherstellen (Baustein ist schon in der Seitenleiste)**
+1. Auftrag wählen, **Stand wählen** (Liste mit Datum und Größe; bei Spiegel gibt es nur den einen Stand).
+2. **Durchsuchen:** Ordnerbaum des Standes (nur lesen), Suche, Mehrfachauswahl von Dateien und Ordnern.
+3. **Wohin:** (a) in einen **neuen Ordner** (Standard, nichts wird überschrieben) oder (b) **an den alten Ort**: Vorschau mit `--dry-run`, was überschrieben würde; Überschriebenes wandert vorher in den Papierkorb (`--backup`). Beides nur nach Bestätigung, ohne `--delete`, mit Aktionssperre, Protokoll und Verlaufseintrag.
+4. Wiederherstellen liest nur aus dem Backup und verändert es nie.
+
+**Umsetzung (geplant):** `Staende.swift` (Namen, Hardlink-Test, link-dest-Argumente), `Wiederherstellen*.swift`; `RsyncArguments` bekommt einen Modus mit Ziel-Unterordner und `--link-dest`; `GeplanterLauf` und `VergleichsSteuerung` wählen den Stand-Ordner. Tests: Argumente, Umbenennen erst nach Erfolg, Hardlink-Sperre, Wiederherstellen ohne Überschreiben, Papierkorb beim Überschreiben, Pfadausbruch (`..`, Links im Stand).
+
+**Fragen an Lutz:** (1) Reihenfolge A dann B in einer Version (0.10.0)? (2) „Mit Ständen“ nur per Auftrag wählbar, Spiegel bleibt Standard, richtig? (3) Alte Stände nur von Hand entfernen, keine Automatik, richtig?
+
 ## Offene Fragen
 
 - Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die
