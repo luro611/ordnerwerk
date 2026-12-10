@@ -64,6 +64,12 @@ targets:
           cp -f "$SRCROOT/../Vendor/rsync/COPYING" "$RES/rsync-COPYING.txt"
           cp -f "$SRCROOT/../Vendor/Sparkle/LICENSE" "$RES/Sparkle-LICENSE.txt"
           /usr/bin/codesign --force --sign - "$RES/rsync"
+          # 7-Zip (für ZIP mit Passwort), falls unter Vendor/7zip vorhanden.
+          if [ -x "$SRCROOT/../Vendor/7zip/7zz" ]; then
+            cp -f "$SRCROOT/../Vendor/7zip/7zz" "$RES/7zz"
+            cp -f "$SRCROOT/../Vendor/7zip/License.txt" "$RES/7zip-License.txt"
+            /usr/bin/codesign --force --sign - "$RES/7zz"
+          fi
           # Anleitung fürs Menü „Hilfe“: eine Quelle (docs/), keine zweite Kopie im Projekt.
           rm -rf "$RES/Anleitung"
           mkdir -p "$RES/Anleitung"

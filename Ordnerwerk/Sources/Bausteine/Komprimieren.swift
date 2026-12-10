@@ -1,0 +1,293 @@
+import Foundation
+import Darwin
+
+/// Baustein „Komprimieren“: Dateien und Ordner zu einer ZIP-Datei packen (mit `bsdtar`), auf Wunsch ohne Mac-Hilfsdateien
+/// (für Windows) und auf Wunsch gleich in Teile zerlegt (Baustein „Teilen“). Die Quellen bleiben unverändert. Das Ergebnis
+/// bekommt immer einen freien Namen (nie überschreiben): erst Vorschau, dann Bestätigung, Protokoll, Rückgängig nur bei
+/// unverändertem Ergebnis (Papierkorb).
+enum Komprimieren {
+    struct Bestaetigung: Sendable { fileprivate init() {} }
+
+    static let maxEintraege = 200_000
+    static let bsdtar = Archive.bsdtar
+
+    typealias Papierkorb = Zusammenfuehren.Papierkorb
+
+    /// Hilfsdateien, die nur auf dem Mac Sinn haben.
+    static func istMacMuell(_ name: String) -> Bool {
+        name == ".DS_Store" || name.hasPrefix("._") || [".Spotlight-V100", ".Trashes", ".fseventsd", ".TemporaryItems", "__MACOSX"].contains(name)
+    }
+
+    enum Konflikt: String, Sendable, Equatable { case nichtsGewaehlt, quelleFehlt, zielFehlt, zuWenigPlatz, zielInQuelle, zuViele, siebenZipFehlt, verschiedeneOrdner }
+
+    struct Vorschau: Sendable, Equatable {
+        let quellen: [String]
+        let zielBasis: String
+        /// Name der ZIP-Datei (bzw. des Ordners mit den Teilen, siehe `teilGroesse`).
+        let zielName: String
+        let fuerWindows: Bool
+        /// `nil` = nicht zerlegen.
+        let teilGroesse: Int64?
+        /// Mit Passwort (AES-256, braucht 7-Zip).
+        let mitPasswort: Bool
+        /// Dateien und Ordner, die ins ZIP kommen.
+        let anzahl: Int
+        let groesse: Int64
+        let konflikt: Konflikt?
+        var zielPfad: String { zielBasis + "/" + zielName }
+        func bestaetigen(angezeigteAnzahl: Int) -> Bestaetigung? {
+            guard konflikt == nil, anzahl > 0, angezeigteAnzahl == anzahl else { return nil }
+            return Bestaetigung()
+        }
+    }
+
+    /// Freier ZIP-Name: „Name.zip“, sonst „Name 2.zip“ …
+    static func freierZipName(_ basis: String, in ordner: String) -> String {
+        let belegt = Set(((try? FileManager.default.contentsOfDirectory(atPath: ordner)) ?? []).map(Zusammenfuehren.namensSchluessel))
+        var name = basis + ".zip"
+        var n = 2
+        while belegt.contains(Zusammenfuehren.namensSchluessel(name)) { name = basis + " \(n).zip"; n += 1 }
+        return name
+    }
+
+    /// Alle Namen in einem Ordner, auch „._“-Dateien (die `FileManager` verschweigt).
+    static func namenIn(_ ordner: String) -> [String] {
+        guard let d = opendir(ordner) else { return [] }
+        defer { closedir(d) }
+        var r: [String] = []
+        while let e = readdir(d) {
+            let name = withUnsafePointer(to: &e.pointee.d_name) { $0.withMemoryRebound(to: CChar.self, capacity: Int(MAXNAMLEN) + 1) { String(cString: $0) } }
+            if name != "." && name != ".." { r.append(name) }
+        }
+        return r
+    }
+
+    /// Zählt Einträge und Bytes der Quellen (ohne Mac-Hilfsdateien, wenn `fuerWindows`).
+    static func zaehlen(_ quellen: [String], fuerWindows: Bool) -> (anzahl: Int, groesse: Int64, zuViele: Bool) {
+        var anzahl = 0
+        var groesse: Int64 = 0
+        for q in quellen {
+            guard let st = DateiStat.lese(q) else { continue }
+            if fuerWindows && istMacMuell((q as NSString).lastPathComponent) { continue }
+            anzahl += 1
+            if st.art == .ordner {
+                // Eigene Runde über `readdir`: Foundation lässt „._“-Dateien aus, die ins ZIP kämen.
+                var offen = [q]
+                while let ordner = offen.popLast() {
+                    for name in namenIn(ordner) {
+                        if fuerWindows && istMacMuell(name) { continue }
+                        anzahl += 1
+                        let pfad = ordner + "/" + name
+                        if let s = DateiStat.lese(pfad) {
+                            if s.art == .datei { groesse += s.groesse }
+                            if s.art == .ordner { offen.append(pfad) }
+                        }
+                        if anzahl > maxEintraege { return (anzahl, groesse, true) }
+                    }
+                }
+            } else if st.art == .datei { groesse += st.groesse }
+            if anzahl > maxEintraege { return (anzahl, groesse, true) }
+        }
+        return (anzahl, groesse, false)
+    }
+
+    static func vorschau(quellen: [String], zielBasis: String, fuerWindows: Bool, teilGroesse: Int64?, mitPasswort: Bool = false,
+                         siebenZipPfad: String? = siebenZip(), freierPlatz: (String) -> Int64? = Archive.freierPlatz) -> Vorschau {
+        let z = zaehlen(quellen, fuerWindows: fuerWindows)
+        let basis = quellen.count == 1 ? (quellen[0] as NSString).lastPathComponent : "Archiv"
+        let zielName = freierZipName(basis.isEmpty ? "Archiv" : basis, in: zielBasis)
+        let basisEcht = echterPfad(URL(fileURLWithPath: zielBasis))
+        let inQuelle = quellen.contains { let q = echterPfad(URL(fileURLWithPath: $0)); return basisEcht == q || basisEcht.hasPrefix(q + "/") }
+        var k: Konflikt?
+        if quellen.isEmpty { k = .nichtsGewaehlt }
+        else if mitPasswort && siebenZipPfad == nil { k = .siebenZipFehlt }
+        else if mitPasswort && Set(quellen.map { ($0 as NSString).deletingLastPathComponent }).count > 1 { k = .verschiedeneOrdner }
+        else if quellen.contains(where: { DateiStat.lese($0) == nil }) { k = .quelleFehlt }
+        else if DateiStat.lese(zielBasis)?.art != .ordner { k = .zielFehlt }
+        else if inQuelle { k = .zielInQuelle }
+        else if z.zuViele { k = .zuViele }
+        else if z.anzahl == 0 { k = .nichtsGewaehlt }
+        else if let frei = freierPlatz(zielBasis), frei < z.groesse + z.groesse / 10 + 1_000_000 { k = .zuWenigPlatz }
+        return Vorschau(quellen: quellen, zielBasis: zielBasis, zielName: zielName, fuerWindows: fuerWindows,
+                        teilGroesse: teilGroesse, mitPasswort: mitPasswort, anzahl: z.anzahl, groesse: z.groesse, konflikt: k)
+    }
+
+    /// 7-Zip (`7zz`): im Programmpaket; zum Entwickeln auch aus Homebrew.
+    static func siebenZip() -> String? {
+        var kandidaten: [String] = []
+        if let r = Bundle.main.resourcePath { kandidaten.append(r + "/7zz") }
+        kandidaten += ["/opt/homebrew/bin/7zz", "/usr/local/bin/7zz"]
+        return kandidaten.first { FileManager.default.isExecutableFile(atPath: $0) }
+    }
+
+    // MARK: Protokoll
+
+    struct Protokoll: Codable, Sendable, Equatable, Identifiable {
+        var id: UUID
+        var datum: Date
+        var quellen: [String]
+        /// ZIP-Datei oder Ordner mit den Teilen.
+        var ziel: String
+        var istOrdner: Bool
+        var anzahl: Int
+        /// ZIP-Datei: „Größe|Zeit“. Ordner mit Teilen: Fingerabdruck wie beim Entpacken.
+        var fingerabdruck: String
+        var rueckgaengigAm: Date?
+    }
+
+    struct ProtokollSpeicher: Sendable {
+        let ordner: URL
+        static var standard: ProtokollSpeicher {
+            ProtokollSpeicher(ordner: AppOrdner.basis.appendingPathComponent("Komprimieren", isDirectory: true))
+        }
+        /// Eigene Ablage für das Zerlegen, damit „Teilen“ diese Läufe nicht als eigene anzeigt.
+        var teileSpeicher: Teilen.ProtokollSpeicher { .init(ordner: ordner.appendingPathComponent("Teile", isDirectory: true)) }
+        private func datei(_ id: UUID) -> URL { ordner.appendingPathComponent("\(id.uuidString).json") }
+        private var encoder: JSONEncoder { let e = JSONEncoder(); e.dateEncodingStrategy = .iso8601; return e }
+        private var decoder: JSONDecoder { let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601; return d }
+        func speichern(_ p: Protokoll) throws {
+            try FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
+            try encoder.encode(p).write(to: datei(p.id), options: .atomic)
+        }
+        func alle() -> [Protokoll] {
+            let urls = (try? FileManager.default.contentsOfDirectory(at: ordner, includingPropertiesForKeys: nil)) ?? []
+            return urls.filter { $0.pathExtension == "json" }
+                .compactMap { try? decoder.decode(Protokoll.self, from: Data(contentsOf: $0)) }
+                .sorted { $0.datum > $1.datum }
+        }
+    }
+
+    static func dateiAbdruck(_ pfad: String) -> String? {
+        DateiStat.lese(pfad).map { "\($0.groesse)|\($0.geaendertNs)" }
+    }
+
+    struct Bericht: Sendable, Equatable {
+        enum Ausgang: Sendable, Equatable { case fertig, abgebrochen, fehler }
+        var ausgang: Ausgang
+        var protokoll: Protokoll?
+        var hinweise: [String] = []
+        var zielPfad: String
+        /// Zerlegen war gewünscht, das ZIP war aber nicht größer als ein Teil.
+        var nichtZerlegt = false
+        var zipGroesse: Int64 = 0
+    }
+
+    // MARK: Ausführen
+
+    static func argumente(_ v: Vorschau, zip: String) -> [String] {
+        var a = ["--format", "zip", "-c", "-f", zip]
+        if v.fuerWindows {
+            a += ["--no-mac-metadata"]
+            for m in [".DS_Store", "._*", "__MACOSX", ".Spotlight-V100", ".Trashes", ".fseventsd", ".TemporaryItems"] { a += ["--exclude", m] }
+        }
+        for q in v.quellen {
+            let ns = q as NSString
+            a += ["-C", ns.deletingLastPathComponent.isEmpty ? "/" : ns.deletingLastPathComponent, ns.lastPathComponent]
+        }
+        return a
+    }
+
+    /// 7-Zip: AES-256, Passwort kommt über die Standardeingabe (nie in der Befehlszeile). Läuft im gemeinsamen Ordner der Quellen.
+    static func argumenteSiebenZip(_ v: Vorschau, zip: String) -> [String] {
+        var a = ["a", "-tzip", "-mem=AES256", "-p", "-mmt=on", "-bd", "-y"]
+        if v.fuerWindows { for m in [".DS_Store", "._*", "__MACOSX", ".Spotlight-V100", ".Trashes", ".fseventsd", ".TemporaryItems"] { a.append("-xr!" + m) } }
+        a += ["--", zip] + v.quellen.map { ($0 as NSString).lastPathComponent }
+        return a
+    }
+
+    static func packen(_ v: Vorschau, bestaetigung: Bestaetigung, speicher: ProtokollSpeicher,
+                       papierkorb: Papierkorb = Zusammenfuehren.systemPapierkorb, passwort: String? = nil,
+                       abbruch: () -> Bool = { false }) -> Bericht {
+        let fm = FileManager.default
+        let tmp = v.zielBasis + "/.ordnerwerk-" + UUID().uuidString
+        let basisName = String(v.zielName.dropLast(4))
+        guard mkdir(tmp, 0o700) == 0 else {
+            return Bericht(ausgang: .fehler, protokoll: nil, hinweise: [String(cString: strerror(errno))], zielPfad: v.zielPfad)
+        }
+        func weg(_ a: Bericht.Ausgang, _ h: [String] = []) -> Bericht {
+            try? fm.removeItem(atPath: tmp)   // nur unsere eigene Arbeitsdatei
+            return Bericht(ausgang: a, protokoll: nil, hinweise: h, zielPfad: v.zielPfad)
+        }
+        let zipTmp = tmp + "/" + v.zielName
+        let logURL = fm.temporaryDirectory.appendingPathComponent("ordnerwerk-bsdtar-\(UUID().uuidString).log")
+        fm.createFile(atPath: logURL.path, contents: nil)
+        defer { try? fm.removeItem(at: logURL) }
+        let p = Process()
+        let eingabe = Pipe()
+        if v.mitPasswort {
+            guard let pw = passwort, !pw.isEmpty, let sz = siebenZip(), let erster = v.quellen.first else { return weg(.fehler, [tr("kmp.err.password")]) }
+            p.executableURL = URL(fileURLWithPath: sz)
+            p.arguments = argumenteSiebenZip(v, zip: zipTmp)
+            p.currentDirectoryURL = URL(fileURLWithPath: (erster as NSString).deletingLastPathComponent)
+            p.standardInput = eingabe
+        } else {
+            p.executableURL = URL(fileURLWithPath: bsdtar)
+            p.arguments = argumente(v, zip: zipTmp)
+            p.standardInput = FileHandle.nullDevice
+        }
+        p.environment = ["LC_ALL": "en_US.UTF-8", "PATH": "/usr/bin:/bin"]
+        p.standardOutput = FileHandle.nullDevice
+        let log = try? FileHandle(forWritingTo: logURL)
+        p.standardError = log ?? FileHandle.nullDevice
+        do { try p.run() } catch { return weg(.fehler, [error.localizedDescription]) }
+        if v.mitPasswort, let pw = passwort {
+            // Zweimal (Eingabe und Wiederholung), nur über die Leitung.
+            try? eingabe.fileHandleForWriting.write(contentsOf: Data((pw + "\n" + pw + "\n").utf8))
+            try? eingabe.fileHandleForWriting.close()
+        }
+        while p.isRunning {
+            if abbruch() { p.terminate(); p.waitUntilExit(); try? log?.close(); return weg(.abgebrochen) }
+            usleep(100_000)
+        }
+        try? log?.close()
+        let meldungen = ((try? String(contentsOf: logURL, encoding: .utf8)) ?? "").split(separator: "\n").prefix(5).map(String.init)
+        guard p.terminationStatus == 0, let zipGroesse = DateiStat.lese(zipTmp)?.groesse else { return weg(.fehler, meldungen) }
+
+        // Zerlegen, wenn gewünscht und das ZIP größer als ein Teil ist.
+        if let teil = v.teilGroesse, zipGroesse > teil {
+            let tv = Teilen.teilenVorschau(quelle: zipTmp, teilGroesse: teil, zielBasis: v.zielBasis)
+            guard let ok = tv.bestaetigen(angezeigteAnzahl: tv.anzahl) else { return weg(.fehler, [tr("kmp.err.split")]) }
+            let r = Teilen.teilen(tv, bestaetigung: ok, speicher: speicher.teileSpeicher, papierkorb: papierkorb, abbruch: abbruch)
+            try? fm.removeItem(atPath: tmp)
+            switch r.ausgang {
+            case .fertig:
+                guard let fp = Archive.fingerabdruck(r.zielPfad) else { return Bericht(ausgang: .fehler, protokoll: nil, hinweise: meldungen, zielPfad: r.zielPfad) }
+                let proto = Protokoll(id: UUID(), datum: Date(), quellen: v.quellen, ziel: r.zielPfad, istOrdner: true, anzahl: v.anzahl, fingerabdruck: fp, rueckgaengigAm: nil)
+                try? speicher.speichern(proto)
+                return Bericht(ausgang: .fertig, protokoll: proto, hinweise: meldungen, zielPfad: r.zielPfad, zipGroesse: zipGroesse)
+            case .abgebrochen: return Bericht(ausgang: .abgebrochen, protokoll: nil, zielPfad: v.zielPfad)
+            default: return Bericht(ausgang: .fehler, protokoll: nil, hinweise: r.hinweise + meldungen, zielPfad: v.zielPfad)
+            }
+        }
+
+        // ZIP an den freien Namen verschieben, nie überschreiben.
+        var ziel = v.zielPfad
+        var n = 2
+        while renamex_np(zipTmp, ziel, UInt32(RENAME_EXCL)) != 0 {
+            if errno == EEXIST && n < 1000 { ziel = v.zielBasis + "/" + basisName + " \(n).zip"; n += 1; continue }
+            return weg(.fehler, [String(cString: strerror(errno))])
+        }
+        try? fm.removeItem(atPath: tmp)
+        guard let fp = dateiAbdruck(ziel) else { return Bericht(ausgang: .fehler, protokoll: nil, zielPfad: ziel) }
+        let proto = Protokoll(id: UUID(), datum: Date(), quellen: v.quellen, ziel: ziel, istOrdner: false, anzahl: v.anzahl, fingerabdruck: fp, rueckgaengigAm: nil)
+        try? speicher.speichern(proto)
+        return Bericht(ausgang: .fertig, protokoll: proto, hinweise: meldungen, zielPfad: ziel,
+                       nichtZerlegt: v.teilGroesse != nil, zipGroesse: zipGroesse)
+    }
+
+    // MARK: Rückgängig
+
+    enum RueckgaengigErgebnis: Sendable, Equatable { case zurueck, fehlt, geaendert, fehler, schonErledigt }
+
+    static func rueckgaengig(_ p: Protokoll, speicher: ProtokollSpeicher, papierkorb: Papierkorb = Zusammenfuehren.systemPapierkorb) -> RueckgaengigErgebnis {
+        guard p.rueckgaengigAm == nil else { return .schonErledigt }
+        guard let st = DateiStat.lese(p.ziel) else { return .fehlt }
+        let aktuell = p.istOrdner ? Archive.fingerabdruck(p.ziel) : dateiAbdruck(p.ziel)
+        guard (p.istOrdner ? st.art == .ordner : st.art == .datei), aktuell == p.fingerabdruck else { return .geaendert }
+        do { guard try papierkorb(URL(fileURLWithPath: p.ziel)) != nil else { return .fehler } } catch { return .fehler }
+        var neu = p
+        neu.rueckgaengigAm = Date()
+        try? speicher.speichern(neu)
+        return .zurueck
+    }
+}

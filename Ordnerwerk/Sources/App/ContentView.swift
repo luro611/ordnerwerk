@@ -18,6 +18,7 @@ struct ContentView: View {
             case .links: LinksView()
             case .rechte: RechteView()
             case .archive: ArchiveView()
+            case .komprimieren: KomprimierenView()
             case .teilen: TeilenView()
             case .commander: CommanderView()
             default: BausteinPlatzhalter(baustein: auswahl)
@@ -28,7 +29,7 @@ struct ContentView: View {
     private var seitenleiste: some View {
         List(selection: Binding<Baustein?>(get: { auswahl }, set: { if let b = $0 { auswahl = b } })) {
             Section {
-                ForEach(Baustein.allCases.filter { $0 != .commander }) { b in
+                ForEach(Baustein.allCases.filter(\.inSeitenleiste)) { b in
                     Label(b.titel, systemImage: b.symbol)
                         .foregroundStyle(b.verfuegbar ? .primary : .secondary)
                         .tag(b)

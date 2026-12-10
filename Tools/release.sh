@@ -57,6 +57,7 @@ signiere "$FW/Versions/B/Autoupdate"
 signiere "$FW/Versions/B/Updater.app"
 signiere "$FW"
 codesign --force --sign "$ID" --identifier de.lurohome.Ordnerwerk.rsync "$APP/Contents/Resources/rsync"
+[ -x "$APP/Contents/Resources/7zz" ] && codesign --force --sign "$ID" --identifier de.lurohome.Ordnerwerk.7zip "$APP/Contents/Resources/7zz"
 codesign --force --sign "$ID" --identifier de.lurohome.Ordnerwerk "$APP"
 if [ "$MODUS" = "--adhoc" ]; then
   echo "ACHTUNG: ad-hoc signiert. Diese ZIP nicht veröffentlichen."

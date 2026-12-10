@@ -184,6 +184,8 @@ Gezählt wird der **wirklich belegte Platz** auf der Platte. Eine Datei mit mehr
 
 ## 9c. Aufräumen: sortieren und leere Ordner
 
+> Seit Version 0.8.1 steht dieser Baustein nicht mehr in der Seitenleiste.
+
 Der Baustein **Aufräumen** hat zwei Reiter. Bei beiden siehst du **vorher**, was passiert, und es gibt **Rückgängig**. Nichts wird überschrieben oder endgültig gelöscht.
 
 **Sortieren**
@@ -202,6 +204,8 @@ Der Baustein **Aufräumen** hat zwei Reiter. Bei beiden siehst du **vorher**, wa
 
 ## 9d. Links anlegen und anzeigen
 
+> Seit Version 0.8.1 steht dieser Baustein nicht mehr in der Seitenleiste.
+
 Der Baustein **Links** in der Seitenleiste hat zwei Reiter.
 
 **Anlegen:** Wähle ein oder mehrere **Originale** (Dateien oder Ordner) und den **Ordner**, in dem der Link liegen soll. Dann die Art:
@@ -215,6 +219,8 @@ Bei genau einem Original kannst du dem Link einen eigenen Namen geben, sonst hei
 **Anzeigen:** Wähle einen Ordner. Die Liste zeigt alle Symlinks, Aliase und Hardlinks darin (auf Wunsch mit Unterordnern und versteckten Dateien), bei Links das Ziel, **Ziel fehlt** bei kaputten Links und bei Hardlinks, wie viele Namen die Datei hat. Das Anzeigen liest nur.
 
 ## 9e. Rechte ändern
+
+> Seit Version 0.8.1 steht dieser Baustein nicht mehr in der Seitenleiste.
 
 Der Baustein **Rechte** ändert, wer eine Datei oder einen Ordner **lesen, schreiben und ausführen** darf, und zu welcher **Gruppe** sie gehören. Das ist ein heikler Eingriff: Falsche Rechte können Programme kaputtmachen oder Daten für andere öffnen. Deshalb gelten hier die strengsten Regeln der App.
 
@@ -246,6 +252,18 @@ Der Baustein **Teilen** zerlegt eine große Datei in gleich große Teile (zum Ve
 **Zusammenfügen:** Wähle die Datei `….teile.json` (oder irgendeinen Teil `….part001` bzw. `….001`; auch Teile aus anderen Programmen mit `.001`, `.002` gehen) und einen Zielordner. Die App findet alle Teile im selben Ordner und zeigt, was fehlt oder die falsche Größe hat. Zusammengefügt wird erst in eine Hilfsdatei; stimmt eine Prüfsumme nicht (ein Teil beschädigt), entsteht **keine** Datei, und die App nennt den beschädigten Teil. Gibt es den Namen im Zielordner schon, heißt die neue Datei „Name 2.ext“; es wird nie etwas überschrieben.
 
 **Rückgängig** legt den neuen Ordner oder die neue Datei in den Papierkorb, aber nur, wenn sie noch unverändert sind. Abbrechen ist jederzeit möglich; Unfertiges geht in den Papierkorb.
+
+## 9h. Komprimieren: Dateien zu ZIP packen
+
+Der Baustein **Komprimieren** packt Dateien und Ordner zu einer ZIP-Datei. Die Originale bleiben unverändert, und es wird nichts überschrieben: Gibt es den Namen schon, heißt das neue ZIP „Name 2.zip“.
+
+1. **Dateien und Ordner wählen …**, dann **Zielordner wählen …**. Der Zielordner darf nicht in einer der gewählten Quellen liegen.
+2. **Für Windows aufräumen** (eingeschaltet): lässt Mac-Hilfsdateien weg (`.DS_Store`, `._`-Dateien, `__MACOSX`). Sonst sehen Windows-Nutzer lauter fremde Dateien im ZIP.
+3. **Mit Passwort verschlüsseln (AES-256):** verschlüsselt den Inhalt. Die Dateinamen bleiben sichtbar. Das Passwort wird zweimal eingegeben und nirgends gespeichert; ohne Passwort ist der Inhalt nicht zu retten. Der Finder und der Windows-Explorer können solche ZIPs nicht öffnen, dafür braucht man 7-Zip oder WinZip. Mit Passwort müssen alle gewählten Dateien im selben Ordner liegen.
+4. **Gleich in Teile zerlegen:** schneidet das ZIP in Stücke (z. B. 700 MB oder 4 GB), etwa für Mail, USB-Stick oder FAT32. Das Ergebnis ist ein Ordner wie im Baustein „Teilen“ und lässt sich dort wieder zusammenfügen. Ist das ZIP kleiner als ein Teil, bleibt es ganz.
+5. **Packen …** zeigt vorher, wie viele Einträge gepackt werden, und fragt noch einmal nach. **Rückgängig** legt das Ergebnis in den Papierkorb, aber nur, wenn es unverändert ist.
+
+Gepackt wird mit dem Systemwerkzeug `bsdtar` (große ZIPs über 4 GB und über 100.000 Dateien sind getestet), mit Passwort mit 7-Zip.
 
 ## 10. Commander: zwei Ordner nebeneinander
 

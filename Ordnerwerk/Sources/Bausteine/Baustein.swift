@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Jede Funktion des „Taschenmessers“ ist ein Baustein.
 enum Baustein: String, CaseIterable, Identifiable {
-    case auftraege, zeitplan, verlauf, wiederherstellen, commander, pruefen, duplikate, zusammenfuehren, umbenennen, platzbelegung, aufraeumen, links, rechte, archive, teilen
+    case auftraege, zeitplan, verlauf, wiederherstellen, commander, pruefen, duplikate, zusammenfuehren, umbenennen, platzbelegung, aufraeumen, links, rechte, archive, komprimieren, teilen
 
     var id: String { rawValue }
 
@@ -22,6 +22,7 @@ enum Baustein: String, CaseIterable, Identifiable {
         case .links: "nav.links"
         case .rechte: "nav.rechte"
         case .archive: "nav.archive"
+        case .komprimieren: "nav.komprimieren"
         case .teilen: "nav.teilen"
         }
     }
@@ -42,12 +43,17 @@ enum Baustein: String, CaseIterable, Identifiable {
         case .links: "link"
         case .rechte: "lock.shield"
         case .archive: "archivebox"
+        case .komprimieren: "doc.zipper"
         case .teilen: "scissors"
         }
     }
 
     /// Bausteine, die schon gebaut sind; die übrigen zeigen einen Platzhalter.
-    var verfuegbar: Bool { self == .auftraege || self == .duplikate || self == .zusammenfuehren || self == .umbenennen || self == .platzbelegung || self == .aufraeumen || self == .links || self == .rechte || self == .archive || self == .teilen || self == .commander }
+    /// Steht in der Seitenleiste. Aufräumen, Links und Rechte sind seit 0.8.1 ausgeblendet (Entscheidung von Lutz, 09.12.2026);
+    /// der Code bleibt im Projekt, falls sie später wieder eingeschaltet werden.
+    var inSeitenleiste: Bool { self != .commander && self != .aufraeumen && self != .links && self != .rechte }
+
+    var verfuegbar: Bool { self == .auftraege || self == .duplikate || self == .zusammenfuehren || self == .umbenennen || self == .platzbelegung || self == .aufraeumen || self == .links || self == .rechte || self == .archive || self == .komprimieren || self == .teilen || self == .commander }
 }
 
 /// Platzhalter für Bausteine, die später kommen.
