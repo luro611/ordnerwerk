@@ -53,6 +53,25 @@ enum Baustein: String, CaseIterable, Identifiable {
     /// der Code bleibt im Projekt, falls sie später wieder eingeschaltet werden.
     var inSeitenleiste: Bool { self != .commander && self != .aufraeumen && self != .links && self != .rechte }
 
+    /// Die drei Bereiche der Seitenleiste (Wunsch von Lutz, 10.12.2026).
+    enum Bereich: CaseIterable {
+        case backup, ordner, komprimieren
+        var titel: LocalizedStringKey {
+            switch self {
+            case .backup: "section.backup"
+            case .ordner: "section.ordner"
+            case .komprimieren: "section.komprimieren"
+            }
+        }
+        var bausteine: [Baustein] {
+            switch self {
+            case .backup: [.auftraege, .zeitplan, .verlauf, .wiederherstellen, .pruefen]
+            case .ordner: [.duplikate, .zusammenfuehren, .umbenennen, .platzbelegung]
+            case .komprimieren: [.komprimieren, .teilen, .archive]
+            }
+        }
+    }
+
     var verfuegbar: Bool { self == .auftraege || self == .duplikate || self == .zusammenfuehren || self == .umbenennen || self == .platzbelegung || self == .aufraeumen || self == .links || self == .rechte || self == .archive || self == .komprimieren || self == .teilen || self == .commander }
 }
 
