@@ -33776,6 +33776,41 @@
           }
         }
       }
+    },
+    "about.7zip": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enthält 7-Zip 26.06 von Igor Pavlov (nur Apple Silicon, GNU LGPL; der RAR-Teil darf nicht zum Bau eines RAR-kompatiblen Packers verwendet werden). Quelltext und Herkunft: 7-zip.org und github.com/ip7z/7zip. Lizenztext im Programmpaket."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Includes 7-Zip 26.06 by Igor Pavlov (Apple Silicon only, GNU LGPL; the RAR part must not be used to develop a RAR-compatible archiver). Source and origin: 7-zip.org and github.com/ip7z/7zip. License text is in the app package."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclut 7-Zip 26.06 d’Igor Pavlov (Apple Silicon uniquement, GNU LGPL ; la partie RAR ne doit pas servir à développer un archiveur compatible RAR). Source et origine : 7-zip.org et github.com/ip7z/7zip. Texte de la licence dans le paquet de l’app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluye 7-Zip 26.06 de Igor Pavlov (solo Apple Silicon, GNU LGPL; la parte RAR no puede usarse para crear un compresor compatible con RAR). Código fuente y origen: 7-zip.org y github.com/ip7z/7zip. El texto de la licencia está en el paquete de la app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include 7-Zip 26.06 di Igor Pavlov (solo Apple Silicon, GNU LGPL; la parte RAR non può essere usata per sviluppare un archiviatore compatibile con RAR). Sorgenti e origine: 7-zip.org e github.com/ip7z/7zip. Il testo della licenza è nel pacchetto dell’app."
+          }
+        }
+      }
     }
   }
 }

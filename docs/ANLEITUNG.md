@@ -2,20 +2,20 @@
 
 *Werkzeugkasten für deine Ordner (Folder toolkit for Mac)*
 
-Für Einsteiger, Schritt für Schritt. Stand: Version 0.9.0.
+Für Einsteiger, Schritt für Schritt. Stand: Version 0.9.1.
 
 Ordnerwerk ist ein Werkzeugkasten für deine Ordner. Der Baustein **Aufträge** (früher „Spiegelwerk“) kopiert einen Ordner (die **Quelle**) in einen anderen Ordner (das **Ziel**), zum Beispiel von deinem Mac auf eine externe Festplatte. Dazu kommen **Duplikate** (gleiche Dateien finden), **Ordner zusammenführen** (alle Dateien aus Unterordnern in einen Ordner) und der **Commander** (zwei Ordner nebeneinander zum Kopieren, Verschieben und Aufräumen). Im Hintergrund arbeitet für das Kopieren rsync, das die App mitbringt. Du brauchst kein Terminal.
 
 ## 1. Installieren
 
-1. Lade `Ordnerwerk-0.9.0.zip` von der [Release-Seite](https://github.com/luro611/ordnerwerk/releases/latest) oder von [lurohome.de](https://lurohome.de).
+1. Lade `Ordnerwerk-0.9.1.zip` von der [Release-Seite](https://github.com/luro611/ordnerwerk/releases/latest) oder von [lurohome.de](https://lurohome.de).
 2. Doppelklick auf die ZIP-Datei entpackt sie. Es entsteht `Ordnerwerk.app`.
 3. Ziehe die App in den Ordner **Programme**.
 4. **Erster Start:** Die App ist nicht von Apple „notarisiert“ (dafür braucht es ein Entwicklerkonto, das es hier nicht gibt). Deshalb zeigt macOS eine Warnung. So öffnest du sie trotzdem:
    - Rechtsklick (oder Control-Klick) auf `Ordnerwerk` in „Programme“ → **Öffnen** → im Fenster noch einmal **Öffnen**.
    - Klappt das nicht: Systemeinstellungen → **Datenschutz & Sicherheit**, nach unten scrollen, bei Ordnerwerk auf **Trotzdem öffnen** klicken.
    - Das ist nur beim ersten Mal nötig.
-5. Optional prüfst du die Datei vor dem Öffnen im Terminal mit `shasum -a 256 Ordnerwerk-0.9.0.zip`. Die Prüfsumme steht auf der Release-Seite.
+5. Optional prüfst du die Datei vor dem Öffnen im Terminal mit `shasum -a 256 Ordnerwerk-0.9.1.zip`. Die Prüfsumme steht auf der Release-Seite.
 
 Voraussetzung: macOS 15 oder neuer, Apple Silicon oder Intel.
 
@@ -396,6 +396,8 @@ Markiere eine oder mehrere Dateien (oder stelle den Cursor darauf) und wähle im
 ## 12. Das rsync in der App
 
 Ordnerwerk bringt **rsync 3.5.2** mit. Im Auftrag siehst du Pfad und Version, daneben „mitgeliefert“. Der Knopf **Testen** prüft es. Du musst nichts installieren. Auf Macs, die rsync in den Einstellungen anders eingetragen haben, kannst du den Pfad leeren, dann nimmt die App wieder das eigene.
+
+Für ZIP mit Passwort ist außerdem **7-Zip 26.06** (Igor Pavlov, nur Apple Silicon, GNU LGPL, siehe [7-zip.org](https://7-zip.org)) eingebaut. Der RAR-Teil von 7-Zip darf nicht zum Bau eines RAR-kompatiblen Packers verwendet werden. Der Lizenztext liegt im Programmpaket und im Info-Fenster steht der Hinweis.
 
 ## 13. Was noch nicht geht
 

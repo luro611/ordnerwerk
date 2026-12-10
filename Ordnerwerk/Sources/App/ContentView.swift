@@ -83,6 +83,9 @@ struct InfoView: View {
             Text("v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") · GPL-3.0")
                 .font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
             Text("about.rsync \(RsyncLocator.mitgeliefertVersion)").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
+            Text("about.7zip").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             Wortmarke(size: 24)
         }
         .padding(36)
