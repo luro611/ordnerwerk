@@ -11,6 +11,8 @@ enum Ausnahmen {
     /// Interne Namen der App im Ziel; werden nie gelöscht und nie verglichen.
     static let markierung = ".rbm-ziel"
     static let papierkorb = ".rbm-papierkorb"
+    /// Beim Wiederherstellen an den alten Ort landet Überschriebenes hier (in der Quelle, nie gesichert, nie gelöscht).
+    static let ueberschrieben = ".Ordnerwerk-Ueberschrieben"
 
     static var standardText: String { standard.joined(separator: "\n") }
 
@@ -47,7 +49,7 @@ enum Ausnahmen {
     }
 
     static func istAusgenommen(name: String, muster: [String]) -> Bool {
-        if name == markierung || name == papierkorb { return true }
+        if name == markierung || name == papierkorb || name == ueberschrieben { return true }
         return muster.contains { passt(name: name, muster: $0) }
     }
 }

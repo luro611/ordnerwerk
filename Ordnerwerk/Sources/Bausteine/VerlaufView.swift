@@ -98,7 +98,8 @@ struct VerlaufView: View {
                     Text(verbatim: e.auftragName.isEmpty ? tr("job.untitled") : e.auftragName).font(.title2.weight(.semibold))
                     Label(ergebnisText(e.ergebnis), systemImage: symbol(e.ergebnis)).foregroundStyle(farbe(e.ergebnis))
                     Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
-                        zeile("vl.art", Text(e.art == .exakteKopie ? "vl.art.exakt" : "vl.art.kopie"))
+                        zeile("vl.art", Text(e.art == .exakteKopie ? "vl.art.exakt" : (e.art == .wiederherstellen ? "vl.art.wiederherstellen" : "vl.art.kopie")))
+                        if let st = e.stand { zeile("vl.stand", Text(verbatim: st)) }
                         zeile("vl.ausgeloest", Text(e.ausloeser == .zeitplan ? "vl.von.zeitplan" : "vl.von.hand"))
                         zeile("vl.start", Text(e.start.formatted(date: .abbreviated, time: .standard)))
                         zeile("vl.dauer", Text(Duration.seconds(e.dauer).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated))))

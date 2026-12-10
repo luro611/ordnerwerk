@@ -92,6 +92,29 @@ Im Baustein **Zeitplan** wählst du links einen Auftrag und schaltest **Automati
 
 Der Baustein **Verlauf** listet jeden echten Lauf (Kopie und Exakte Kopie, von Hand oder nach Zeitplan) mit Ergebnis, Beginn, Dauer, Zahlen (neu, geändert, gelöscht), übertragener Menge und dem **Protokoll** zum Nachlesen. Du kannst nach Auftrag filtern, nur Probleme zeigen und das Protokoll im Finder zeigen. Einträge bleiben standardmäßig **90 Tage** (wählbar: 30, 365 Tage oder unbegrenzt, höchstens 2000 Einträge). Beim Aufräumen löscht Ordnerwerk nur eigene Verlaufs- und Protokolldateien.
 
+## 5c. Mehrere Stände: Backups mit Verlauf in der Zeit
+
+Im Auftrag wählst du bei **Sicherung** zwischen **Spiegel** (wie bisher) und **Mit Ständen**. Mit Ständen legt jeder Lauf im Ziel einen eigenen Ordner an, zum Beispiel `Staende/2026-12-11_030000Z`. So hast du „gestern“, „letzte Woche“ und so weiter. Unveränderte Dateien sind Hardlinks auf den vorigen Stand und kosten keinen zusätzlichen Platz.
+
+- Es wird **nie etwas gelöscht**. Die Exakte Kopie gibt es mit Ständen nicht.
+- **Vergleichen** zeigt, was gegenüber dem neuesten Stand neu oder geändert ist. Ohne Stand ist alles neu.
+- Das Ziel muss **Hardlinks** können (Mac-Platten mit APFS oder Mac OS Extended, NAS, Server). **exFAT und FAT können das nicht.** Dann bleibt „Mit Ständen“ gesperrt, und die App sagt es dir.
+- Ein Lauf schreibt zuerst in `Staende/laufend.unfertig` und benennt den Ordner erst nach einem fehlerfreien Lauf um. Ein Abbruch hinterlässt nie einen halben Stand, der wie ein guter aussieht; der nächste Lauf macht dort weiter.
+- Der **Zeitplan** funktioniert auch hier: Jeder geplante Lauf legt einen neuen Stand an.
+- **Alte Stände entfernen** geht nur von Hand: im Baustein **Wiederherstellen** über „Alte Stände entfernen …“. Du siehst, wie viel mindestens frei wird, und musst das Wort tippen. Die **neuesten drei Stände** sind immer geschützt. Entfernte Stände sind endgültig weg.
+- Wechselst du einen Auftrag mit Ständen zurück auf **Spiegel**, bleibt der Ordner `Staende` im Ziel geschützt und wird auch von der Exakten Kopie nie gelöscht.
+
+## 5d. Wiederherstellen: Dateien aus dem Backup zurückholen
+
+Im Baustein **Wiederherstellen** wählst du links einen Auftrag und oben den **Stand** (bei „Spiegel“ gibt es nur das aktuelle Backup). Du gehst durch die Ordner (Pfeil rechts oder Doppelklick, Pfeil nach oben zurück), filterst nach Namen und wählst mit Klick oder ⌘-Klick, was du zurückhaben willst.
+
+Dann entscheidest du, **wohin**:
+
+1. **In einen neuen Ordner** (sicher): Du wählst einen Ordner, darin entsteht „Wiederhergestellt …“ mit Datum und Uhrzeit. Nichts wird überschrieben.
+2. **An den alten Ort**: Die Dateien kommen zurück in die Quelle des Auftrags. Gleichnamige Dateien werden überschrieben; die überschriebene Fassung landet vorher im versteckten Ordner `.Ordnerwerk-Ueberschrieben` in der Quelle. Hier musst du das Wort **ZURÜCKHOLEN** tippen.
+
+Zuerst klickst du **Vorschau**: Sie zeigt, wie viele Dateien neu wären und wie viele überschrieben würden, und kopiert nichts. Danach **Wiederherstellen**. Das Backup selbst wird nur gelesen, nie verändert, und es wird nie etwas gelöscht. Jeder Lauf steht im **Verlauf**.
+
 ## 6. Exakte Kopie: das Ziel wird zum Spiegelbild
 
 ![Bestätigung vor der Exakten Kopie](bilder/05-exakte-kopie-bestaetigen.png)
@@ -401,7 +424,7 @@ Für ZIP mit Passwort ist außerdem **7-Zip 26.06** (Igor Pavlov, nur Apple Sili
 
 ## 13. Was noch nicht geht
 
-Im Menü stehen noch **Wiederherstellen** und **Backup prüfen** als Platzhalter. Sie kommen in späteren Versionen („Kommt in einer späteren Version“). Auch Ziele auf Servern per SSH folgen später. Den Stand findest du im [Projektplan](../PROJEKTPLAN.md).
+Im Menü steht noch **Backup prüfen** als Platzhalter. Er kommt in späteren Versionen („Kommt in einer späteren Version“). Auch Ziele auf Servern per SSH folgen später. Den Stand findest du im [Projektplan](../PROJEKTPLAN.md).
 
 ## 14. Einstellungen und Sprache
 

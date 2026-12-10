@@ -20,6 +20,10 @@ enum RsyncArguments {
         var art: RsyncInfo.Art = .rsync
         /// Ordnername im Papierkorb, z. B. „2026-12-03_2350“.
         var papierkorbStempel: String
+        /// Modus „Mit Ständen“: Das Ziel ist der Ordner des neuen Standes, es wird nie gelöscht und nichts „gesichert“.
+        var staende = false
+        /// Absoluter Pfad des vorigen Standes für `--link-dest`.
+        var linkDest: String?
     }
 
     enum Fehler: Error, Equatable {
@@ -27,6 +31,8 @@ enum RsyncArguments {
         case nichtAbsolut(String)
         /// openrsync ignoriert `--delete` zusammen mit `--backup`; Exakte Kopie braucht rsync 3.x.
         case exakteKopieBrauchtRsync3
+        /// Im Modus „Mit Ständen“ löscht nichts; die Exakte Kopie gibt es dort nicht.
+        case exakteKopieNichtMitStaenden
     }
 
     static func bauen(_ modus: Modus, _ e: Eingabe) throws -> [String] {
@@ -34,12 +40,13 @@ enum RsyncArguments {
         try pruefePfad(e.ziel)
         let zielBasis = ohneSchraegstrich(e.ziel)
         if e.art == .openrsync, case .exakteKopie = modus { throw Fehler.exakteKopieBrauchtRsync3 }
+        if e.staende, case .exakteKopie = modus { throw Fehler.exakteKopieNichtMitStaenden }
 
         // Kein --partial: ein Abbruch darf keine halbe Datei als „gute“ Datei im Ziel zurücklassen.
         var a = ["-a", "--stats", ItemizeParser.outFormat]
         switch modus {
         case .vergleich:
-            a += ["--dry-run", "--delete", "--delete-delay"]
+            a += e.staende ? ["--dry-run"] : ["--dry-run", "--delete", "--delete-delay"]
         case .kopie:
             break
         case .exakteKopie(let max):
@@ -47,14 +54,20 @@ enum RsyncArguments {
         }
         if modus != .vergleich, e.gesamtfortschritt { a.append("--info=progress2") }
 
+        if e.staende, let l = e.linkDest, !l.isEmpty { a.append("--link-dest=\(l)") }
+
+        // Stände (und der Ordner dafür) sind im Spiegel-Modus tabu fürs Löschen (nur Löschschutz, kein Ausschluss).
+        if !e.staende, e.art == .rsync, modus != .kopie { a.append("--filter=P /\(Staende.ordnerName)/") }
+
         // Überschriebenes und Gelöschtes wandert in den Papierkorb im Ziel.
         // openrsync: nur bei „Kopieren“; mit --delete zusammen würde es das Löschen (und die Anzeige) verschlucken.
-        if e.art == .rsync || modus == .kopie {
+        // Im Modus „Mit Ständen“ gibt es nichts zu sichern: Jeder Stand ist neu.
+        if !e.staende, e.art == .rsync || modus == .kopie {
             a += ["--backup", "--backup-dir=\(zielBasis)/\(Ausnahmen.papierkorb)/\(e.papierkorbStempel)"]
         }
 
         // Interne Namen und Ausnahmen; nie `--delete-excluded`.
-        a += ["--exclude=/\(Ausnahmen.markierung)", "--exclude=/\(Ausnahmen.papierkorb)/"]
+        a += ["--exclude=/\(Ausnahmen.markierung)", "--exclude=/\(Ausnahmen.papierkorb)/", "--exclude=/\(Ausnahmen.ueberschrieben)/"]
         a += e.ausnahmen.map { "--exclude=\($0)" }
 
         a += ["--", mitSchraegstrich(e.quelle), mitSchraegstrich(e.ziel)]

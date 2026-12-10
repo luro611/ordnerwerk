@@ -2,7 +2,7 @@ import Foundation
 
 /// Ein Eintrag im Verlauf: ein echter Lauf (Kopie oder Exakte Kopie), von Hand oder nach Zeitplan.
 struct LaufEintrag: Identifiable, Codable, Equatable, Sendable {
-    enum Art: String, Codable, Sendable { case kopie, exakteKopie }
+    enum Art: String, Codable, Sendable { case kopie, exakteKopie, wiederherstellen }
     enum Ausloeser: String, Codable, Sendable { case hand, zeitplan }
     /// `zielFehlt`: Ziel nicht erreichbar, es wurde nichts kopiert. `uebersprungen`: Es lief schon eine andere Aktion.
     enum Ergebnis: String, Codable, Sendable { case ok, fehler, abgebrochen, zielFehlt, uebersprungen }
@@ -22,6 +22,8 @@ struct LaufEintrag: Identifiable, Codable, Equatable, Sendable {
     var bytes: Int64 = 0
     /// Dateiname in `Protokolle/` (nicht der ganze Pfad).
     var protokoll: String?
+    /// Name des Standes (Modus „Mit Ständen“: der neu angelegte; Wiederherstellen: der gelesene).
+    var stand: String?
 
     var dauer: TimeInterval { max(0, ende.timeIntervalSince(start)) }
 }

@@ -26,6 +26,10 @@ final class VergleichsSteuerung {
     /// Exakte Kopie wartet auf den Prüflauf direkt vor dem Start.
     private var wartende: (auftrag: Auftrag, rsync: RsyncInfo, args: [String], erwartet: Set<String>)?
     private var laufAuftrag: Auftrag?
+    /// Temporärer leerer Ordner als Vergleichsziel, solange es noch keinen Stand gibt.
+    private var leererVergleichsOrdner: URL?
+    /// Name des Standes, den der letzte Lauf angelegt hat.
+    private(set) var letzterStand: String?
     /// App-weite Aktionssperre (10.15 O7): gehalten von der Vorprüfung bis zum Ende des echten Laufs.
     @ObservationIgnored private let sperre: AktionsSperrenHalter
 
@@ -56,9 +60,16 @@ final class VergleichsSteuerung {
     func vergleichen(_ a: Auftrag, rsync: RsyncInfo) {
         meldung = nil
         guard let ausnahmen = lese(a) else { return }
-        let eingabe = eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)
-        guard let args = baue(.vergleich, eingabe) else { return }
-        guard istOrdner(a.quelle) else { meldung = tr("err.sourcenotdir"); return }
+        var eingabe = eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)
+        if a.modus == .staende {
+            // Gegen den neuesten Stand vergleichen; ohne Stand gegen einen leeren Ordner (alles ist neu).
+            guard rsync.art == .rsync else { meldung = tr("err.staende.rsync3"); return }
+            let (pfad, leer) = Staende.vergleichsZiel(ziel: a.ziel)
+            eingabe.ziel = pfad; eingabe.staende = true
+            leererVergleichsOrdner = leer
+        }
+        guard let args = baue(.vergleich, eingabe) else { raeumeLeerenOrdnerAuf(); return }
+        guard istOrdner(a.quelle) else { meldung = tr("err.sourcenotdir"); raeumeLeerenOrdnerAuf(); return }
         stand = nil
         startZeit = Date()
         startSchluessel = VergleichsSchluessel.erstellen(auftragsID: a.id, quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, rsync: rsync)
@@ -85,7 +96,15 @@ final class VergleichsSteuerung {
         guard nimmSperre() else { return }
         do { try Notbremse.markiere(ziel: a.ziel, auftragsID: a.id) }
         catch { meldung = tr("err.marker") + " " + error.localizedDescription; sperre.freigeben(); return }
-        starteEchtenLauf(.kopie, a, rsync, args)
+        var echteArgs = args
+        if a.modus == .staende {
+            do { echteArgs = try Staende.kopierArgumente(a, rsync: rsync, ausnahmen: ausnahmen) }
+            catch Staende.Fehler.rsyncZuAlt { meldung = tr("err.staende.rsync3"); sperre.freigeben(); return }
+            catch Staende.Fehler.keineHardlinks { meldung = tr("err.staende.hardlinks"); sperre.freigeben(); return }
+            catch { meldung = tr("err.staende.vorbereiten"); sperre.freigeben(); return }
+        }
+        letzterStand = nil
+        starteEchtenLauf(.kopie, a, rsync, echteArgs)
     }
 
     // MARK: Exakte Kopie (mit --delete)
@@ -108,6 +127,7 @@ final class VergleichsSteuerung {
 
     func exakteKopie(_ a: Auftrag, rsync: RsyncInfo) {
         meldung = nil
+        guard a.modus == .spiegel else { meldung = tr("err.staende.exakt"); return }
         guard vergleichGueltig(a, rsync: rsync), let stand else { meldung = tr("err.stale"); return }
         guard let ausnahmen = lese(a) else { return }
         // Sicherheitsprüfung direkt vor dem Start noch einmal, nicht nur beim Vergleich.
@@ -144,6 +164,11 @@ final class VergleichsSteuerung {
 
     func abbrechen() { runner.abbrechen() }
 
+    private func raeumeLeerenOrdnerAuf() {
+        if let u = leererVergleichsOrdner { try? FileManager.default.removeItem(at: u) }
+        leererVergleichsOrdner = nil
+    }
+
     // MARK: Intern
 
     private func starteEchtenLauf(_ art: LaufArt, _ a: Auftrag, _ rsync: RsyncInfo, _ args: [String]) {
@@ -171,6 +196,7 @@ final class VergleichsSteuerung {
         guard let art = laufArt else { return }
         switch art {
         case .vergleich:
+            raeumeLeerenOrdnerAuf()
             if let schluessel = startSchluessel, !abgebrochen {
                 let pfade = Set(runner.eintraege.filter { $0.zustand == .nurImZiel }.map(\.pfad))
                 // Alter zählt ab dem Ende des Vergleichs; vor dem Löschen läuft ohnehin ein Prüflauf.
@@ -190,6 +216,11 @@ final class VergleichsSteuerung {
                 if !abgebrochen { meldung = tr("err.changed") }
             }
         case .kopie, .exakteKopie:
+            // Modus „Mit Ständen“: erst nach einem fehlerfreien Lauf wird aus `laufend.unfertig` ein Stand.
+            if art == .kopie, let a = laufAuftrag, a.modus == .staende, code == 0, !abgebrochen {
+                letzterStand = Staende.abschliessen(ziel: a.ziel)
+                if letzterStand == nil { meldung = tr("err.staende.abschluss") }
+            }
             sperre.freigeben()
             stand = nil   // Ziel hat sich geändert: neu vergleichen
             if code == 25 { meldung = tr("err.maxdelete") }
@@ -207,7 +238,7 @@ final class VergleichsSteuerung {
             start: laufStart, ende: Date(), exitCode: code,
             ergebnis: abgebrochen ? .abgebrochen : (code == 0 ? .ok : .fehler),
             neu: runner.zaehler[.neu] ?? 0, geaendert: runner.zaehler[.geaendert] ?? 0,
-            geloescht: runner.zaehler[.nurImZiel] ?? 0, bytes: runner.uebertragungsBytes, protokoll: datei)
+            geloescht: runner.zaehler[.nurImZiel] ?? 0, bytes: runner.uebertragungsBytes, protokoll: datei, stand: letzterStand)
         try? verlauf.schreibe(e)
         verlauf.bereinige(tage: VerlaufSpeicher.gewaehlteTage)
     }

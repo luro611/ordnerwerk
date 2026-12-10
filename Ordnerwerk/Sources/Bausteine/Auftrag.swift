@@ -9,14 +9,17 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
     /// Ein Muster pro Zeile.
     var ausnahmen: String = Ausnahmen.standardText
     var zeitplan = Zeitplan()
+    /// Spiegel (wie bisher) oder Mit Ständen (`Staende/<Stempel>`, mehrere Stände per `--link-dest`).
+    var modus: Staende.Modus = .spiegel
 
-    init(id: UUID = UUID(), name: String, quelle: String = "", ziel: String = "", ausnahmen: String = Ausnahmen.standardText, zeitplan: Zeitplan = Zeitplan()) {
+    init(id: UUID = UUID(), name: String, quelle: String = "", ziel: String = "", ausnahmen: String = Ausnahmen.standardText, zeitplan: Zeitplan = Zeitplan(), modus: Staende.Modus = .spiegel) {
         self.id = id
         self.name = name
         self.quelle = quelle
         self.ziel = ziel
         self.ausnahmen = ausnahmen
         self.zeitplan = zeitplan
+        self.modus = modus
     }
 
     /// Aufträge aus 0.1.0 haben keine Ausnahmen; sie bekommen die Voreinstellung.
@@ -28,6 +31,7 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
         ziel = try c.decodeIfPresent(String.self, forKey: .ziel) ?? ""
         ausnahmen = try c.decodeIfPresent(String.self, forKey: .ausnahmen) ?? Ausnahmen.standardText
         zeitplan = try c.decodeIfPresent(Zeitplan.self, forKey: .zeitplan) ?? Zeitplan()
+        modus = try c.decodeIfPresent(Staende.Modus.self, forKey: .modus) ?? .spiegel
     }
 }
 

@@ -13,6 +13,7 @@ struct ContentView: View {
             case .auftraege: AuftraegeView()
             case .verlauf: VerlaufView()
             case .zeitplan: ZeitplanView()
+            case .wiederherstellen: WiederherstellenView()
             case .duplikate: DuplikateView()
             case .zusammenfuehren: ZusammenfuehrenView()
             case .umbenennen: UmbenennenView()

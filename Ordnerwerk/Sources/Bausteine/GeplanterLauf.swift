@@ -31,13 +31,13 @@ enum GeplanterLauf {
         guard let a = speicher.auftraege.first(where: { $0.id == auftragID }) else { return 2 }
         let start = Date()
 
-        func fertig(_ ergebnis: LaufEintrag.Ergebnis, code: Int32? = nil, runner: RsyncRunner? = nil, protokoll: String? = nil) async -> Int32 {
+        func fertig(_ ergebnis: LaufEintrag.Ergebnis, code: Int32? = nil, runner: RsyncRunner? = nil, protokoll: String? = nil, stand: String? = nil) async -> Int32 {
             let datei = protokoll.flatMap { verlauf.schreibeProtokoll($0, auftragID: a.id, stempel: Papierkorb.stempel()) }
             let e = LaufEintrag(
                 auftragID: a.id, auftragName: a.name, art: .kopie, ausloeser: ausloeser, start: start, ende: Date(),
                 exitCode: code, ergebnis: ergebnis,
                 neu: runner?.zaehler[.neu] ?? 0, geaendert: runner?.zaehler[.geaendert] ?? 0,
-                bytes: runner?.uebertragungsBytes ?? 0, protokoll: datei)
+                bytes: runner?.uebertragungsBytes ?? 0, protokoll: datei, stand: stand)
             try? verlauf.schreibe(e)
             verlauf.bereinige(tage: VerlaufSpeicher.gewaehlteTage)
             if meldungen { await Mitteilungen.sende(fuer: e, modus: a.zeitplan.mitteilung) }
@@ -55,16 +55,15 @@ enum GeplanterLauf {
         if !Notbremse.pruefeKopie(quelle: a.quelle, ziel: a.ziel).isEmpty { return await fertig(.fehler) }
 
         guard let pfad = RsyncLocator.bevorzugterPfad(), case .success(let rsync) = await RsyncLocator.pruefen(pfad: pfad),
-              let ausnahmen = try? Ausnahmen.lesen(a.ausnahmen),
-              let args = try? RsyncArguments.bauen(.kopie, RsyncArguments.Eingabe(
-                quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, gesamtfortschritt: false, art: rsync.art,
-                papierkorbStempel: Papierkorb.stempel()))
+              let ausnahmen = try? Ausnahmen.lesen(a.ausnahmen)
         else { return await fertig(.fehler) }
 
         let sperre = AktionsSperrenHalter(ordner: sperreOrdner)
         guard sperre.nehmen(grund: "Ordnerwerk Zeitplan") else { return await fertig(.uebersprungen) }
         defer { sperre.freigeben() }
         do { try Notbremse.markiere(ziel: a.ziel, auftragsID: a.id) } catch { return await fertig(.fehler) }
+        // Beide Modi: Spiegel kopiert ins Ziel, „Mit Ständen“ in einen neuen Stand. Nie mit Löschen.
+        guard let args = try? Staende.kopierArgumente(a, rsync: rsync, ausnahmen: ausnahmen) else { return await fertig(.fehler) }
 
         let runner = RsyncRunner()
         let (code, abgebrochen): (Int32, Bool) = await withCheckedContinuation { c in
@@ -72,8 +71,13 @@ enum GeplanterLauf {
             runner.starte(rsync: rsync, argumente: args, halten: sperre)
             if case .nichtGestartet = runner.zustand { c.resume(returning: (-1, false)) }
         }
-        return await fertig(abgebrochen ? .abgebrochen : (code == 0 ? .ok : .fehler), code: code >= 0 ? code : nil,
-                            runner: runner, protokoll: runner.protokoll)
+        var standName: String?
+        var ergebnis: LaufEintrag.Ergebnis = abgebrochen ? .abgebrochen : (code == 0 ? .ok : .fehler)
+        if a.modus == .staende, ergebnis == .ok {
+            standName = Staende.abschliessen(ziel: a.ziel)
+            if standName == nil { ergebnis = .fehler }
+        }
+        return await fertig(ergebnis, code: code >= 0 ? code : nil, runner: runner, protokoll: runner.protokoll, stand: standName)
     }
 }
 

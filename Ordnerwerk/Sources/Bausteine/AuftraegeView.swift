@@ -95,6 +95,25 @@ struct AuftraegeView: View {
                 feld("job.name") { TextField("", text: auftrag.name).luroFeld() }
                 feld("job.source") { pfadFeld(auftrag.quelle) }
                 feld("job.dest") { pfadFeld(auftrag.ziel) }
+                feld("job.modus") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Picker("", selection: Binding(
+                            get: { auftrag.wrappedValue.modus },
+                            set: { neu in
+                                // Stände brauchen Hardlinks im Ziel: schon beim Umschalten prüfen, nicht erst beim Lauf.
+                                if neu == .staende, !auftrag.wrappedValue.ziel.isEmpty, !Staende.hardlinksMoeglich(ziel: auftrag.wrappedValue.ziel) {
+                                    steuerung.melde(tr("err.staende.hardlinks")); return
+                                }
+                                auftrag.wrappedValue.modus = neu
+                            })) {
+                            Text("job.modus.spiegel").tag(Staende.Modus.spiegel)
+                            Text("job.modus.staende").tag(Staende.Modus.staende)
+                        }
+                        .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 360).disabled(steuerung.laeuft)
+                        Text(a.modus == .staende ? "job.modus.staende.hint" : "job.modus.spiegel.hint")
+                            .font(.system(size: 11)).foregroundStyle(Theme.muted)
+                    }
+                }
 
                 DisclosureGroup {
                     VStack(alignment: .leading, spacing: 6) {
@@ -125,9 +144,11 @@ struct AuftraegeView: View {
                     Button("run.copy") { if let i = info { steuerung.kopieren(a, rsync: i) } }
                         .knopf()
                         .disabled(!frei || !gueltig)
-                    Button("run.exact") { exaktPruefen(a) }
-                        .knopf()
-                        .disabled(!frei || !gueltig)
+                    if a.modus == .spiegel {
+                        Button("run.exact") { exaktPruefen(a) }
+                            .knopf()
+                            .disabled(!frei || !gueltig)
+                    }
                     Button("run.cancel") { steuerung.abbrechen() }
                         .knopf()
                         .disabled(!steuerung.laeuft)

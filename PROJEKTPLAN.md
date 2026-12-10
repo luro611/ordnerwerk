@@ -282,7 +282,7 @@ Bisher: Platzhalter in der Seitenleiste; ein Lauf schreibt nur eine `.log`-Datei
 
 **Umsetzung:** `Verlauf.swift`, `VerlaufView.swift`, `Zeitplan.swift` (Modell und `LaunchAgents`), `ZeitplanView.swift`, `GeplanterLauf.swift` (Lauf ohne Fenster, Einstieg `OrdnerwerkStart` mit `--auftrag <ID>` und `--hand`). Abweichungen vom Entwurf: Höchstzahl 2000 statt 200 Einträge (ein stündlicher Plan füllt 200 in 8 Tagen); ein Klick auf die Mitteilung öffnet nur die App, nicht den Verlauf; geplante Läufe prüfen vorher selbst, ob Ziel und Quelle da sind (kein Vergleich). Die Pläne werden beim Start der App und bei jeder Änderung mit den LaunchAgents abgeglichen (`ZeitplanAbgleich`); fremde Dateien in `~/Library/LaunchAgents` bleiben unberührt.
 
-### ENTWURF 11.12.2026: Mehrere Stände und Wiederherstellen (Risiko mittel bis hoch, wartet auf Freigabe von Lutz)
+### Mehrere Stände und Wiederherstellen (11.12.2026, von Lutz freigegeben und gebaut, Risiko mittel bis hoch)
 
 **Ausgangslage:** Ein Auftrag spiegelt Quelle → Ziel in einen Ordner (Papierkorb im Ziel schützt Überschriebenes). Es gibt keine älteren Stände und keinen Weg zurück außer von Hand im Finder.
 
@@ -303,7 +303,7 @@ Bisher: Platzhalter in der Seitenleiste; ein Lauf schreibt nur eine `.log`-Datei
 
 **Umsetzung (geplant):** `Staende.swift` (Namen, Hardlink-Test, link-dest-Argumente), `Wiederherstellen*.swift`; `RsyncArguments` bekommt einen Modus mit Ziel-Unterordner und `--link-dest`; `GeplanterLauf` und `VergleichsSteuerung` wählen den Stand-Ordner. Tests: Argumente, Umbenennen erst nach Erfolg, Hardlink-Sperre, Wiederherstellen ohne Überschreiben, Papierkorb beim Überschreiben, Pfadausbruch (`..`, Links im Stand).
 
-**Fragen an Lutz:** (1) Reihenfolge A dann B in einer Version (0.10.0)? (2) „Mit Ständen“ nur per Auftrag wählbar, Spiegel bleibt Standard, richtig? (3) Alte Stände nur von Hand entfernen, keine Automatik, richtig?
+**Umsetzung:** `Rsync/Staende.swift` (Liste, Hardlink-Test, Abschließen per `renamex_np` mit `RENAME_EXCL`, Entfernen mit Schutz der neuesten 3, `kopierArgumente` für beide Modi), `RsyncArguments` (`--link-dest`, kein `--delete`/`--backup` im Stände-Modus, `--filter=P /Staende/` schützt den Ordner im Spiegel-Modus vor dem Löschen), `Wiederherstellen*.swift` (rsync mit `--files-from … --from0`, also ohne Wildcards, und `-r`). Abweichungen vom Entwurf: kein Verweis `Staende/neuester` (der neueste Stand wird nach dem Namen bestimmt, ein Link wäre eine Fehlerquelle); der Stand-Ordner heißt beim Lauf `laufend.unfertig` (feste Namen, damit ein abgebrochener Lauf weitermachen kann) und bekommt den Stempel des **Abschlusses**; „Suche“ beim Wiederherstellen nur als Namensfilter im geöffneten Ordner; Überschriebenes beim Wiederherstellen an den alten Ort geht nach `.Ordnerwerk-Ueberschrieben/<Stempel>` in der Quelle (immer ausgeschlossen, nie gesichert); Stände entfernen endgültig (kein Papierkorb, wegen Größe und Netzlaufwerken), mit Wort ENTFERNEN. Version 0.10.0.
 
 ## Offene Fragen
 
