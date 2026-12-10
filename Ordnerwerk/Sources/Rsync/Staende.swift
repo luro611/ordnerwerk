@@ -109,15 +109,21 @@ enum Staende {
     static func entferne(_ stand: Stand, ziel: String, fm: FileManager = .default) -> Bool {
         let alle = liste(ziel: ziel)
         guard let i = alle.firstIndex(where: { $0.name == stand.name }), i >= geschuetzteAnzahl else { return false }
-        guard stand.url.deletingLastPathComponent().standardizedFileURL.path == staendeOrdner(ziel: ziel).standardizedFileURL.path else { return false }
-        // Schreibschutz einzelner Dateien (z. B. 0444) verhindert sonst das Löschen.
-        if let e = fm.enumerator(at: stand.url, includingPropertiesForKeys: nil, options: []) {
+        // Gelöscht wird nur, was die frische Liste für diesen Namen kennt; stimmt die mitgegebene URL nicht damit überein, passiert nichts.
+        let echt = alle[i].url
+        guard echt.deletingLastPathComponent().standardizedFileURL.path == staendeOrdner(ziel: ziel).standardizedFileURL.path,
+              echt.lastPathComponent == stand.name,
+              stand.url.standardizedFileURL.path == echt.standardizedFileURL.path else { return false }
+        // Schreibschutz (z. B. 0555 am Stand selbst oder an Unterordnern) verhindert sonst das Löschen.
+        var wurzel = stat()
+        if lstat(echt.path, &wurzel) == 0, (wurzel.st_mode & S_IFMT) == S_IFDIR, wurzel.st_mode & 0o200 == 0 { chmod(echt.path, wurzel.st_mode | 0o700) }
+        if let e = fm.enumerator(at: echt, includingPropertiesForKeys: nil, options: []) {
             for case let u as URL in e {
                 var st = stat()
                 if lstat(u.path, &st) == 0, (st.st_mode & S_IFMT) == S_IFDIR, st.st_mode & 0o200 == 0 { chmod(u.path, st.st_mode | 0o700) }
             }
         }
-        do { try fm.removeItem(at: stand.url); return true } catch { return false }
+        do { try fm.removeItem(at: echt); return true } catch { return false }
     }
 }
 
