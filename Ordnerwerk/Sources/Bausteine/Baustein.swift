@@ -72,7 +72,7 @@ enum Baustein: String, CaseIterable, Identifiable {
         }
     }
 
-    var verfuegbar: Bool { self == .auftraege || self == .duplikate || self == .zusammenfuehren || self == .umbenennen || self == .platzbelegung || self == .aufraeumen || self == .links || self == .rechte || self == .archive || self == .komprimieren || self == .teilen || self == .commander }
+    var verfuegbar: Bool { self == .auftraege || self == .verlauf || self == .zeitplan || self == .duplikate || self == .zusammenfuehren || self == .umbenennen || self == .platzbelegung || self == .aufraeumen || self == .links || self == .rechte || self == .archive || self == .komprimieren || self == .teilen || self == .commander }
 }
 
 /// Platzhalter für Bausteine, die später kommen.

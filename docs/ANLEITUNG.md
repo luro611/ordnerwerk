@@ -2,20 +2,20 @@
 
 *Werkzeugkasten für deine Ordner (Folder toolkit for Mac)*
 
-Für Einsteiger, Schritt für Schritt. Stand: Version 0.8.2.
+Für Einsteiger, Schritt für Schritt. Stand: Version 0.9.0.
 
 Ordnerwerk ist ein Werkzeugkasten für deine Ordner. Der Baustein **Aufträge** (früher „Spiegelwerk“) kopiert einen Ordner (die **Quelle**) in einen anderen Ordner (das **Ziel**), zum Beispiel von deinem Mac auf eine externe Festplatte. Dazu kommen **Duplikate** (gleiche Dateien finden), **Ordner zusammenführen** (alle Dateien aus Unterordnern in einen Ordner) und der **Commander** (zwei Ordner nebeneinander zum Kopieren, Verschieben und Aufräumen). Im Hintergrund arbeitet für das Kopieren rsync, das die App mitbringt. Du brauchst kein Terminal.
 
 ## 1. Installieren
 
-1. Lade `Ordnerwerk-0.8.2.zip` von der [Release-Seite](https://github.com/luro611/ordnerwerk/releases/latest) oder von [lurohome.de](https://lurohome.de).
+1. Lade `Ordnerwerk-0.9.0.zip` von der [Release-Seite](https://github.com/luro611/ordnerwerk/releases/latest) oder von [lurohome.de](https://lurohome.de).
 2. Doppelklick auf die ZIP-Datei entpackt sie. Es entsteht `Ordnerwerk.app`.
 3. Ziehe die App in den Ordner **Programme**.
 4. **Erster Start:** Die App ist nicht von Apple „notarisiert“ (dafür braucht es ein Entwicklerkonto, das es hier nicht gibt). Deshalb zeigt macOS eine Warnung. So öffnest du sie trotzdem:
    - Rechtsklick (oder Control-Klick) auf `Ordnerwerk` in „Programme“ → **Öffnen** → im Fenster noch einmal **Öffnen**.
    - Klappt das nicht: Systemeinstellungen → **Datenschutz & Sicherheit**, nach unten scrollen, bei Ordnerwerk auf **Trotzdem öffnen** klicken.
    - Das ist nur beim ersten Mal nötig.
-5. Optional prüfst du die Datei vor dem Öffnen im Terminal mit `shasum -a 256 Ordnerwerk-0.8.2.zip`. Die Prüfsumme steht auf der Release-Seite.
+5. Optional prüfst du die Datei vor dem Öffnen im Terminal mit `shasum -a 256 Ordnerwerk-0.9.0.zip`. Die Prüfsumme steht auf der Release-Seite.
 
 Voraussetzung: macOS 15 oder neuer, Apple Silicon oder Intel.
 
@@ -75,6 +75,22 @@ Eine Vorschau gilt **15 Minuten**. Ist sie älter oder hast du die Einstellungen
 Beim ersten Kopieren legt Ordnerwerk im Ziel die Markierungsdatei `.rbm-ziel` an. Sie gehört zum Auftrag und schaltet die Exakte Kopie frei.
 
 Während des Laufs siehst du Fortschritt und Geschwindigkeit. **Abbrechen** stoppt den Lauf. Eine halb übertragene Datei bleibt dabei nicht als „gute“ Datei im Ziel zurück.
+
+## 5a. Zeitplan: automatisch kopieren
+
+Im Baustein **Zeitplan** wählst du links einen Auftrag und schaltest **Automatisch kopieren** ein. Du stellst **stündlich**, **täglich** oder bestimmte **Wochentage** mit Uhrzeit ein und wählst, ob es eine **Mitteilung** gibt (nie, nur bei Fehlern, immer). Darunter siehst du den nächsten Start und das Ergebnis des letzten Laufs.
+
+- **Geplant wird nur kopiert, nie gelöscht.** Die Exakte Kopie startet nie von allein.
+- Das Fenster muss nicht offen sein. macOS startet den Lauf selbst; der Mac muss an und angemeldet sein. War er aus, holt macOS den Lauf beim Aufwachen nach.
+- Ist das **Ziel nicht erreichbar** (Platte nicht angeschlossen), wird nichts kopiert und im Verlauf steht „Ziel nicht erreichbar“.
+- Läuft gerade eine andere Aktion, wird der geplante Lauf **übersprungen** und im Verlauf vermerkt.
+- **Jetzt ausführen** startet denselben Lauf sofort, ohne zuerst zu vergleichen. Zum Ausprobieren des Plans.
+- Beim ersten Plan meldet macOS ein neues **Hintergrundobjekt**. Erlaube es unter Systemeinstellungen → Allgemein → Anmeldeobjekte, sonst läuft der Plan nicht. Die Mitteilungen erlaubst du beim ersten Einschalten.
+- Die App muss in **Programme** liegen und bleiben. Beim Start gleicht Ordnerwerk die Pläne mit dem Ort der App ab.
+
+## 5b. Verlauf: was lief wann?
+
+Der Baustein **Verlauf** listet jeden echten Lauf (Kopie und Exakte Kopie, von Hand oder nach Zeitplan) mit Ergebnis, Beginn, Dauer, Zahlen (neu, geändert, gelöscht), übertragener Menge und dem **Protokoll** zum Nachlesen. Du kannst nach Auftrag filtern, nur Probleme zeigen und das Protokoll im Finder zeigen. Einträge bleiben standardmäßig **90 Tage** (wählbar: 30, 365 Tage oder unbegrenzt, höchstens 2000 Einträge). Beim Aufräumen löscht Ordnerwerk nur eigene Verlaufs- und Protokolldateien.
 
 ## 6. Exakte Kopie: das Ziel wird zum Spiegelbild
 
@@ -383,7 +399,7 @@ Ordnerwerk bringt **rsync 3.5.2** mit. Im Auftrag siehst du Pfad und Version, da
 
 ## 13. Was noch nicht geht
 
-Im Menü stehen schon **Zeitplan**, **Verlauf**, **Wiederherstellen**, **Ordner vergleichen** und **Backup prüfen**. Sie kommen in späteren Versionen („Kommt in einer späteren Version“). Auch Ziele auf Servern per SSH folgen später. Den Stand findest du im [Projektplan](../PROJEKTPLAN.md).
+Im Menü stehen noch **Wiederherstellen** und **Backup prüfen** als Platzhalter. Sie kommen in späteren Versionen („Kommt in einer späteren Version“). Auch Ziele auf Servern per SSH folgen später. Den Stand findest du im [Projektplan](../PROJEKTPLAN.md).
 
 ## 14. Einstellungen und Sprache
 
@@ -409,7 +425,7 @@ Klappt es nicht:
 
 ## 16. Wo liegen meine Daten?
 
-Aufträge, Protokolle und das Rückgängig-Protokoll des Zusammenführens liegen unter `~/Library/Application Support/Ordnerwerk/`. Passwörter oder Zugangsdaten speichert die App nicht.
+Aufträge, Verlauf (`Verlauf/`), Protokolle und das Rückgängig-Protokoll des Zusammenführens liegen unter `~/Library/Application Support/Ordnerwerk/`. Passwörter oder Zugangsdaten speichert die App nicht.
 
 ## 17. Hilfe und Fehler
 

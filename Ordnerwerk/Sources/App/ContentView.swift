@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(AuftragsSpeicher.self) private var speicher
     @State private var auswahl: Baustein = .auftraege
 
     var body: some View {
@@ -10,6 +11,8 @@ struct ContentView: View {
         } detail: {
             switch auswahl {
             case .auftraege: AuftraegeView()
+            case .verlauf: VerlaufView()
+            case .zeitplan: ZeitplanView()
             case .duplikate: DuplikateView()
             case .zusammenfuehren: ZusammenfuehrenView()
             case .umbenennen: UmbenennenView()
@@ -24,6 +27,8 @@ struct ContentView: View {
             default: BausteinPlatzhalter(baustein: auswahl)
             }
         }
+        // Beim Start die LaunchAgents mit den Aufträgen abgleichen (z. B. nach gelöschtem Auftrag oder verschobener App).
+        .task { if !speicher.ladefehler { ZeitplanAbgleich.starten(speicher.auftraege) } }
     }
 
     private var seitenleiste: some View {

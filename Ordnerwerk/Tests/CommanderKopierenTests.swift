@@ -428,7 +428,7 @@ import AppKit
         #expect(s.meldung == AktionsSperrenHalter.meldung && s.bericht == nil)
 
         // Spiegeln
-        let v = VergleichsSteuerung(sperreOrdner: sperrOrdner.url)
+        let v = VergleichsSteuerung(sperreOrdner: sperrOrdner.url, verlauf: nil)
         #expect(!v.nimmSperre())
         #expect(v.meldung == AktionsSperrenHalter.meldung)
         fremd.freigeben()

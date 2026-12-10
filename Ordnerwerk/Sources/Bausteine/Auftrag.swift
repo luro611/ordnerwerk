@@ -8,13 +8,15 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
     var ziel: String = ""
     /// Ein Muster pro Zeile.
     var ausnahmen: String = Ausnahmen.standardText
+    var zeitplan = Zeitplan()
 
-    init(id: UUID = UUID(), name: String, quelle: String = "", ziel: String = "", ausnahmen: String = Ausnahmen.standardText) {
+    init(id: UUID = UUID(), name: String, quelle: String = "", ziel: String = "", ausnahmen: String = Ausnahmen.standardText, zeitplan: Zeitplan = Zeitplan()) {
         self.id = id
         self.name = name
         self.quelle = quelle
         self.ziel = ziel
         self.ausnahmen = ausnahmen
+        self.zeitplan = zeitplan
     }
 
     /// Aufträge aus 0.1.0 haben keine Ausnahmen; sie bekommen die Voreinstellung.
@@ -25,6 +27,7 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
         quelle = try c.decodeIfPresent(String.self, forKey: .quelle) ?? ""
         ziel = try c.decodeIfPresent(String.self, forKey: .ziel) ?? ""
         ausnahmen = try c.decodeIfPresent(String.self, forKey: .ausnahmen) ?? Ausnahmen.standardText
+        zeitplan = try c.decodeIfPresent(Zeitplan.self, forKey: .zeitplan) ?? Zeitplan()
     }
 }
 

@@ -50,18 +50,11 @@ macOS-Schlüsselbund, nie in Dateien.
 
 ## Aussehen
 
-- Designsprache von lurohome.de und MediaDB, maßgeblich
-  `Webseiten/lurohome/src/style.css`: Farben hell und dunkel, ruhig, viel
-  Weißraum, Haarlinien, kleine Radien, Terrakotta nur als Akzent.
-- Schriften: Instrument Serif (Überschriften), Inter (Text), Archivo
-  (Beschriftungen, Knöpfe), Geist Mono (Pfade, Protokolle). In der App als
-  OTF aus `lurohome/src/fonts/otf/` eingebettet.
-- Marke luro: Siegel kompakt (z. B. im Info-Fenster oder auf der Startseite)
-  und Wortmarke lu*ro* mit Link zu lurohome.de.
+Seit 09.12.2026 (Ausnahme von der globalen lurohome-Designsprache, siehe CLAUDE.md): Apple-Designsprache wie der Finder, native SwiftUI-Steuerelemente, Systemschrift und Systemfarben, Hell und Dunkel automatisch. Eigen bleiben nur das Ordnerwerk-Siegel und die Wortmarke lu*ro* mit Link zu lurohome.de.
 
 ## Sprache
 
-Oberfläche von Anfang an auf **Deutsch und Englisch**.
+Oberfläche auf **Deutsch, Englisch, Französisch, Spanisch und Italienisch** (folgt der Systemsprache).
 
 ## Veröffentlichung
 
@@ -270,6 +263,24 @@ Baustein „Komprimieren“ in der Seitenleiste (`Komprimieren.swift`, `Komprimi
 ### Seitenleiste (10.12.2026, Wunsch von Lutz)
 
 Vier Bereiche: **Backup und Restore** (Aufträge, Zeitplan, Verlauf, Wiederherstellen, Backup prüfen), **Ordneraktionen** (Duplikate, Ordner zusammenführen, Umbenennen, Platzbelegung), **Komprimieren** (Komprimieren, Teilen, Archive), **Dateimanager** (Commander).
+
+### Verlauf und Zeitplan (10.12.2026, von Lutz freigegeben und gebaut, Risiko mittel)
+
+Bisher: Platzhalter in der Seitenleiste; ein Lauf schreibt nur eine `.log`-Datei in `Protokolle/` (Name: Zeitstempel + Auftrags-ID), ohne Ergebnis, Dauer oder Zahlen.
+
+**Block A: Verlauf (zuerst, auch einzeln nützlich)**
+- Jeder echte Lauf (Kopie, Exakte Kopie, später auch geplant) schreibt einen **Lauf-Eintrag** (JSON in `Verlauf/`): Auftrag (ID und Name), Start, Dauer, Art, rsync-Exit-Code, Ergebnis (OK / Fehler / abgebrochen), Zahl neu/geändert/gelöscht, Bytes, Pfad zum Protokoll, ausgelöst von (Hand / Zeitplan).
+- Baustein **Verlauf**: Liste, neueste oben, Filter nach Auftrag und Ergebnis, Detail mit Protokoll zum Lesen, „Im Finder zeigen“. Aufbewahrung wählbar (Standard 90 Tage / 200 Einträge), alte Protokolle werden damit aufgeräumt (nur eigene Dateien im App-Ordner).
+- Alte `.log`-Dateien ohne Eintrag bleiben unberührt und erscheinen nicht.
+
+**Block B: Zeitplan**
+- Je Auftrag ein Zeitplan: aus, täglich (Uhrzeit), wöchentlich (Wochentage, Uhrzeit) oder stündlich. Umsetzung als **LaunchAgent** unter `~/Library/LaunchAgents/de.lurohome.ordnerwerk.auftrag.<ID>.plist` (`StartCalendarInterval`), der die App-Datei mit `--auftrag <ID>` ohne Fenster startet. Läuft auch bei geschlossenem Fenster; verpasste Läufe (Mac aus) holt macOS beim Aufwachen nach.
+- Geplanter Lauf = **nur Kopie ohne Löschen**. Exakte Kopie (`--delete`) startet nie unbeaufsichtigt. Alle anderen Schutzregeln bleiben (Aktionssperre, Ziel muss erreichbar sein, sonst Abbruch mit Meldung und Verlaufseintrag „Ziel fehlt“).
+- **Mitteilung** (macOS-Mitteilungszentrale) bei Fehler; wählbar auch bei Erfolg. Klick öffnet den Verlauf.
+- Baustein **Zeitplan**: Liste aller Aufträge mit Plan, nächster Start, letztes Ergebnis; Knöpfe „Jetzt ausführen“ und „Plan an/aus“. Beim Löschen eines Auftrags wird sein Plan mit entfernt. Pfad der App wird bei jedem Start der App im LaunchAgent nachgezogen (falls verschoben).
+- Test: Plan-Berechnung und plist-Erzeugung als Unit-Tests; echter Lauf mit kurzem Intervall auf Testordnern.
+
+**Umsetzung:** `Verlauf.swift`, `VerlaufView.swift`, `Zeitplan.swift` (Modell und `LaunchAgents`), `ZeitplanView.swift`, `GeplanterLauf.swift` (Lauf ohne Fenster, Einstieg `OrdnerwerkStart` mit `--auftrag <ID>` und `--hand`). Abweichungen vom Entwurf: Höchstzahl 2000 statt 200 Einträge (ein stündlicher Plan füllt 200 in 8 Tagen); ein Klick auf die Mitteilung öffnet nur die App, nicht den Verlauf; geplante Läufe prüfen vorher selbst, ob Ziel und Quelle da sind (kein Vergleich). Die Pläne werden beim Start der App und bei jeder Änderung mit den LaunchAgents abgeglichen (`ZeitplanAbgleich`); fremde Dateien in `~/Library/LaunchAgents` bleiben unberührt.
 
 ## Offene Fragen
 

@@ -1,6 +1,15 @@
 import SwiftUI
 
+/// Einstieg: Mit `--auftrag <ID>` läuft ein Auftrag ohne Fenster (Zeitplan), sonst startet die App.
 @main
+enum OrdnerwerkStart {
+    static func main() {
+        let a = CommandLine.arguments
+        if let id = GeplanterLauf.auftragID(aus: a) { GeplanterLauf.starteUndBeende(id: id, vonHand: GeplanterLauf.vonHand(a)) }
+        OrdnerwerkApp.main()
+    }
+}
+
 struct OrdnerwerkApp: App {
     @State private var speicher = AuftragsSpeicher()
     @NSApplicationDelegateAdaptor(OrdnerwerkAppDelegate.self) private var appDelegate

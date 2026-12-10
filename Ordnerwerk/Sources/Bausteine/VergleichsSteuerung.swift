@@ -29,7 +29,12 @@ final class VergleichsSteuerung {
     /// App-weite Aktionssperre (10.15 O7): gehalten von der Vorprüfung bis zum Ende des echten Laufs.
     @ObservationIgnored private let sperre: AktionsSperrenHalter
 
-    init(sperreOrdner: URL = Commander.Journal.standardOrdner) {
+    /// Verlauf und Protokolle; `nil` (Tests): nichts wird geschrieben.
+    @ObservationIgnored private let verlauf: VerlaufSpeicher?
+    private var laufStart = Date()
+
+    init(sperreOrdner: URL = Commander.Journal.standardOrdner, verlauf: VerlaufSpeicher? = VerlaufSpeicher()) {
+        self.verlauf = verlauf
         sperre = AktionsSperrenHalter(ordner: sperreOrdner)
         runner.nachLauf = { [weak self] code, abgebrochen in
             self?.laufBeendet(code: code, abgebrochen: abgebrochen)
@@ -145,6 +150,7 @@ final class VergleichsSteuerung {
         laufArt = art
         laufAuftrag = a
         startSchluessel = nil
+        laufStart = Date()
         runner.starte(rsync: rsync, argumente: args, halten: sperre)
         gibSperreFreiWennNichtGestartet()
     }
@@ -188,16 +194,22 @@ final class VergleichsSteuerung {
             stand = nil   // Ziel hat sich geändert: neu vergleichen
             if code == 25 { meldung = tr("err.maxdelete") }
             else if code != 0 && !abgebrochen { meldung = tr("err.run") + " (rsync \(code))" }
-            speichereProtokoll()
+            speichereVerlauf(art: art, code: code, abgebrochen: abgebrochen)
         }
     }
 
-    private func speichereProtokoll() {
-        guard let a = laufAuftrag else { return }
-        let ordner = AppOrdner.basis.appendingPathComponent("Protokolle")
-        try? FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
-        let datei = ordner.appendingPathComponent("\(Self.stempel())_\(a.id.uuidString.prefix(8)).log")
-        try? runner.protokoll.write(to: datei, atomically: true, encoding: .utf8)
+    /// Protokoll und Verlaufseintrag eines echten Laufs.
+    private func speichereVerlauf(art: LaufArt, code: Int32, abgebrochen: Bool) {
+        guard let a = laufAuftrag, let verlauf else { return }
+        let datei = verlauf.schreibeProtokoll(runner.protokoll, auftragID: a.id, stempel: Self.stempel())
+        let e = LaufEintrag(
+            auftragID: a.id, auftragName: a.name, art: art == .exakteKopie ? .exakteKopie : .kopie, ausloeser: .hand,
+            start: laufStart, ende: Date(), exitCode: code,
+            ergebnis: abgebrochen ? .abgebrochen : (code == 0 ? .ok : .fehler),
+            neu: runner.zaehler[.neu] ?? 0, geaendert: runner.zaehler[.geaendert] ?? 0,
+            geloescht: runner.zaehler[.nurImZiel] ?? 0, bytes: runner.uebertragungsBytes, protokoll: datei)
+        try? verlauf.schreibe(e)
+        verlauf.bereinige(tage: VerlaufSpeicher.gewaehlteTage)
     }
 
     private func lese(_ a: Auftrag) -> [String]? {
