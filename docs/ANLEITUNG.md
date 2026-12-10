@@ -257,6 +257,8 @@ Der Baustein **Teilen** zerlegt eine große Datei in gleich große Teile (zum Ve
 
 Der Baustein **Komprimieren** packt Dateien und Ordner zu einer ZIP-Datei. Die Originale bleiben unverändert, und es wird nichts überschrieben: Gibt es den Namen schon, heißt das neue ZIP „Name 2.zip“.
 
+![Komprimieren mit Passwortfeldern und Vorschau](bilder/20-komprimieren.png)
+
 1. **Dateien und Ordner wählen …**, dann **Zielordner wählen …**. Der Zielordner darf nicht in einer der gewählten Quellen liegen.
 2. **Für Windows aufräumen** (eingeschaltet): lässt Mac-Hilfsdateien weg (`.DS_Store`, `._`-Dateien, `__MACOSX`). Sonst sehen Windows-Nutzer lauter fremde Dateien im ZIP.
 3. **Mit Passwort verschlüsseln (AES-256):** verschlüsselt den Inhalt. Die Dateinamen bleiben sichtbar. Das Passwort wird zweimal eingegeben und nirgends gespeichert; ohne Passwort ist der Inhalt nicht zu retten. Der Finder und der Windows-Explorer können solche ZIPs nicht öffnen, dafür braucht man 7-Zip oder WinZip. Mit Passwort müssen alle gewählten Dateien im selben Ordner liegen.
