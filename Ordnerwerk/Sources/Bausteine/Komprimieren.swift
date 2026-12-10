@@ -115,7 +115,9 @@ enum Komprimieren {
     /// 7-Zip (`7zz`): im Programmpaket; zum Entwickeln auch aus Homebrew.
     static func siebenZip() -> String? {
         var kandidaten: [String] = []
-        if let r = Bundle.main.resourcePath { kandidaten.append(r + "/7zz") }
+        #if arch(arm64)
+        if let r = Bundle.main.resourcePath { kandidaten.append(r + "/7zz") }   // das mitgelieferte 7zz gibt es nur für Apple Silicon
+        #endif
         kandidaten += ["/opt/homebrew/bin/7zz", "/usr/local/bin/7zz"]
         return kandidaten.first { FileManager.default.isExecutableFile(atPath: $0) }
     }
