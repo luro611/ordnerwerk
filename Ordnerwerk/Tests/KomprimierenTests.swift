@@ -159,4 +159,18 @@ import Foundation
         #expect(K.istMacMuell(".DS_Store") && K.istMacMuell("._x") && K.istMacMuell("__MACOSX"))
         #expect(!K.istMacMuell("Datei.txt") && !K.istMacMuell(".gitignore"))
     }
+
+    @Test func schreibenAnBeendetesProgrammBeendetDieAppNicht() throws {
+        let p = Process(); let pipe = Pipe()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/true"); p.standardInput = pipe
+        try p.run(); p.waitUntilExit()
+        K.sendeUndSchliesse(Data(repeating: 65, count: 1000), an: pipe.fileHandleForWriting)   // ohne F_SETNOSIGPIPE: SIGPIPE
+    }
+
+    @Test func namenMitMinusUndMusterzeichenWerdenNichtZuOptionen() {
+        let v = K.Vorschau(quellen: ["/x/-opt", "/x/b*"], zielBasis: "/z", zielName: "A.zip", fuerWindows: false, teilGroesse: nil,
+                           mitPasswort: false, anzahl: 2, groesse: 0, konflikt: nil)
+        #expect(K.argumente(v, zip: "/t/A.zip").contains("./-opt"))
+        #expect(K.argumenteSiebenZip(v, zip: "/t/A.zip").contains("-spd"))
+    }
 }

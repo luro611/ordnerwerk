@@ -184,17 +184,28 @@ enum Komprimieren {
         }
         for q in v.quellen {
             let ns = q as NSString
-            a += ["-C", ns.deletingLastPathComponent.isEmpty ? "/" : ns.deletingLastPathComponent, ns.lastPathComponent]
+            // Ein Name mit „-“ vorn würde bsdtar als Option lesen („./“ davor macht ihn zum Namen).
+            let name = ns.lastPathComponent
+            a += ["-C", ns.deletingLastPathComponent.isEmpty ? "/" : ns.deletingLastPathComponent, name.hasPrefix("-") ? "./" + name : name]
         }
         return a
     }
 
     /// 7-Zip: AES-256, Passwort kommt über die Standardeingabe (nie in der Befehlszeile). Läuft im gemeinsamen Ordner der Quellen.
     static func argumenteSiebenZip(_ v: Vorschau, zip: String) -> [String] {
-        var a = ["a", "-tzip", "-mem=AES256", "-p", "-mmt=on", "-bd", "-y"]
+        // -spd: Namen sind keine Muster (sonst packt „b*“ auch „bx“ mit).
+        var a = ["a", "-tzip", "-mem=AES256", "-p", "-spd", "-mmt=on", "-bd", "-y"]
         if v.fuerWindows { for m in [".DS_Store", "._*", "__MACOSX", ".Spotlight-V100", ".Trashes", ".fseventsd", ".TemporaryItems"] { a.append("-xr!" + m) } }
         a += ["--", zip] + v.quellen.map { ($0 as NSString).lastPathComponent }
         return a
+    }
+
+    /// Schreibt in die Leitung eines Programms und schließt sie. Beendet sich das Programm früh, gibt es einen Fehler statt SIGPIPE
+    /// (das würde die ganze App beenden).
+    static func sendeUndSchliesse(_ daten: Data, an h: FileHandle) {
+        _ = fcntl(h.fileDescriptor, F_SETNOSIGPIPE, 1)
+        try? h.write(contentsOf: daten)
+        try? h.close()
     }
 
     static func packen(_ v: Vorschau, bestaetigung: Bestaetigung, speicher: ProtokollSpeicher,
@@ -234,8 +245,7 @@ enum Komprimieren {
         do { try p.run() } catch { return weg(.fehler, [error.localizedDescription]) }
         if v.mitPasswort, let pw = passwort {
             // Zweimal (Eingabe und Wiederholung), nur über die Leitung.
-            try? eingabe.fileHandleForWriting.write(contentsOf: Data((pw + "\n" + pw + "\n").utf8))
-            try? eingabe.fileHandleForWriting.close()
+            sendeUndSchliesse(Data((pw + "\n" + pw + "\n").utf8), an: eingabe.fileHandleForWriting)
         }
         while p.isRunning {
             if abbruch() { p.terminate(); p.waitUntilExit(); try? log?.close(); return weg(.abgebrochen) }
