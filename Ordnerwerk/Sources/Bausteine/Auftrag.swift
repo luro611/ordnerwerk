@@ -17,8 +17,10 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
     var zeittoleranz = false
     /// Ziel auf einem Server (dann bleibt `ziel` leer und der Modus ist immer „Spiegel“).
     var ssh: SSHZiel?
+    /// Netzlaufwerk (`smb://Server/Freigabe`), das vor einem Lauf verbunden wird, wenn Quelle oder Ziel fehlt. Leer = nie. Kein Passwort hier (Schlüsselbund).
+    var netzlaufwerk: String = ""
 
-    init(id: UUID = UUID(), name: String, quelle: String = "", ziel: String = "", ausnahmen: String = Ausnahmen.standardText, zeitplan: Zeitplan = Zeitplan(), modus: Staende.Modus = .spiegel, pruefsumme: Bool = false, zeittoleranz: Bool = false, ssh: SSHZiel? = nil) {
+    init(id: UUID = UUID(), name: String, quelle: String = "", ziel: String = "", ausnahmen: String = Ausnahmen.standardText, zeitplan: Zeitplan = Zeitplan(), modus: Staende.Modus = .spiegel, pruefsumme: Bool = false, zeittoleranz: Bool = false, ssh: SSHZiel? = nil, netzlaufwerk: String = "") {
         self.id = id
         self.name = name
         self.quelle = quelle
@@ -29,6 +31,7 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
         self.pruefsumme = pruefsumme
         self.zeittoleranz = zeittoleranz
         self.ssh = ssh
+        self.netzlaufwerk = netzlaufwerk
         if ssh != nil { self.modus = .spiegel; self.ziel = "" }
     }
 
@@ -45,6 +48,7 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
         pruefsumme = try c.decodeIfPresent(Bool.self, forKey: .pruefsumme) ?? false
         zeittoleranz = try c.decodeIfPresent(Bool.self, forKey: .zeittoleranz) ?? false
         ssh = try c.decodeIfPresent(SSHZiel.self, forKey: .ssh)
+        netzlaufwerk = try c.decodeIfPresent(String.self, forKey: .netzlaufwerk) ?? ""
         // Ein Server-Ziel kennt nur „Spiegel“ und keinen lokalen Zielpfad (auch wenn die Datei etwas anderes sagt).
         if ssh != nil { modus = .spiegel; ziel = "" }
     }

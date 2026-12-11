@@ -94,8 +94,12 @@ Während des Laufs siehst du Fortschritt und Geschwindigkeit. **Abbrechen** stop
 
 Im Baustein **Zeitplan** wählst du links einen Auftrag und schaltest **Automatisch kopieren** ein. Du stellst **stündlich**, **täglich** oder bestimmte **Wochentage** mit Uhrzeit ein und wählst, ob es eine **Mitteilung** gibt (nie, nur bei Fehlern, immer). Darunter siehst du den nächsten Start und das Ergebnis des letzten Laufs.
 
+**Verpasste Läufe nachholen** (Standard: an): War dein Mac zur Planzeit aus oder das Ziel nicht da (Platte nicht angeschlossen, NAS nicht verbunden), holt Ordnerwerk den Lauf später nach: beim Anmelden und danach alle 30 Minuten, bis zu **36 Stunden** nach dem Termin. Hat der Lauf schon geklappt (auch von Hand), passiert nichts. Nach einem **Fehler** oder Abbruch wird nichts wiederholt. Fehlt das Ziel weiter, steht nur **einmal** „Ziel fehlt“ im Verlauf, die Wiederholungen bleiben still. Es wird auch hier nur kopiert und nie gelöscht.
+
+**Netzlaufwerk automatisch verbinden:** Im Auftrag unter **Weitere Einstellungen → Netzlaufwerk automatisch verbinden** trägst du die Adresse ein, zum Beispiel `smb://nas.local/Freigabe` (ohne Benutzer und Passwort). Fehlt vor einem Lauf die Quelle oder das Ziel, verbindet Ordnerwerk diese Adresse (höchstens 20 Sekunden, ohne Fenster). **Ordnerwerk speichert kein Passwort.** Verbinde das Laufwerk einmal im Finder (Menü **Gehe zu → Mit Server verbinden**) und setze den Haken **Passwort im Schlüsselbund sichern**. Ohne gespeichertes Passwort bleibt es bei „Ziel fehlt“. Mit **Verbindung testen** siehst du sofort, ob es klappt. Nach dem Lauf wird das Laufwerk nicht getrennt.
+
 - **Geplant wird nur kopiert, nie gelöscht.** Die Exakte Kopie startet nie von allein.
-- Das Fenster muss nicht offen sein. macOS startet den Lauf selbst; der Mac muss an und angemeldet sein. War er aus, holt macOS den Lauf beim Aufwachen nach.
+- Das Fenster muss nicht offen sein. macOS startet den Lauf selbst; der Mac muss an und angemeldet sein. Was verpasst wurde, holt Ordnerwerk nach (siehe „Verpasste Läufe nachholen“ unten).
 - Ist das **Ziel nicht erreichbar** (Platte nicht angeschlossen), wird nichts kopiert und im Verlauf steht „Ziel nicht erreichbar“.
 - Läuft gerade eine andere Aktion, wird der geplante Lauf **übersprungen** und im Verlauf vermerkt.
 - **Jetzt ausführen** startet denselben Lauf sofort, ohne zuerst zu vergleichen. Zum Ausprobieren des Plans.

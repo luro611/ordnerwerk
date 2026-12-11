@@ -15,6 +15,8 @@ struct AuftraegeView: View {
     @State private var zeigePapierkorb = false
     @State private var zeigeFolge = false
     @State private var technikOffen = false
+    @State private var netzTest: String?
+    @State private var netzTestLaeuft = false
 
     enum Reiter: Hashable { case neu, geaendert, nurImZiel, protokoll }
 
@@ -84,6 +86,38 @@ struct AuftraegeView: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// Netzlaufwerk, das vor einem Lauf verbunden wird. Nur die Adresse; das Passwort kommt aus dem Schlüsselbund.
+    private func netzlaufwerkFeld(_ auftrag: Binding<Auftrag>) -> some View {
+        let adresse = auftrag.wrappedValue.netzlaufwerk
+        return VStack(alignment: .leading, spacing: 8) {
+            TextField("job.netz.prompt", text: Binding(get: { auftrag.wrappedValue.netzlaufwerk }, set: { auftrag.wrappedValue.netzlaufwerk = NetzLaufwerk.ohneZugangsdaten($0) }))
+                .textFieldStyle(.roundedBorder).frame(maxWidth: 420)
+                .onChange(of: adresse) { _, _ in netzTest = nil }
+            Hinweistext("job.netz.hint")
+            if !adresse.isEmpty, NetzLaufwerk.pruefe(adresse) == nil {
+                Text("job.netz.ungueltig").font(.callout).foregroundStyle(Theme.warnung)
+            }
+            HStack {
+                Button("job.netz.test") {
+                    netzTestLaeuft = true
+                    Task {
+                        let r = await NetzLaufwerk.verbinden(adresse)
+                        netzTestLaeuft = false
+                        switch r {
+                        case .verbunden: netzTest = tr("job.netz.ok")
+                        case .ungueltig: netzTest = tr("job.netz.ungueltig")
+                        case .zeitueberschreitung: netzTest = tr("job.netz.zeit")
+                        case .fehler: netzTest = tr("job.netz.fehler")
+                        }
+                    }
+                }
+                .disabled(adresse.isEmpty || NetzLaufwerk.pruefe(adresse) == nil || netzTestLaeuft)
+                if netzTestLaeuft { ProgressView().controlSize(.small) }
+                if let t = netzTest { Text(t).font(.callout).foregroundStyle(.secondary) }
+            }
+        }
     }
 
     private func auftragsFormular(_ auftrag: Binding<Auftrag>) -> some View {
@@ -156,6 +190,13 @@ struct AuftraegeView: View {
                     .padding(.top, 6)
                 } label: {
                     Text("job.compare")
+                }
+                Divider()
+
+                DisclosureGroup {
+                    netzlaufwerkFeld(auftrag).padding(.top, 6)
+                } label: {
+                    Text("job.netz")
                 }
                 Divider()
 

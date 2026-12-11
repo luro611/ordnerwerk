@@ -16,6 +16,12 @@ struct ZeitplanView: View {
         }
         .task { neuLaden() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in neuLaden() }
+        .onChange(of: speicher.auftraege.map { $0.zeitplan.terminKennung }) { alt, neu in
+            // Termine geändert: ab jetzt rechnen, damit die Änderung selbst keinen Nachhol-Lauf auslöst.
+            for i in speicher.auftraege.indices where speicher.auftraege[i].zeitplan.aktiv && alt.indices.contains(i) && neu.indices.contains(i) && alt[i] != neu[i] {
+                speicher.auftraege[i].zeitplan.aktivSeit = Date()
+            }
+        }
         .onChange(of: speicher.auftraege) { _, _ in if !speicher.ladefehler { ZeitplanAbgleich.starten(speicher.auftraege) } }
     }
 
@@ -57,6 +63,7 @@ struct ZeitplanView: View {
                         get: { plan.wrappedValue.aktiv },
                         set: { an in
                             plan.wrappedValue.aktiv = an
+                            plan.wrappedValue.aktivSeit = an ? Date() : nil
                             if an { Mitteilungen.erlaubnisErfragen() }
                         }))
                         .toggleStyle(.switch)
@@ -90,6 +97,9 @@ struct ZeitplanView: View {
                         Text("zp.mit.immer").tag(Zeitplan.Mitteilung.immer)
                     }
                     .frame(maxWidth: 420)
+
+                    Toggle("zp.nachholen", isOn: plan.nachholen).toggleStyle(.switch)
+                    Hinweistext("zp.nachholen.hint")
                 }
                 .disabled(!vollstaendig)
 

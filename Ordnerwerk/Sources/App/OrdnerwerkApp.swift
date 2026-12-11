@@ -5,7 +5,7 @@ import SwiftUI
 enum OrdnerwerkStart {
     static func main() {
         let a = CommandLine.arguments
-        if let id = GeplanterLauf.auftragID(aus: a) { GeplanterLauf.starteUndBeende(id: id, vonHand: GeplanterLauf.vonHand(a)) }
+        if let id = GeplanterLauf.auftragID(aus: a) { GeplanterLauf.starteUndBeende(id: id, vonHand: GeplanterLauf.vonHand(a), nachholen: GeplanterLauf.nachholen(a)) }
         OrdnerwerkApp.main()
     }
 }

@@ -12,6 +12,10 @@ struct Zeitplan: Codable, Equatable, Sendable {
     /// 1 = Montag … 7 = Sonntag (wie `Weekday` bei launchd).
     var wochentage: Set<Int> = [1, 2, 3, 4, 5, 6, 7]
     var mitteilung: Mitteilung = .fehler
+    /// Verpasste Termine nachholen (Mac war aus, Ziel fehlte): zusätzliche Starts beim Anmelden und alle 30 Minuten (siehe `Nachholen`).
+    var nachholen = true
+    /// Seit wann der Plan eingeschaltet ist; davor liegende Termine werden nie nachgeholt. `nil` bei Plänen aus älteren Versionen.
+    var aktivSeit: Date?
 
     init() {}
 
@@ -23,7 +27,12 @@ struct Zeitplan: Codable, Equatable, Sendable {
         minute = try c.decodeIfPresent(Int.self, forKey: .minute) ?? 0
         wochentage = try c.decodeIfPresent(Set<Int>.self, forKey: .wochentage) ?? [1, 2, 3, 4, 5, 6, 7]
         mitteilung = try c.decodeIfPresent(Mitteilung.self, forKey: .mitteilung) ?? .fehler
+        nachholen = try c.decodeIfPresent(Bool.self, forKey: .nachholen) ?? true
+        aktivSeit = try c.decodeIfPresent(Date.self, forKey: .aktivSeit)
     }
+
+    /// Ändert sich, wenn sich die Termine ändern; dann wird `aktivSeit` neu gesetzt (sonst startet eine Änderung sofort einen Lauf).
+    var terminKennung: String { "\(art.rawValue)|\(stunde)|\(minute)|\(wochentage.sorted())" }
 
     private var h: Int { min(max(stunde, 0), 23) }
     private var m: Int { min(max(minute, 0), 59) }
@@ -67,13 +76,20 @@ enum LaunchAgents {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents")
     }
 
+    /// Abstand der zusätzlichen Prüfstarts beim Nachholen (Täglich und Wöchentlich), in Sekunden.
+    static let nachholAbstand = 1800
+
     static func plist(programm: String, auftragID: UUID, plan: Zeitplan, fehlerLog: String?) -> Data? {
+        var argumente = [programm, "--auftrag", auftragID.uuidString]
+        if plan.nachholen { argumente.append("--nachholen") }
         var d: [String: Any] = [
             "Label": label(auftragID),
-            "ProgramArguments": [programm, "--auftrag", auftragID.uuidString],
+            "ProgramArguments": argumente,
             "StartCalendarInterval": plan.intervalle(),
-            "RunAtLoad": false,
+            // Beim Nachholen startet der Agent auch beim Anmelden; die App entscheidet dann selbst, ob etwas fehlt.
+            "RunAtLoad": plan.nachholen,
         ]
+        if plan.nachholen && plan.art != .stuendlich { d["StartInterval"] = nachholAbstand }
         if let fehlerLog { d["StandardErrorPath"] = fehlerLog; d["StandardOutPath"] = fehlerLog }
         return try? PropertyListSerialization.data(fromPropertyList: d, format: .xml, options: 0)
     }

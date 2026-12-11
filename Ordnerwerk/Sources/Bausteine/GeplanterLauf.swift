@@ -13,10 +13,13 @@ enum GeplanterLauf {
 
     nonisolated static func vonHand(_ argumente: [String]) -> Bool { argumente.contains("--hand") }
 
+    /// `--nachholen`: Start durch den Zeitplan mit Nachholen; die App prüft selbst, ob ein Termin fehlt (siehe `Nachholen`).
+    nonisolated static func nachholen(_ argumente: [String]) -> Bool { argumente.contains("--nachholen") }
+
     /// Startet den Lauf und beendet den Prozess danach (`exit`). Kehrt nie zurück.
-    nonisolated static func starteUndBeende(id: UUID, vonHand: Bool) -> Never {
+    nonisolated static func starteUndBeende(id: UUID, vonHand: Bool, nachholen: Bool = false) -> Never {
         Task { @MainActor in
-            let code = await ausfuehren(auftragID: id, ausloeser: vonHand ? .hand : .zeitplan)
+            let code = await ausfuehren(auftragID: id, ausloeser: vonHand ? .hand : .zeitplan, nachholen: nachholen && !vonHand)
             exit(code)
         }
         dispatchMain()
@@ -26,21 +29,33 @@ enum GeplanterLauf {
     static func ausfuehren(
         auftragID: UUID, ausloeser: LaufEintrag.Ausloeser,
         speicher: AuftragsSpeicher = AuftragsSpeicher(), verlauf: VerlaufSpeicher = VerlaufSpeicher(),
-        sperreOrdner: URL = Commander.Journal.standardOrdner, meldungen: Bool = true
+        sperreOrdner: URL = Commander.Journal.standardOrdner, meldungen: Bool = true, nachholen: Bool = false
     ) async -> Int32 {
-        await ausfuehrenMitErgebnis(auftragID: auftragID, ausloeser: ausloeser, speicher: speicher, verlauf: verlauf, sperreOrdner: sperreOrdner, meldungen: meldungen).code
+        await ausfuehrenMitErgebnis(auftragID: auftragID, ausloeser: ausloeser, speicher: speicher, verlauf: verlauf, sperreOrdner: sperreOrdner, meldungen: meldungen, nachholen: nachholen).code
     }
 
     /// Wie `ausfuehren`, nennt aber auch das Ergebnis (die Folge braucht den Unterschied zwischen „fertig“ und „übersprungen“).
     static func ausfuehrenMitErgebnis(
         auftragID: UUID, ausloeser: LaufEintrag.Ausloeser,
         speicher: AuftragsSpeicher = AuftragsSpeicher(), verlauf: VerlaufSpeicher = VerlaufSpeicher(),
-        sperreOrdner: URL = Commander.Journal.standardOrdner, meldungen: Bool = true
+        sperreOrdner: URL = Commander.Journal.standardOrdner, meldungen: Bool = true, nachholen: Bool = false,
+        netzVerbinden: @Sendable (String) async -> NetzLaufwerk.Ergebnis = { await NetzLaufwerk.verbinden($0) }
     ) async -> (code: Int32, ergebnis: LaufEintrag.Ergebnis?) {
         guard let a = speicher.auftraege.first(where: { $0.id == auftragID }) else { return (2, nil) }
         let start = Date()
 
+        // Nachhol-Start: Fehlt wirklich ein Lauf? Sonst still beenden (kein Eintrag, keine Mitteilung).
+        var bekannt: Set<LaufEintrag.Ergebnis> = []
+        if nachholen {
+            switch Nachholen.entscheide(plan: a.zeitplan, jetzt: start, eintraege: verlauf.lade().filter { $0.auftragID == a.id }) {
+            case .nichtsTun: return (0, nil)
+            case .laufen(_, let b): bekannt = b
+            }
+        }
+
         func fertig(_ ergebnis: LaufEintrag.Ergebnis, code: Int32? = nil, runner: RsyncRunner? = nil, protokoll: String? = nil, stand: String? = nil) async -> (code: Int32, ergebnis: LaufEintrag.Ergebnis?) {
+            // Stille Wiederholung (Nachholen): derselbe Fehlschlag steht schon im Verlauf, nichts Neues eintragen.
+            if bekannt.contains(ergebnis) { return (0, ergebnis) }
             let datei = protokoll.flatMap { verlauf.schreibeProtokoll($0, auftragID: a.id, stempel: Papierkorb.stempel()) }
             let e = LaufEintrag(
                 auftragID: a.id, auftragName: a.name, art: .kopie, ausloeser: ausloeser, start: start, ende: Date(),
@@ -55,6 +70,10 @@ enum GeplanterLauf {
 
         var istOrdner: ObjCBool = false
         let server = a.ssh != nil
+        // Netzlaufwerk vor dem Lauf verbinden, wenn Quelle oder Ziel fehlt (ohne Fenster, Anmeldung aus dem Schlüsselbund).
+        if !a.netzlaufwerk.isEmpty, !FileManager.default.fileExists(atPath: a.quelle) || (!server && !FileManager.default.fileExists(atPath: a.ziel)) {
+            _ = await netzVerbinden(a.netzlaufwerk)
+        }
         if !server {
             // Ziel nicht da (Platte nicht angeschlossen, Netzlaufwerk getrennt): nichts anlegen, nichts kopieren.
             guard FileManager.default.fileExists(atPath: a.ziel, isDirectory: &istOrdner), istOrdner.boolValue else {
@@ -62,7 +81,8 @@ enum GeplanterLauf {
             }
         }
         guard FileManager.default.fileExists(atPath: a.quelle, isDirectory: &istOrdner), istOrdner.boolValue else {
-            return await fertig(.fehler)
+            // Liegt die Quelle auf einem Netzlaufwerk, das sich nicht verbinden ließ, heißt das „nicht erreichbar“ (wird später nachgeholt).
+            return await fertig(a.netzlaufwerk.isEmpty ? .fehler : .zielFehlt)
         }
         if !server, !Notbremse.pruefeKopie(quelle: a.quelle, ziel: a.ziel).isEmpty { return await fertig(.fehler) }
 

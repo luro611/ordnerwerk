@@ -76,9 +76,10 @@ import Foundation
         let datei = t.appendingPathComponent(LaunchAgents.label(a.id) + ".plist")
         let d = try #require(try PropertyListSerialization.propertyList(from: Data(contentsOf: datei), format: nil) as? [String: Any])
         #expect(d["Label"] as? String == LaunchAgents.label(a.id))
-        #expect(d["ProgramArguments"] as? [String] == ["/App/Ordnerwerk", "--auftrag", a.id.uuidString])
+        #expect(d["ProgramArguments"] as? [String] == ["/App/Ordnerwerk", "--auftrag", a.id.uuidString, "--nachholen"])
         #expect((d["StartCalendarInterval"] as? [[String: Int]]) == [["Hour": 3, "Minute": 0]])
-        #expect(d["RunAtLoad"] as? Bool == false)
+        #expect(d["RunAtLoad"] as? Bool == true)   // Nachholen ist standardmäßig an: auch beim Anmelden prüfen
+        #expect(d["StartInterval"] as? Int == LaunchAgents.nachholAbstand)
         #expect(r.liste.contains { $0.first == "bootstrap" })
 
         r.liste = []
