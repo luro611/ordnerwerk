@@ -8,13 +8,8 @@ struct EinstellungenView: View {
     private var neustartNoetig: Bool { auswahl != Sprachwahl.beimStart }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            AkzentTitel(lead: "einstellungen.lead", accent: "einstellungen.accent", size: 30)
-
-            Divider()
-
-            VStack(alignment: .leading, spacing: 8) {
-                Eyebrow("einstellungen.sprache")
+        Form {
+            Section("einstellungen.sprache") {
                 Picker("einstellungen.sprache", selection: $auswahl) {
                     ForEach(Sprachwahl.allCases) { s in
                         if let name = s.eigenerName {
@@ -26,36 +21,28 @@ struct EinstellungenView: View {
                 }
                 .labelsHidden()
                 .pickerStyle(.menu)
-                .frame(maxWidth: 260, alignment: .leading)
                 .onChange(of: auswahl) { _, neu in neu.speichern() }
 
-                Text("einstellungen.sprache.hinweis")
-                    .font(.system(size: 12)).foregroundStyle(Theme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+                Hinweistext("einstellungen.sprache.hinweis")
 
-            if neustartNoetig {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("einstellungen.neustart.text")
-                        .font(.system(size: 12)).foregroundStyle(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                if neustartNoetig {
+                    Text("einstellungen.neustart.text").fixedSize(horizontal: false, vertical: true)
                     Button("einstellungen.neustart.knopf") { Self.neuStarten() }
                         .knopf(true)
                 }
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.soft))
             }
 
-            Divider()
+            Section("update.titel") {
+                UpdateEinstellungen()
+            }
 
-            UpdateEinstellungen()
-
-            HStack { Spacer(); Wortmarke(size: 18) }
+            Section {
+                HStack { Siegel(size: 36); Spacer(); Wortmarke(size: 18) }
+            }
         }
-        .padding(24)
+        .formStyle(.grouped)
         .frame(width: 480)
-        .background(Theme.bg)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Startet eine neue Instanz der App und beendet dann diese.

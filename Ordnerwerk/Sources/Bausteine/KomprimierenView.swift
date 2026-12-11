@@ -26,48 +26,54 @@ struct KomprimierenView: View {
     }
 
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Eyebrow("nav.komprimieren")
-            AkzentTitel(lead: "kmp.lead", accent: "kmp.accent", size: 34)
-            Text("kmp.intro").font(.system(size: 13)).foregroundStyle(Theme.muted).frame(maxWidth: 720, alignment: .leading)
-            HStack(spacing: 10) {
-                Button("kmp.choose.source") { if let u = quellenWaehlen() { s.waehleQuellen(u) } }.knopf(s.quellen.isEmpty)
-                Text(verbatim: quellenText).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
-                    .lineLimit(1).truncationMode(.middle)
-                Spacer(minLength: 0)
-            }
-            HStack(spacing: 10) {
-                Button("kmp.choose.target") { if let u = ordnerWaehlen() { s.waehleZiel(u) } }.knopf(s.zielBasis == nil && !s.quellen.isEmpty)
-                Text(verbatim: s.zielBasis?.path ?? "").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
-                    .lineLimit(1).truncationMode(.middle)
-                Spacer(minLength: 0)
-            }
-            Toggle("kmp.windows", isOn: Bindable(s).fuerWindows)
-            Text("kmp.windows.hint").font(.system(size: 12)).foregroundStyle(Theme.muted).frame(maxWidth: 720, alignment: .leading)
-            Toggle("kmp.password", isOn: Bindable(s).mitPasswort)
-            if s.mitPasswort {
-                VStack(alignment: .leading, spacing: 6) {
-                    SecureField("kmp.password.field", text: Bindable(s).passwort).textFieldStyle(.roundedBorder).frame(width: 260)
-                    SecureField("kmp.password.repeat", text: Bindable(s).passwort2).textFieldStyle(.roundedBorder).frame(width: 260)
-                    Text("kmp.password.hint").font(.system(size: 12)).foregroundStyle(Theme.muted).frame(maxWidth: 720, alignment: .leading)
-                }
-            }
-            Toggle("kmp.split", isOn: Bindable(s).zerlegen)
-            if s.zerlegen {
-                HStack(spacing: 8) {
-                    Text("tei.size").font(.system(size: 12)).foregroundStyle(Theme.muted)
-                    TextField("", text: Bindable(s).teilMB).luroFeld().frame(width: 80)
-                    Text(verbatim: "MB").font(.system(size: 12)).foregroundStyle(Theme.muted)
-                    ForEach([("100 MB", "100"), ("700 MB", "700"), ("1 GB", "1000"), ("4 GB", "4000")], id: \.1) { l in
-                        Button(l.0) { s.teilMB = l.1 }.buttonStyle(.borderless).font(.system(size: 11))
+        VStack(alignment: .leading, spacing: 0) {
+            SeitenTitel(symbol: Baustein.komprimieren.symbol, lead: "kmp.lead", accent: "kmp.accent", intro: "kmp.intro")
+            VStack(alignment: .leading, spacing: 16) {
+                Abschnitt {
+                    AuswahlZeile(knopf: "kmp.choose.source", pfad: quellenText, symbol: "doc.on.doc", hervorgehoben: s.quellen.isEmpty) {
+                        if let u = quellenWaehlen() { s.waehleQuellen(u) }
                     }
-                    Spacer(minLength: 0)
+                    Divider()
+                    AuswahlZeile(knopf: "kmp.choose.target", pfad: s.zielBasis?.path, hervorgehoben: s.zielBasis == nil && !s.quellen.isEmpty) {
+                        if let u = ordnerWaehlen() { s.waehleZiel(u) }
+                    }
+                }
+                Abschnitt(titel: "auswahl.optionen") {
+                    Toggle("kmp.windows", isOn: Bindable(s).fuerWindows)
+                    Hinweistext("kmp.windows.hint")
+                    Divider()
+                    Toggle("kmp.password", isOn: Bindable(s).mitPasswort)
+                    if s.mitPasswort {
+                        VStack(alignment: .leading, spacing: 6) {
+                            SecureField("kmp.password.field", text: Bindable(s).passwort).textFieldStyle(.roundedBorder).frame(width: 260)
+                            SecureField("kmp.password.repeat", text: Bindable(s).passwort2).textFieldStyle(.roundedBorder).frame(width: 260)
+                            Hinweistext("kmp.password.hint")
+                        }
+                    }
+                    Divider()
+                    Toggle("kmp.split", isOn: Bindable(s).zerlegen)
+                    if s.zerlegen { groessenZeile(Bindable(s).teilMB) { s.teilMB = $0 } }
                 }
             }
+            .padding(.horizontal, 24).padding(.bottom, 16)
         }
-        .padding(.horizontal, 28).padding(.vertical, 22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .disabled(s.arbeitet)
+    }
+
+    private func groessenZeile(_ wert: Binding<String>, setze: @escaping (String) -> Void) -> some View {
+        HStack(spacing: 8) {
+            Text("tei.size").foregroundStyle(.secondary)
+            TextField("", text: wert).luroFeld().frame(width: 80)
+            Text(verbatim: "MB").foregroundStyle(.secondary)
+            Menu("tei.preset") {
+                ForEach([("100 MB", "100"), ("700 MB", "700"), ("1 GB", "1000"), ("4 GB", "4000")], id: \.1) { l in
+                    Button(l.0) { setze(l.1) }
+                }
+            }
+            .fixedSize()
+            Spacer(minLength: 0)
+        }
     }
 
     private var quellenText: String {

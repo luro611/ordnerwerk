@@ -4,7 +4,7 @@ Native Mac-App (Swift/SwiftUI), früher „rsync Backup Manager“, dann „Spie
 
 ## Stand
 
-- **Phase:** Version 1.0.1 veröffentlicht (11.12.2026, Updates über Sparkle). Die Seitenleiste hat vier Bereiche: Backup und Restore, Ordneraktionen (mit Aufräumen), Komprimieren, Dateimanager (Commander). Links und Rechte sind ausgeblendet und werden in Anleitung und README nicht erwähnt. SSH-Ziele gibt es nur für Vergleichen und Kopieren. Neue Bausteine brauchen vorher einen Entwurf, den Lutz freigibt.
+- **Phase:** Version 1.1.0 (11.12.2026, neu gestaltete Seiten; vorher 1.0.1 veröffentlicht, Updates über Sparkle). Die Seitenleiste hat vier Bereiche: Backup und Restore, Ordneraktionen (mit Aufräumen), Komprimieren, Dateimanager (Commander). Links und Rechte sind ausgeblendet und werden in Anleitung und README nicht erwähnt. SSH-Ziele gibt es nur für Vergleichen und Kopieren. Neue Bausteine brauchen vorher einen Entwurf, den Lutz freigibt.
 - Plan: [PROJEKTPLAN.md](PROJEKTPLAN.md) (Funktionen, Ziele, Technik, Schritte, offene Fragen).
 - `rsync_gui_app.py`, `rsync Backup Manager.spec` und `rsync_icon.icns` sind die alte Python/Tkinter-Version. Nur als Vorlage, nicht weiterentwickeln. Die PyInstaller-Bau-Reste im Ordner sind in `.gitignore`.
 - Xcode ist installiert, `xcode-select` zeigt aber noch auf die Command Line Tools (Stand 19.11.2026). Umstellen muss Lutz selbst (Passwort).

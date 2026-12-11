@@ -14,18 +14,28 @@ struct AuftraegeView: View {
     @State private var anfrage: ExaktAnfrage?
     @State private var zeigePapierkorb = false
     @State private var zeigeFolge = false
+    @State private var technikOffen = false
 
     enum Reiter: Hashable { case neu, geaendert, nurImZiel, protokoll }
 
     var body: some View {
         HStack(spacing: 0) {
-            liste.frame(width: 220)
+            liste.frame(width: 250)
             Divider()
             detail
         }
         .task { await rsyncPruefen() }
         .onChange(of: auswahl) { _, _ in suche = ""; steuerung.zuruecksetzen() }
         .sheet(isPresented: $zeigeFolge) { FolgeView(auftraege: speicher.auftraege) { zeigeFolge = false } }
+    }
+
+    /// rsync fehlt, ist nicht lesbar oder ist das alte macOS-rsync: Dann klappt „Technik“ von selbst auf.
+    private var rsyncProblem: Bool {
+        switch rsyncInfo {
+        case .failure: return true
+        case .success(let i): return i.art == .openrsync
+        case nil: return false
+        }
     }
 
     private var info: RsyncInfo? {
@@ -36,35 +46,19 @@ struct AuftraegeView: View {
     // MARK: Liste
 
     private var liste: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Eyebrow("nav.auftraege")
-                Spacer()
-                Button { if !steuerung.laeuft { zeigeFolge = true } } label: { Image(systemName: "play.square.stack") }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Theme.accent)
-                    .disabled(speicher.auftraege.isEmpty)
-                    .help(Text("folge.help"))
-                Button { if !steuerung.laeuft { neu() } } label: { Image(systemName: "plus") }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Theme.accent)
-                    .help(Text("job.new"))
-            }
-            .padding(16)
-            Divider()
-            List(selection: Binding<Auftrag.ID?>(get: { auswahl }, set: { if !steuerung.laeuft { auswahl = $0 } })) {
-                ForEach(speicher.auftraege) { a in
-                    Text(a.name.isEmpty ? String(localized: "job.untitled") : a.name)
-                        .lineLimit(1)
-                        .tag(a.id)
-                        .contextMenu {
-                            Button("job.delete", role: .destructive) { loeschen(a.id) }
-                                .disabled(steuerung.laeuft)
-                        }
-                }
-            }
-            .listStyle(.inset)
-        }
+        AuftragsListe(titel: "nav.auftraege", auftraege: speicher.auftraege,
+                      auswahl: Binding<Auftrag.ID?>(get: { auswahl }, set: { if !steuerung.laeuft { auswahl = $0 } }),
+                      symbol: { _ in (Baustein.auftraege.symbol, false) },
+                      loeschen: { loeschen($0) }, loeschenGesperrt: steuerung.laeuft,
+                      kopfAktionen: AnyView(HStack(spacing: 10) {
+                          Button { if !steuerung.laeuft { zeigeFolge = true } } label: { Image(systemName: "play.square.stack") }
+                              .buttonStyle(.borderless)
+                              .disabled(speicher.auftraege.isEmpty)
+                              .help(Text("folge.help"))
+                          Button { if !steuerung.laeuft { neu() } } label: { Image(systemName: "plus") }
+                              .buttonStyle(.borderless)
+                              .help(Text("job.new"))
+                      }))
     }
 
     // MARK: Detail
@@ -80,11 +74,13 @@ struct AuftraegeView: View {
     }
 
     private var leer: some View {
-        VStack(spacing: 18) {
-            Siegel(size: 260)
-            AkzentTitel(lead: "heading.auftraege.lead", accent: "heading.auftraege.accent", size: 36)
-            Text("job.noneselected").font(.system(size: 13)).foregroundStyle(Theme.muted)
-            Button("job.new") { neu() }.knopf(true)
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            Siegel(size: 120)
+            Leerzustand(symbol: Baustein.auftraege.symbol, lead: "heading.auftraege.lead", accent: "heading.auftraege.accent", intro: "job.noneselected") {
+                Button("job.new") { neu() }.knopf(true)
+            }
+            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -93,14 +89,18 @@ struct AuftraegeView: View {
         let a = auftrag.wrappedValue
         let frei = !steuerung.laeuft && info != nil
         return ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Eyebrow("eyebrow.baustein")
-                    AkzentTitel(lead: "heading.auftraege.lead", accent: "heading.auftraege.accent")
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 14) {
+                    Image(systemName: Baustein.auftraege.symbol).font(.title2).foregroundStyle(Theme.accent)
+                        .frame(width: 40, height: 40)
+                        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.accent.opacity(0.12)))
+                    TextField("job.name", text: auftrag.name)
+                        .textFieldStyle(.plain).font(.title2.weight(.semibold))
                 }
 
-                feld("job.name") { TextField("", text: auftrag.name).luroFeld() }
+                Abschnitt(titel: "job.sec.ort") {
                 feld("job.source") { pfadFeld(auftrag.quelle) }
+                Divider()
                 feld("job.dest") {
                     VStack(alignment: .leading, spacing: 8) {
                         Picker("", selection: Binding(
@@ -118,7 +118,7 @@ struct AuftraegeView: View {
                         else { pfadFeld(auftrag.ziel) }
                     }
                 }
-                if a.ssh == nil { feld("job.modus") {
+                if a.ssh == nil { Divider(); feld("job.modus") {
                     VStack(alignment: .leading, spacing: 6) {
                         Picker("", selection: Binding(
                             get: { auftrag.wrappedValue.modus },
@@ -137,19 +137,22 @@ struct AuftraegeView: View {
                             .font(.system(size: 11)).foregroundStyle(Theme.muted)
                     }
                 } }
+                }
 
+                Abschnitt(titel: "job.sec.mehr") {
                 DisclosureGroup {
                     VStack(alignment: .leading, spacing: 8) {
                         Toggle("job.compare.checksum", isOn: auftrag.pruefsumme)
-                        Text("job.compare.checksum.hint").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                        Hinweistext("job.compare.checksum.hint")
                         Toggle("job.compare.window", isOn: auftrag.zeittoleranz)
-                        Text("job.compare.window.hint").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                        Hinweistext("job.compare.window.hint")
                     }
                     .disabled(steuerung.laeuft)
                     .padding(.top, 6)
                 } label: {
-                    Text("job.compare").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                    Text("job.compare")
                 }
+                Divider()
 
                 DisclosureGroup {
                     VStack(alignment: .leading, spacing: 6) {
@@ -160,50 +163,24 @@ struct AuftraegeView: View {
                             .padding(6)
                             .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))
                             .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
-                        Text("job.exclude.hint").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                        Hinweistext("job.exclude.hint")
                     }
                     .padding(.top, 6)
                 } label: {
-                    Text("job.exclude").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                    Text("job.exclude")
                 }
-
-                rsyncZeile
-
-                // Alle 20 s neu prüfen, damit ein abgelaufener Vergleich die Knöpfe sperrt.
-                TimelineView(.periodic(from: .now, by: 20)) { _ in
-                    let gueltig = steuerung.vergleichGueltig(a, rsync: info)
-                VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 10) {
-                    Button("run.compare") { if let i = info { steuerung.vergleichen(a, rsync: i) } }
-                        .knopf(true)
-                        .disabled(!frei)
-                    Button("run.copy") { if let i = info { steuerung.kopieren(a, rsync: i) } }
-                        .knopf()
-                        .disabled(!frei || !gueltig)
-                    if a.modus == .spiegel, a.ssh == nil {
-                        Button("run.exact") { exaktPruefen(a) }
-                            .knopf()
-                            .disabled(!frei || !gueltig || !steuerung.abgewaehlt.isEmpty)
-                    }
-                    Button("run.cancel") { steuerung.abbrechen() }
-                        .knopf()
-                        .disabled(!steuerung.laeuft)
-                    Spacer(minLength: 0)
+                Divider()
+                DisclosureGroup(isExpanded: $technikOffen) {
+                    rsyncZeile.padding(.top, 6)
+                } label: {
+                    Text("job.technik")
                 }
-                statusText
-                }
-                }
-                Text("run.hint").font(.system(size: 12)).foregroundStyle(Theme.muted)
-                HStack {
-                    if a.ssh == nil { Button("trash.button") { zeigePapierkorb = true }
-                        .knopf()
-                        .disabled(!frei || !a.hatZiel) }
-                    Spacer()
+                .onChange(of: rsyncProblem) { _, p in if p { technikOffen = true } }
                 }
 
                 if let m = steuerung.meldung {
                     Text(m)
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.callout.weight(.medium))
                         .foregroundStyle(Theme.warnung)
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -221,10 +198,11 @@ struct AuftraegeView: View {
 
                 ergebnis
             }
-            .padding(32)
+            .padding(24)
             .frame(maxWidth: 900, alignment: .leading)
         }
         .frame(maxWidth: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) { aktionsLeiste(a, frei: frei) }
         .sheet(isPresented: $zeigePapierkorb) {
             PapierkorbAnsicht(auftrag: a) { zeigePapierkorb = false }
         }
@@ -238,6 +216,47 @@ struct AuftraegeView: View {
         }
     }
 
+    // MARK: Aktionsleiste
+
+    /// Feste Leiste unten: Vergleichen ist der Hauptknopf, daneben Kopieren, Exakte Kopie, Abbrechen und Papierkorb.
+    private func aktionsLeiste(_ a: Auftrag, frei: Bool) -> some View {
+        // Alle 20 s neu prüfen, damit ein abgelaufener Vergleich die Knöpfe sperrt.
+        TimelineView(.periodic(from: .now, by: 20)) { _ in
+            let gueltig = steuerung.vergleichGueltig(a, rsync: info)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 10) {
+                    Button("run.compare") { if let i = info { steuerung.vergleichen(a, rsync: i) } }
+                        .knopf(true)
+                        .keyboardShortcut("r", modifiers: .command)
+                        .disabled(!frei)
+                    Button("run.copy") { if let i = info { steuerung.kopieren(a, rsync: i) } }
+                        .knopf()
+                        .disabled(!frei || !gueltig)
+                    if a.modus == .spiegel, a.ssh == nil {
+                        Button("run.exact") { exaktPruefen(a) }
+                            .knopf()
+                            .disabled(!frei || !gueltig || !steuerung.abgewaehlt.isEmpty)
+                    }
+                    if steuerung.laeuft {
+                        Button("run.cancel") { steuerung.abbrechen() }.knopf()
+                    }
+                    Spacer(minLength: 8)
+                    statusText.lineLimit(2).truncationMode(.tail)
+                    if a.ssh == nil {
+                        Button { zeigePapierkorb = true } label: { Label("trash.button", systemImage: "trash") }
+                            .knopf()
+                            .disabled(!frei || !a.hatZiel)
+                    }
+                }
+                Hinweistext("run.hint")
+            }
+            .padding(.horizontal, 24).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.bar)
+            .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 0.5) }
+        }
+    }
+
     // MARK: Ergebnis
 
     private var alle: [VergleichsEintrag] { steuerung.runner.eintraege }
@@ -246,14 +265,13 @@ struct AuftraegeView: View {
 
     private var ergebnis: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 18) {
-                reiterKnopf(.neu, "tab.new", zahl(.neu))
-                reiterKnopf(.geaendert, "tab.changed", zahl(.geaendert))
-                reiterKnopf(.nurImZiel, "tab.onlytarget", zahl(.nurImZiel))
-                reiterKnopf(.protokoll, "tab.log", nil)
-                Spacer(minLength: 0)
+            Picker("", selection: $reiter) {
+                Text(verbatim: "\(String(localized: "tab.new")) · \(zahl(.neu))").tag(Reiter.neu)
+                Text(verbatim: "\(String(localized: "tab.changed")) · \(zahl(.geaendert))").tag(Reiter.geaendert)
+                Text(verbatim: "\(String(localized: "tab.onlytarget")) · \(zahl(.nurImZiel))").tag(Reiter.nurImZiel)
+                Text("tab.log").tag(Reiter.protokoll)
             }
-            Divider()
+            .pickerStyle(.segmented).labelsHidden()
             if reiter != .protokoll && !steuerung.kopieAbgeschlossen {
                 HStack(spacing: 10) {
                     TextField("search", text: $suche).luroFeld()
@@ -287,20 +305,6 @@ struct AuftraegeView: View {
             }
             if !steuerung.kopieAbgeschlossen { summe }
         }
-    }
-
-    private func reiterKnopf(_ r: Reiter, _ titel: LocalizedStringKey, _ n: Int?) -> some View {
-        Button { reiter = r } label: {
-            HStack(spacing: 6) {
-                Text(titel).font(.system(size: 13, weight: reiter == r ? .semibold : .medium)).lineLimit(1)
-                if let n { Text("\(n)").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted).lineLimit(1) }
-            }
-            .foregroundStyle(reiter == r ? Theme.accent : Theme.ink)
-            .fixedSize()
-            .padding(.bottom, 4)
-            .overlay(alignment: .bottom) { Rectangle().fill(reiter == r ? Theme.accent : .clear).frame(height: 2) }
-        }
-        .buttonStyle(.plain)
     }
 
     private static let maxZeilen = 3000
@@ -403,15 +407,15 @@ struct AuftraegeView: View {
     // MARK: Felder
 
     private func feld<Inhalt: View>(_ titel: LocalizedStringKey, @ViewBuilder _ inhalt: () -> Inhalt) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(titel).font(.system(size: 12)).foregroundStyle(Theme.muted)
-            inhalt()
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(titel).foregroundStyle(.secondary).frame(width: 84, alignment: .leading)
+            VStack(alignment: .leading, spacing: 6) { inhalt() }
         }
     }
 
     private func pfadFeld(_ text: Binding<String>) -> some View {
         HStack(spacing: 8) {
-            TextField("", text: text).font(.system(size: 12, design: .monospaced)).luroFeld()
+            TextField("", text: text).luroFeld()
             Button("job.choose") { if let p = ordnerWaehlen() { text.wrappedValue = p; Task { _ = await Zugriff.bereitMachen(p) } } }
                 .knopf()
         }
@@ -419,7 +423,6 @@ struct AuftraegeView: View {
 
     private var rsyncZeile: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text("rsync").font(.system(size: 12)).foregroundStyle(Theme.muted)
             switch rsyncInfo {
             case .success(let i):
                 VStack(alignment: .leading, spacing: 2) {

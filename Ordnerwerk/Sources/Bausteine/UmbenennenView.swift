@@ -6,7 +6,32 @@ struct UmbenennenView: View {
     @State private var s = UmbenennenSteuerung()
     @State private var undoFrage = false
 
+    @ViewBuilder private var inhaltOderLeer: some View {
+        if s.wurzel == nil && !s.liest {
+            Leerzustand(symbol: Baustein.umbenennen.symbol, lead: "ren.lead", accent: "ren.accent", intro: "ren.intro") {
+                Button("ren.choose") { waehlen() }.knopf(true)
+                if let p = s.letztes {
+                    Text("ren.last \(p.schritte.count) \(p.datum.formatted(date: .abbreviated, time: .shortened))")
+                        .font(.callout).foregroundStyle(.secondary)
+                    Button("ren.undo") { undoFrage = true }.knopf().disabled(s.arbeitet)
+                }
+            }
+        } else { seite }
+    }
+
     var body: some View {
+        inhaltOderLeer
+        .alert(Text("ren.undo.title"), isPresented: $undoFrage) {
+            Button("ren.undo.go") { s.rueckgaengig() }
+            Button("run.cancel", role: .cancel) {}
+        } message: {
+            if let p = s.letztes { Text("ren.undo.text \(p.schritte.count)") }
+        }
+    }
+
+    private func waehlen() { if let u = ordnerWaehlen() { s.waehleOrdner(u) } }
+
+    private var seite: some View {
         VStack(alignment: .leading, spacing: 0) {
             ScrollView { kopf }.frame(maxHeight: 460).fixedSize(horizontal: false, vertical: s.wurzel == nil)
             Divider()
@@ -22,47 +47,38 @@ struct UmbenennenView: View {
         } message: {
             if let v = s.vorschau { Text("ren.confirm.text \(v.aenderungen.count)") }
         }
-        .alert(Text("ren.undo.title"), isPresented: $undoFrage) {
-            Button("ren.undo.go") { s.rueckgaengig() }
-            Button("run.cancel", role: .cancel) {}
-        } message: {
-            if let p = s.letztes { Text("ren.undo.text \(p.schritte.count)") }
-        }
     }
 
     // MARK: Kopf
 
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Eyebrow("nav.umbenennen")
-            AkzentTitel(lead: "ren.lead", accent: "ren.accent", size: 34)
-            Text("ren.intro").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                .frame(maxWidth: 720, alignment: .leading)
-            HStack(spacing: 10) {
-                Button("ren.choose") { if let u = ordnerWaehlen() { s.waehleOrdner(u) } }
-                    .knopf(s.wurzel == nil).disabled(s.arbeitet)
-                Text(s.wurzel?.path ?? "").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
-                    .lineLimit(1).truncationMode(.middle)
+        VStack(alignment: .leading, spacing: 0) {
+            SeitenTitel(symbol: Baustein.umbenennen.symbol, lead: "ren.lead", accent: "ren.accent", intro: "ren.intro") {
                 if s.liest { ProgressView().controlSize(.small) }
-                Spacer(minLength: 0)
+                Button("ren.choose") { waehlen() }.knopf(true).disabled(s.arbeitet).keyboardShortcut("o", modifiers: .command)
             }
-            if s.wurzel != nil {
-                HStack(spacing: 20) {
-                    Toggle("ren.opt.sub", isOn: Bindable(s).unterordner)
-                    Toggle("ren.opt.hidden", isOn: Bindable(s).versteckte)
-                    Toggle("ren.opt.ext", isOn: Bindable(s).mitEndung)
-                    Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 14) {
+                PfadAnzeige(pfad: s.wurzel?.path)
+                if s.wurzel != nil {
+                    Abschnitt(titel: "ren.opt.title") {
+                        HStack(spacing: 20) {
+                            Toggle("ren.opt.sub", isOn: Bindable(s).unterordner)
+                            Toggle("ren.opt.hidden", isOn: Bindable(s).versteckte)
+                            Toggle("ren.opt.ext", isOn: Bindable(s).mitEndung)
+                            Spacer(minLength: 0)
+                        }
+                        .toggleStyle(.checkbox)
+                        HStack(spacing: 8) {
+                            Text("ren.filter").foregroundStyle(.secondary)
+                            TextField("ren.filter.hint", text: Bindable(s).nurEndungen).luroFeld().frame(maxWidth: 220)
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    Abschnitt(titel: "ren.rules") { regelListe }
                 }
-                .toggleStyle(.checkbox).font(.system(size: 12))
-                HStack(spacing: 8) {
-                    Text("ren.filter").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.muted)
-                    TextField("ren.filter.hint", text: Bindable(s).nurEndungen).luroFeld().frame(maxWidth: 220)
-                    Spacer(minLength: 0)
-                }
-                regelListe
             }
+            .padding(.horizontal, 24).padding(.bottom, 16)
         }
-        .padding(.horizontal, 28).padding(.vertical, 22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .disabled(s.arbeitet)
     }
@@ -71,7 +87,6 @@ struct UmbenennenView: View {
 
     private var regelListe: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("ren.rules").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.muted)
             ForEach(Bindable(s).regeln) { $r in
                 HStack(alignment: .center, spacing: 8) {
                     Picker("", selection: $r.art) {

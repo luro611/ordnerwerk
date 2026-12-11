@@ -28,21 +28,8 @@ struct ZeitplanView: View {
     // MARK: Liste
 
     private var liste: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Eyebrow("nav.zeitplan").padding(16)
-            Divider()
-            List(selection: $auswahl) {
-                ForEach(speicher.auftraege) { a in
-                    HStack(spacing: 8) {
-                        Image(systemName: a.zeitplan.aktiv ? "clock.fill" : "clock")
-                            .foregroundStyle(a.zeitplan.aktiv ? Theme.accent : Theme.muted)
-                        Text(verbatim: a.name.isEmpty ? tr("job.untitled") : a.name).lineLimit(1)
-                    }
-                    .tag(a.id)
-                }
-            }
-            .listStyle(.inset)
-        }
+        AuftragsListe(titel: "nav.zeitplan", auftraege: speicher.auftraege, auswahl: $auswahl,
+                      symbol: { a in (a.zeitplan.aktiv ? "clock.fill" : "clock", a.zeitplan.aktiv) })
     }
 
     // MARK: Detail
@@ -52,14 +39,8 @@ struct ZeitplanView: View {
             @Bindable var s = speicher
             formular($s.auftraege[i])
         } else {
-            VStack(alignment: .leading, spacing: 12) {
-                Eyebrow("nav.zeitplan")
-                AkzentTitel(lead: "zp.lead", accent: "zp.accent", size: 34)
-                Text(speicher.auftraege.isEmpty ? "zp.keine" : "zp.intro").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                    .frame(maxWidth: 620, alignment: .leading)
-                Spacer()
-            }
-            .padding(28).frame(maxWidth: .infinity, alignment: .leading)
+            Leerzustand(symbol: Baustein.zeitplan.symbol, lead: "zp.lead", accent: "zp.accent",
+                        intro: speicher.auftraege.isEmpty ? "zp.keine" : "zp.intro") { EmptyView() }
         }
     }
 
@@ -69,26 +50,28 @@ struct ZeitplanView: View {
         let vollstaendig = !auftrag.quelle.isEmpty && auftrag.hatZiel
         return ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Eyebrow("nav.zeitplan")
-                Text(verbatim: auftrag.name.isEmpty ? tr("job.untitled") : auftrag.name).font(.title.weight(.semibold))
-                Text("zp.nurkopie").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                AuftragsKopf(symbol: auftrag.zeitplan.aktiv ? "clock.fill" : "clock", auftrag: auftrag)
 
-                Toggle("zp.aktiv", isOn: Binding(
-                    get: { plan.wrappedValue.aktiv },
-                    set: { an in
-                        plan.wrappedValue.aktiv = an
-                        if an { Mitteilungen.erlaubnisErfragen() }
-                    }))
-                    .disabled(!vollstaendig || !plan.wrappedValue.gueltig)
-                if !vollstaendig { Text("zp.unvollstaendig").font(.system(size: 12)).foregroundStyle(Theme.warnung) }
+                Abschnitt {
+                    Toggle("zp.aktiv", isOn: Binding(
+                        get: { plan.wrappedValue.aktiv },
+                        set: { an in
+                            plan.wrappedValue.aktiv = an
+                            if an { Mitteilungen.erlaubnisErfragen() }
+                        }))
+                        .toggleStyle(.switch)
+                        .disabled(!vollstaendig || !plan.wrappedValue.gueltig)
+                    Hinweistext("zp.nurkopie")
+                    if !vollstaendig { Text("zp.unvollstaendig").font(.callout).foregroundStyle(Theme.warnung) }
+                }
 
-                Group {
+                Abschnitt(titel: "zp.art") {
                     Picker("zp.art", selection: plan.art) {
                         Text("zp.art.stuendlich").tag(Zeitplan.Art.stuendlich)
                         Text("zp.art.taeglich").tag(Zeitplan.Art.taeglich)
                         Text("zp.art.woechentlich").tag(Zeitplan.Art.woechentlich)
                     }
-                    .pickerStyle(.segmented).frame(maxWidth: 420)
+                    .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 420)
 
                     if plan.wrappedValue.art == .woechentlich { wochentage(plan) }
 
@@ -110,14 +93,18 @@ struct ZeitplanView: View {
                 }
                 .disabled(!vollstaendig)
 
-                if let n = plan.wrappedValue.naechsterStart(nach: Date()) {
-                    Label { Text("zp.naechster \(n.formatted(date: .abbreviated, time: .shortened))") } icon: { Image(systemName: "calendar.badge.clock") }
-                        .font(.system(size: 12)).foregroundStyle(Theme.ink)
-                }
-                if let e = letzte[auftrag.id] {
-                    Label { Text("zp.letzter \(e.start.formatted(date: .abbreviated, time: .shortened)) \(ergebnis(e.ergebnis))") }
-                        icon: { Image(systemName: "list.bullet.rectangle") }
-                        .font(.system(size: 12)).foregroundStyle(Theme.muted)
+                Abschnitt {
+                    if let n = plan.wrappedValue.naechsterStart(nach: Date()) {
+                        Label { Text("zp.naechster \(n.formatted(date: .abbreviated, time: .shortened))") } icon: { Image(systemName: "calendar.badge.clock").foregroundStyle(Theme.accent) }
+                    }
+                    if let e = letzte[auftrag.id] {
+                        Label { Text("zp.letzter \(e.start.formatted(date: .abbreviated, time: .shortened)) \(ergebnis(e.ergebnis))") }
+                            icon: { Image(systemName: "list.bullet.rectangle").foregroundStyle(.secondary) }
+                            .foregroundStyle(.secondary)
+                    }
+                    if plan.wrappedValue.naechsterStart(nach: Date()) == nil && letzte[auftrag.id] == nil {
+                        Text("zp.nichts").foregroundStyle(.secondary)
+                    }
                 }
 
                 HStack {
@@ -125,9 +112,10 @@ struct ZeitplanView: View {
                         .disabled(!vollstaendig || laeuftJetzt.contains(auftrag.id))
                     if laeuftJetzt.contains(auftrag.id) { ProgressView().controlSize(.small) }
                 }
-                Text("zp.hinweis").font(.system(size: 11)).foregroundStyle(Theme.muted).frame(maxWidth: 620, alignment: .leading)
+                Hinweistext("zp.hinweis").frame(maxWidth: 620, alignment: .leading)
             }
-            .padding(28).frame(maxWidth: .infinity, alignment: .leading)
+            .padding(24).frame(maxWidth: 760, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

@@ -6,29 +6,28 @@ struct PlatzbelegungView: View {
     @State private var s = PlatzbelegungSteuerung()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            kopf
-            Divider()
-            inhalt
+        if s.wurzel == nil && !s.misst {
+            Leerzustand(symbol: Baustein.platzbelegung.symbol, lead: "plz.lead", accent: "plz.accent", intro: "plz.intro") {
+                Button("plz.choose") { waehlen() }.knopf(true)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                kopf
+                Divider()
+                inhalt
+            }
         }
     }
 
+    private func waehlen() { if let u = ordnerWaehlen() { s.messen(u) } }
+
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Eyebrow("nav.platzbelegung")
-            AkzentTitel(lead: "plz.lead", accent: "plz.accent", size: 34)
-            Text("plz.intro").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                .frame(maxWidth: 720, alignment: .leading)
-            HStack(spacing: 10) {
-                Button("plz.choose") { if let u = ordnerWaehlen() { s.messen(u) } }
-                    .knopf(s.wurzel == nil).disabled(s.misst)
-                Text(s.wurzel?.path ?? "").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
-                    .lineLimit(1).truncationMode(.middle)
-                Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 0) {
+            SeitenTitel(symbol: Baustein.platzbelegung.symbol, lead: "plz.lead", accent: "plz.accent", intro: "plz.intro") {
+                Button("plz.choose") { waehlen() }.knopf(true).disabled(s.misst).keyboardShortcut("o", modifiers: .command)
             }
+            PfadAnzeige(pfad: s.wurzel?.path).padding(.horizontal, 24).padding(.bottom, 12)
         }
-        .padding(.horizontal, 28).padding(.vertical, 22)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private var inhalt: some View {

@@ -8,6 +8,18 @@ struct DuplikateView: View {
     @State private var s = DuplikateSteuerung()
 
     var body: some View {
+        if s.wurzel == nil && !s.laeuft {
+            Leerzustand(symbol: Baustein.duplikate.symbol, lead: "dup.lead", accent: "dup.accent", intro: "dup.intro") {
+                Button("dup.choose") { waehlen() }.knopf(true)
+            }
+        } else { seite }
+    }
+
+    private func waehlen() {
+        if let u = ordnerWaehlen() { Task { _ = await Zugriff.bereitMachen(u.path); s.suchen(in: u) } }
+    }
+
+    private var seite: some View {
         VStack(alignment: .leading, spacing: 0) {
             kopf
                 .alert(Text("dup.ask.title"), isPresented: Binding(get: { s.vorschlagFrage != nil }, set: { if !$0 { s.vorschlagVerwerfen() } })) {
@@ -39,26 +51,17 @@ struct DuplikateView: View {
     }
 
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Eyebrow("nav.duplikate")
-            AkzentTitel(lead: "dup.lead", accent: "dup.accent", size: 34)
-            Text("dup.intro").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                .frame(maxWidth: 720, alignment: .leading)
-            HStack(spacing: 10) {
-                Button("dup.choose") { if let u = ordnerWaehlen() { Task { _ = await Zugriff.bereitMachen(u.path); s.suchen(in: u) } } }
-                    .knopf(s.wurzel == nil).disabled(s.laeuft)
+        VStack(alignment: .leading, spacing: 0) {
+            SeitenTitel(symbol: Baustein.duplikate.symbol, lead: "dup.lead", accent: "dup.accent", intro: "dup.intro") {
                 if s.laeuft && s.anfrage == nil {
                     Button("run.cancel") { s.abbrechen() }.knopf()
                 }
-                if let w = s.wurzel {
-                    Text(w.path).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
-                        .lineLimit(1).truncationMode(.middle)
-                }
-                Spacer(minLength: 0)
+                Button("dup.choose") { waehlen() }.knopf(true).disabled(s.laeuft).keyboardShortcut("o", modifiers: .command)
+            }
+            if let w = s.wurzel {
+                PfadAnzeige(pfad: w.path).padding(.horizontal, 24).padding(.bottom, 12)
             }
         }
-        .padding(.horizontal, 28).padding(.vertical, 22)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private var inhalt: some View {

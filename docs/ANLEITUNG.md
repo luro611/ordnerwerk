@@ -39,13 +39,15 @@ Hinweis zur Freigabe nach einem Update: Ordnerwerk ist nicht von Apple notarisie
 
 Ein **Auftrag** ist eine gespeicherte Kopier-Einstellung: Name, Quelle, Ziel, Ausnahmen.
 
+So ist die Seite aufgebaut: Links stehen deine Aufträge als Liste (mit **+** legst du einen neuen an). Rechts steht oben der **Name**, darunter die Gruppe **Quelle und Ziel** und die Gruppe **Weitere Einstellungen**, in der Vergleich, Ausnahmen und Technik (rsync) eingeklappt sind. **Unten** steht eine feste Leiste mit den Knöpfen **Vergleichen**, **Kopieren**, **Exakte Kopie** und **Papierkorb …**. Auch die anderen Bausteine folgen diesem Muster: oben Titel und Hauptknopf, darunter gruppierte Einstellungen. Ist noch nichts gewählt, zeigt die Seite in der Mitte einen Knopf zum Starten.
+
 1. Links im Menü **Aufträge** wählen, dann **Neuer Auftrag**.
 2. **Name:** zum Beispiel „Fotos auf Festplatte“.
 3. **Quelle:** **Wählen …**, dann den Ordner, den du sichern willst.
 4. **Ziel:** **Wählen …**, dann den Ordner, in den kopiert werden soll. Am besten ein eigener, leerer Ordner auf der Backup-Festplatte, zum Beispiel `/Volumes/Backup/Fotos`.
-5. **Ausnahmen:** Dateien, die nicht kopiert werden sollen, ein Muster pro Zeile (zum Beispiel `*.tmp` oder `node_modules`). Vorgegeben sind typische Mac-Dateien wie `.DS_Store`, `.Trash` und `.Spotlight-V100`. Zeilen mit `+`, `-`, `!` oder `:` am Anfang sind aus Sicherheitsgründen nicht erlaubt.
+5. **Ausnahmen** (unter **Weitere Einstellungen**): Dateien, die nicht kopiert werden sollen, ein Muster pro Zeile (zum Beispiel `*.tmp` oder `node_modules`). Vorgegeben sind typische Mac-Dateien wie `.DS_Store`, `.Trash` und `.Spotlight-V100`. Zeilen mit `+`, `-`, `!` oder `:` am Anfang sind aus Sicherheitsgründen nicht erlaubt.
 
-6. **Vergleich** (aufklappbar, normalerweise nichts ändern): **Nach Inhalt vergleichen** liest jede Datei ganz und findet auch Änderungen, bei denen Größe und Zeit gleich geblieben sind (dauert viel länger). **Zeiten großzügig vergleichen** hilft bei USB-Platten mit FAT oder exFAT: Sie speichern Zeiten nur auf 2 Sekunden genau, sonst würden unveränderte Dateien immer wieder kopiert. Ändert sich eine dieser Einstellungen, musst du neu vergleichen.
+6. **Vergleich** (unter **Weitere Einstellungen**, normalerweise nichts ändern): **Nach Inhalt vergleichen** liest jede Datei ganz und findet auch Änderungen, bei denen Größe und Zeit gleich geblieben sind (dauert viel länger). **Zeiten großzügig vergleichen** hilft bei USB-Platten mit FAT oder exFAT: Sie speichern Zeiten nur auf 2 Sekunden genau, sonst würden unveränderte Dateien immer wieder kopiert. Ändert sich eine dieser Einstellungen, musst du neu vergleichen.
 
 Die Quelle wird **ohne** den Ordnernamen kopiert: Der Inhalt der Quelle landet direkt im Ziel.
 
@@ -55,13 +57,13 @@ Die Quelle wird **ohne** den Ordnernamen kopiert: Der Inhalt der Quelle landet d
 
 ![Vergleich: Einträge, die nur im Ziel liegen](bilder/03-vergleichen-nur-im-ziel.png)
 
-Klicke **Vergleichen**. Das ändert **nichts**. Ordnerwerk zeigt nur, was passieren würde. Das Ergebnis hat drei Reiter:
+Klicke **Vergleichen**. Das ändert **nichts**. Ordnerwerk zeigt nur, was passieren würde. Das Ergebnis hat drei Ansichten, zwischen denen du oben umschaltest (mit der Anzahl dahinter):
 
 - **Neu:** gibt es in der Quelle, aber noch nicht im Ziel.
 - **Geändert:** gibt es in beiden, ist in der Quelle aber anders (Größe oder Datum).
 - **Nur im Ziel:** gibt es im Ziel, aber nicht (mehr) in der Quelle.
 
-Oben zeigt eine Zeile die Summe, zum Beispiel „12 neu · 3 geändert · 5 nur im Ziel“. Mit **Suche** und der Sortierung (Pfad oder Größe) findest du einzelne Einträge. Ein Reiter **Protokoll** zeigt die Ausgabe von rsync.
+Oben zeigt eine Zeile die Summe, zum Beispiel „12 neu · 3 geändert · 5 nur im Ziel“. Mit **Suche** und der Sortierung (Pfad oder Größe) findest du einzelne Einträge. Die vierte Ansicht **Protokoll** zeigt die Ausgabe von rsync.
 
 Eine Vorschau gilt **15 Minuten**. Ist sie älter oder hast du die Einstellungen geändert, musst du neu vergleichen. So kopiert die App nie etwas, was du nicht gesehen hast.
 
@@ -169,7 +171,7 @@ Tipp: Mach beim ersten Mal einen Test mit einem kleinen Ordner, bevor du dein ec
 
 Jeder Lauf, der etwas überschreibt oder löscht, legt einen Stand im Ordner `.rbm-papierkorb` im Ziel ab, benannt nach Datum und Uhrzeit (zum Beispiel `2026-12-05_1432`). Du kannst ihn im Finder öffnen (unsichtbare Ordner zeigst du mit ⇧⌘.) und Dateien zurückholen.
 
-Der Papierkorb wächst mit der Zeit. Mit dem Knopf **Papierkorb …** im Auftrag räumst du ihn auf:
+Der Papierkorb wächst mit der Zeit. Mit dem Knopf **Papierkorb …** unten rechts in der Leiste des Auftrags räumst du ihn auf:
 
 - **Älter als** 7, 30 oder 90 Tage, oder **Alle Stände**.
 - Es erscheint eine Liste mit Zahl der Stände und Speicherplatz.
@@ -418,7 +420,7 @@ Markiere eine oder mehrere Dateien (oder stelle den Cursor darauf) und wähle im
 
 ## 12. Das rsync in der App
 
-Ordnerwerk bringt **rsync 3.5.2** mit. Im Auftrag siehst du Pfad und Version, daneben „mitgeliefert“. Der Knopf **Testen** prüft es. Du musst nichts installieren. Auf Macs, die rsync in den Einstellungen anders eingetragen haben, kannst du den Pfad leeren, dann nimmt die App wieder das eigene.
+Ordnerwerk bringt **rsync 3.5.2** mit. Im Auftrag siehst du Pfad und Version, daneben „mitgeliefert“, unter **Weitere Einstellungen → Technik (rsync)**. Der Knopf **Testen** prüft es. Du musst nichts installieren. Auf Macs, die rsync in den Einstellungen anders eingetragen haben, kannst du den Pfad leeren, dann nimmt die App wieder das eigene.
 
 Für ZIP mit Passwort ist außerdem **7-Zip 26.06** (Igor Pavlov, nur Apple Silicon, GNU LGPL, siehe [7-zip.org](https://7-zip.org)) eingebaut. Der RAR-Teil von 7-Zip darf nicht zum Bau eines RAR-kompatiblen Packers verwendet werden. Der Lizenztext liegt im Programmpaket und im Info-Fenster steht der Hinweis.
 

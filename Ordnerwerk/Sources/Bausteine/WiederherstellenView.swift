@@ -32,16 +32,9 @@ struct WiederherstellenView: View {
     // MARK: Liste
 
     private var liste: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Eyebrow("nav.wiederherstellen").padding(16)
-            Divider()
-            List(selection: Binding<Auftrag.ID?>(get: { auswahlID }, set: { if !s.laeuft { auswahlID = $0 } })) {
-                ForEach(speicher.auftraege) { a in
-                    Text(verbatim: a.name.isEmpty ? tr("job.untitled") : a.name).lineLimit(1).tag(a.id)
-                }
-            }
-            .listStyle(.inset)
-        }
+        AuftragsListe(titel: "nav.wiederherstellen", auftraege: speicher.auftraege,
+                      auswahl: Binding<Auftrag.ID?>(get: { auswahlID }, set: { if !s.laeuft { auswahlID = $0 } }),
+                      symbol: { _ in (Baustein.wiederherstellen.symbol, false) })
     }
 
     // MARK: Detail
@@ -49,35 +42,28 @@ struct WiederherstellenView: View {
     @ViewBuilder private var detail: some View {
         if let a = s.auftrag {
             if s.staende.isEmpty {
-                kopf(a)
-                Text(a.ziel.isEmpty ? "wh.keinziel" : "wh.keinestaende").font(.system(size: 13)).foregroundStyle(Theme.muted).padding(28)
-                Spacer()
+                VStack(alignment: .leading, spacing: 0) {
+                    kopf(a)
+                    Leerzustand(symbol: "clock.arrow.circlepath", lead: "wh.keine.lead", accent: "wh.keine.accent",
+                                intro: a.ziel.isEmpty ? "wh.keinziel" : "wh.keinestaende") { EmptyView() }
+                }
             } else {
                 formular(a)
             }
         } else {
-            VStack(alignment: .leading, spacing: 12) {
-                Eyebrow("nav.wiederherstellen")
-                AkzentTitel(lead: "wh.lead", accent: "wh.accent", size: 34)
-                Text("wh.intro").font(.system(size: 13)).foregroundStyle(Theme.muted).frame(maxWidth: 640, alignment: .leading)
-                Spacer()
-            }
-            .padding(28).frame(maxWidth: .infinity, alignment: .leading)
+            Leerzustand(symbol: Baustein.wiederherstellen.symbol, lead: "wh.lead", accent: "wh.accent", intro: "wh.intro") { EmptyView() }
         }
     }
 
     private func kopf(_ a: Auftrag) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Eyebrow("nav.wiederherstellen")
-            Text(verbatim: a.name.isEmpty ? tr("job.untitled") : a.name).font(.title.weight(.semibold))
-        }
-        .padding(.horizontal, 28).padding(.top, 22)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        AuftragsKopf(symbol: Baustein.wiederherstellen.symbol, auftrag: a)
+            .padding(.horizontal, 24).padding(.top, 18).padding(.bottom, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func formular(_ a: Auftrag) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            kopf(a).padding(.horizontal, -28)
+            kopf(a).padding(.horizontal, -24)
             HStack(spacing: 12) {
                 Picker("wh.stand", selection: Binding(get: { s.stand?.name }, set: { n in s.waehleStand(s.staende.first { $0.name == n }) })) {
                     ForEach(s.staende) { st in
@@ -102,7 +88,7 @@ struct WiederherstellenView: View {
             zielBereich(a)
             laufBereich
         }
-        .padding(.horizontal, 28).padding(.bottom, 18)
+        .padding(.horizontal, 24).padding(.bottom, 18)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 

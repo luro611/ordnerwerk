@@ -28,43 +28,42 @@ struct TeilenView: View {
     }
 
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Eyebrow("nav.teilen")
-            AkzentTitel(lead: "tei.lead", accent: "tei.accent", size: 34)
-            Text("tei.intro").font(.system(size: 13)).foregroundStyle(Theme.muted).frame(maxWidth: 720, alignment: .leading)
-            Picker("", selection: Bindable(s).reiter) {
-                Text("tei.tab.split").tag(TeilenSteuerung.Reiter.teilen)
-                Text("tei.tab.join").tag(TeilenSteuerung.Reiter.zusammenfuegen)
-            }.pickerStyle(.segmented).labelsHidden().fixedSize()
-            if s.reiter == .teilen { teilenKopf } else { fuegenKopf }
-            HStack(spacing: 10) {
-                Button("tei.choose.target") { if let u = ordnerWaehlen() { s.waehleZiel(u) } }
-                    .knopf(s.zielBasis == nil && (s.quelle != nil || s.satz != nil))
-                Text(verbatim: s.zielBasis?.path ?? "").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
-                    .lineLimit(1).truncationMode(.middle)
-                Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 0) {
+            SeitenTitel(symbol: Baustein.teilen.symbol, lead: "tei.lead", accent: "tei.accent", intro: "tei.intro")
+            VStack(alignment: .leading, spacing: 16) {
+                Picker("", selection: Bindable(s).reiter) {
+                    Text("tei.tab.split").tag(TeilenSteuerung.Reiter.teilen)
+                    Text("tei.tab.join").tag(TeilenSteuerung.Reiter.zusammenfuegen)
+                }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 320)
+                Abschnitt {
+                    if s.reiter == .teilen { teilenKopf } else { fuegenKopf }
+                    Divider()
+                    AuswahlZeile(knopf: "tei.choose.target", pfad: s.zielBasis?.path, hervorgehoben: s.zielBasis == nil && (s.quelle != nil || s.satz != nil)) {
+                        if let u = ordnerWaehlen() { s.waehleZiel(u) }
+                    }
+                }
             }
+            .padding(.horizontal, 24).padding(.bottom, 16)
         }
-        .padding(.horizontal, 28).padding(.vertical, 22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .disabled(s.arbeitet)
     }
 
     private var teilenKopf: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                Button("tei.choose.file") { if let u = dateiWaehlen() { s.waehleQuelle(u) } }.knopf(s.quelle == nil)
-                Text(verbatim: s.quelle?.path ?? "").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
-                    .lineLimit(1).truncationMode(.middle)
-                Spacer(minLength: 0)
+            AuswahlZeile(knopf: "tei.choose.file", pfad: s.quelle?.path, symbol: "doc", hervorgehoben: s.quelle == nil) {
+                if let u = dateiWaehlen() { s.waehleQuelle(u) }
             }
             HStack(spacing: 8) {
-                Text("tei.size").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                Text("tei.size").foregroundStyle(.secondary)
                 TextField("", text: Bindable(s).teilMB).luroFeld().frame(width: 80)
-                Text(verbatim: "MB").font(.system(size: 12)).foregroundStyle(Theme.muted)
-                ForEach([("100 MB", "100"), ("700 MB", "700"), ("1 GB", "1000"), ("4 GB", "4000")], id: \.1) { l in
-                    Button(l.0) { s.teilMB = l.1 }.buttonStyle(.borderless).font(.system(size: 11))
+                Text(verbatim: "MB").foregroundStyle(.secondary)
+                Menu("tei.preset") {
+                    ForEach([("100 MB", "100"), ("700 MB", "700"), ("1 GB", "1000"), ("4 GB", "4000")], id: \.1) { l in
+                        Button(l.0) { s.teilMB = l.1 }
+                    }
                 }
+                .fixedSize()
                 Spacer(minLength: 0)
             }
         }
@@ -72,13 +71,11 @@ struct TeilenView: View {
 
     private var fuegenKopf: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                Button("tei.choose.parts") { if let u = dateiWaehlen() { s.waehleTeile(u) } }.knopf(s.satz == nil)
-                Text(verbatim: s.satz?.name ?? "").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.ink)
-                Spacer(minLength: 0)
+            AuswahlZeile(knopf: "tei.choose.parts", pfad: s.satz?.name, symbol: "doc.on.doc", hervorgehoben: s.satz == nil) {
+                if let u = dateiWaehlen() { s.waehleTeile(u) }
             }
-            Text("tei.join.hint").font(.system(size: 12)).foregroundStyle(Theme.muted).frame(maxWidth: 720, alignment: .leading)
-            if let f = s.satzFehler { Text(verbatim: f).font(.system(size: 12)).foregroundStyle(Theme.warnung) }
+            Hinweistext("tei.join.hint")
+            if let f = s.satzFehler { Text(verbatim: f).font(.callout).foregroundStyle(Theme.warnung) }
         }
     }
 

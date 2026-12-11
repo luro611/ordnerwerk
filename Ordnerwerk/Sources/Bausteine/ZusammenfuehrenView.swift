@@ -7,6 +7,27 @@ struct ZusammenfuehrenView: View {
     @State private var undoFrage = false
 
     var body: some View {
+        if s.wurzel == nil && !s.arbeitet && s.rueckgaengigBericht == nil && s.meldung == nil {
+            Leerzustand(symbol: Baustein.zusammenfuehren.symbol, lead: "merge.lead", accent: "merge.accent", intro: "merge.intro") {
+                Button("merge.choose") { waehlen() }.knopf(true)
+                if let p = s.letztes {
+                    Text("merge.last \(p.zuege.count) \(p.datum.formatted(date: .abbreviated, time: .shortened))")
+                        .font(.callout).foregroundStyle(.secondary)
+                    Button("merge.undo") { undoFrage = true }.knopf().disabled(s.arbeitet)
+                }
+            }
+            .alert(Text("merge.undo.title"), isPresented: $undoFrage) {
+                Button("merge.undo.go") { s.rueckgaengig() }
+                Button("run.cancel", role: .cancel) {}
+            } message: {
+                if let p = s.letztes { Text("merge.undo.text \(p.zuege.count)") }
+            }
+        } else { seite }
+    }
+
+    private func waehlen() { if let u = ordnerWaehlen() { Task { _ = await Zugriff.bereitMachen(u.path); s.waehleOrdner(u) } } }
+
+    private var seite: some View {
         VStack(alignment: .leading, spacing: 0) {
             kopf
             Divider()
@@ -35,51 +56,49 @@ struct ZusammenfuehrenView: View {
     // MARK: Kopf mit Einstellungen
 
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Eyebrow("nav.zusammenfuehren")
-            AkzentTitel(lead: "merge.lead", accent: "merge.accent", size: 34)
-            Text("merge.intro").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                .frame(maxWidth: 720, alignment: .leading)
-            HStack(spacing: 10) {
-                Button("merge.choose") { if let u = ordnerWaehlen() { Task { _ = await Zugriff.bereitMachen(u.path); s.waehleOrdner(u) } } }
-                    .knopf(s.wurzel == nil).disabled(s.arbeitet)
-                pfadText(s.wurzel?.path)
-                Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 0) {
+            SeitenTitel(symbol: Baustein.zusammenfuehren.symbol, lead: "merge.lead", accent: "merge.accent", intro: "merge.intro") {
+                if s.arbeitet { ProgressView().controlSize(.small) }
+                Button("merge.choose") { waehlen() }.knopf(true).disabled(s.arbeitet).keyboardShortcut("o", modifiers: .command)
             }
-            if s.wurzel != nil {
-                HStack(spacing: 10) {
-                    Text("merge.target").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.muted)
-                    Button(s.ziel == nil ? "merge.target.same" : "merge.target.other") { if let u = ordnerWaehlen() { Task { _ = await Zugriff.bereitMachen(u.path); s.waehleZiel(u) } } }
-                        .knopf().disabled(s.arbeitet)
-                    if s.ziel != nil {
-                        pfadText(s.ziel?.path)
-                        Button("merge.target.reset") { s.waehleZiel(nil) }.knopf().disabled(s.arbeitet)
+            VStack(alignment: .leading, spacing: 12) {
+                PfadAnzeige(pfad: s.wurzel?.path)
+                if s.wurzel != nil {
+                    Abschnitt {
+                        HStack(spacing: 10) {
+                            Text("merge.target").foregroundStyle(.secondary)
+                            Button(s.ziel == nil ? "merge.target.same" : "merge.target.other") { if let u = ordnerWaehlen() { Task { _ = await Zugriff.bereitMachen(u.path); s.waehleZiel(u) } } }
+                                .knopf().disabled(s.arbeitet)
+                            if s.ziel != nil {
+                                pfadText(s.ziel?.path)
+                                Button("merge.target.reset") { s.waehleZiel(nil) }.knopf().disabled(s.arbeitet)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        HStack(spacing: 16) {
+                            Text("merge.rule").foregroundStyle(.secondary)
+                            LuroUmschalter(auswahl: Bindable(s).regel,
+                                           optionen: [(Zusammenfuehren.Konfliktregel.umbenennen, "merge.rule.rename"),
+                                                      (Zusammenfuehren.Konfliktregel.ueberspringen, "merge.rule.skip")])
+                                .frame(maxWidth: 320)
+                            Spacer(minLength: 0)
+                        }
+                        HStack(spacing: 20) {
+                            Toggle("merge.opt.trash", isOn: Bindable(s).leereOrdnerInPapierkorb)
+                            Toggle("merge.opt.hidden", isOn: Bindable(s).versteckte)
+                            Spacer(minLength: 0)
+                        }
+                        .toggleStyle(.checkbox)
                     }
-                    Spacer(minLength: 0)
-                }
-                HStack(spacing: 16) {
-                    Text("merge.rule").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.muted)
-                    LuroUmschalter(auswahl: Bindable(s).regel,
-                                   optionen: [(Zusammenfuehren.Konfliktregel.umbenennen, "merge.rule.rename"),
-                                              (Zusammenfuehren.Konfliktregel.ueberspringen, "merge.rule.skip")])
-                        .frame(maxWidth: 320)
-                    Spacer(minLength: 0)
-                }
-                HStack(spacing: 20) {
-                    Toggle("merge.opt.trash", isOn: Bindable(s).leereOrdnerInPapierkorb)
-                    Toggle("merge.opt.hidden", isOn: Bindable(s).versteckte)
-                    Spacer(minLength: 0)
-                }
-                .toggleStyle(.checkbox).font(.system(size: 12)).foregroundStyle(Theme.ink)
-                HStack(spacing: 10) {
-                    Button("merge.preview") { s.vorschauErstellen() }
-                        .knopf(s.vorschau == nil).disabled(s.arbeitet)
-                    if s.arbeitet { ProgressView().controlSize(.small) }
-                    Spacer(minLength: 0)
+                    HStack(spacing: 10) {
+                        Button("merge.preview") { s.vorschauErstellen() }
+                            .knopf(s.vorschau == nil).disabled(s.arbeitet)
+                        Spacer(minLength: 0)
+                    }
                 }
             }
+            .padding(.horizontal, 24).padding(.bottom, 16)
         }
-        .padding(.horizontal, 28).padding(.vertical, 22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .disabled(s.arbeitet && s.vorschau != nil)
     }

@@ -6,23 +6,21 @@ struct AufraeumenView: View {
     @State private var s = AufraeumenSteuerung()
     @State private var undoFrage = false
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            kopf
-            Divider()
-            inhalt
-            if s.anzahlFuerBestaetigung > 0 {
-                Divider()
-                fuss
+    @ViewBuilder private var inhaltOderLeer: some View {
+        if s.wurzel == nil && !s.liest {
+            Leerzustand(symbol: Baustein.aufraeumen.symbol, lead: "auf.lead", accent: "auf.accent", intro: "auf.intro") {
+                Button("auf.choose") { waehlen() }.knopf(true)
+                if let p = s.letztes {
+                    Text("auf.last \(p.schritte.count) \(p.datum.formatted(date: .abbreviated, time: .shortened))")
+                        .font(.callout).foregroundStyle(.secondary)
+                    Button("auf.undo") { undoFrage = true }.knopf().disabled(s.arbeitet)
+                }
             }
-        }
-        .alert(Text(s.reiter == .sortieren ? "auf.confirm.sort.title" : "auf.confirm.empty.title"),
-               isPresented: Binding(get: { s.fragtNach }, set: { if !$0 { s.nachfrageVerwerfen() } })) {
-            Button(s.reiter == .sortieren ? "auf.confirm.sort.go" : "auf.confirm.empty.go", role: .destructive) { s.bestaetigen() }
-            Button("run.cancel", role: .cancel) { s.nachfrageVerwerfen() }
-        } message: {
-            Text(s.reiter == .sortieren ? "auf.confirm.sort.text \(s.anzahlFuerBestaetigung)" : "auf.confirm.empty.text \(s.anzahlFuerBestaetigung)")
-        }
+        } else { seite }
+    }
+
+    var body: some View {
+        inhaltOderLeer
         .alert(Text("auf.undo.title"), isPresented: $undoFrage) {
             Button("auf.undo.go") { s.rueckgaengig() }
             Button("run.cancel", role: .cancel) {}
@@ -31,40 +29,61 @@ struct AufraeumenView: View {
         }
     }
 
+    private func waehlen() { if let u = ordnerWaehlen() { s.waehleOrdner(u) } }
+
+    private var seite: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ScrollView { kopf }.frame(maxHeight: 460).fixedSize(horizontal: false, vertical: s.wurzel == nil)
+            Divider()
+            inhalt
+            if s.anzahlFuerBestaetigung > 0 {
+                Divider()
+                fuss
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .alert(Text(s.reiter == .sortieren ? "auf.confirm.sort.title" : "auf.confirm.empty.title"),
+               isPresented: Binding(get: { s.fragtNach }, set: { if !$0 { s.nachfrageVerwerfen() } })) {
+            Button(s.reiter == .sortieren ? "auf.confirm.sort.go" : "auf.confirm.empty.go", role: .destructive) { s.bestaetigen() }
+            Button("run.cancel", role: .cancel) { s.nachfrageVerwerfen() }
+        } message: {
+            Text(s.reiter == .sortieren ? "auf.confirm.sort.text \(s.anzahlFuerBestaetigung)" : "auf.confirm.empty.text \(s.anzahlFuerBestaetigung)")
+        }
+    }
+
     // MARK: Kopf
 
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Eyebrow("nav.aufraeumen")
-            AkzentTitel(lead: "auf.lead", accent: "auf.accent", size: 34)
-            Text("auf.intro").font(.system(size: 13)).foregroundStyle(Theme.muted).frame(maxWidth: 720, alignment: .leading)
-            HStack(spacing: 10) {
-                Button("auf.choose") { if let u = ordnerWaehlen() { s.waehleOrdner(u) } }.knopf(s.wurzel == nil).disabled(s.arbeitet)
-                Text(s.wurzel?.path ?? "").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
-                    .lineLimit(1).truncationMode(.middle)
+        VStack(alignment: .leading, spacing: 0) {
+            SeitenTitel(symbol: Baustein.aufraeumen.symbol, lead: "auf.lead", accent: "auf.accent", intro: "auf.intro") {
                 if s.liest { ProgressView().controlSize(.small) }
-                Spacer(minLength: 0)
+                Button("auf.choose") { waehlen() }.knopf(true).disabled(s.arbeitet).keyboardShortcut("o", modifiers: .command)
             }
-            if s.wurzel != nil {
-                Picker("", selection: Bindable(s).reiter) {
-                    Text("auf.tab.sort").tag(AufraeumenSteuerung.Reiter.sortieren)
-                    Text("auf.tab.empty").tag(AufraeumenSteuerung.Reiter.leere)
-                }
-                .pickerStyle(.segmented).labelsHidden().fixedSize()
-                if s.reiter == .sortieren {
-                    HStack(spacing: 14) {
-                        Picker("", selection: Bindable(s).modus) {
-                            ForEach(Aufraeumen.Modus.allCases, id: \.self) { Text(ls("auf.mode." + $0.rawValue)).tag($0) }
-                        }
-                        .labelsHidden().fixedSize()
-                        Toggle("auf.opt.hidden", isOn: Bindable(s).versteckte).toggleStyle(.checkbox).font(.system(size: 12))
-                        Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 12) {
+                PfadAnzeige(pfad: s.wurzel?.path)
+                if s.wurzel != nil {
+                    Picker("", selection: Bindable(s).reiter) {
+                        Text("auf.tab.sort").tag(AufraeumenSteuerung.Reiter.sortieren)
+                        Text("auf.tab.empty").tag(AufraeumenSteuerung.Reiter.leere)
                     }
-                    Text("auf.merge.hint").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                    .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 320)
+                    if s.reiter == .sortieren {
+                        Abschnitt {
+                            HStack(spacing: 14) {
+                                Picker("", selection: Bindable(s).modus) {
+                                    ForEach(Aufraeumen.Modus.allCases, id: \.self) { Text(ls("auf.mode." + $0.rawValue)).tag($0) }
+                                }
+                                .labelsHidden().fixedSize()
+                                Toggle("auf.opt.hidden", isOn: Bindable(s).versteckte).toggleStyle(.checkbox)
+                                Spacer(minLength: 0)
+                            }
+                            Hinweistext("auf.merge.hint")
+                        }
+                    }
                 }
             }
+            .padding(.horizontal, 24).padding(.bottom, 16)
         }
-        .padding(.horizontal, 28).padding(.vertical, 22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .disabled(s.arbeitet)
     }
@@ -125,6 +144,7 @@ struct AufraeumenView: View {
                     }
                 }
             }
+            .frame(maxHeight: .infinity, alignment: .top)
         }
     }
 
@@ -156,6 +176,7 @@ struct AufraeumenView: View {
                     }
                 }
             }
+            .frame(maxHeight: .infinity, alignment: .top)
         }
     }
 

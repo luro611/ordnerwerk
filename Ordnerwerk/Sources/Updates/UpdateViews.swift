@@ -19,13 +19,9 @@ struct UpdateEinstellungen: View {
     private let updates = UpdateSteuerung.shared
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Eyebrow("update.titel")
-
+        Group {
             Toggle("update.automatisch", isOn: Binding(get: { updates.sucheAutomatisch },
                                                        set: { updates.setzeAutomatisch($0) }))
-                .font(.system(size: 13)).foregroundStyle(Theme.ink)
-                
                 .disabled(!updates.eingerichtet)
 
             HStack(spacing: 12) {
@@ -34,9 +30,9 @@ struct UpdateEinstellungen: View {
                     .disabled(!updates.eingerichtet || !updates.kannSuchen)
                 if let datum = updates.letzteSuche {
                     Text("update.letzte \(datum.formatted(date: .abbreviated, time: .shortened))")
-                        .font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
+                        .font(.caption).foregroundStyle(.secondary)
                 } else {
-                    Text("update.letzte.nie").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
+                    Text("update.letzte.nie").font(.caption).foregroundStyle(.secondary)
                 }
             }
 
@@ -57,7 +53,7 @@ struct UpdateEinstellungen: View {
 
     private func hinweis(_ key: LocalizedStringKey) -> some View {
         Text(key)
-            .font(.system(size: 12)).foregroundStyle(Theme.muted)
+            .font(.caption).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

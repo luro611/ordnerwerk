@@ -66,10 +66,9 @@ struct CommanderView: View {
 
     private var titel: some View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Eyebrow("nav.commander")
-            AkzentTitel(lead: "cmd.lead", accent: "cmd.accent", size: 24)
+            Label { AkzentTitel(lead: "cmd.lead", accent: "cmd.accent", size: 24) } icon: { Image(systemName: Baustein.commander.symbol).foregroundStyle(Theme.accent) }
             Spacer()
-            Button("cmd.verlauf.knopf") { s.verlaufOeffnen() }.knopf()
+            Button { s.verlaufOeffnen() } label: { Label("cmd.verlauf.knopf", systemImage: "clock.arrow.circlepath") }.knopf()
         }
         .padding(.horizontal, 20).padding(.vertical, 10)
     }

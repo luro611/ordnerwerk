@@ -6,7 +6,32 @@ struct ArchiveView: View {
     @State private var s = ArchiveSteuerung()
     @State private var undoFrage = false
 
+    @ViewBuilder private var inhaltOderLeer: some View {
+        if s.archiv == nil && !s.liest {
+            Leerzustand(symbol: Baustein.archive.symbol, lead: "arc.lead", accent: "arc.accent", intro: "arc.intro") {
+                Button("arc.choose") { waehlen() }.knopf(true)
+                if let p = s.letztes {
+                    Text("arc.last \(p.anzahl) \(p.datum.formatted(date: .abbreviated, time: .shortened))")
+                        .font(.callout).foregroundStyle(.secondary)
+                    Button("arc.undo") { undoFrage = true }.knopf().disabled(s.arbeitet)
+                }
+            }
+        } else { seite }
+    }
+
     var body: some View {
+        inhaltOderLeer
+        .alert(Text("arc.undo.title"), isPresented: $undoFrage) {
+            Button("arc.undo.go") { s.rueckgaengig() }
+            Button("run.cancel", role: .cancel) {}
+        } message: {
+            if let p = s.letztes { Text("arc.undo.text \(p.ziel)") }
+        }
+    }
+
+    private func waehlen() { if let u = archivWaehlen() { s.waehleArchiv(u) } }
+
+    private var seite: some View {
         VStack(alignment: .leading, spacing: 0) {
             kopf
             Divider()
@@ -22,38 +47,29 @@ struct ArchiveView: View {
         } message: {
             if let v = s.vorschau { Text("arc.confirm.text \(v.anzahl) \(v.zielPfad)") }
         }
-        .alert(Text("arc.undo.title"), isPresented: $undoFrage) {
-            Button("arc.undo.go") { s.rueckgaengig() }
-            Button("run.cancel", role: .cancel) {}
-        } message: {
-            if let p = s.letztes { Text("arc.undo.text \(p.ziel)") }
-        }
     }
 
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Eyebrow("nav.archive")
-            AkzentTitel(lead: "arc.lead", accent: "arc.accent", size: 34)
-            Text("arc.intro").font(.system(size: 13)).foregroundStyle(Theme.muted).frame(maxWidth: 720, alignment: .leading)
-            HStack(spacing: 10) {
-                Button("arc.choose") { if let u = archivWaehlen() { s.waehleArchiv(u) } }.knopf(s.archiv == nil).disabled(s.arbeitet)
-                Text(verbatim: s.archiv?.path ?? "").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted)
-                    .lineLimit(1).truncationMode(.middle)
+        VStack(alignment: .leading, spacing: 0) {
+            SeitenTitel(symbol: Baustein.archive.symbol, lead: "arc.lead", accent: "arc.accent", intro: "arc.intro") {
                 if s.liest { ProgressView().controlSize(.small) }
-                Spacer(minLength: 0)
+                Button("arc.choose") { waehlen() }.knopf(true).disabled(s.arbeitet).keyboardShortcut("o", modifiers: .command)
             }
-            if s.inhalt != nil {
-                HStack(spacing: 8) {
-                    Button { s.geheZu(teile: 0) } label: { Image(systemName: "archivebox") }.buttonStyle(.borderless)
-                    ForEach(Array(s.pfadTeile.enumerated()), id: \.offset) { i, t in
-                        Text(verbatim: "›").foregroundStyle(Theme.muted)
-                        Button(t) { s.geheZu(teile: i + 1) }.buttonStyle(.borderless).font(.system(size: 12))
+            VStack(alignment: .leading, spacing: 10) {
+                PfadAnzeige(pfad: s.archiv?.path, symbol: "archivebox")
+                if s.inhalt != nil {
+                    HStack(spacing: 8) {
+                        Button { s.geheZu(teile: 0) } label: { Image(systemName: "archivebox") }.buttonStyle(.borderless)
+                        ForEach(Array(s.pfadTeile.enumerated()), id: \.offset) { i, t in
+                            Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary)
+                            Button(t) { s.geheZu(teile: i + 1) }.buttonStyle(.borderless)
+                        }
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
                 }
             }
+            .padding(.horizontal, 24).padding(.bottom, 14)
         }
-        .padding(.horizontal, 28).padding(.vertical, 22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .disabled(s.arbeitet)
     }

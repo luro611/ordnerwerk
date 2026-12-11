@@ -22,25 +22,16 @@ struct PruefenView: View {
     }
 
     private var liste: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Eyebrow("nav.pruefen").padding(16)
-            Divider()
-            List(selection: Binding<Auftrag.ID?>(get: { auswahlID }, set: { if !s.laeuft { auswahlID = $0 } })) {
-                ForEach(speicher.auftraege) { a in
-                    Text(verbatim: a.name.isEmpty ? tr("job.untitled") : a.name).lineLimit(1).tag(a.id)
-                }
-            }
-            .listStyle(.inset)
-        }
+        AuftragsListe(titel: "nav.pruefen", auftraege: speicher.auftraege,
+                      auswahl: Binding<Auftrag.ID?>(get: { auswahlID }, set: { if !s.laeuft { auswahlID = $0 } }),
+                      symbol: { _ in (Baustein.pruefen.symbol, false) })
     }
 
     @ViewBuilder private var detail: some View {
         if let a = s.auftrag {
             VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Eyebrow("nav.pruefen")
-                    Text(verbatim: a.name.isEmpty ? tr("job.untitled") : a.name).font(.title.weight(.semibold))
-                }
+                AuftragsKopf(symbol: Baustein.pruefen.symbol, auftrag: a)
+                Abschnitt {
                 HStack(spacing: 12) {
                     Picker("pruef.umfang", selection: Binding(get: { s.umfang }, set: { s.umfang = $0 })) {
                         Text("pruef.u100").tag(PruefenSteuerung.Umfang.stichprobe(100))
@@ -51,7 +42,8 @@ struct PruefenView: View {
                     .frame(maxWidth: 360).disabled(s.laeuft)
                     Spacer(minLength: 0)
                 }
-                Text(s.umfang == .alle ? "pruef.alle.hint" : "pruef.stich.hint").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                Hinweistext(s.umfang == .alle ? "pruef.alle.hint" : "pruef.stich.hint")
+                }
                 HStack(spacing: 10) {
                     Button("pruef.start") { if let i = info { s.starte(rsync: i) } }
                         .knopf(true).disabled(s.laeuft || info == nil)
@@ -64,15 +56,9 @@ struct PruefenView: View {
                 if let e = s.ergebnis { ergebnisBereich(e) }
                 Spacer(minLength: 0)
             }
-            .padding(28).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {
-            VStack(alignment: .leading, spacing: 12) {
-                Eyebrow("nav.pruefen")
-                AkzentTitel(lead: "pruef.lead", accent: "pruef.accent", size: 34)
-                Text("pruef.intro").font(.system(size: 13)).foregroundStyle(Theme.muted).frame(maxWidth: 640, alignment: .leading)
-                Spacer()
-            }
-            .padding(28).frame(maxWidth: .infinity, alignment: .leading)
+            Leerzustand(symbol: Baustein.pruefen.symbol, lead: "pruef.lead", accent: "pruef.accent", intro: "pruef.intro") { EmptyView() }
         }
     }
 

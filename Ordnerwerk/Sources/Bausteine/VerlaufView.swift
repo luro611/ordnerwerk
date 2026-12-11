@@ -28,9 +28,8 @@ struct VerlaufView: View {
             kopf
             Divider()
             if gefiltert.isEmpty {
-                Text(eintraege.isEmpty ? "vl.leer" : "vl.keine").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                    .padding(28)
-                Spacer()
+                Leerzustand(symbol: eintraege.isEmpty ? Baustein.verlauf.symbol : "line.3.horizontal.decrease.circle",
+                            lead: "vl.leer.lead", accent: "vl.leer.accent", intro: eintraege.isEmpty ? "vl.leer" : "vl.keine") { EmptyView() }
             } else {
                 HStack(spacing: 0) {
                     liste.frame(minWidth: 380, idealWidth: 460)
@@ -46,10 +45,11 @@ struct VerlaufView: View {
     }
 
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Eyebrow("nav.verlauf")
-            AkzentTitel(lead: "vl.lead", accent: "vl.accent", size: 34)
-            Text("vl.intro").font(.system(size: 13)).foregroundStyle(Theme.muted).frame(maxWidth: 720, alignment: .leading)
+        VStack(alignment: .leading, spacing: 0) {
+            SeitenTitel(symbol: Baustein.verlauf.symbol, lead: "vl.lead", accent: "vl.accent", intro: "vl.intro") {
+                Button { neuLaden() } label: { Label("vl.neu", systemImage: "arrow.clockwise") }
+                    .knopf().keyboardShortcut("r", modifiers: .command)
+            }
             HStack(spacing: 14) {
                 Picker("vl.auftrag", selection: $auftragFilter) {
                     Text("vl.alle").tag(UUID?.none)
@@ -65,11 +65,9 @@ struct VerlaufView: View {
                     Text("vl.unbegrenzt").tag(0)
                 }
                 .frame(maxWidth: 240)
-                Button("vl.neu") { neuLaden() }.knopf()
             }
+            .padding(.horizontal, 24).padding(.bottom, 12)
         }
-        .padding(.horizontal, 28).padding(.vertical, 22)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var liste: some View {
