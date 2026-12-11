@@ -119,6 +119,16 @@ Dann entscheidest du, **wohin**:
 
 Zuerst klickst du **Vorschau**: Sie zeigt, wie viele Dateien neu wären und wie viele überschrieben würden, und kopiert nichts. Danach **Wiederherstellen**. Das Backup selbst wird nur gelesen, nie verändert, und es wird nie etwas gelöscht. Jeder Lauf steht im **Verlauf**.
 
+## 5e. Backup prüfen: ist alles wirklich unverändert?
+
+Ein Backup kann still kaputtgehen (Plattenfehler, Übertragungsfehler), ohne dass es jemand merkt. Der Baustein **Backup prüfen** vergleicht Dateien der Quelle **Byte für Byte** (SHA-256) mit denen im Backup. Er liest nur und verändert nichts.
+
+1. Wähle links einen Auftrag.
+2. Wähle den **Umfang**: eine **Stichprobe** (100, 500 oder 2000 zufällige Dateien, schnell) oder **Alle Dateien** (kann bei großen Backups Stunden dauern).
+3. **Prüfen** startet. Zuerst liest Ordnerwerk die Dateiliste (mit denselben Ausnahmen wie beim Kopieren), dann wird geprüft. **Abbrechen** ist jederzeit möglich.
+
+Das Ergebnis zählt: **in Ordnung**, **Verdacht auf Schaden** (Inhalt verschieden, obwohl Größe und Zeit gleich sind, das ist das Alarmzeichen), **Fehlt im Backup**, **Nicht lesbar**, **In der Quelle nicht mehr da** und **Seit dem Backup geändert** (harmlos: Das Backup ist nur noch nicht aktuell, kopiere erneut). Die Liste darunter zeigt die Dateien, die schlimmsten zuerst; das Lupe-Symbol zeigt sie im Finder. Bei einem Auftrag „Mit Ständen“ wird der neueste Stand geprüft.
+
 ## 6. Exakte Kopie: das Ziel wird zum Spiegelbild
 
 ![Bestätigung vor der Exakten Kopie](bilder/05-exakte-kopie-bestaetigen.png)
@@ -396,7 +406,7 @@ Für ZIP mit Passwort ist außerdem **7-Zip 26.06** (Igor Pavlov, nur Apple Sili
 
 ## 13. Was noch nicht geht
 
-Im Menü steht noch **Backup prüfen** als Platzhalter. Er kommt in späteren Versionen („Kommt in einer späteren Version“). Auch Ziele auf Servern per SSH folgen später. Den Stand findest du im [Projektplan](../PROJEKTPLAN.md).
+Ziele auf Servern per SSH folgen später. Den Stand findest du im [Projektplan](../PROJEKTPLAN.md).
 
 ## 14. Einstellungen und Sprache
 

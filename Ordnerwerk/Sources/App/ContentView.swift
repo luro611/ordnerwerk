@@ -25,6 +25,7 @@ struct ContentView: View {
             case .komprimieren: KomprimierenView()
             case .teilen: TeilenView()
             case .commander: CommanderView()
+            case .pruefen: PruefenView()
             default: BausteinPlatzhalter(baustein: auswahl)
             }
         }
