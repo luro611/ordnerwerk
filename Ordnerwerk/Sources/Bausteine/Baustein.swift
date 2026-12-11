@@ -49,9 +49,9 @@ enum Baustein: String, CaseIterable, Identifiable {
     }
 
     /// Bausteine, die schon gebaut sind; die übrigen zeigen einen Platzhalter.
-    /// Steht in der Seitenleiste. Aufräumen, Links und Rechte sind seit 0.8.1 ausgeblendet (Entscheidung von Lutz, 09.12.2026);
+    /// Steht in der Seitenleiste. Links und Rechte sind seit 0.8.1 ausgeblendet (Entscheidung von Lutz, 09.12.2026), Aufräumen ist seit 1.0.0 wieder da (11.12.2026);
     /// der Code bleibt im Projekt, falls sie später wieder eingeschaltet werden.
-    var inSeitenleiste: Bool { self != .commander && self != .aufraeumen && self != .links && self != .rechte }
+    var inSeitenleiste: Bool { self != .commander && self != .links && self != .rechte }
 
     /// Die drei Bereiche der Seitenleiste (Wunsch von Lutz, 10.12.2026).
     enum Bereich: CaseIterable {
@@ -66,7 +66,7 @@ enum Baustein: String, CaseIterable, Identifiable {
         var bausteine: [Baustein] {
             switch self {
             case .backup: [.auftraege, .zeitplan, .verlauf, .wiederherstellen, .pruefen]
-            case .ordner: [.duplikate, .zusammenfuehren, .umbenennen, .platzbelegung]
+            case .ordner: [.duplikate, .zusammenfuehren, .umbenennen, .aufraeumen, .platzbelegung]
             case .komprimieren: [.komprimieren, .teilen, .archive]
             }
         }

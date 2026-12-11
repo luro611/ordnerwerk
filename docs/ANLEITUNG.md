@@ -227,8 +227,6 @@ Gezählt wird der **wirklich belegte Platz** auf der Platte. Eine Datei mit mehr
 
 ## 9c. Aufräumen: sortieren und leere Ordner
 
-> Seit Version 0.8.1 steht dieser Baustein nicht mehr in der Seitenleiste.
-
 Der Baustein **Aufräumen** hat zwei Reiter. Bei beiden siehst du **vorher**, was passiert, und es gibt **Rückgängig**. Nichts wird überschrieben oder endgültig gelöscht.
 
 **Sortieren**
@@ -245,37 +243,7 @@ Der Baustein **Aufräumen** hat zwei Reiter. Bei beiden siehst du **vorher**, wa
 
 **Rückgängig** setzt die letzte Aktion zurück, soweit die Dateien oder Ordner noch da und unverändert sind. Beim Sortieren verschwinden dabei auch die neu angelegten, wieder leeren Ordner.
 
-## 9d. Links anlegen und anzeigen
-
-> Seit Version 0.8.1 steht dieser Baustein nicht mehr in der Seitenleiste.
-
-Der Baustein **Links** in der Seitenleiste hat zwei Reiter.
-
-**Anlegen:** Wähle ein oder mehrere **Originale** (Dateien oder Ordner) und den **Ordner**, in dem der Link liegen soll. Dann die Art:
-
-- **Symlink:** ein Verweis auf den Pfad des Originals (auch für Ordner). Wird das Original verschoben oder gelöscht, zeigt er ins Leere. Mit „Relativer Pfad“ steht im Link ein Weg wie `../daten/a.txt`, der auch passt, wenn du beide Ordner zusammen verschiebst.
-- **Alias:** wie „Alias erzeugen“ im Finder; findet das Original auch nach dem Verschieben.
-- **Hardlink:** ein zweiter Name für dieselbe Datei, ohne Kopie. Nur für Dateien und nur auf demselben Datenträger.
-
-Bei genau einem Original kannst du dem Link einen eigenen Namen geben, sonst heißt er wie das Original. Die Vorschau zeigt jeden Link mit seinem Ziel; Konflikte (Name schon vergeben, Original fehlt, Hardlink auf einen Ordner) stehen rot dabei, und „Links anlegen …“ ist gesperrt, bis keiner mehr offen ist. Erst nach deiner Bestätigung wird etwas angelegt. Es wird nie etwas überschrieben. **Rückgängig** legt die Links in den Papierkorb, solange sie noch unverändert sind; das Original wird nie angefasst.
-
-**Anzeigen:** Wähle einen Ordner. Die Liste zeigt alle Symlinks, Aliase und Hardlinks darin (auf Wunsch mit Unterordnern und versteckten Dateien), bei Links das Ziel, **Ziel fehlt** bei kaputten Links und bei Hardlinks, wie viele Namen die Datei hat. Das Anzeigen liest nur.
-
-## 9e. Rechte ändern
-
-> Seit Version 0.8.1 steht dieser Baustein nicht mehr in der Seitenleiste.
-
-Der Baustein **Rechte** ändert, wer eine Datei oder einen Ordner **lesen, schreiben und ausführen** darf, und zu welcher **Gruppe** sie gehören. Das ist ein heikler Eingriff: Falsche Rechte können Programme kaputtmachen oder Daten für andere öffnen. Deshalb gelten hier die strengsten Regeln der App.
-
-1. Wähle Dateien oder Ordner. Mit **Mit Unterordnern und allem Inhalt** werden auch alle darin liegenden Einträge geändert.
-2. Hake **Rechte der Dateien ändern** und/oder **Rechte der Ordner ändern** an und setze die Kästchen (lesen, schreiben, ausführen für Besitzer, Gruppe, Andere). Typisch: Ordner `rwxr-xr-x` (755), Dateien `rw-r--r--` (644). Dazu kannst du die **Gruppe** wechseln, aber nur auf eine Gruppe, in der du selbst bist. Den **Besitzer** ändert die App nie; das erlaubt macOS nur mit Administratorpasswort.
-3. Die **Vorschau** zeigt je Eintrag „alt → neu“ und oben, wie viele Einträge geändert werden, wie viele schon so sind und wie viele übersprungen werden. Es ändert sich noch nichts.
-4. „Rechte ändern …“ öffnet die **Bestätigung**. Bei **Unterordnern**, bei **Warnungen** (z. B. „alle anderen dürfen schreiben“, Programmpakete, Programme/Library) und ab **100 Einträgen** musst du zusätzlich das Wort **ÄNDERN** (in deiner Sprache) eintippen.
-5. Vor dem Ändern schreibt die App ein **Protokoll** (alter und neuer Wert je Eintrag). **Rückgängig** stellt die alten Rechte und Gruppen wieder her, aber nur bei Einträgen, die noch genau so dastehen, wie der Lauf sie gesetzt hat. Hat jemand dazwischen etwas geändert, bleibt der Eintrag unberührt und wird gemeldet.
-
-Was **nie** passiert: Symlinks werden nicht verfolgt und nicht verändert, andere Volumes und der Inhalt von Paketen (`.app` usw.) bleiben unberührt, Sonderbits (setuid, setgid, sticky), ACLs und Flags bleiben, Systemordner und dein Benutzerordner selbst sind gesperrt. Es werden nur Einträge geändert, die dir gehören, und du kannst dich nicht selbst aussperren (der Besitzer braucht lesen, bei Ordnern auch ausführen).
-
-## 9f. Archive wie Ordner ansehen und entpacken
+## 9d. Archive wie Ordner ansehen und entpacken
 
 Der Baustein **Archive** zeigt den Inhalt eines **ZIP-** oder **TAR-Archivs** (auch `.tgz`, `.tar.gz`, `.tar.bz2`, `.tar.xz`) wie einen Ordner, ohne etwas zu entpacken.
 
@@ -288,7 +256,7 @@ Archive werden hier nur gelesen, nie verändert. RAR, 7z und verschlüsselte Arc
 
 ![Archive: ein ZIP wie einen Ordner ansehen, mit den Knöpfen zum Entpacken](bilder/21-archive.png)
 
-## 9g. Dateien teilen und zusammenfügen
+## 9e. Dateien teilen und zusammenfügen
 
 Der Baustein **Teilen** zerlegt eine große Datei in gleich große Teile (zum Verschicken oder für kleine Datenträger) und fügt Teile wieder zusammen. Das Original und die Teile bleiben dabei unverändert.
 
@@ -300,7 +268,7 @@ Der Baustein **Teilen** zerlegt eine große Datei in gleich große Teile (zum Ve
 
 ![Teilen: Vorschau mit Anzahl der Teile und Zielordner](bilder/22-teilen.png)
 
-## 9h. Komprimieren: Dateien zu ZIP packen
+## 9f. Komprimieren: Dateien zu ZIP packen
 
 Der Baustein **Komprimieren** packt Dateien und Ordner zu einer ZIP-Datei. Die Originale bleiben unverändert, und es wird nichts überschrieben: Gibt es den Namen schon, heißt das neue ZIP „Name 2.zip“.
 
