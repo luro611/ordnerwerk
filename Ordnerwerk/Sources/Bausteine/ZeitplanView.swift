@@ -66,7 +66,7 @@ struct ZeitplanView: View {
     private func formular(_ a: Binding<Auftrag>) -> some View {
         let auftrag = a.wrappedValue
         let plan = a.zeitplan
-        let vollstaendig = !auftrag.quelle.isEmpty && !auftrag.ziel.isEmpty
+        let vollstaendig = !auftrag.quelle.isEmpty && auftrag.hatZiel
         return ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Eyebrow("nav.zeitplan")

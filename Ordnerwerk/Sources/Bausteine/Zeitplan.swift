@@ -94,7 +94,7 @@ enum LaunchAgents {
         let uid = getuid()
         var gewollt: Set<String> = []
 
-        for a in auftraege where a.zeitplan.aktiv && a.zeitplan.gueltig && !a.quelle.isEmpty && !a.ziel.isEmpty {
+        for a in auftraege where a.zeitplan.aktiv && a.zeitplan.gueltig && !a.quelle.isEmpty && a.hatZiel {
             let name = label(a.id) + ".plist"
             gewollt.insert(name)
             let url = ordner.appendingPathComponent(name)

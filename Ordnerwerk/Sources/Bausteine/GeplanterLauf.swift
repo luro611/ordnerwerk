@@ -28,10 +28,19 @@ enum GeplanterLauf {
         speicher: AuftragsSpeicher = AuftragsSpeicher(), verlauf: VerlaufSpeicher = VerlaufSpeicher(),
         sperreOrdner: URL = Commander.Journal.standardOrdner, meldungen: Bool = true
     ) async -> Int32 {
-        guard let a = speicher.auftraege.first(where: { $0.id == auftragID }) else { return 2 }
+        await ausfuehrenMitErgebnis(auftragID: auftragID, ausloeser: ausloeser, speicher: speicher, verlauf: verlauf, sperreOrdner: sperreOrdner, meldungen: meldungen).code
+    }
+
+    /// Wie `ausfuehren`, nennt aber auch das Ergebnis (die Folge braucht den Unterschied zwischen „fertig“ und „übersprungen“).
+    static func ausfuehrenMitErgebnis(
+        auftragID: UUID, ausloeser: LaufEintrag.Ausloeser,
+        speicher: AuftragsSpeicher = AuftragsSpeicher(), verlauf: VerlaufSpeicher = VerlaufSpeicher(),
+        sperreOrdner: URL = Commander.Journal.standardOrdner, meldungen: Bool = true
+    ) async -> (code: Int32, ergebnis: LaufEintrag.Ergebnis?) {
+        guard let a = speicher.auftraege.first(where: { $0.id == auftragID }) else { return (2, nil) }
         let start = Date()
 
-        func fertig(_ ergebnis: LaufEintrag.Ergebnis, code: Int32? = nil, runner: RsyncRunner? = nil, protokoll: String? = nil, stand: String? = nil) async -> Int32 {
+        func fertig(_ ergebnis: LaufEintrag.Ergebnis, code: Int32? = nil, runner: RsyncRunner? = nil, protokoll: String? = nil, stand: String? = nil) async -> (code: Int32, ergebnis: LaufEintrag.Ergebnis?) {
             let datei = protokoll.flatMap { verlauf.schreibeProtokoll($0, auftragID: a.id, stempel: Papierkorb.stempel()) }
             let e = LaufEintrag(
                 auftragID: a.id, auftragName: a.name, art: .kopie, ausloeser: ausloeser, start: start, ende: Date(),
@@ -41,18 +50,21 @@ enum GeplanterLauf {
             try? verlauf.schreibe(e)
             verlauf.bereinige(tage: VerlaufSpeicher.gewaehlteTage)
             if meldungen { await Mitteilungen.sende(fuer: e, modus: a.zeitplan.mitteilung) }
-            return ergebnis == .ok || ergebnis == .uebersprungen ? 0 : 1
+            return (ergebnis == .ok || ergebnis == .uebersprungen ? 0 : 1, ergebnis)
         }
 
         var istOrdner: ObjCBool = false
-        // Ziel nicht da (Platte nicht angeschlossen, Netzlaufwerk getrennt): nichts anlegen, nichts kopieren.
-        guard FileManager.default.fileExists(atPath: a.ziel, isDirectory: &istOrdner), istOrdner.boolValue else {
-            return await fertig(.zielFehlt)
+        let server = a.ssh != nil
+        if !server {
+            // Ziel nicht da (Platte nicht angeschlossen, Netzlaufwerk getrennt): nichts anlegen, nichts kopieren.
+            guard FileManager.default.fileExists(atPath: a.ziel, isDirectory: &istOrdner), istOrdner.boolValue else {
+                return await fertig(.zielFehlt)
+            }
         }
         guard FileManager.default.fileExists(atPath: a.quelle, isDirectory: &istOrdner), istOrdner.boolValue else {
             return await fertig(.fehler)
         }
-        if !Notbremse.pruefeKopie(quelle: a.quelle, ziel: a.ziel).isEmpty { return await fertig(.fehler) }
+        if !server, !Notbremse.pruefeKopie(quelle: a.quelle, ziel: a.ziel).isEmpty { return await fertig(.fehler) }
 
         guard let pfad = RsyncLocator.bevorzugterPfad(), case .success(let rsync) = await RsyncLocator.pruefen(pfad: pfad),
               let ausnahmen = try? Ausnahmen.lesen(a.ausnahmen)
@@ -61,7 +73,7 @@ enum GeplanterLauf {
         let sperre = AktionsSperrenHalter(ordner: sperreOrdner)
         guard sperre.nehmen(grund: "Ordnerwerk Zeitplan") else { return await fertig(.uebersprungen) }
         defer { sperre.freigeben() }
-        do { try Notbremse.markiere(ziel: a.ziel, auftragsID: a.id) } catch { return await fertig(.fehler) }
+        if !server { do { try Notbremse.markiere(ziel: a.ziel, auftragsID: a.id) } catch { return await fertig(.fehler) } }
         // Beide Modi: Spiegel kopiert ins Ziel, „Mit Ständen“ in einen neuen Stand. Nie mit Löschen.
         guard let args = try? Staende.kopierArgumente(a, rsync: rsync, ausnahmen: ausnahmen, fortschritt: false) else { return await fertig(.fehler) }
 
@@ -70,10 +82,12 @@ enum GeplanterLauf {
         let (code, abgebrochen): (Int32, Bool) = await withCheckedContinuation { c in
             runner.nachLauf = { code, abg in c.resume(returning: (code, abg)) }
             runner.starte(rsync: rsync, argumente: args, halten: sperre)
-            if case .nichtGestartet = runner.zustand { c.resume(returning: (-1, false)) } else { waechter.starte(ziel: a.ziel, runner: runner) }
+            if case .nichtGestartet = runner.zustand { c.resume(returning: (-1, false)) } else if !server { waechter.starte(ziel: a.ziel, runner: runner) }
         }
         waechter.beende()
-        let zielWeg = waechter.verloren || (code != 0 && !abgebrochen && !ZielWaechter.zielNochDa(a.ziel))
+        // Server: ssh (255), Zeitüberschreitung (30) oder Protokollabbruch (12) heißt: Verbindung weg oder Anmeldung abgelehnt.
+        let zielWeg = server ? (!abgebrochen && SSHDateien.verbindungsCodes.contains(code))
+            : (waechter.verloren || (code != 0 && !abgebrochen && !ZielWaechter.zielNochDa(a.ziel)))
         var standName: String?
         var ergebnis: LaufEintrag.Ergebnis = zielWeg ? .zielFehlt : (abgebrochen ? .abgebrochen : (code == 0 ? .ok : .fehler))
         if a.modus == .staende, ergebnis == .ok {

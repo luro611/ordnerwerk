@@ -80,13 +80,21 @@ enum Pruefen {
         var env = ProcessInfo.processInfo.environment
         env["LC_ALL"] = "en_US.UTF-8"
         p.environment = env
-        let aus = Pipe()
+        // Ausgabe in eine Hilfsdatei statt in eine Pipe: Es muss nichts gelesen werden, solange rsync läuft, und Abbrechen wirkt sofort.
+        let hilfe = FileManager.default.temporaryDirectory.appendingPathComponent("ordnerwerk-liste-" + UUID().uuidString)
+        guard FileManager.default.createFile(atPath: hilfe.path, contents: nil, attributes: [.posixPermissions: 0o600]),
+              let aus = try? FileHandle(forWritingTo: hilfe) else { throw ListenFehler.start }
+        defer { try? FileManager.default.removeItem(at: hilfe) }
         p.standardOutput = aus
-        p.standardError = Pipe()
-        do { try p.run() } catch { throw ListenFehler.start }
-        let daten = aus.fileHandleForReading.readDataToEndOfFile()
-        p.waitUntilExit()
-        if abbruch() { throw CancellationError() }
+        p.standardError = FileHandle.nullDevice
+        p.standardInput = FileHandle.nullDevice
+        do { try p.run() } catch { try? aus.close(); throw ListenFehler.start }
+        while p.isRunning {
+            if abbruch() { p.terminate(); p.waitUntilExit(); try? aus.close(); throw CancellationError() }
+            Thread.sleep(forTimeInterval: 0.1)
+        }
+        try? aus.close()
+        let daten = (try? Data(contentsOf: hilfe)) ?? Data()
         guard p.terminationStatus == 0 || p.terminationStatus == 23 || p.terminationStatus == 24 else { throw ListenFehler.rsync(p.terminationStatus) }
         return parseListe(String(decoding: daten, as: UTF8.self))
     }

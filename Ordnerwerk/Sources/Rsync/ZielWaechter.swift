@@ -25,6 +25,7 @@ final class ZielWaechter {
                 try? await Task.sleep(for: takt)
                 guard let r = runner, r.laeuft, !Task.isCancelled else { return }
                 let da = await Task.detached { Self.zielNochDa(ziel) }.value
+                guard !Task.isCancelled, r.laeuft else { return }
                 if !da {
                     self?.verloren = true
                     r.abbrechen()

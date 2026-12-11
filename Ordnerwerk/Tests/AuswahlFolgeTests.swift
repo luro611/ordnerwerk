@@ -11,6 +11,7 @@ private func eingabe(_ abgewaehlt: [String], staende: Bool = false) -> RsyncArgu
         #expect(RsyncArguments.musterFuerPfad("a/b.txt") == "/a/b.txt")
         #expect(RsyncArguments.musterFuerPfad("/ordner/") == "/ordner")
         #expect(RsyncArguments.musterFuerPfad("x*y?[z]\\") == "/x\\*y\\?\\[z]\\\\")
+        #expect(RsyncArguments.musterFuerPfad("a\\b.txt") == "/a\\b.txt")
     }
 
     @Test func nurKopierenBekommtAusschluesse() throws {

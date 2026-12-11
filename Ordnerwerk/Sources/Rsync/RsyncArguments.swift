@@ -28,6 +28,8 @@ enum RsyncArguments {
         var zeittoleranz = false
         /// Pfade (relativ zur Quelle), die Lutz in der Vorschau abgewählt hat. Gilt nur beim Kopieren im Spiegel-Modus.
         var abgewaehlt: [String] = []
+        /// Ziel auf einem Server: Dann steht der Server-Pfad hier und `ziel` bleibt leer.
+        var ssh: SSHVerbindung?
     }
 
     enum Fehler: Error, Equatable {
@@ -37,17 +39,29 @@ enum RsyncArguments {
         case exakteKopieBrauchtRsync3
         /// Im Modus „Mit Ständen“ löscht nichts; die Exakte Kopie gibt es dort nicht.
         case exakteKopieNichtMitStaenden
+        /// SSH-Ziele gehen nur mit dem mitgelieferten rsync 3.x (openrsync kennt `-s` und die Optionen nicht sicher).
+        case sshBrauchtRsync3
+        /// Zu einem Server wird nur kopiert: kein `--delete`, keine Stände.
+        case sshNurKopieren
+        case sshUngueltig
     }
 
     static func bauen(_ modus: Modus, _ e: Eingabe) throws -> [String] {
         try pruefePfad(e.quelle)
-        try pruefePfad(e.ziel)
-        let zielBasis = ohneSchraegstrich(e.ziel)
+        if let s = e.ssh {
+            guard e.art == .rsync else { throw Fehler.sshBrauchtRsync3 }
+            if case .exakteKopie = modus { throw Fehler.sshNurKopieren }
+            if e.staende { throw Fehler.sshNurKopieren }
+            guard SSHZiel.gueltigerPfad(s.pfad), s.konfig.hasPrefix("/"), !s.konfig.contains(" "), s.alias.hasPrefix("ow-") else { throw Fehler.sshUngueltig }
+        } else {
+            try pruefePfad(e.ziel)
+        }
+        let zielBasis = ohneSchraegstrich(e.ssh?.pfad ?? e.ziel)
         if e.art == .openrsync, case .exakteKopie = modus { throw Fehler.exakteKopieBrauchtRsync3 }
         if e.staende, case .exakteKopie = modus { throw Fehler.exakteKopieNichtMitStaenden }
 
         // Kein --partial: ein Abbruch darf keine halbe Datei als „gute“ Datei im Ziel zurücklassen.
-        var a = ["-a", "--stats", ItemizeParser.outFormat]
+        var a = (e.ssh.map(sshOptionen) ?? []) + ["-a", "--stats", ItemizeParser.outFormat]
         switch modus {
         case .vergleich:
             a += e.staende ? ["--dry-run"] : ["--dry-run", "--delete", "--delete-delay"]
@@ -57,7 +71,7 @@ enum RsyncArguments {
             if max > 0 { a += ["--delete", "--delete-delay", "--max-delete=\(max)"] }
         }
         if e.pruefsumme { a.append("--checksum") }
-        if e.zeittoleranz { a.append("--modify-window=2") }
+        if e.zeittoleranz, e.art == .rsync { a.append("--modify-window=2") }
         if modus != .vergleich, e.gesamtfortschritt { a.append("--info=progress2") }
 
         if e.staende, let l = e.linkDest, !l.isEmpty { a.append("--link-dest=\(l)") }
@@ -79,7 +93,8 @@ enum RsyncArguments {
         a += ["--exclude=/\(Ausnahmen.markierung)", "--exclude=/\(Ausnahmen.papierkorb)/", "--exclude=/\(Ausnahmen.ueberschrieben)/"]
         a += e.ausnahmen.map { "--exclude=\($0)" }
 
-        a += ["--", mitSchraegstrich(e.quelle), mitSchraegstrich(e.ziel)]
+        let zielArgument = e.ssh.map { $0.alias + ":" + mitSchraegstrich($0.pfad) } ?? mitSchraegstrich(e.ziel)
+        a += ["--", mitSchraegstrich(e.quelle), zielArgument]
         return a
     }
 
@@ -88,9 +103,16 @@ enum RsyncArguments {
         var r = rel
         while r.hasPrefix("/") { r.removeFirst() }
         while r.hasSuffix("/") { r.removeLast() }
+        // rsync wertet den Rückwärtsschrägstrich nur dann als Maskierung, wenn das Muster `*`, `?` oder `[` enthält.
+        let hatPlatzhalter = r.contains { "*?[".contains($0) }
         var m = "/"
-        for z in r { if "\\*?[".contains(z) { m.append("\\") }; m.append(z) }
+        for z in r { if hatPlatzhalter, "\\*?[".contains(z) { m.append("\\") }; m.append(z) }
         return m
+    }
+
+    /// `-e` mit absolutem ssh und eigener Konfiguration (kein `~/.ssh/config`); `-s` schützt den Server-Pfad vor der Shell des Servers.
+    static func sshOptionen(_ v: SSHVerbindung) -> [String] {
+        ["-e", "\(SSHDateien.ssh) -F \(v.konfig)", "-s"]
     }
 
     static func pruefePfad(_ pfad: String) throws {

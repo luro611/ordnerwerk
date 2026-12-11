@@ -101,8 +101,24 @@ struct AuftraegeView: View {
 
                 feld("job.name") { TextField("", text: auftrag.name).luroFeld() }
                 feld("job.source") { pfadFeld(auftrag.quelle) }
-                feld("job.dest") { pfadFeld(auftrag.ziel) }
-                feld("job.modus") {
+                feld("job.dest") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Picker("", selection: Binding(
+                            get: { auftrag.wrappedValue.ssh != nil },
+                            set: { server in
+                                guard !steuerung.laeuft else { return }
+                                if server { auftrag.wrappedValue.ssh = SSHZiel(); auftrag.wrappedValue.ziel = ""; auftrag.wrappedValue.modus = .spiegel }
+                                else { auftrag.wrappedValue.ssh = nil }
+                            })) {
+                            Text("job.dest.local").tag(false)
+                            Text("job.dest.server").tag(true)
+                        }
+                        .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 360).disabled(steuerung.laeuft)
+                        if a.ssh != nil { SSHFormView(auftrag: auftrag, rsync: info, sperre: steuerung.laeuft) }
+                        else { pfadFeld(auftrag.ziel) }
+                    }
+                }
+                if a.ssh == nil { feld("job.modus") {
                     VStack(alignment: .leading, spacing: 6) {
                         Picker("", selection: Binding(
                             get: { auftrag.wrappedValue.modus },
@@ -120,7 +136,7 @@ struct AuftraegeView: View {
                         Text(a.modus == .staende ? "job.modus.staende.hint" : "job.modus.spiegel.hint")
                             .font(.system(size: 11)).foregroundStyle(Theme.muted)
                     }
-                }
+                } }
 
                 DisclosureGroup {
                     VStack(alignment: .leading, spacing: 8) {
@@ -164,10 +180,10 @@ struct AuftraegeView: View {
                     Button("run.copy") { if let i = info { steuerung.kopieren(a, rsync: i) } }
                         .knopf()
                         .disabled(!frei || !gueltig)
-                    if a.modus == .spiegel {
+                    if a.modus == .spiegel, a.ssh == nil {
                         Button("run.exact") { exaktPruefen(a) }
                             .knopf()
-                            .disabled(!frei || !gueltig)
+                            .disabled(!frei || !gueltig || !steuerung.abgewaehlt.isEmpty)
                     }
                     Button("run.cancel") { steuerung.abbrechen() }
                         .knopf()
@@ -179,9 +195,9 @@ struct AuftraegeView: View {
                 }
                 Text("run.hint").font(.system(size: 12)).foregroundStyle(Theme.muted)
                 HStack {
-                    Button("trash.button") { zeigePapierkorb = true }
+                    if a.ssh == nil { Button("trash.button") { zeigePapierkorb = true }
                         .knopf()
-                        .disabled(!frei || a.ziel.isEmpty)
+                        .disabled(!frei || !a.hatZiel) }
                     Spacer()
                 }
 
@@ -356,7 +372,7 @@ struct AuftraegeView: View {
 
     /// Abwählen geht nur vor dem Kopieren im Modus „Spiegel“, bei neuen und geänderten Einträgen.
     private func abwahlMoeglich(_ e: VergleichsEintrag) -> Bool {
-        guard (e.zustand == .neu || e.zustand == .geaendert), !steuerung.laeuft, !steuerung.kopieAbgeschlossen else { return false }
+        guard (e.zustand == .neu || e.zustand == .geaendert), e.pfad != ".", !steuerung.laeuft, !steuerung.kopieAbgeschlossen else { return false }
         return aktuellerModus == .spiegel
     }
 
@@ -375,7 +391,7 @@ struct AuftraegeView: View {
             if nurEig > 0 {
                 Text("sum.props \(nurEig)").font(.system(size: 11)).foregroundStyle(Theme.muted)
             }
-            if !steuerung.abgewaehlt.isEmpty {
+            if !steuerung.abgewaehlt.isEmpty, !steuerung.laeuft {
                 HStack(spacing: 10) {
                     Text("sel.count \(steuerung.abgewaehlt.count)").font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.accent)
                     Button("sel.reset") { steuerung.alleWiederAnwaehlen() }.knopf()

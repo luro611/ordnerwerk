@@ -15,8 +15,10 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
     var pruefsumme = false
     /// Zeiten 2 Sekunden großzügig vergleichen (`--modify-window=2`), für FAT/exFAT-Platten.
     var zeittoleranz = false
+    /// Ziel auf einem Server (dann bleibt `ziel` leer und der Modus ist immer „Spiegel“).
+    var ssh: SSHZiel?
 
-    init(id: UUID = UUID(), name: String, quelle: String = "", ziel: String = "", ausnahmen: String = Ausnahmen.standardText, zeitplan: Zeitplan = Zeitplan(), modus: Staende.Modus = .spiegel, pruefsumme: Bool = false, zeittoleranz: Bool = false) {
+    init(id: UUID = UUID(), name: String, quelle: String = "", ziel: String = "", ausnahmen: String = Ausnahmen.standardText, zeitplan: Zeitplan = Zeitplan(), modus: Staende.Modus = .spiegel, pruefsumme: Bool = false, zeittoleranz: Bool = false, ssh: SSHZiel? = nil) {
         self.id = id
         self.name = name
         self.quelle = quelle
@@ -26,6 +28,8 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
         self.modus = modus
         self.pruefsumme = pruefsumme
         self.zeittoleranz = zeittoleranz
+        self.ssh = ssh
+        if ssh != nil { self.modus = .spiegel; self.ziel = "" }
     }
 
     /// Aufträge aus 0.1.0 haben keine Ausnahmen; sie bekommen die Voreinstellung.
@@ -40,10 +44,13 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
         modus = try c.decodeIfPresent(Staende.Modus.self, forKey: .modus) ?? .spiegel
         pruefsumme = try c.decodeIfPresent(Bool.self, forKey: .pruefsumme) ?? false
         zeittoleranz = try c.decodeIfPresent(Bool.self, forKey: .zeittoleranz) ?? false
+        ssh = try c.decodeIfPresent(SSHZiel.self, forKey: .ssh)
+        // Ein Server-Ziel kennt nur „Spiegel“ und keinen lokalen Zielpfad (auch wenn die Datei etwas anderes sagt).
+        if ssh != nil { modus = .spiegel; ziel = "" }
     }
 
     /// Kurzform der Vergleichsoptionen; steckt im Schlüssel des Vergleichs, damit eine Änderung ihn ungültig macht.
-    var vergleichsKennung: String { (pruefsumme ? "c" : "") + (zeittoleranz ? "w" : "") }
+    var vergleichsKennung: String { (pruefsumme ? "c" : "") + (zeittoleranz ? "w" : "") + (ssh.map { "|" + $0.kennung } ?? "") }
 }
 
 /// Speichert die Aufträge lokal als JSON (Application Support).

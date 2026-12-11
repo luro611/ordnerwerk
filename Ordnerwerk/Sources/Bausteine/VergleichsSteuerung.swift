@@ -91,7 +91,10 @@ final class VergleichsSteuerung {
         abgewaehlt = []
         guard let ausnahmen = lese(a) else { return }
         var eingabe = eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)
-        if a.modus == .staende {
+        if a.ssh != nil {
+            guard let v = sshVorbereiten(a, rsync) else { return }
+            eingabe.ssh = v
+        } else if a.modus == .staende {
             // Gegen den neuesten Stand vergleichen; ohne Stand gegen einen leeren Ordner (alles ist neu).
             guard rsync.art == .rsync else { meldung = tr("err.staende.rsync3"); return }
             let (pfad, leer) = Staende.vergleichsZiel(ziel: a.ziel)
@@ -123,11 +126,17 @@ final class VergleichsSteuerung {
         guard let ausnahmen = lese(a) else { return }
         var kopierEingabe = eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)
         if a.modus == .spiegel { kopierEingabe.abgewaehlt = Array(abgewaehlt) }
+        if a.ssh != nil {
+            guard let v = sshVorbereiten(a, rsync) else { return }
+            kopierEingabe.ssh = v
+        }
         guard let args = baue(.kopie, kopierEingabe) else { return }
-        if let v = Notbremse.pruefeKopie(quelle: a.quelle, ziel: a.ziel).first { meldung = Self.text(fuer: v); return }
+        if a.ssh == nil, let v = Notbremse.pruefeKopie(quelle: a.quelle, ziel: a.ziel).first { meldung = Self.text(fuer: v); return }
         guard nimmSperre() else { return }
-        do { try Notbremse.markiere(ziel: a.ziel, auftragsID: a.id) }
-        catch { meldung = tr("err.marker") + " " + error.localizedDescription; sperre.freigeben(); return }
+        if a.ssh == nil {
+            do { try Notbremse.markiere(ziel: a.ziel, auftragsID: a.id) }
+            catch { meldung = tr("err.marker") + " " + error.localizedDescription; sperre.freigeben(); return }
+        }
         var echteArgs = args
         if a.modus == .staende {
             do { echteArgs = try Staende.kopierArgumente(a, rsync: rsync, ausnahmen: ausnahmen) }
@@ -159,7 +168,9 @@ final class VergleichsSteuerung {
 
     func exakteKopie(_ a: Auftrag, rsync: RsyncInfo) {
         meldung = nil
+        guard a.ssh == nil else { meldung = tr("err.ssh.nurkopie"); return }
         guard a.modus == .spiegel else { meldung = tr("err.staende.exakt"); return }
+        guard abgewaehlt.isEmpty else { meldung = tr("sel.exact"); return }
         guard vergleichGueltig(a, rsync: rsync), let stand else { meldung = tr("err.stale"); return }
         guard let ausnahmen = lese(a) else { return }
         // Sicherheitsprüfung direkt vor dem Start noch einmal, nicht nur beim Vergleich.
@@ -212,7 +223,7 @@ final class VergleichsSteuerung {
         zielWeg = false
         runner.starte(rsync: rsync, argumente: args, halten: sperre)
         gibSperreFreiWennNichtGestartet()
-        if runner.laeuft { waechter.starte(ziel: a.ziel, runner: runner) }
+        if runner.laeuft, a.ssh == nil { waechter.starte(ziel: a.ziel, runner: runner) }
     }
 
     /// Nimmt die Sperre für einen verändernden Lauf; sonst Meldung „Es läuft schon eine Aktion.“.
@@ -236,7 +247,7 @@ final class VergleichsSteuerung {
                 let pfade = Set(runner.eintraege.filter { $0.zustand == .nurImZiel }.map(\.pfad))
                 // Alter zählt ab dem Ende des Vergleichs; vor dem Löschen läuft ohnehin ein Prüflauf.
                 stand = VergleichsStand(schluessel: schluessel, zeitpunkt: Date(), exitCode: code, loeschPfade: pfade)
-                if code != 0 { meldung = tr("err.compare") + " (rsync \(code))" }
+                if code != 0 { meldung = (laufAuftrag?.ssh != nil && SSHDateien.verbindungsCodes.contains(code) ? tr("err.ssh.verbindung") : tr("err.compare")) + " (rsync \(code))" }
             }
         case .vorpruefung:
             guard let w = wartende else { sperre.freigeben(); return }
@@ -257,11 +268,13 @@ final class VergleichsSteuerung {
                 if letzterStand == nil { meldung = tr("err.staende.abschluss") }
             }
             waechter.beende()
-            zielWeg = waechter.verloren || (code != 0 && !abgebrochen && !ZielWaechter.zielNochDa(laufAuftrag?.ziel ?? ""))
+            if laufAuftrag?.ssh != nil { zielWeg = !abgebrochen && SSHDateien.verbindungsCodes.contains(code) }
+            else { zielWeg = waechter.verloren || (code != 0 && !abgebrochen && !ZielWaechter.zielNochDa(laufAuftrag?.ziel ?? "")) }
             sperre.freigeben()
+            abgewaehlt = []
             stand = nil   // Ziel hat sich geändert: neu vergleichen
             if code == 25 { meldung = tr("err.maxdelete") }
-            else if zielWeg { meldung = tr("err.zielweg") }
+            else if zielWeg { meldung = tr(laufAuftrag?.ssh != nil ? "err.ssh.verbindung" : "err.zielweg") }
             else if code != 0 && !abgebrochen { meldung = tr("err.run") + " (rsync \(code))" }
             speichereVerlauf(art: art, code: code, abgebrochen: abgebrochen)
         }
@@ -279,6 +292,16 @@ final class VergleichsSteuerung {
             geloescht: runner.zaehler[.nurImZiel] ?? 0, bytes: runner.uebertragungsBytes, protokoll: datei, stand: letzterStand)
         try? verlauf.schreibe(e)
         verlauf.bereinige(tage: VerlaufSpeicher.gewaehlteTage)
+    }
+
+    /// Schreibt die ssh-Konfiguration und prüft Schlüssel und Vertrauen; sonst Meldung für die Oberfläche.
+    private func sshVorbereiten(_ a: Auftrag, _ rsync: RsyncInfo) -> RsyncArguments.SSHVerbindung? {
+        guard rsync.art == .rsync else { meldung = tr("err.ssh.rsync3"); return nil }
+        do { return try SSHDateien.vorbereiten(a) }
+        catch SSHZiel.Fehler.schluesselFehlt { meldung = tr("err.ssh.key") }
+        catch SSHZiel.Fehler.nichtVertraut { meldung = tr("err.ssh.trust") }
+        catch { meldung = tr("err.ssh.input") }
+        return nil
     }
 
     private func lese(_ a: Auftrag) -> [String]? {

@@ -21,7 +21,7 @@ final class FolgeSteuerung {
     private(set) var fertig = false
 
     init(auftraege: [Auftrag]) {
-        zeilen = auftraege.map { Zeile(id: $0.id, name: $0.name, dabei: !$0.quelle.isEmpty && !$0.ziel.isEmpty) }
+        zeilen = auftraege.map { Zeile(id: $0.id, name: $0.name, dabei: !$0.quelle.isEmpty && $0.hatZiel) }
     }
 
     var anzahlDabei: Int { zeilen.filter(\.dabei).count }
@@ -29,7 +29,11 @@ final class FolgeSteuerung {
     func stoppeNachAktuellem() { stopAngefordert = true }
 
     /// `lauf` führt einen Auftrag aus und gibt 0 bei Erfolg zurück (Standard: der Lauf ohne Fenster des Zeitplans).
-    func starte(lauf: @escaping (UUID) async -> Int32 = { await GeplanterLauf.ausfuehren(auftragID: $0, ausloeser: .hand, meldungen: false) }) async {
+    func starte(lauf: @escaping (UUID) async -> Int32 = { id in
+        // Nur ein echter Erfolg zählt als „fertig“; „übersprungen“ (andere Aktion läuft) ist ein Problem.
+        let r = await GeplanterLauf.ausfuehrenMitErgebnis(auftragID: id, ausloeser: .hand, meldungen: false)
+        return r.code == 0 && r.ergebnis == .ok ? 0 : 1
+    }) async {
         guard !laeuft else { return }
         laeuft = true; stopAngefordert = false; fertig = false
         for i in zeilen.indices {
@@ -84,6 +88,7 @@ struct FolgeView: View {
             }
         }
         .padding(28).frame(width: 520).background(Theme.bg)
+        .interactiveDismissDisabled(s.laeuft)
     }
 
     @ViewBuilder private func symbol(_ st: FolgeSteuerung.Status) -> some View {

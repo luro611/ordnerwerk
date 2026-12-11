@@ -134,10 +134,13 @@ extension Staende {
     /// neuesten fertigen Stand verlinkt. Geprüft wird hier nur, was zum Modus gehört (Notbremse und Sperre macht der Aufrufer).
     static func kopierArgumente(_ a: Auftrag, rsync: RsyncInfo, ausnahmen: [String], fortschritt: Bool = true, jetzt: Date = Date()) throws -> [String] {
         let stempel = Papierkorb.stempel(jetzt)
+        if a.ssh != nil && a.modus == .staende { throw Fehler.vorbereiten }
         if a.modus == .spiegel {
+            var verbindung: RsyncArguments.SSHVerbindung?
+            if a.ssh != nil { verbindung = try SSHDateien.vorbereiten(a) }
             return try RsyncArguments.bauen(.kopie, RsyncArguments.Eingabe(
                 quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, gesamtfortschritt: fortschritt && rsync.kannGesamtfortschritt,
-                art: rsync.art, papierkorbStempel: stempel, pruefsumme: a.pruefsumme, zeittoleranz: a.zeittoleranz))
+                art: rsync.art, papierkorbStempel: stempel, pruefsumme: a.pruefsumme, zeittoleranz: a.zeittoleranz, ssh: verbindung))
         }
         guard rsync.art == .rsync else { throw Fehler.rsyncZuAlt }
         guard hardlinksMoeglich(ziel: a.ziel) else { throw Fehler.keineHardlinks }

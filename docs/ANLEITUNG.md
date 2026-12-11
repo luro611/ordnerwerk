@@ -137,6 +137,16 @@ Ein Backup kann still kaputtgehen (Plattenfehler, Übertragungsfehler), ohne das
 
 Das Ergebnis zählt: **in Ordnung**, **Verdacht auf Schaden** (Inhalt verschieden, obwohl Größe und Zeit gleich sind, das ist das Alarmzeichen), **Fehlt im Backup**, **Nicht lesbar**, **In der Quelle nicht mehr da** und **Seit dem Backup geändert** (harmlos: Das Backup ist nur noch nicht aktuell, kopiere erneut). Die Liste darunter zeigt die Dateien, die schlimmsten zuerst; das Lupe-Symbol zeigt sie im Finder. Bei einem Auftrag „Mit Ständen“ wird der neueste Stand geprüft.
 
+## 5f. Ziel auf einem Server (SSH)
+
+Statt in einen Ordner auf dem Mac kannst du auf einen **Server oder ein NAS** kopieren. Wähle im Auftrag bei **Ziel** den Punkt **Server (SSH)**.
+
+1. **Server**, **Benutzer**, **Port** (meist 22) und **Ordner auf dem Server** eintragen, zum Beispiel `/volume1/backup/mac`.
+2. **Schlüssel anlegen:** Ordnerwerk meldet sich nie mit einem Passwort an, sondern nur mit einem eigenen Schlüssel (liegt im Ordner `~/.ordnerwerk-ssh`). Klicke auf **Schlüssel anlegen**, dann **Kopieren**, und trage die Zeile auf dem Server in die Datei `~/.ssh/authorized_keys` des Benutzers ein. Ordnerwerk ändert auf dem Server nie etwas.
+3. **Verbindung testen:** Beim ersten Mal zeigt Ordnerwerk den **Fingerabdruck** des Servers. Vergleiche ihn mit der Anzeige auf dem Server und bestätige nur, wenn er stimmt. Danach prüft der Test Anmeldung und Ordner. Ändert sich der Schlüssel des Servers später, stoppt Ordnerwerk mit einer Warnung (das kann ein Angriff sein); **Vertrauen zurücksetzen** gibt es nur, wenn du die Änderung kennst.
+
+Zu einem Server kann Ordnerwerk **vergleichen und kopieren** (auch nach Zeitplan und in der Folge mehrerer Aufträge), mehr nicht: **keine Exakte Kopie, keine Stände, kein Wiederherstellen, kein Backup prüfen, kein Papierkorb-Aufräumen**. Es wird auf dem Server nie etwas gelöscht. Was beim Kopieren überschrieben wird, landet vorher im Ordner `.rbm-papierkorb` auf dem Server. Reißt die Verbindung mitten im Lauf ab, steht im Verlauf „Ziel fehlt“.
+
 ## 6. Exakte Kopie: das Ziel wird zum Spiegelbild
 
 ![Bestätigung vor der Exakten Kopie](bilder/05-exakte-kopie-bestaetigen.png)
@@ -414,7 +424,10 @@ Für ZIP mit Passwort ist außerdem **7-Zip 26.06** (Igor Pavlov, nur Apple Sili
 
 ## 13. Was noch nicht geht
 
-Ziele auf Servern per SSH folgen später. Den Stand findest du im [Projektplan](../PROJEKTPLAN.md).
+- Bei **Server-Zielen (SSH)** gibt es nur Vergleichen und Kopieren (siehe Abschnitt 5f). Exakte Kopie, Stände, Wiederherstellen und Backup prüfen arbeiten mit Zielen auf dem Mac, einer Platte oder einem eingebundenen Netzlaufwerk.
+- Eine Mail bei Fehlern gibt es nicht; die Mitteilung kommt über die Mitteilungszentrale des Macs.
+- Alte Stände räumt Ordnerwerk nicht von selbst auf; das machst du im Baustein **Wiederherstellen** von Hand.
+- Den Stand findest du im [Projektplan](../PROJEKTPLAN.md).
 
 ## 14. Einstellungen und Sprache
 
