@@ -247,7 +247,7 @@ final class VergleichsSteuerung {
                 let pfade = Set(runner.eintraege.filter { $0.zustand == .nurImZiel }.map(\.pfad))
                 // Alter zählt ab dem Ende des Vergleichs; vor dem Löschen läuft ohnehin ein Prüflauf.
                 stand = VergleichsStand(schluessel: schluessel, zeitpunkt: Date(), exitCode: code, loeschPfade: pfade)
-                if code != 0 { meldung = (laufAuftrag?.ssh != nil && SSHDateien.verbindungsCodes.contains(code) ? tr("err.ssh.verbindung") : tr("err.compare")) + " (rsync \(code))" }
+                if code != 0 { meldung = (laufAuftrag?.ssh != nil && SSHDateien.verbindungsCodes.contains(code) ? tr(String.LocalizationValue(SSHDateien.meldungsSchluessel(code: code, protokoll: runner.protokoll))) : tr("err.compare")) + " (rsync \(code))" }
             }
         case .vorpruefung:
             guard let w = wartende else { sperre.freigeben(); return }
@@ -274,7 +274,7 @@ final class VergleichsSteuerung {
             abgewaehlt = []
             stand = nil   // Ziel hat sich geändert: neu vergleichen
             if code == 25 { meldung = tr("err.maxdelete") }
-            else if zielWeg { meldung = tr(laufAuftrag?.ssh != nil ? "err.ssh.verbindung" : "err.zielweg") }
+            else if zielWeg { meldung = tr(String.LocalizationValue(laufAuftrag?.ssh != nil ? SSHDateien.meldungsSchluessel(code: code, protokoll: runner.protokoll) : "err.zielweg")) }
             else if code != 0 && !abgebrochen { meldung = tr("err.run") + " (rsync \(code))" }
             speichereVerlauf(art: art, code: code, abgebrochen: abgebrochen)
         }

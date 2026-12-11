@@ -13,6 +13,9 @@ struct SSHZiel: Codable, Equatable, Sendable {
 
     enum Fehler: Error, Equatable { case host, benutzer, port, pfad, ordner, schluesselFehlt, nichtVertraut }
 
+    /// Systemordner, in denen nie gesichert wird (auch nicht darunter).
+    private static let gesperrteBaeume = ["/etc/ssh", "/usr/bin", "/usr/sbin", "/usr/lib", "/bin", "/sbin", "/boot", "/proc", "/sys", "/dev"]
+
     private static let gesperrteWurzeln: Set<String> = ["bin", "boot", "dev", "etc", "lib", "lib64", "proc", "root", "run", "sbin", "sys", "usr", "var"]
 
     static func gueltigerHost(_ h: String) -> Bool {
@@ -33,8 +36,13 @@ struct SSHZiel: Codable, Equatable, Sendable {
         let teile = p.split(separator: "/", omittingEmptySubsequences: true)
         if teile.isEmpty || teile.contains("..") || teile.contains(".") { return false }
         if let erst = teile.first, teile.count == 1, gesperrteWurzeln.contains(String(erst)) { return false }
+        let sauber = "/" + teile.joined(separator: "/")
+        if gesperrteBaeume.contains(where: { sauber == $0 || sauber.hasPrefix($0 + "/") }) { return false }
         return true
     }
+
+    /// Anmeldung als `root` ist erlaubt, soll aber auffallen (die Oberfläche warnt).
+    var istRoot: Bool { benutzer == "root" }
 
     func pruefen() throws {
         guard Self.gueltigerHost(host) else { throw Fehler.host }
@@ -251,12 +259,28 @@ enum SSHDateien {
         let args = RsyncArguments.sshOptionen(v) + ["--list-only", "--", v.alias + ":" + RsyncArguments.mitSchraegstrich(v.pfad)]
         let r = await Prozess.laufe(rsync.pfad, args, timeout: 30)
         if r.code == 0 { return .ok }
-        let f = r.fehler.lowercased()
+        return klassifiziere(code: r.code, fehlertext: r.fehler)
+    }
+
+    /// Ordnet Exit-Code und Fehlertext von rsync/ssh einer Ursache zu (für Test und echte Läufe).
+    static func klassifiziere(code: Int32, fehlertext: String) -> Testergebnis {
+        if code == 0 { return .ok }
+        let f = fehlertext.lowercased()
         if f.contains("host key verification failed") || f.contains("remote host identification has changed") { return .serverGeaendert }
         if f.contains("permission denied") { return .anmeldungAbgelehnt }
-        if f.contains("no such file") || r.code == 23 { return .ordnerFehlt }
-        if r.code == 255 || r.code == 12 || r.code == 30 || f.contains("connection") || f.contains("timed out") || f.contains("could not resolve") { return .keineVerbindung }
-        return .andere(r.code)
+        if f.contains("no such file") || code == 23 { return .ordnerFehlt }
+        if code == 255 || code == 12 || code == 30 || f.contains("connection") || f.contains("timed out") || f.contains("could not resolve") { return .keineVerbindung }
+        return .andere(code)
+    }
+
+    /// Text-Schlüssel der Meldung für einen fehlgeschlagenen Lauf zu einem Server.
+    static func meldungsSchluessel(code: Int32, protokoll: String) -> String {
+        switch klassifiziere(code: code, fehlertext: protokoll) {
+        case .serverGeaendert: return "ssh.test.changed"
+        case .anmeldungAbgelehnt: return "ssh.test.denied"
+        case .ordnerFehlt: return "ssh.test.ordner"
+        default: return "err.ssh.verbindung"
+        }
     }
 }
 

@@ -38018,31 +38018,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trage diese Zeile auf dem Server in die Datei ~/.ssh/authorized_keys des Benutzers ein. Ordnerwerk ändert nie etwas auf dem Server."
+            "value": "Trage diese Zeile auf dem Server in die Datei ~/.ssh/authorized_keys des Benutzers ein. Ordnerwerk ändert nie etwas auf dem Server. Besser mit Einschränkung davor, z. B. restrict, und einem eigenen Benutzer nur für Backups."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add this line to the user’s ~/.ssh/authorized_keys file on the server. Ordnerwerk never changes anything on the server."
+            "value": "Add this line to the user’s ~/.ssh/authorized_keys file on the server. Ordnerwerk never changes anything on the server. Better with a restriction in front, e.g. restrict, and a dedicated user for backups only."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez cette ligne au fichier ~/.ssh/authorized_keys de l’utilisateur sur le serveur. Ordnerwerk ne modifie jamais rien sur le serveur."
+            "value": "Ajoutez cette ligne au fichier ~/.ssh/authorized_keys de l’utilisateur sur le serveur. Ordnerwerk ne modifie jamais rien sur le serveur. Mieux vaut une restriction devant, p. ex. restrict, et un utilisateur dédié aux sauvegardes."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añade esta línea al archivo ~/.ssh/authorized_keys del usuario en el servidor. Ordnerwerk nunca cambia nada en el servidor."
+            "value": "Añade esta línea al archivo ~/.ssh/authorized_keys del usuario en el servidor. Ordnerwerk nunca cambia nada en el servidor. Mejor con una restricción delante, p. ej. restrict, y un usuario propio solo para copias."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aggiungi questa riga al file ~/.ssh/authorized_keys dell’utente sul server. Ordnerwerk non modifica mai nulla sul server."
+            "value": "Aggiungi questa riga al file ~/.ssh/authorized_keys dell’utente sul server. Ordnerwerk non modifica mai nulla sul server. Meglio con una restrizione davanti, ad es. restrict, e un utente dedicato solo ai backup."
           }
         }
       }
@@ -38673,6 +38673,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il test è fallito con il codice di errore %lld."
+          }
+        }
+      }
+    },
+    "ssh.root": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achtung: Mit „root“ hätte der Schlüssel volle Macht auf dem Server. Besser ein eigener Benutzer nur für Backups."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warning: with “root” the key would have full power on the server. Better a dedicated user for backups only."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attention : avec « root », la clé aurait tous les pouvoirs sur le serveur. Mieux vaut un utilisateur dédié aux sauvegardes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atención: con «root» la clave tendría control total del servidor. Mejor un usuario propio solo para copias."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attenzione: con «root» la chiave avrebbe pieno controllo sul server. Meglio un utente dedicato solo ai backup."
           }
         }
       }

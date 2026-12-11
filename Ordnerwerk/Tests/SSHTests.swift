@@ -201,3 +201,19 @@ import Foundation
         #expect(throws: (any Error).self) { try SSHDateien.vorbereiten(Auftrag(name: "lokal", ziel: "/z")) }
     }
 }
+
+@Suite struct SSHFehlerTests {
+    @Test func ursachenWerdenUnterschieden() {
+        #expect(SSHDateien.klassifiziere(code: 255, fehlertext: "Host key verification failed.") == .serverGeaendert)
+        #expect(SSHDateien.klassifiziere(code: 255, fehlertext: "user@h: Permission denied (publickey).") == .anmeldungAbgelehnt)
+        #expect(SSHDateien.klassifiziere(code: 255, fehlertext: "ssh: connect to host h port 22: Connection refused") == .keineVerbindung)
+        #expect(SSHDateien.meldungsSchluessel(code: 255, protokoll: "Permission denied (publickey)") == "ssh.test.denied")
+        #expect(SSHDateien.meldungsSchluessel(code: 12, protokoll: "") == "err.ssh.verbindung")
+    }
+    @Test func systemordnerUndRoot() {
+        for p in ["/etc/ssh", "/etc/ssh/x", "/usr/bin", "/usr/bin/y", "/bin/z", "/sys/a"] { #expect(!SSHZiel.gueltigerPfad(p), "\(p)") }
+        #expect(SSHZiel.gueltigerPfad("/usr/local/backup") && SSHZiel.gueltigerPfad("/etc/backup"))
+        #expect(SSHZiel(host: "h", benutzer: "root", port: 22, pfad: "/p").istRoot)
+        #expect(!SSHZiel(host: "h", benutzer: "lutz", port: 22, pfad: "/p").istRoot)
+    }
+}

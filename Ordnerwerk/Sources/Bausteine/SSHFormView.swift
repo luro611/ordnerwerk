@@ -43,6 +43,7 @@ struct SSHFormView: View {
                 TextField("/volume1/backup/mac", text: ssh.pfad).font(.system(size: 12, design: .monospaced)).luroFeld()
             }
             if let f = eingabeFehler { Text(f).font(.system(size: 11)).foregroundStyle(Theme.warnung) }
+            if auftrag.ssh?.istRoot == true { Text("ssh.root").font(.system(size: 11)).foregroundStyle(Theme.warnung) }
             Text("ssh.hint").font(.system(size: 11)).foregroundStyle(Theme.muted)
 
             // Schlüssel
