@@ -16,6 +16,8 @@ struct Zeitplan: Codable, Equatable, Sendable {
     var nachholen = true
     /// Seit wann der Plan eingeschaltet ist; davor liegende Termine werden nie nachgeholt. `nil` bei Plänen aus älteren Versionen.
     var aktivSeit: Date?
+    /// Warnen, wenn der letzte erfolgreiche Lauf zu lange her ist (siehe `Ueberfaellig`).
+    var warnenUeberfaellig = true
 
     init() {}
 
@@ -29,6 +31,7 @@ struct Zeitplan: Codable, Equatable, Sendable {
         mitteilung = try c.decodeIfPresent(Mitteilung.self, forKey: .mitteilung) ?? .fehler
         nachholen = try c.decodeIfPresent(Bool.self, forKey: .nachholen) ?? true
         aktivSeit = try c.decodeIfPresent(Date.self, forKey: .aktivSeit)
+        warnenUeberfaellig = try c.decodeIfPresent(Bool.self, forKey: .warnenUeberfaellig) ?? true
     }
 
     /// Ändert sich, wenn sich die Termine ändern; dann wird `aktivSeit` neu gesetzt (sonst startet eine Änderung sofort einen Lauf).

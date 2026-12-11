@@ -4,6 +4,7 @@ import AppKit
 /// Einstellungsfenster (⌘,): Sprache und Updates.
 struct EinstellungenView: View {
     @State private var auswahl = Sprachwahl.gespeichert()
+    @State private var menue = MenueLeisteEinstellung.shared
 
     private var neustartNoetig: Bool { auswahl != Sprachwahl.beimStart }
 
@@ -30,6 +31,11 @@ struct EinstellungenView: View {
                     Button("einstellungen.neustart.knopf") { Self.neuStarten() }
                         .knopf(true)
                 }
+            }
+
+            Section("einstellungen.menueleiste") {
+                Toggle("einstellungen.menueleiste.zeigen", isOn: Binding(get: { menue.an }, set: { menue.an = $0 }))
+                Hinweistext("einstellungen.menueleiste.hinweis")
             }
 
             Section("update.titel") {

@@ -20,6 +20,8 @@ enum GeplanterLauf {
     nonisolated static func starteUndBeende(id: UUID, vonHand: Bool, nachholen: Bool = false) -> Never {
         Task { @MainActor in
             let code = await ausfuehren(auftragID: id, ausloeser: vonHand ? .hand : .zeitplan, nachholen: nachholen && !vonHand)
+            // Läuft ein Lauf, prüfen wir nebenbei, ob irgendwo etwas überfällig ist (höchstens eine Mitteilung je Auftrag und Tag).
+            await Ueberfaellig.melden(auftraege: AuftragsSpeicher().auftraege, eintraege: VerlaufSpeicher().lade())
             exit(code)
         }
         dispatchMain()

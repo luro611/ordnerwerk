@@ -14,6 +14,21 @@ struct ContentView: View {
         }
         // Beim Start die LaunchAgents mit den Aufträgen abgleichen (z. B. nach gelöschtem Auftrag oder verschobener App).
         .task { if !speicher.ladefehler { ZeitplanAbgleich.starten(speicher.auftraege) } }
+        // Überfällige Backups: beim Start, beim Zurückkehren zur App und alle 15 Minuten prüfen; höchstens eine Mitteilung je Auftrag und Tag.
+        .task {
+            while !Task.isCancelled {
+                let eintraege = VerlaufSpeicher().lade()
+                UeberfaelligStatus.shared.aktualisieren(auftraege: speicher.auftraege, eintraege: eintraege)
+                await Ueberfaellig.melden(auftraege: speicher.auftraege, eintraege: eintraege)
+                try? await Task.sleep(for: .seconds(900))
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            UeberfaelligStatus.shared.aktualisieren(auftraege: speicher.auftraege)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .ordnerwerkZeige)) { n in
+            if let roh = n.object as? String, let b = Baustein(rawValue: roh) { auswahl = b }
+        }
     }
 
     @ViewBuilder private var detailSeite: some View {
@@ -33,6 +48,7 @@ struct ContentView: View {
             case .komprimieren: KomprimierenView()
             case .teilen: TeilenView()
             case .commander: CommanderView()
+            case .betrachter: BetrachterSeite()
             case .pruefen: PruefenView()
             default: BausteinPlatzhalter(baustein: auswahl)
         }
@@ -52,6 +68,7 @@ struct ContentView: View {
                     ForEach(bereich.bausteine.filter(\.inSeitenleiste)) { b in
                         Label(b.titel, systemImage: b.symbol)
                             .foregroundStyle(b.verfuegbar ? .primary : .secondary)
+                            .badge(b == .zeitplan ? UeberfaelligStatus.shared.anzahl : 0)
                             .tag(b)
                     }
                 }
@@ -59,6 +76,12 @@ struct ContentView: View {
             // Der Commander steht als vierter Punkt abgesetzt unter den drei Bereichen (Wunsch von Lutz, 10.12.2026).
             Section("section.dateimanager") {
                 Label(Baustein.commander.titel, systemImage: Baustein.commander.symbol).tag(Baustein.commander)
+                Label(Baustein.betrachter.titel, systemImage: Baustein.betrachter.symbol).tag(Baustein.betrachter)
+                    .dropDestination(for: URL.self) { urls, _ in
+                        guard BetrachterSteuerung.shared.ablegen(urls) else { return false }
+                        auswahl = .betrachter
+                        return true
+                    }
             }
         }
         .listStyle(.sidebar)
@@ -101,3 +124,9 @@ struct InfoView: View {
         .frame(width: 420)
     }
 }
+
+extension Notification.Name {
+    /// Wählt einen Baustein im Hauptfenster (Objekt: Roh-Wert des `Baustein`), zum Beispiel aus der Menüleiste.
+    static let ordnerwerkZeige = Notification.Name("de.lurohome.ordnerwerk.zeige")
+}
+

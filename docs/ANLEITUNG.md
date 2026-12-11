@@ -96,6 +96,10 @@ Im Baustein **Zeitplan** wählst du links einen Auftrag und schaltest **Automati
 
 **Verpasste Läufe nachholen** (Standard: an): War dein Mac zur Planzeit aus oder das Ziel nicht da (Platte nicht angeschlossen, NAS nicht verbunden), holt Ordnerwerk den Lauf später nach: beim Anmelden und danach alle 30 Minuten, bis zu **36 Stunden** nach dem Termin. Hat der Lauf schon geklappt (auch von Hand), passiert nichts. Nach einem **Fehler** oder Abbruch wird nichts wiederholt. Fehlt das Ziel weiter, steht nur **einmal** „Ziel fehlt“ im Verlauf, die Wiederholungen bleiben still. Es wird auch hier nur kopiert und nie gelöscht.
 
+**Warnung „überfällig“:** Hat ein Auftrag mit eingeschaltetem Zeitplan seit mehr als **zwei Planabständen** keinen erfolgreichen Lauf (täglich: 2 Tage, wöchentlich: 14 Tage, stündlich: 24 Stunden), zeigt der Zeitplan eine Warnung, an **Zeitplan** in der Seitenleiste steht eine Zahl, und es gibt höchstens einmal am Tag eine Mitteilung. Ein frisch eingeschalteter Plan ist nicht sofort überfällig. Mit dem Schalter **Warnen, wenn überfällig** stellst du das pro Auftrag ab.
+
+**Symbol in der Menüleiste:** In den **Einstellungen (⌘,)** kannst du **Symbol in der Menüleiste zeigen** einschalten (Standard: aus). Das Menü zeigt je geplantem Auftrag den Stand (OK, Fehler, überfällig) und öffnet Ordnerwerk, den Zeitplan und den Betrachter. Es kopiert und löscht nichts. Bei Überfälligem oder einem Fehler zeigt das Symbol ein Warndreieck.
+
 **Netzlaufwerk automatisch verbinden:** Im Auftrag unter **Weitere Einstellungen → Netzlaufwerk automatisch verbinden** trägst du die Adresse ein, zum Beispiel `smb://nas.local/Freigabe` (ohne Benutzer und Passwort). Fehlt vor einem Lauf die Quelle oder das Ziel, verbindet Ordnerwerk diese Adresse (höchstens 20 Sekunden, ohne Fenster). **Ordnerwerk speichert kein Passwort.** Verbinde das Laufwerk einmal im Finder (Menü **Gehe zu → Mit Server verbinden**) und setze den Haken **Passwort im Schlüsselbund sichern**. Ohne gespeichertes Passwort bleibt es bei „Ziel fehlt“. Mit **Verbindung testen** siehst du sofort, ob es klappt. Nach dem Lauf wird das Laufwerk nicht getrennt.
 
 - **Geplant wird nur kopiert, nie gelöscht.** Die Exakte Kopie startet nie von allein.
@@ -411,6 +415,8 @@ Markiere eine oder mehrere Dateien (oder stelle den Cursor darauf) und wähle im
 Der Betrachter ist ein **eigenes Fenster**, das den Inhalt einer Datei zeigt: Bilder, PDF, Videos, Text und vieles mehr. Stelle den Cursor im Commander auf eine Datei und drücke **⌥⌘Y** (oder wähle **Commander → Im Betrachter öffnen**, oder im Rechtsklick-Menü **Im Betrachter öffnen**). Das Fenster bleibt offen, auch wenn du in einem anderen Programm arbeitest, zum Beispiel eine Mail liest.
 
 - Der Betrachter **folgt dem Cursor im aktiven Panel**: Wechselst du im Commander zur nächsten Datei, zeigt er diese.
+
+**Betrachter ohne Commander:** In der Seitenleiste steht unter **Dateimanager** der Eintrag **Betrachter**. Ein Klick öffnet das Fenster. Dort wählst du mit **Ordner wählen …** einen Ordner, oder du **ziehst einen Ordner oder eine Datei** auf das Fenster oder auf den Seitenleisten-Eintrag (bei einer Datei beginnt der Betrachter bei ihr). Der **zuletzt benutzte Ordner** wird gemerkt. Wählst du selbst einen Ordner, folgt der Betrachter dem Commander nicht mehr; mit dem Schalter **Commander folgen** oben im Fenster (oder erneut ⌥⌘Y im Commander) geht es zurück.
 - Mit den **Pfeiltasten** (oder den Knöpfen oben im Fenster) gehst du im Betrachter zur vorigen und zur nächsten Datei des Ordners. Ordner werden übersprungen, am Ende bleibt er bei der letzten Datei. Oben steht, die wievielte Datei es ist („3 von 24“).
 - Der Knopf mit der Stecknadel schaltet **Immer im Vordergrund** ein. Dann liegt das Fenster über anderen Programmen.
 - Dateien, die nur in iCloud liegen, lädt der Betrachter **nicht** herunter. Lade sie zuerst im Finder.

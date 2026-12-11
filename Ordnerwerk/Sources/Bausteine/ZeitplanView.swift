@@ -7,6 +7,7 @@ struct ZeitplanView: View {
     @State private var auswahl: Auftrag.ID?
     @State private var letzte: [UUID: LaufEintrag] = [:]
     @State private var laeuftJetzt: Set<UUID> = []
+    @State private var erfolge: [LaufEintrag] = []
 
     var body: some View {
         HStack(spacing: 0) {
@@ -29,6 +30,16 @@ struct ZeitplanView: View {
         var m: [UUID: LaufEintrag] = [:]
         for e in VerlaufSpeicher().lade() where m[e.auftragID] == nil { m[e.auftragID] = e }
         letzte = m
+        erfolge = VerlaufSpeicher().lade().filter { $0.ergebnis == .ok }
+        UeberfaelligStatus.shared.aktualisieren(auftraege: speicher.auftraege)
+    }
+
+    /// Text „überfällig“ mit dem Datum des letzten Erfolgs, oder `nil`.
+    private func ueberfaellig(_ a: Auftrag) -> String? {
+        let erfolg = Ueberfaellig.letzterErfolg(auftragID: a.id, eintraege: erfolge)
+        guard Ueberfaellig.istUeberfaellig(plan: a.zeitplan, letzterErfolg: erfolg, jetzt: Date()) else { return nil }
+        guard let erfolg else { return tr("ueb.zeile.keiner") }
+        return tr("ueb.zeile \(erfolg.formatted(date: .abbreviated, time: .shortened))")
     }
 
     // MARK: Liste
@@ -100,12 +111,18 @@ struct ZeitplanView: View {
 
                     Toggle("zp.nachholen", isOn: plan.nachholen).toggleStyle(.switch)
                     Hinweistext("zp.nachholen.hint")
+                    Toggle("zp.ueberfaellig", isOn: plan.warnenUeberfaellig).toggleStyle(.switch)
+                    Hinweistext("zp.ueberfaellig.hint")
                 }
                 .disabled(!vollstaendig)
 
                 Abschnitt {
                     if let n = plan.wrappedValue.naechsterStart(nach: Date()) {
                         Label { Text("zp.naechster \(n.formatted(date: .abbreviated, time: .shortened))") } icon: { Image(systemName: "calendar.badge.clock").foregroundStyle(Theme.accent) }
+                    }
+                    if let u = ueberfaellig(auftrag) {
+                        Label { Text(u) } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warnung) }
+                            .foregroundStyle(Theme.warnung)
                     }
                     if let e = letzte[auftrag.id] {
                         Label { Text("zp.letzter \(e.start.formatted(date: .abbreviated, time: .shortened)) \(ergebnis(e.ergebnis))") }

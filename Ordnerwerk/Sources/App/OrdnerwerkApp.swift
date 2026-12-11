@@ -14,6 +14,7 @@ struct OrdnerwerkApp: App {
     @State private var speicher = AuftragsSpeicher()
     @NSApplicationDelegateAdaptor(OrdnerwerkAppDelegate.self) private var appDelegate
     @FocusedValue(\.commanderSteuerung) private var commander
+    @State private var menue = MenueLeisteEinstellung.shared
 
     init() {
         AppOrdner.einstellungenUebernehmen()
@@ -31,7 +32,7 @@ struct OrdnerwerkApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: "haupt") {
             ContentView()
                 .environment(speicher)
                 .frame(minWidth: 1020, minHeight: 620)
@@ -106,6 +107,13 @@ struct OrdnerwerkApp: App {
                     .disabled(commander == nil)
             }
         }
+
+        MenuBarExtra(isInserted: Binding(get: { menue.an }, set: { menue.an = $0 })) {
+            MenueLeisteInhalt().environment(speicher)
+        } label: {
+            MenueLeisteSymbol().environment(speicher)
+        }
+        .menuBarExtraStyle(.menu)
 
         Window("about.title", id: "info") {
             InfoView()

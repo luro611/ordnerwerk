@@ -29,6 +29,31 @@ private struct FensterEbene: NSViewRepresentable {
     }
 }
 
+/// Die Seite im Hauptfenster: Hinweis und Knopf, öffnet das Betrachter-Fenster (beim Anklicken von selbst).
+struct BetrachterSeite: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "eye").font(.system(size: 38)).foregroundStyle(.secondary)
+            Text("nav.betrachter").font(.title2.weight(.semibold))
+            Text("btr.seite.text").foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 420)
+            Button("btr.seite.knopf") { oeffnen() }.buttonStyle(.borderedProminent).controlSize(.large)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .dropDestination(for: URL.self) { urls, _ in
+            guard BetrachterSteuerung.shared.ablegen(urls) else { return false }
+            oeffnen(); return true
+        }
+        .onAppear { oeffnen() }
+    }
+
+    private func oeffnen() {
+        BetrachterSteuerung.shared.ausSeitenleisteOeffnen()
+        openWindow(id: "betrachter")
+    }
+}
+
 struct BetrachterView: View {
     @State private var s = BetrachterSteuerung.shared
 
@@ -56,11 +81,29 @@ struct BetrachterView: View {
                     .keyboardShortcut(.rightArrow, modifiers: [])
             }
             ToolbarItem {
+                Button { ordnerWaehlen() } label: { Label("btr.ordner", systemImage: "folder") }
+                    .help("btr.ordner.hilfe")
+            }
+            ToolbarItem {
+                Toggle(isOn: Binding(get: { s.folgtCommander }, set: { s.folgen($0) })) { Label("btr.folgen", systemImage: "rectangle.split.2x1") }
+                    .disabled(s.commander == nil)
+                    .help("btr.folgen.hilfe")
+            }
+            ToolbarItem {
                 Toggle(isOn: $s.immerVorn) { Label("btr.vorn", systemImage: s.immerVorn ? "pin.fill" : "pin") }
                     .help("btr.vorn.hilfe")
             }
         }
         .onChange(of: s.kennung) { s.uebernehmen() }
+        .dropDestination(for: URL.self) { urls, _ in s.ablegen(urls) }
+    }
+
+    private func ordnerWaehlen() {
+        let p = NSOpenPanel()
+        p.canChooseDirectories = true; p.canChooseFiles = false; p.allowsMultipleSelection = false
+        p.prompt = String(localized: "btr.ordner.waehlen")
+        if let o = s.ordner { p.directoryURL = o }
+        if p.runModal() == .OK, let u = p.url { s.zeige(ordner: u) }
     }
 
     private var untertitel: String {
