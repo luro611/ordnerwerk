@@ -232,7 +232,7 @@ import AppKit
     @Test func kontextmenueNennenDieErwartetenBefehle() {
         let p = CommanderKontextmenue.punkte(zeile: eintrag("a.txt"), imPapierkorb: false, hatAnderesPanel: true, nurLesen: false)
         let b = p.compactMap(\.befehl)
-        #expect(b == [.oeffnen, .ansehen, .kopieren, .verschieben, .umbenennen, .papierkorb, .imFinder, .pfadKopieren, .pruefsummen, .terminalHier, .info])
+        #expect(b == [.oeffnen, .ansehen, .betrachter, .kopieren, .verschieben, .umbenennen, .papierkorb, .imFinder, .pfadKopieren, .pruefsummen, .terminalHier, .info])
         #expect(p.filter(\.aktiv).count == p.count)
         #expect(p.filter(\.istTrenner).count == 2)
         // Ordner: kein Ansehen (Quick Look), Info zeigt die Größe.

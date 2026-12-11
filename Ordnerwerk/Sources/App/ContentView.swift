@@ -73,7 +73,9 @@ struct ContentView: View {
                     Wortmarke(size: 18)
                 }
             }
-            .padding(.horizontal, 14).padding(.vertical, 10)
+            .padding(.horizontal, 14).padding(.vertical, 6)
+            // Deckend, damit bei Mindesthöhe keine Zeilen der Liste unter dem Fuß durchscheinen.
+            .background(.bar)
         }
     }
 }

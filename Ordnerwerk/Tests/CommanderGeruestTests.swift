@@ -39,9 +39,8 @@ import Foundation
         let k = try katalog()
         for (schluessel, wert) in k {
             let l = (wert as! [String: Any])["localizations"] as! [String: Any]
-            for (_, v) in l {
-                let t = (((v as! [String: Any])["stringUnit"]) as! [String: Any])["value"] as! String
-                #expect(!t.localizedCaseInsensitiveContains("norton"), "\(schluessel)")
+            for (sprache, _) in l {
+                for t in SprachenTests.texte(l, sprache) { #expect(!t.localizedCaseInsensitiveContains("norton"), "\(schluessel)") }
             }
         }
     }

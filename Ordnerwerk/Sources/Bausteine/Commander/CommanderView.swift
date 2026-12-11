@@ -5,6 +5,7 @@ import AppKit
 struct CommanderView: View {
     @State private var s = CommanderSteuerung()
     @State private var hoehe: CGFloat = 800
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(spacing: 0) {
@@ -22,6 +23,7 @@ struct CommanderView: View {
         .background(Theme.bg)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hoehe = $0 }
         .task { s.start() }
+        .onAppear { s.betrachterFenster = { openWindow(id: "betrachter") } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in s.aktualisiereAlle() }
         .sheet(item: $s.musterDialog, onDismiss: { s.fokusZurueck() }) { d in MusterBlatt(steuerung: s, dialog: d) }
         .sheet(item: Binding(get: { s.blatt }, set: { if $0 == nil, s.anfrage != nil, !s.lauf.aktiv { s.anfrageVerwerfen() } }),

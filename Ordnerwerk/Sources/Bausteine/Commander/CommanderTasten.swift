@@ -118,6 +118,7 @@ struct CommanderKuerzel: Equatable, Sendable {
         ("F6 Verschieben", CommanderTasten.Code.f6, []), ("F7 Ordner anlegen", CommanderTasten.Code.f7, []),
         ("F8 Papierkorb", CommanderTasten.Code.f8, []), ("F9 Vergleichen", CommanderTasten.Code.f9, []),
         ("F10 Rückgängig", CommanderTasten.Code.f10, []), ("⌘I Informationen", 34, .command),
+        ("⌥⌘Y Betrachter", 16, [.command, .option]),
     ]
 
     /// Sucht das Kürzel zu einer Taste mit Umschalt-/Befehlstasten. `zeichenOhneMods`: `charactersIgnoringModifiers`.
@@ -169,6 +170,9 @@ enum CommanderKontextmenue {
         p.append(Punkt(titel: "cmd.ctx.oeffnen", befehl: .oeffnen, symbol: "arrow.up.forward.app"))
         if e.art == .datei || e.art == .symlink || e.istPaket {
             p.append(Punkt(titel: "cmd.ctx.ansehen", befehl: .ansehen, symbol: "eye"))
+        }
+        if e.art == .datei || e.art == .symlink || e.istPaket {
+            p.append(Punkt(titel: "cmd.ctx.betrachter", befehl: .betrachter, symbol: "rectangle.and.hand.point.up.left"))
         }
         p.append(.trenner)
         p.append(Punkt(titel: "cmd.ctx.kopieren", befehl: .kopieren, symbol: "doc.on.doc", aktiv: hatAnderesPanel))

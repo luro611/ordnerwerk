@@ -104,6 +104,13 @@ extension CommanderSteuerung {
         return URL(fileURLWithPath: pfad)
     }
 
+    /// ⌥⌘Y: öffnet das Betrachter-Fenster (folgt danach dem Cursor des aktiven Panels). Nur lesen.
+    func betrachterOeffnen(von seite: CommanderPanel.Seite? = nil) {
+        if let seite { aktiviere(seite) }
+        BetrachterSteuerung.shared.oeffnen(self)
+        betrachterFenster?()
+    }
+
     // MARK: Info und Ordnergröße
 
     func infoOeffnen(von seite: CommanderPanel.Seite? = nil, groesseStarten: Bool = false) {

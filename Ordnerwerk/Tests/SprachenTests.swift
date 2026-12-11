@@ -6,6 +6,25 @@ import Foundation
 @Suite struct SprachenTests {
     static let sprachen = ["de", "en", "fr", "es", "it"]
 
+    /// Alle Texte einer Sprache: der eine Text oder die Mehrzahl-Varianten (Eintrag/Einträge).
+    static func texte(_ l: [String: Any], _ sprache: String) -> [String] {
+        guard let e = l[sprache] as? [String: Any] else { return [] }
+        if let u = (e["stringUnit"] as? [String: Any])?["value"] as? String { return [u] }
+        guard let p = (e["variations"] as? [String: Any])?["plural"] as? [String: Any] else { return [] }
+        return ["one", "other"].compactMap { ((p[$0] as? [String: Any])?["stringUnit"] as? [String: Any])?["value"] as? String }
+    }
+
+    @Test func einzahlHatEigenenText() throws {
+        let k = try katalog()
+        for schluessel in ["run.status.done %lld", "trash.items %lld %@", "cmd.act.summe %lld %@"] {
+            let l = (k[schluessel] as! [String: Any])["localizations"] as! [String: Any]
+            for s in Self.sprachen {
+                let ts = Self.texte(l, s)
+                #expect(ts.count == 2 && ts[0] != ts[1], "\(schluessel): \(s) braucht Einzahl und Mehrzahl")
+            }
+        }
+    }
+
     private func katalog() throws -> [String: Any] {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .appendingPathComponent("../Resources/Localizable.xcstrings").standardized
@@ -23,12 +42,11 @@ import Foundation
         #expect(k.count > 100)
         for (schluessel, wert) in k {
             let l = (wert as! [String: Any])["localizations"] as! [String: Any]
-            func text(_ sprache: String) -> String? { ((l[sprache] as? [String: Any])?["stringUnit"] as? [String: Any])?["value"] as? String }
-            let de = text("de") ?? ""
+            let de = Self.texte(l, "de").first ?? ""
             for s in Self.sprachen {
-                let t = text(s)
-                #expect(t != nil && !t!.isEmpty, "\(schluessel): \(s) fehlt")
-                if let t { #expect(platzhalter(t) == platzhalter(de), "\(schluessel): Platzhalter in \(s)") }
+                let ts = Self.texte(l, s)
+                #expect(!ts.isEmpty && ts.allSatisfy { !$0.isEmpty }, "\(schluessel): \(s) fehlt")
+                for t in ts { #expect(platzhalter(t) == platzhalter(de), "\(schluessel): Platzhalter in \(s)") }
             }
         }
     }

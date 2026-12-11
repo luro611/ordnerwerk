@@ -28,6 +28,7 @@ enum CommanderBefehl: Equatable {
     case ansehen                                    // F3, ⌘Y: Schnellansicht, bei Ordnern Info mit Größe
     case oeffnen                                    // F4, Enter auf Dateien: Standard-App (Programme nur nach Rückfrage)
     case info                                       // Kontextmenü, ⌘I
+    case betrachter                                 // ⌥⌘Y, Kontextmenü: eigenes Fenster, folgt dem Cursor
     case imFinder, pfadKopieren, terminalHier, pruefsummen                  // Kontextmenü
 }
 

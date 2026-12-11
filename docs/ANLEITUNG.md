@@ -402,6 +402,16 @@ Verschieben auf demselben Laufwerk benennt nur um. Zwischen **zwei Laufwerken** 
 
 Markiere eine oder mehrere Dateien (oder stelle den Cursor darauf) und wähle im Menü **Commander → Prüfsummen …** oder im Rechtsklick-Menü **Prüfsummen**. Das Blatt rechnet die SHA-256-Summe jeder Datei aus (bis zu 20 Dateien, mit Fortschritt und Abbrechen). Sind **zwei oder mehr Dateien** gewählt, steht unten, ob alle Summen **gleich** sind; gleiche Summen heißen: gleicher Inhalt. Auf einer Download-Seite steht oft eine Summe: Füge sie im Feld darunter ein, dann zeigt jede Datei **passt** oder **passt nicht**. Die Summe darf auch als `sha256:…` oder mit Dateinamen dahinter eingefügt werden. **Summen kopieren** legt sie als Text in die Zwischenablage. Ordner, Links und Pakete werden ausgelassen. Das Blatt liest nur und verändert nichts.
 
+### Betrachter (⌥⌘Y)
+
+Der Betrachter ist ein **eigenes Fenster**, das den Inhalt einer Datei zeigt: Bilder, PDF, Videos, Text und vieles mehr. Stelle den Cursor im Commander auf eine Datei und drücke **⌥⌘Y** (oder wähle **Commander → Im Betrachter öffnen**, oder im Rechtsklick-Menü **Im Betrachter öffnen**). Das Fenster bleibt offen, auch wenn du in einem anderen Programm arbeitest, zum Beispiel eine Mail liest.
+
+- Der Betrachter **folgt dem Cursor im aktiven Panel**: Wechselst du im Commander zur nächsten Datei, zeigt er diese.
+- Mit den **Pfeiltasten** (oder den Knöpfen oben im Fenster) gehst du im Betrachter zur vorigen und zur nächsten Datei des Ordners. Ordner werden übersprungen, am Ende bleibt er bei der letzten Datei. Oben steht, die wievielte Datei es ist („3 von 24“).
+- Der Knopf mit der Stecknadel schaltet **Immer im Vordergrund** ein. Dann liegt das Fenster über anderen Programmen.
+- Dateien, die nur in iCloud liegen, lädt der Betrachter **nicht** herunter. Lade sie zuerst im Finder.
+- Der Betrachter liest nur und verändert nichts. **F3 und ⌘Y** öffnen weiter die schwebende Schnellansicht, die sich schließt, wenn du wegklickst.
+
 ### Sicherheitsregeln
 
 - Es läuft immer nur **eine** verändernde Aktion. Auch die anderen Bausteine starten nicht, solange eine läuft.

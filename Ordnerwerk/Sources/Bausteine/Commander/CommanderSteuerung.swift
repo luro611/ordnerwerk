@@ -146,6 +146,9 @@ final class CommanderSteuerung {
         defaults.set(zuletzt, forKey: Self.schluesselZuletzt)
     }
 
+    /// Öffnet das Betrachter-Fenster; setzt die Ansicht (sie kennt `openWindow`).
+    @ObservationIgnored var betrachterFenster: (() -> Void)?
+
     // MARK: Aktives Panel
 
     func aktiviere(_ s: CommanderPanel.Seite) {
@@ -196,6 +199,7 @@ final class CommanderSteuerung {
         case .ansehen: ansehen(von: seite)
         case .oeffnen: oeffnen(von: seite)
         case .info: infoOeffnen(von: seite)
+        case .betrachter: betrachterOeffnen(von: seite)
         case .imFinder: imFinderZeigen(von: seite)
         case .pfadKopieren: pfadKopieren(von: seite)
         case .pruefsummen: pruefsummenOeffnen(von: seite)

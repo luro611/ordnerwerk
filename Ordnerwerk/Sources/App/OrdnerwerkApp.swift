@@ -49,6 +49,9 @@ struct OrdnerwerkApp: App {
                 Button("cmd.menu.ansehen") { commander?.ansehen() }
                     .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF3FunctionKey)!)), modifiers: [])
                     .disabled(commander == nil || commander?.blattOffen == true)
+                Button("cmd.menu.betrachter") { commander?.betrachterOeffnen() }
+                    .keyboardShortcut("y", modifiers: [.command, .option])
+                    .disabled(commander == nil)
                 Button("cmd.menu.oeffnen") { commander?.oeffnen() }
                     .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF4FunctionKey)!)), modifiers: [])
                     .disabled(commander == nil || commander?.blattOffen == true)
@@ -108,6 +111,12 @@ struct OrdnerwerkApp: App {
             InfoView()
         }
         .windowResizability(.contentSize)
+
+        Window("btr.titel", id: "betrachter") {
+            BetrachterView()
+        }
+        .defaultSize(width: 760, height: 560)
+        .restorationBehavior(.disabled)
 
         Window("help.title", id: "anleitung") {
             AnleitungView()
