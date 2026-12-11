@@ -150,8 +150,11 @@ enum SSHDateien {
         guard istBekannt(host: z.host, port: z.port, datei: ordner + "/known_hosts") else { throw SSHZiel.Fehler.nichtVertraut }
         let pfad = ordner + "/auftrag-\(a.id.uuidString.lowercased()).conf"
         let text = konfigText(a, ssh: z, ordner: ordner)
-        try? FileManager.default.removeItem(atPath: pfad)
-        guard FileManager.default.createFile(atPath: pfad, contents: Data(text.utf8), attributes: [.posixPermissions: 0o600]) else { throw SSHZiel.Fehler.ordner }
+        // Erst in eine Hilfsdatei, dann umbenennen: Ein laufendes ssh sieht nie eine leere Datei.
+        let hilfe = pfad + ".neu"
+        try? FileManager.default.removeItem(atPath: hilfe)
+        guard FileManager.default.createFile(atPath: hilfe, contents: Data(text.utf8), attributes: [.posixPermissions: 0o600]),
+              rename(hilfe, pfad) == 0 else { throw SSHZiel.Fehler.ordner }
         return RsyncArguments.SSHVerbindung(alias: a.sshAlias, konfig: pfad, pfad: z.pfad)
     }
 

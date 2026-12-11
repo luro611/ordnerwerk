@@ -13,6 +13,8 @@ struct SSHFormView: View {
     @State private var testText: String?
     @State private var testGut = false
     @State private var kandidat: SSHDateien.HostSchluessel?
+    /// Server und Port, zu denen der Fingerabdruck gehört (die Felder sind währenddessen gesperrt, doch wir prüfen trotzdem).
+    @State private var kandidatZiel: SSHZiel?
     @State private var frageVertrauen = false
     @State private var kopiert = false
 
@@ -25,7 +27,7 @@ struct SSHFormView: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("ssh.host").font(.system(size: 11)).foregroundStyle(Theme.muted)
-                    TextField("", text: ssh.host).luroFeld()
+                    TextField("", text: ssh.host).luroFeld().disabled(arbeitet || frageVertrauen)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text("ssh.user").font(.system(size: 11)).foregroundStyle(Theme.muted)
@@ -33,7 +35,7 @@ struct SSHFormView: View {
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text("ssh.port").font(.system(size: 11)).foregroundStyle(Theme.muted)
-                    TextField("", value: ssh.port, format: .number.grouping(.never)).luroFeld().frame(width: 70)
+                    TextField("", value: ssh.port, format: .number.grouping(.never)).luroFeld().frame(width: 70).disabled(arbeitet || frageVertrauen)
                 }
             }
             VStack(alignment: .leading, spacing: 4) {
@@ -79,7 +81,7 @@ struct SSHFormView: View {
         .task { schluessel = SSHDateien.oeffentlicherSchluessel() }
         .alert(Text("ssh.trust.title"), isPresented: $frageVertrauen) {
             Button("ssh.trust.yes") { vertrauen() }
-            Button("run.cancel", role: .cancel) { kandidat = nil }
+            Button("run.cancel", role: .cancel) { kandidat = nil; kandidatZiel = nil }.keyboardShortcut(.defaultAction)
         } message: {
             if let k = kandidat { Text("ssh.trust.text \(auftrag.ssh?.host ?? "") \(k.art) \(k.fingerabdruck)") }
         }
@@ -107,7 +109,7 @@ struct SSHFormView: View {
         if !SSHDateien.istBekannt(host: z.host, port: z.port) {
             let ks = await SSHDateien.holeHostSchluessel(host: z.host, port: z.port)
             guard let k = ks.first else { testGut = false; testText = tr("ssh.test.keineverbindung"); return }
-            kandidat = k; frageVertrauen = true   // Weiter geht es erst nach der Bestätigung.
+            kandidat = k; kandidatZiel = z; frageVertrauen = true   // Weiter geht es erst nach der Bestätigung.
             return
         }
         await pruefeVerbindung(rsync)
@@ -115,7 +117,9 @@ struct SSHFormView: View {
 
     private func vertrauen() {
         guard let z = auftrag.ssh, let k = kandidat, let rsync else { return }
-        kandidat = nil
+        let gleich = kandidatZiel?.host == z.host && kandidatZiel?.port == z.port
+        kandidat = nil; kandidatZiel = nil
+        guard gleich else { testGut = false; testText = tr("ssh.test.keineverbindung"); return }
         do { try SSHDateien.vertraue(host: z.host, port: z.port, schluessel: k) } catch { testGut = false; testText = tr("ssh.err.keycreate"); return }
         Task { arbeitet = true; defer { arbeitet = false }; await pruefeVerbindung(rsync) }
     }
