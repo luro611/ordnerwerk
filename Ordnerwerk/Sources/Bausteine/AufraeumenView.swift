@@ -9,7 +9,7 @@ struct AufraeumenView: View {
     @ViewBuilder private var inhaltOderLeer: some View {
         if s.wurzel == nil && !s.liest {
             Leerzustand(symbol: Baustein.aufraeumen.symbol, lead: "auf.lead", accent: "auf.accent", intro: "auf.intro") {
-                Button("auf.choose") { waehlen() }.knopf(true)
+                Button("auf.choose") { waehlen() }.knopf(true).keyboardShortcut("o", modifiers: .command)
                 if let p = s.letztes {
                     Text("auf.last \(p.schritte.count) \(p.datum.formatted(date: .abbreviated, time: .shortened))")
                         .font(.callout).foregroundStyle(.secondary)

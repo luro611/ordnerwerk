@@ -288,6 +288,8 @@ enum SSHDateien {
 enum Prozess {
     struct Ergebnis: Sendable { var code: Int32; var aus: String; var fehler: String }
 
+    private static func warte(_ s: DispatchSemaphore) { s.wait() }
+
     static func laufe(_ programm: String, _ argumente: [String], timeout: TimeInterval) async -> Ergebnis {
         await Task.detached {
             let p = Process()
@@ -300,13 +302,17 @@ enum Prozess {
             let o = Pipe(), e = Pipe()
             p.standardOutput = o; p.standardError = e
             p.standardInput = FileHandle.nullDevice
+            // Ende über terminationHandler + Semaphor statt waitUntilExit: waitUntilExit hing in Testläufen
+            // (Laufschleife auf einem Task-Thread), obwohl der Prozess längst beendet war.
+            let fertig = DispatchSemaphore(value: 0)
+            p.terminationHandler = { _ in fertig.signal() }
             do { try p.run() } catch { return Ergebnis(code: -1, aus: "", fehler: "\(error)") }
             let kill = DispatchWorkItem { if p.isRunning { p.terminate() } }
             DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: kill)
             async let ao = Task.detached { o.fileHandleForReading.readDataToEndOfFile() }.value
             async let ae = Task.detached { e.fileHandleForReading.readDataToEndOfFile() }.value
             let (d1, d2) = await (ao, ae)
-            p.waitUntilExit()
+            warte(fertig)
             kill.cancel()
             return Ergebnis(code: p.terminationStatus, aus: String(decoding: d1, as: UTF8.self), fehler: String(decoding: d2, as: UTF8.self))
         }.value

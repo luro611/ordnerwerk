@@ -9,7 +9,7 @@ struct ZusammenfuehrenView: View {
     var body: some View {
         if s.wurzel == nil && !s.arbeitet && s.rueckgaengigBericht == nil && s.meldung == nil {
             Leerzustand(symbol: Baustein.zusammenfuehren.symbol, lead: "merge.lead", accent: "merge.accent", intro: "merge.intro") {
-                Button("merge.choose") { waehlen() }.knopf(true)
+                Button("merge.choose") { waehlen() }.knopf(true).keyboardShortcut("o", modifiers: .command)
                 if let p = s.letztes {
                     Text("merge.last \(p.zuege.count) \(p.datum.formatted(date: .abbreviated, time: .shortened))")
                         .font(.callout).foregroundStyle(.secondary)

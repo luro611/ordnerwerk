@@ -8,7 +8,7 @@ struct PlatzbelegungView: View {
     var body: some View {
         if s.wurzel == nil && !s.misst {
             Leerzustand(symbol: Baustein.platzbelegung.symbol, lead: "plz.lead", accent: "plz.accent", intro: "plz.intro") {
-                Button("plz.choose") { waehlen() }.knopf(true)
+                Button("plz.choose") { waehlen() }.knopf(true).keyboardShortcut("o", modifiers: .command)
             }
         } else {
             VStack(alignment: .leading, spacing: 0) {

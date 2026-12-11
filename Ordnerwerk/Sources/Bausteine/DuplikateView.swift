@@ -10,7 +10,7 @@ struct DuplikateView: View {
     var body: some View {
         if s.wurzel == nil && !s.laeuft {
             Leerzustand(symbol: Baustein.duplikate.symbol, lead: "dup.lead", accent: "dup.accent", intro: "dup.intro") {
-                Button("dup.choose") { waehlen() }.knopf(true)
+                Button("dup.choose") { waehlen() }.knopf(true).keyboardShortcut("o", modifiers: .command)
             }
         } else { seite }
     }

@@ -9,7 +9,7 @@ struct UmbenennenView: View {
     @ViewBuilder private var inhaltOderLeer: some View {
         if s.wurzel == nil && !s.liest {
             Leerzustand(symbol: Baustein.umbenennen.symbol, lead: "ren.lead", accent: "ren.accent", intro: "ren.intro") {
-                Button("ren.choose") { waehlen() }.knopf(true)
+                Button("ren.choose") { waehlen() }.knopf(true).keyboardShortcut("o", modifiers: .command)
                 if let p = s.letztes {
                     Text("ren.last \(p.schritte.count) \(p.datum.formatted(date: .abbreviated, time: .shortened))")
                         .font(.callout).foregroundStyle(.secondary)

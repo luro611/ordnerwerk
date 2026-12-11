@@ -67,7 +67,8 @@ struct AuftraegeView: View {
     private var detail: some View {
         if let id = auswahl, let index = speicher.auftraege.firstIndex(where: { $0.id == id }) {
             @Bindable var s = speicher
-            auftragsFormular($s.auftraege[index])
+            // Color.clear.overlay: Das Formular darf das Fenster nicht auf seine volle Höhe zwingen (sonst fehlen bei kleinem Fenster Knopfleiste und Seitenleistenfuß).
+            Color.clear.overlay(alignment: .top) { auftragsFormular($s.auftraege[index]) }
         } else {
             leer
         }
@@ -88,7 +89,8 @@ struct AuftraegeView: View {
     private func auftragsFormular(_ auftrag: Binding<Auftrag>) -> some View {
         let a = auftrag.wrappedValue
         let frei = !steuerung.laeuft && info != nil
-        return ScrollView {
+        // Das Formular darf das Fenster nicht auf seine volle Höhe zwingen (sonst wird bei kleinem Fenster oben und unten abgeschnitten).
+        return VStack(spacing: 0) { ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 14) {
                     Image(systemName: Baustein.auftraege.symbol).font(.title2).foregroundStyle(Theme.accent)
@@ -107,8 +109,11 @@ struct AuftraegeView: View {
                             get: { auftrag.wrappedValue.ssh != nil },
                             set: { server in
                                 guard !steuerung.laeuft else { return }
-                                if server { auftrag.wrappedValue.ssh = SSHZiel(); auftrag.wrappedValue.ziel = ""; auftrag.wrappedValue.modus = .spiegel }
-                                else { auftrag.wrappedValue.ssh = nil }
+                                // Alles in einem Schreibvorgang: Mehrere Einzelschreibungen über die Bindung lasen zwischendurch den alten Stand
+                                // und setzten den Server sofort wieder zurück („Server (SSH)“ ließ sich nicht wählen).
+                                var neu = auftrag.wrappedValue
+                                if server { neu.ssh = SSHZiel(); neu.ziel = ""; neu.modus = .spiegel } else { neu.ssh = nil }
+                                auftrag.wrappedValue = neu
                             })) {
                             Text("job.dest.local").tag(false)
                             Text("job.dest.server").tag(true)
@@ -201,8 +206,8 @@ struct AuftraegeView: View {
             .padding(24)
             .frame(maxWidth: 900, alignment: .leading)
         }
-        .frame(maxWidth: .infinity)
-        .safeAreaInset(edge: .bottom, spacing: 0) { aktionsLeiste(a, frei: frei) }
+        .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+        aktionsLeiste(a, frei: frei) }
         .sheet(isPresented: $zeigePapierkorb) {
             PapierkorbAnsicht(auftrag: a) { zeigePapierkorb = false }
         }
@@ -331,7 +336,7 @@ struct AuftraegeView: View {
         let l = gefiltert
         return VStack(alignment: .leading, spacing: 0) {
             if l.isEmpty {
-                Text(alle.isEmpty ? "list.empty.none" : "list.empty.filter")
+                Text(alle.isEmpty ? (steuerung.stand?.exitCode == 0 ? "list.empty.same" : "list.empty.none") : "list.empty.filter")
                     .font(.system(size: 12)).foregroundStyle(Theme.muted).padding(12)
             }
             ScrollView {

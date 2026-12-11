@@ -158,8 +158,9 @@ struct CommanderAnfrageBlatt: View {
     // Konflikte: pro Eintrag „Überspringen“, „Beide behalten“ und (wo erlaubt) „Ersetzen“. „Alle ersetzen“ fragt ein zweites Mal.
     private func konflikte(_ plan: Commander.Plan) -> some View {
         VStack(alignment: .leading, spacing: 6) {
+            Text("cmd.act.konflikte \(plan.konflikte.count)").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
             HStack {
-                Text("cmd.act.konflikte \(plan.konflikte.count)").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
                 Spacer()
                 Button("cmd.act.alleueberspringen") { setzeAlle(.ueberspringen) }.knopf()
                 Button("cmd.act.allebehalten") { setzeAlle(.beideBehalten) }.knopf()
@@ -182,7 +183,7 @@ struct CommanderAnfrageBlatt: View {
                     ForEach(Array(plan.konflikte.prefix(200).enumerated()), id: \.offset) { _, k in konfliktZeile(k) }
                 }
             }
-            .frame(maxHeight: 150)
+            .frame(minHeight: CGFloat(min(plan.konflikte.count, 3)) * 46, maxHeight: 150)
             .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
         }
     }

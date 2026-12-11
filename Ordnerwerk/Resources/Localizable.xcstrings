@@ -1682,6 +1682,41 @@
         }
       }
     },
+    "list.empty.same": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Unterschiede: Quelle und Ziel stimmen überein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No differences: source and destination match."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune différence : la source et la destination correspondent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin diferencias: el origen y el destino coinciden."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna differenza: origine e destinazione coincidono."
+          }
+        }
+      }
+    },
     "list.empty.filter": {
       "extractionState": "manual",
       "localizations": {

@@ -22,6 +22,10 @@ struct OrdnerwerkApp: App {
             CTFontManagerRegisterFontURLs(urls as CFArray, .process, true, nil)
         }
         _ = Sprachwahl.beimStart
+        #if DEBUG
+        // Nur für die Handprüfung: ORDNERWERK_DUNKEL=1 erzwingt den Dunkelmodus, ohne den Mac umzustellen.
+        if ProcessInfo.processInfo.environment["ORDNERWERK_DUNKEL"] == "1" { NSApplication.shared.appearance = NSAppearance(named: .darkAqua) }
+        #endif
         // Zuletzt: Sparkle liest die gespeicherten Einstellungen. Hier beginnt auch die tägliche Suche.
         _ = UpdateSteuerung.shared
     }

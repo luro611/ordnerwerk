@@ -9,7 +9,7 @@ struct ArchiveView: View {
     @ViewBuilder private var inhaltOderLeer: some View {
         if s.archiv == nil && !s.liest {
             Leerzustand(symbol: Baustein.archive.symbol, lead: "arc.lead", accent: "arc.accent", intro: "arc.intro") {
-                Button("arc.choose") { waehlen() }.knopf(true)
+                Button("arc.choose") { waehlen() }.knopf(true).keyboardShortcut("o", modifiers: .command)
                 if let p = s.letztes {
                     Text("arc.last \(p.anzahl) \(p.datum.formatted(date: .abbreviated, time: .shortened))")
                         .font(.callout).foregroundStyle(.secondary)

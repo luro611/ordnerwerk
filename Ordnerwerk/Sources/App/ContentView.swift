@@ -9,7 +9,15 @@ struct ContentView: View {
             seitenleiste
                 .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 230)
         } detail: {
-            switch auswahl {
+            // Color.clear.overlay: Keine Seite darf die Mindesthöhe des Fensters bestimmen (sonst fehlen bei kleinem Fenster Teile oben oder unten).
+            Color.clear.overlay(alignment: .topLeading) { detailSeite.frame(maxWidth: .infinity, maxHeight: .infinity) }
+        }
+        // Beim Start die LaunchAgents mit den Aufträgen abgleichen (z. B. nach gelöschtem Auftrag oder verschobener App).
+        .task { if !speicher.ladefehler { ZeitplanAbgleich.starten(speicher.auftraege) } }
+    }
+
+    @ViewBuilder private var detailSeite: some View {
+        switch auswahl {
             case .auftraege: AuftraegeView()
             case .verlauf: VerlaufView()
             case .zeitplan: ZeitplanView()
@@ -27,10 +35,7 @@ struct ContentView: View {
             case .commander: CommanderView()
             case .pruefen: PruefenView()
             default: BausteinPlatzhalter(baustein: auswahl)
-            }
         }
-        // Beim Start die LaunchAgents mit den Aufträgen abgleichen (z. B. nach gelöschtem Auftrag oder verschobener App).
-        .task { if !speicher.ladefehler { ZeitplanAbgleich.starten(speicher.auftraege) } }
     }
 
     private var seitenleiste: some View {
