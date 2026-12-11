@@ -132,11 +132,11 @@ extension Staende {
 
     /// Argumente für einen Kopierlauf des Auftrags in beiden Modi. Bei Ständen wird `Staende/` angelegt und gegen den
     /// neuesten fertigen Stand verlinkt. Geprüft wird hier nur, was zum Modus gehört (Notbremse und Sperre macht der Aufrufer).
-    static func kopierArgumente(_ a: Auftrag, rsync: RsyncInfo, ausnahmen: [String], jetzt: Date = Date()) throws -> [String] {
+    static func kopierArgumente(_ a: Auftrag, rsync: RsyncInfo, ausnahmen: [String], fortschritt: Bool = true, jetzt: Date = Date()) throws -> [String] {
         let stempel = Papierkorb.stempel(jetzt)
         if a.modus == .spiegel {
             return try RsyncArguments.bauen(.kopie, RsyncArguments.Eingabe(
-                quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, gesamtfortschritt: rsync.kannGesamtfortschritt,
+                quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, gesamtfortschritt: fortschritt && rsync.kannGesamtfortschritt,
                 art: rsync.art, papierkorbStempel: stempel))
         }
         guard rsync.art == .rsync else { throw Fehler.rsyncZuAlt }
@@ -144,7 +144,7 @@ extension Staende {
         do { try vorbereiten(ziel: a.ziel) } catch { throw Fehler.vorbereiten }
         return try RsyncArguments.bauen(.kopie, RsyncArguments.Eingabe(
             quelle: a.quelle, ziel: unfertigURL(ziel: a.ziel).path, ausnahmen: ausnahmen,
-            gesamtfortschritt: rsync.kannGesamtfortschritt, art: rsync.art, papierkorbStempel: stempel,
+            gesamtfortschritt: fortschritt && rsync.kannGesamtfortschritt, art: rsync.art, papierkorbStempel: stempel,
             staende: true, linkDest: neuester(ziel: a.ziel)?.url.path))
     }
 }

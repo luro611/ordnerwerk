@@ -63,7 +63,7 @@ enum GeplanterLauf {
         defer { sperre.freigeben() }
         do { try Notbremse.markiere(ziel: a.ziel, auftragsID: a.id) } catch { return await fertig(.fehler) }
         // Beide Modi: Spiegel kopiert ins Ziel, „Mit Ständen“ in einen neuen Stand. Nie mit Löschen.
-        guard let args = try? Staende.kopierArgumente(a, rsync: rsync, ausnahmen: ausnahmen) else { return await fertig(.fehler) }
+        guard let args = try? Staende.kopierArgumente(a, rsync: rsync, ausnahmen: ausnahmen, fortschritt: false) else { return await fertig(.fehler) }
 
         let runner = RsyncRunner()
         let (code, abgebrochen): (Int32, Bool) = await withCheckedContinuation { c in
