@@ -316,3 +316,8 @@ Bisher: Platzhalter in der Seitenleiste; ein Lauf schreibt nur eine `.log`-Datei
 ## Entscheidungen Commander (Lutz, 05.12.2026)
 
 Alle Vorgaben aus `ENTWURF-Commander.md` (Abschnitt 10.15, Fragen E1 bis E6) übernommen: E1 Verschieben mit schon vorhandener, gleicher Datei am Ziel: Quelle bleibt stehen. E2 Ersetzen bleibt in Version 1 (Schalter, mit Schritt 5b freigeschaltet; auf demselben Volume beim Verschieben gesperrt). E4 iCloud-Dateien ohne Inhalt: Herunterladen nach Bestätigung. E6 Ersetzen auf FAT/exFAT und Netzlaufwerken gesperrt. E3 und E5 nach Empfehlung (kein Extra-Review für Schritt S, Rückgängig nur seit App-Start plus Verlauf-Blatt).
+
+
+## Version 1.0.0 (11.12.2026)
+
+Blöcke seit 0.10.0: **A** Vergleichsoptionen (Prüfsumme, Zeittoleranz) und Ziel-Wächter; **A2** Aufräumen wieder in der Seitenleiste; **B** Baustein „Backup prüfen“ (nur lesen, SHA-256); **C** Einträge vor dem Kopieren abwählen, Aufträge nacheinander (Folge); **D** SSH-Ziele (Entwurf: `ENTWURF-SSH.md`; nur Vergleichen und Kopieren, eigener Schlüssel in `~/.ordnerwerk-ssh`, known_hosts nur nach bestätigtem Fingerabdruck, kein Passwort). Geprüft von Opus (Blöcke A bis D, Entwurf SSH) und Fable (vor dem Release). Nicht in 1.0.0: Mail bei Fehlern, Netzlaufwerke automatisch verbinden, automatische Aufbewahrung der Stände, SSH für Exakte Kopie, Stände, Wiederherstellen und Backup prüfen.
