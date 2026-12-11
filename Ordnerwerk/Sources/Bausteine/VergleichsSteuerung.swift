@@ -20,6 +20,8 @@ final class VergleichsSteuerung {
     private(set) var stand: VergleichsStand?
     private(set) var laufArt: LaufArt?
     private(set) var meldung: String?
+    /// In der Vorschau abgewählte Pfade (nur Modus „Spiegel“): Sie werden beim Kopieren ausgelassen.
+    private(set) var abgewaehlt: Set<String> = []
 
     private var startSchluessel: VergleichsSchluessel?
     private var startZeit = Date()
@@ -55,6 +57,30 @@ final class VergleichsSteuerung {
         (laufArt == .kopie || laufArt == .exakteKopie) && runner.zustand == .fertig
     }
 
+    /// Ist dieser Pfad abgewählt, oder liegt er in einem abgewählten Ordner?
+    func istAbgewaehlt(_ pfad: String) -> Bool {
+        let p = Self.ohneSchraege(pfad)
+        if abgewaehlt.contains(p) { return true }
+        return abgewaehlt.contains { p.hasPrefix($0 + "/") }
+    }
+
+    /// Nur der Eintrag selbst ist abgewählt (nicht über einen Ordner darüber).
+    func istSelbstAbgewaehlt(_ pfad: String) -> Bool { abgewaehlt.contains(Self.ohneSchraege(pfad)) }
+
+    func schalteAbwahl(_ pfad: String) {
+        guard !laeuft else { return }
+        let p = Self.ohneSchraege(pfad)
+        if abgewaehlt.contains(p) { abgewaehlt.remove(p) } else { abgewaehlt.insert(p) }
+    }
+
+    func alleWiederAnwaehlen() { abgewaehlt = [] }
+
+    private static func ohneSchraege(_ s: String) -> String {
+        var r = s
+        while r.hasSuffix("/") { r.removeLast() }
+        return r
+    }
+
     func meldungLoeschen() { meldung = nil }
     func melde(_ text: String) { meldung = text }
 
@@ -62,6 +88,7 @@ final class VergleichsSteuerung {
 
     func vergleichen(_ a: Auftrag, rsync: RsyncInfo) {
         meldung = nil
+        abgewaehlt = []
         guard let ausnahmen = lese(a) else { return }
         var eingabe = eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)
         if a.modus == .staende {
@@ -94,7 +121,9 @@ final class VergleichsSteuerung {
         meldung = nil
         guard vergleichGueltig(a, rsync: rsync) else { meldung = tr("err.stale"); return }
         guard let ausnahmen = lese(a) else { return }
-        guard let args = baue(.kopie, eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)) else { return }
+        var kopierEingabe = eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)
+        if a.modus == .spiegel { kopierEingabe.abgewaehlt = Array(abgewaehlt) }
+        guard let args = baue(.kopie, kopierEingabe) else { return }
         if let v = Notbremse.pruefeKopie(quelle: a.quelle, ziel: a.ziel).first { meldung = Self.text(fuer: v); return }
         guard nimmSperre() else { return }
         do { try Notbremse.markiere(ziel: a.ziel, auftragsID: a.id) }
@@ -160,6 +189,7 @@ final class VergleichsSteuerung {
         guard !laeuft else { return }
         runner.zuruecksetzen()
         stand = nil
+        abgewaehlt = []
         meldung = nil
         laufArt = nil
         wartende = nil

@@ -13,6 +13,7 @@ struct AuftraegeView: View {
     @State private var zwischenspeicher = ListenZwischenspeicher()
     @State private var anfrage: ExaktAnfrage?
     @State private var zeigePapierkorb = false
+    @State private var zeigeFolge = false
 
     enum Reiter: Hashable { case neu, geaendert, nurImZiel, protokoll }
 
@@ -24,6 +25,7 @@ struct AuftraegeView: View {
         }
         .task { await rsyncPruefen() }
         .onChange(of: auswahl) { _, _ in suche = ""; steuerung.zuruecksetzen() }
+        .sheet(isPresented: $zeigeFolge) { FolgeView(auftraege: speicher.auftraege) { zeigeFolge = false } }
     }
 
     private var info: RsyncInfo? {
@@ -38,6 +40,11 @@ struct AuftraegeView: View {
             HStack {
                 Eyebrow("nav.auftraege")
                 Spacer()
+                Button { if !steuerung.laeuft { zeigeFolge = true } } label: { Image(systemName: "play.square.stack") }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Theme.accent)
+                    .disabled(speicher.auftraege.isEmpty)
+                    .help(Text("folge.help"))
                 Button { if !steuerung.laeuft { neu() } } label: { Image(systemName: "plus") }
                     .buttonStyle(.plain)
                     .foregroundStyle(Theme.accent)
@@ -311,9 +318,20 @@ struct AuftraegeView: View {
                 LazyVStack(spacing: 0) {
                     ForEach(l.prefix(Self.maxZeilen)) { e in
                         HStack(spacing: 10) {
+                            if abwahlMoeglich(e) {
+                                let aus = steuerung.istAbgewaehlt(e.pfad)
+                                Button { steuerung.schalteAbwahl(e.pfad) } label: {
+                                    Image(systemName: aus ? "square" : "checkmark.square.fill")
+                                        .foregroundStyle(aus ? Theme.muted : Theme.accent)
+                                }
+                                .buttonStyle(.plain)
+                                .disabled(aus && !steuerung.istSelbstAbgewaehlt(e.pfad))
+                                .help(Text("sel.help"))
+                            }
                             Image(systemName: e.art == .ordner ? "folder" : (e.art == .link ? "link" : "doc"))
                                 .foregroundStyle(Theme.muted).frame(width: 16)
-                            Text(e.pfad).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.ink)
+                            Text(e.pfad).font(.system(size: 11, design: .monospaced)).foregroundStyle(steuerung.istAbgewaehlt(e.pfad) && abwahlMoeglich(e) ? Theme.muted : Theme.ink)
+                                .strikethrough(steuerung.istAbgewaehlt(e.pfad) && abwahlMoeglich(e))
                                 .lineLimit(1).truncationMode(.middle)
                             Spacer()
                             if let g = e.groesse, e.art != .ordner {
@@ -336,6 +354,16 @@ struct AuftraegeView: View {
         .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
     }
 
+    /// Abwählen geht nur vor dem Kopieren im Modus „Spiegel“, bei neuen und geänderten Einträgen.
+    private func abwahlMoeglich(_ e: VergleichsEintrag) -> Bool {
+        guard (e.zustand == .neu || e.zustand == .geaendert), !steuerung.laeuft, !steuerung.kopieAbgeschlossen else { return false }
+        return aktuellerModus == .spiegel
+    }
+
+    private var aktuellerModus: Staende.Modus {
+        speicher.auftraege.first { $0.id == auswahl }?.modus ?? .spiegel
+    }
+
     private var summe: some View {
         let bytes = steuerung.runner.uebertragungsBytes
         let nurEig = zahl(.nurEigenschaften)
@@ -346,6 +374,12 @@ struct AuftraegeView: View {
             }
             if nurEig > 0 {
                 Text("sum.props \(nurEig)").font(.system(size: 11)).foregroundStyle(Theme.muted)
+            }
+            if !steuerung.abgewaehlt.isEmpty {
+                HStack(spacing: 10) {
+                    Text("sel.count \(steuerung.abgewaehlt.count)").font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.accent)
+                    Button("sel.reset") { steuerung.alleWiederAnwaehlen() }.knopf()
+                }
             }
         }
     }

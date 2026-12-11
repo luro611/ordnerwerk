@@ -65,6 +65,10 @@ Oben zeigt eine Zeile die Summe, zum Beispiel „12 neu · 3 geändert · 5 nur 
 
 Eine Vorschau gilt **15 Minuten**. Ist sie älter oder hast du die Einstellungen geändert, musst du neu vergleichen. So kopiert die App nie etwas, was du nicht gesehen hast.
 
+## 4a. Einzelne Einträge abwählen
+
+Nach dem Vergleichen steht vor jedem Eintrag in **Neu** und **Geändert** ein Haken. Nimmst du ihn weg, wird dieser Eintrag beim Kopieren **ausgelassen**; bei einem Ordner gilt das für alles darin. Unter der Liste steht, wie viele Einträge abgewählt sind, mit **Alle wieder anwählen**. Das gibt es nur im Modus „Spiegel“ (bei „Mit Ständen“ soll jeder Stand vollständig sein), und die Auswahl gilt nur für diesen Lauf: Nach einem neuen Vergleich sind wieder alle angehakt.
+
 ## 5. Kopieren
 
 ![Nach dem Kopieren: Lauf fertig](bilder/04-kopieren-fertig.png)
@@ -79,6 +83,10 @@ Beim ersten Kopieren legt Ordnerwerk im Ziel die Markierungsdatei `.rbm-ziel` an
 Verschwindet das Ziel mitten im Lauf (Platte abgezogen, Netzlaufwerk getrennt), hält Ordnerwerk den Lauf an und sagt es dir. Schließe das Laufwerk wieder an und starte neu; was schon kopiert war, bleibt erhalten. Im Verlauf steht dann „Ziel fehlt“.
 
 Während des Laufs siehst du Fortschritt und Geschwindigkeit. **Abbrechen** stoppt den Lauf. Eine halb übertragene Datei bleibt dabei nicht als „gute“ Datei im Ziel zurück.
+
+### Mehrere Aufträge nacheinander
+
+Über dem Auftragsverzeichnis links gibt es ein Symbol **Mehrere Aufträge nacheinander kopieren**. Hake an, welche Aufträge laufen sollen, dann **Nacheinander kopieren**. Jeder Lauf ist eine normale Kopie (nichts wird im Ziel gelöscht) und steht im Verlauf. Einen Vergleich vorher gibt es dabei nicht; wer erst sehen will, was passiert, vergleicht den Auftrag einzeln. Mit **Nach dem aktuellen stoppen** lässt du die übrigen aus.
 
 ## 5a. Zeitplan: automatisch kopieren
 

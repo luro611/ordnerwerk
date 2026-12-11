@@ -26,6 +26,8 @@ enum RsyncArguments {
         var linkDest: String?
         var pruefsumme = false
         var zeittoleranz = false
+        /// Pfade (relativ zur Quelle), die Lutz in der Vorschau abgewählt hat. Gilt nur beim Kopieren im Spiegel-Modus.
+        var abgewaehlt: [String] = []
     }
 
     enum Fehler: Error, Equatable {
@@ -70,12 +72,25 @@ enum RsyncArguments {
             a += ["--backup", "--backup-dir=\(zielBasis)/\(Ausnahmen.papierkorb)/\(e.papierkorbStempel)"]
         }
 
+        // Abgewählte Einträge: fest verankert und maskiert, damit nur genau diese Pfade getroffen werden.
+        if modus == .kopie, !e.staende { a += e.abgewaehlt.sorted().map { "--exclude=" + musterFuerPfad($0) } }
+
         // Interne Namen und Ausnahmen; nie `--delete-excluded`.
         a += ["--exclude=/\(Ausnahmen.markierung)", "--exclude=/\(Ausnahmen.papierkorb)/", "--exclude=/\(Ausnahmen.ueberschrieben)/"]
         a += e.ausnahmen.map { "--exclude=\($0)" }
 
         a += ["--", mitSchraegstrich(e.quelle), mitSchraegstrich(e.ziel)]
         return a
+    }
+
+    /// rsync-Muster für genau einen Pfad: führender `/` (verankert an der Quelle), Sonderzeichen `\ * ? [` maskiert.
+    static func musterFuerPfad(_ rel: String) -> String {
+        var r = rel
+        while r.hasPrefix("/") { r.removeFirst() }
+        while r.hasSuffix("/") { r.removeLast() }
+        var m = "/"
+        for z in r { if "\\*?[".contains(z) { m.append("\\") }; m.append(z) }
+        return m
     }
 
     static func pruefePfad(_ pfad: String) throws {
