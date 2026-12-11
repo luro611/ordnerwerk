@@ -126,12 +126,13 @@ struct VergleichsSchluessel: Equatable, Sendable {
     var rsyncArt: RsyncInfo.Art
     var quelleVolume: String?
     var zielVolume: String?
+    var vergleichsart = ""
 
-    static func erstellen(auftragsID: UUID, quelle: String, ziel: String, ausnahmen: [String], rsync: RsyncInfo) -> VergleichsSchluessel {
+    static func erstellen(auftragsID: UUID, quelle: String, ziel: String, ausnahmen: [String], rsync: RsyncInfo, vergleichsart: String = "") -> VergleichsSchluessel {
         VergleichsSchluessel(
             auftragsID: auftragsID, quelle: Notbremse.normalisiere(quelle), ziel: Notbremse.normalisiere(ziel),
             ausnahmen: ausnahmen, rsyncPfad: rsync.pfad, rsyncArt: rsync.art,
-            quelleVolume: volume(quelle), zielVolume: volume(ziel)
+            quelleVolume: volume(quelle), zielVolume: volume(ziel), vergleichsart: vergleichsart
         )
     }
 

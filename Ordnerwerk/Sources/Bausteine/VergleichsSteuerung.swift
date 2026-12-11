@@ -36,6 +36,9 @@ final class VergleichsSteuerung {
     /// Verlauf und Protokolle; `nil` (Tests): nichts wird geschrieben.
     @ObservationIgnored private let verlauf: VerlaufSpeicher?
     private var laufStart = Date()
+    @ObservationIgnored private let waechter = ZielWaechter()
+    /// Das Ziel ist während des letzten echten Laufs verschwunden.
+    private var zielWeg = false
 
     init(sperreOrdner: URL = Commander.Journal.standardOrdner, verlauf: VerlaufSpeicher? = VerlaufSpeicher()) {
         self.verlauf = verlauf
@@ -72,7 +75,7 @@ final class VergleichsSteuerung {
         guard istOrdner(a.quelle) else { meldung = tr("err.sourcenotdir"); raeumeLeerenOrdnerAuf(); return }
         stand = nil
         startZeit = Date()
-        startSchluessel = VergleichsSchluessel.erstellen(auftragsID: a.id, quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, rsync: rsync)
+        startSchluessel = VergleichsSchluessel.erstellen(auftragsID: a.id, quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, rsync: rsync, vergleichsart: a.vergleichsKennung)
         laufArt = .vergleich
         laufAuftrag = a
         runner.starte(rsync: rsync, argumente: args)
@@ -81,7 +84,7 @@ final class VergleichsSteuerung {
     /// Gilt der letzte Vergleich noch für genau diese Eingaben?
     func vergleichGueltig(_ a: Auftrag, rsync: RsyncInfo?) -> Bool {
         guard let stand, let rsync, let ausnahmen = try? Ausnahmen.lesen(a.ausnahmen) else { return false }
-        let jetzt = VergleichsSchluessel.erstellen(auftragsID: a.id, quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, rsync: rsync)
+        let jetzt = VergleichsSchluessel.erstellen(auftragsID: a.id, quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, rsync: rsync, vergleichsart: a.vergleichsKennung)
         return stand.istGueltig(fuer: jetzt)
     }
 
@@ -176,8 +179,10 @@ final class VergleichsSteuerung {
         laufAuftrag = a
         startSchluessel = nil
         laufStart = Date()
+        zielWeg = false
         runner.starte(rsync: rsync, argumente: args, halten: sperre)
         gibSperreFreiWennNichtGestartet()
+        if runner.laeuft { waechter.starte(ziel: a.ziel, runner: runner) }
     }
 
     /// Nimmt die Sperre für einen verändernden Lauf; sonst Meldung „Es läuft schon eine Aktion.“.
@@ -221,9 +226,12 @@ final class VergleichsSteuerung {
                 letzterStand = Staende.abschliessen(ziel: a.ziel)
                 if letzterStand == nil { meldung = tr("err.staende.abschluss") }
             }
+            waechter.beende()
+            zielWeg = waechter.verloren || (code != 0 && !abgebrochen && !ZielWaechter.zielNochDa(laufAuftrag?.ziel ?? ""))
             sperre.freigeben()
             stand = nil   // Ziel hat sich geändert: neu vergleichen
             if code == 25 { meldung = tr("err.maxdelete") }
+            else if zielWeg { meldung = tr("err.zielweg") }
             else if code != 0 && !abgebrochen { meldung = tr("err.run") + " (rsync \(code))" }
             speichereVerlauf(art: art, code: code, abgebrochen: abgebrochen)
         }
@@ -236,7 +244,7 @@ final class VergleichsSteuerung {
         let e = LaufEintrag(
             auftragID: a.id, auftragName: a.name, art: art == .exakteKopie ? .exakteKopie : .kopie, ausloeser: .hand,
             start: laufStart, ende: Date(), exitCode: code,
-            ergebnis: abgebrochen ? .abgebrochen : (code == 0 ? .ok : .fehler),
+            ergebnis: zielWeg ? .zielFehlt : (abgebrochen ? .abgebrochen : (code == 0 ? .ok : .fehler)),
             neu: runner.zaehler[.neu] ?? 0, geaendert: runner.zaehler[.geaendert] ?? 0,
             geloescht: runner.zaehler[.nurImZiel] ?? 0, bytes: runner.uebertragungsBytes, protokoll: datei, stand: letzterStand)
         try? verlauf.schreibe(e)
@@ -252,7 +260,8 @@ final class VergleichsSteuerung {
     private func eingabeFuer(_ a: Auftrag, ausnahmen: [String], rsync: RsyncInfo) -> RsyncArguments.Eingabe {
         RsyncArguments.Eingabe(
             quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen,
-            gesamtfortschritt: rsync.kannGesamtfortschritt, art: rsync.art, papierkorbStempel: Self.stempel()
+            gesamtfortschritt: rsync.kannGesamtfortschritt, art: rsync.art, papierkorbStempel: Self.stempel(),
+            pruefsumme: a.pruefsumme, zeittoleranz: a.zeittoleranz
         )
     }
 

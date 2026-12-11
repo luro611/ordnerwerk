@@ -24,6 +24,8 @@ enum RsyncArguments {
         var staende = false
         /// Absoluter Pfad des vorigen Standes für `--link-dest`.
         var linkDest: String?
+        var pruefsumme = false
+        var zeittoleranz = false
     }
 
     enum Fehler: Error, Equatable {
@@ -52,6 +54,8 @@ enum RsyncArguments {
         case .exakteKopie(let max):
             if max > 0 { a += ["--delete", "--delete-delay", "--max-delete=\(max)"] }
         }
+        if e.pruefsumme { a.append("--checksum") }
+        if e.zeittoleranz { a.append("--modify-window=2") }
         if modus != .vergleich, e.gesamtfortschritt { a.append("--info=progress2") }
 
         if e.staende, let l = e.linkDest, !l.isEmpty { a.append("--link-dest=\(l)") }

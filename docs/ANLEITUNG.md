@@ -45,6 +45,8 @@ Ein **Auftrag** ist eine gespeicherte Kopier-Einstellung: Name, Quelle, Ziel, Au
 4. **Ziel:** **Wählen …**, dann den Ordner, in den kopiert werden soll. Am besten ein eigener, leerer Ordner auf der Backup-Festplatte, zum Beispiel `/Volumes/Backup/Fotos`.
 5. **Ausnahmen:** Dateien, die nicht kopiert werden sollen, ein Muster pro Zeile (zum Beispiel `*.tmp` oder `node_modules`). Vorgegeben sind typische Mac-Dateien wie `.DS_Store`, `.Trash` und `.Spotlight-V100`. Zeilen mit `+`, `-`, `!` oder `:` am Anfang sind aus Sicherheitsgründen nicht erlaubt.
 
+6. **Vergleich** (aufklappbar, normalerweise nichts ändern): **Nach Inhalt vergleichen** liest jede Datei ganz und findet auch Änderungen, bei denen Größe und Zeit gleich geblieben sind (dauert viel länger). **Zeiten großzügig vergleichen** hilft bei USB-Platten mit FAT oder exFAT: Sie speichern Zeiten nur auf 2 Sekunden genau, sonst würden unveränderte Dateien immer wieder kopiert. Ändert sich eine dieser Einstellungen, musst du neu vergleichen.
+
 Die Quelle wird **ohne** den Ordnernamen kopiert: Der Inhalt der Quelle landet direkt im Ziel.
 
 ## 4. Vergleichen: erst ansehen, dann kopieren
@@ -73,6 +75,8 @@ Eine Vorschau gilt **15 Minuten**. Ist sie älter oder hast du die Einstellungen
 - Eine Datei, die im Ziel überschrieben wird, landet vorher im **Papierkorb im Ziel** (siehe Abschnitt 7).
 
 Beim ersten Kopieren legt Ordnerwerk im Ziel die Markierungsdatei `.rbm-ziel` an. Sie gehört zum Auftrag und schaltet die Exakte Kopie frei.
+
+Verschwindet das Ziel mitten im Lauf (Platte abgezogen, Netzlaufwerk getrennt), hält Ordnerwerk den Lauf an und sagt es dir. Schließe das Laufwerk wieder an und starte neu; was schon kopiert war, bleibt erhalten. Im Verlauf steht dann „Ziel fehlt“.
 
 Während des Laufs siehst du Fortschritt und Geschwindigkeit. **Abbrechen** stoppt den Lauf. Eine halb übertragene Datei bleibt dabei nicht als „gute“ Datei im Ziel zurück.
 

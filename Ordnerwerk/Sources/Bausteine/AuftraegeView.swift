@@ -116,6 +116,19 @@ struct AuftraegeView: View {
                 }
 
                 DisclosureGroup {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Toggle("job.compare.checksum", isOn: auftrag.pruefsumme)
+                        Text("job.compare.checksum.hint").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                        Toggle("job.compare.window", isOn: auftrag.zeittoleranz)
+                        Text("job.compare.window.hint").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                    }
+                    .disabled(steuerung.laeuft)
+                    .padding(.top, 6)
+                } label: {
+                    Text("job.compare").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                }
+
+                DisclosureGroup {
                     VStack(alignment: .leading, spacing: 6) {
                         TextEditor(text: auftrag.ausnahmen)
                             .font(.system(size: 11, design: .monospaced))

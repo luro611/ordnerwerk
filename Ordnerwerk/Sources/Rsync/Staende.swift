@@ -137,7 +137,7 @@ extension Staende {
         if a.modus == .spiegel {
             return try RsyncArguments.bauen(.kopie, RsyncArguments.Eingabe(
                 quelle: a.quelle, ziel: a.ziel, ausnahmen: ausnahmen, gesamtfortschritt: fortschritt && rsync.kannGesamtfortschritt,
-                art: rsync.art, papierkorbStempel: stempel))
+                art: rsync.art, papierkorbStempel: stempel, pruefsumme: a.pruefsumme, zeittoleranz: a.zeittoleranz))
         }
         guard rsync.art == .rsync else { throw Fehler.rsyncZuAlt }
         guard hardlinksMoeglich(ziel: a.ziel) else { throw Fehler.keineHardlinks }
@@ -145,6 +145,6 @@ extension Staende {
         return try RsyncArguments.bauen(.kopie, RsyncArguments.Eingabe(
             quelle: a.quelle, ziel: unfertigURL(ziel: a.ziel).path, ausnahmen: ausnahmen,
             gesamtfortschritt: fortschritt && rsync.kannGesamtfortschritt, art: rsync.art, papierkorbStempel: stempel,
-            staende: true, linkDest: neuester(ziel: a.ziel)?.url.path))
+            staende: true, linkDest: neuester(ziel: a.ziel)?.url.path, pruefsumme: a.pruefsumme, zeittoleranz: a.zeittoleranz))
     }
 }

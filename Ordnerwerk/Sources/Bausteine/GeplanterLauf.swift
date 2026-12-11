@@ -66,13 +66,16 @@ enum GeplanterLauf {
         guard let args = try? Staende.kopierArgumente(a, rsync: rsync, ausnahmen: ausnahmen, fortschritt: false) else { return await fertig(.fehler) }
 
         let runner = RsyncRunner()
+        let waechter = ZielWaechter()
         let (code, abgebrochen): (Int32, Bool) = await withCheckedContinuation { c in
             runner.nachLauf = { code, abg in c.resume(returning: (code, abg)) }
             runner.starte(rsync: rsync, argumente: args, halten: sperre)
-            if case .nichtGestartet = runner.zustand { c.resume(returning: (-1, false)) }
+            if case .nichtGestartet = runner.zustand { c.resume(returning: (-1, false)) } else { waechter.starte(ziel: a.ziel, runner: runner) }
         }
+        waechter.beende()
+        let zielWeg = waechter.verloren || (code != 0 && !abgebrochen && !ZielWaechter.zielNochDa(a.ziel))
         var standName: String?
-        var ergebnis: LaufEintrag.Ergebnis = abgebrochen ? .abgebrochen : (code == 0 ? .ok : .fehler)
+        var ergebnis: LaufEintrag.Ergebnis = zielWeg ? .zielFehlt : (abgebrochen ? .abgebrochen : (code == 0 ? .ok : .fehler))
         if a.modus == .staende, ergebnis == .ok {
             standName = Staende.abschliessen(ziel: a.ziel)
             if standName == nil { ergebnis = .fehler }

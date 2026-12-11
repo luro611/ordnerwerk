@@ -11,8 +11,12 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
     var zeitplan = Zeitplan()
     /// Spiegel (wie bisher) oder Mit Ständen (`Staende/<Stempel>`, mehrere Stände per `--link-dest`).
     var modus: Staende.Modus = .spiegel
+    /// Vergleich nach Inhalt (`--checksum`) statt nach Größe und Zeit. Langsamer, aber findet auch Änderungen ohne neue Zeit.
+    var pruefsumme = false
+    /// Zeiten 2 Sekunden großzügig vergleichen (`--modify-window=2`), für FAT/exFAT-Platten.
+    var zeittoleranz = false
 
-    init(id: UUID = UUID(), name: String, quelle: String = "", ziel: String = "", ausnahmen: String = Ausnahmen.standardText, zeitplan: Zeitplan = Zeitplan(), modus: Staende.Modus = .spiegel) {
+    init(id: UUID = UUID(), name: String, quelle: String = "", ziel: String = "", ausnahmen: String = Ausnahmen.standardText, zeitplan: Zeitplan = Zeitplan(), modus: Staende.Modus = .spiegel, pruefsumme: Bool = false, zeittoleranz: Bool = false) {
         self.id = id
         self.name = name
         self.quelle = quelle
@@ -20,6 +24,8 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
         self.ausnahmen = ausnahmen
         self.zeitplan = zeitplan
         self.modus = modus
+        self.pruefsumme = pruefsumme
+        self.zeittoleranz = zeittoleranz
     }
 
     /// Aufträge aus 0.1.0 haben keine Ausnahmen; sie bekommen die Voreinstellung.
@@ -32,7 +38,12 @@ struct Auftrag: Identifiable, Codable, Equatable, Sendable {
         ausnahmen = try c.decodeIfPresent(String.self, forKey: .ausnahmen) ?? Ausnahmen.standardText
         zeitplan = try c.decodeIfPresent(Zeitplan.self, forKey: .zeitplan) ?? Zeitplan()
         modus = try c.decodeIfPresent(Staende.Modus.self, forKey: .modus) ?? .spiegel
+        pruefsumme = try c.decodeIfPresent(Bool.self, forKey: .pruefsumme) ?? false
+        zeittoleranz = try c.decodeIfPresent(Bool.self, forKey: .zeittoleranz) ?? false
     }
+
+    /// Kurzform der Vergleichsoptionen; steckt im Schlüssel des Vergleichs, damit eine Änderung ihn ungültig macht.
+    var vergleichsKennung: String { (pruefsumme ? "c" : "") + (zeittoleranz ? "w" : "") }
 }
 
 /// Speichert die Aufträge lokal als JSON (Application Support).

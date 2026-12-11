@@ -35596,6 +35596,216 @@
           }
         }
       }
+    },
+    "job.compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergleich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparison"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparaison"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparación"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confronto"
+          }
+        }
+      }
+    },
+    "job.compare.checksum": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Inhalt vergleichen (Prüfsumme)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare by content (checksum)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparer par contenu (somme de contrôle)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparar por contenido (suma de verificación)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confronta per contenuto (checksum)"
+          }
+        }
+      }
+    },
+    "job.compare.checksum.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liest jede Datei vollständig und findet auch Änderungen, bei denen Größe und Zeit gleich geblieben sind. Dauert deutlich länger."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reads every file completely and also finds changes where size and time stayed the same. Takes much longer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lit chaque fichier en entier et trouve aussi les changements où la taille et l’heure sont restées identiques. Beaucoup plus long."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lee cada archivo completo y también detecta cambios en los que el tamaño y la hora no han cambiado. Tarda mucho más."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legge ogni file per intero e trova anche le modifiche in cui dimensione e ora sono rimaste uguali. Richiede molto più tempo."
+          }
+        }
+      }
+    },
+    "job.compare.window": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeiten großzügig vergleichen (für FAT und exFAT)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare times loosely (for FAT and exFAT)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparer les heures avec tolérance (pour FAT et exFAT)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparar las horas con tolerancia (para FAT y exFAT)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confronta gli orari con tolleranza (per FAT ed exFAT)"
+          }
+        }
+      }
+    },
+    "job.compare.window.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterschiede bis 2 Sekunden zählen nicht. Hilft bei USB-Platten mit FAT oder exFAT, die Zeiten nur auf 2 Sekunden genau speichern; sonst würden unveränderte Dateien immer wieder kopiert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Differences up to 2 seconds are ignored. Helps with USB drives using FAT or exFAT, which store times only to 2 seconds; otherwise unchanged files would be copied again and again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les écarts jusqu’à 2 secondes sont ignorés. Utile pour les disques USB en FAT ou exFAT, qui n’enregistrent l’heure qu’à 2 secondes près ; sinon des fichiers inchangés seraient recopiés sans cesse."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las diferencias de hasta 2 segundos se ignoran. Ayuda con discos USB en FAT o exFAT, que guardan la hora con precisión de 2 segundos; si no, los archivos sin cambios se copiarían una y otra vez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le differenze fino a 2 secondi vengono ignorate. Utile per dischi USB con FAT o exFAT, che salvano l’ora con precisione di 2 secondi; altrimenti i file invariati verrebbero copiati di continuo."
+          }
+        }
+      }
+    },
+    "err.zielweg": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Ziel ist während des Laufs verschwunden (Laufwerk getrennt?). Der Lauf wurde angehalten. Schließe das Laufwerk wieder an und starte neu; bereits kopierte Dateien bleiben erhalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The destination disappeared during the run (drive disconnected?). The run was stopped. Reconnect the drive and start again; files already copied are kept."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La destination a disparu pendant l’exécution (disque débranché ?). L’exécution a été arrêtée. Rebranchez le disque et relancez ; les fichiers déjà copiés sont conservés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El destino desapareció durante la ejecución (¿unidad desconectada?). Se detuvo la ejecución. Vuelve a conectar la unidad y reinicia; los archivos ya copiados se conservan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La destinazione è scomparsa durante l’esecuzione (unità scollegata?). L’esecuzione è stata interrotta. Ricollega l’unità e riavvia; i file già copiati restano."
+          }
+        }
+      }
     }
   }
 }
