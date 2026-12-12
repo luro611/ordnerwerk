@@ -194,3 +194,13 @@ import Foundation
         #expect(Archive.fingerabdruck(t.url.path) == vorher)
     }
 }
+
+@Suite struct FreierPlatzTests {
+    @Test func netzlaufwerkMitNullBeiWichtigerNutzungNimmtDenEinfachenWert() {
+        #expect(Archive.freierPlatz(wichtig: 0, einfach: 1_700_000_000_000) == 1_700_000_000_000)
+        #expect(Archive.freierPlatz(wichtig: nil, einfach: 5) == 5)
+        #expect(Archive.freierPlatz(wichtig: 10, einfach: 5) == 10)
+        #expect(Archive.freierPlatz(wichtig: 0, einfach: 0) == nil, "unbekannt darf nicht blockieren")
+        #expect(Archive.freierPlatz(wichtig: nil, einfach: nil) == nil)
+    }
+}

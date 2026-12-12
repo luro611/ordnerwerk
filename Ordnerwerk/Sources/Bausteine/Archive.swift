@@ -208,8 +208,17 @@ enum Archive {
         return Vorschau(archiv: archiv, zielBasis: zielBasis, zielName: name, auswahl: auswahl, anzahl: sel.count, groesse: groesse, konflikt: k)
     }
 
+    /// Freier Platz am Ziel; `nil`, wenn er unbekannt ist (dann wird nicht blockiert).
     static func freierPlatz(_ pfad: String) -> Int64? {
-        try? URL(fileURLWithPath: pfad).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage
+        let w = try? URL(fileURLWithPath: pfad).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey])
+        return freierPlatz(wichtig: w?.volumeAvailableCapacityForImportantUsage, einfach: w?.volumeAvailableCapacity)
+    }
+
+    /// Netzlaufwerke (SMB) melden für „wichtige Nutzung“ 0, obwohl Platz frei ist: dann zählt der einfache Wert. 0 oder nichts gilt als unbekannt.
+    static func freierPlatz(wichtig: Int64?, einfach: Int?) -> Int64? {
+        if let w = wichtig, w > 0 { return w }
+        if let e = einfach, e > 0 { return Int64(e) }
+        return nil
     }
 
     // MARK: Protokoll
