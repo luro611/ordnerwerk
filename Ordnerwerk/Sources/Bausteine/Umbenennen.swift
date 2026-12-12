@@ -634,7 +634,13 @@ enum Umbenennen {
         // (auch ein Schritt, dessen Datei nach einem Fehler unter einem Zwischennamen liegt, geht nicht verloren).
         let fertigNach = Set(r.fertig.map(\.von))
         let aufgegeben = Set(b.uebersprungen.filter { $0.grund == .fehlt || $0.grund == .geaendert }.map(\.pfad))
-        let rest = p.schritte.filter { !fertigNach.contains($0.nach) && !aufgegeben.contains($0.nach) }
+        // Ein Bündel wird ganz aufgegeben: Sonst ginge später die Begleitdatei allein zurück.
+        // Die vorher aussortierten, fehlenden Begleitdateien (`weg`) zählen dafür nicht.
+        let hin = Set(r.uebersprungen.filter { $0.grund == .fehlt || $0.grund == .geaendert }.map(\.pfad))
+        let aufgegebeneBuendel = Set(p.schritte.filter { hin.contains($0.nach) }.compactMap(\.bund))
+        let rest = p.schritte.filter {
+            !fertigNach.contains($0.nach) && !aufgegeben.contains($0.nach) && !($0.bund.map(aufgegebeneBuendel.contains) ?? false)
+        }
         var neu = p
         if rest.isEmpty { neu.rueckgaengigAm = Date() }
         else { neu.schritte = rest }

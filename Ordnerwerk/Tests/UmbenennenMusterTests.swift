@@ -232,4 +232,18 @@ import Foundation
         s.nachfragen()
         #expect(!s.bereichUngueltig && s.fragtNach)
     }
+
+    @Test func zweimalRueckgaengigTrenntBildUndBegleitdateiNicht() throws {
+        for loeschen in [false, true] {
+            let t = try TempOrdner()
+            let (_, s) = try speicher()
+            try t.datei("a.nef", "raw"); try t.datei("a.xmp", "x")
+            _ = try ausfuehren(try vorschau(t, .init(regeln: [muster([text("n")])])), s)
+            if loeschen { try FileManager.default.removeItem(atPath: t.pfad("n.nef")) }
+            else { try t.datei("n.nef", "inzwischen bearbeitet") }
+            _ = U.rueckgaengig(try #require(s.alle().first), speicher: s)
+            if let p = s.alle().first, p.rueckgaengigAm == nil { _ = U.rueckgaengig(p, speicher: s) }
+            #expect(namenIn(t) == (loeschen ? ["n.xmp"] : ["n.nef", "n.xmp"]))
+        }
+    }
 }
