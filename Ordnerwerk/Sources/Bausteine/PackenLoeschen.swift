@@ -98,11 +98,13 @@ enum PackenLoeschen {
 
     /// Erweiterte Attribute, die ins ZIP nicht mitkommen und deren Verlust etwas ausmacht (Ressourcengabel, Tags, Kommentare …).
     static func bleibendeAttribute(_ pfad: String) -> [String] {
+        // Was sich nicht sicher lesen lässt, gilt als „hat Zusatzdaten“.
         let laenge = listxattr(pfad, nil, 0, XATTR_NOFOLLOW)
-        guard laenge > 0 else { return [] }
+        if laenge == 0 || (laenge < 0 && errno == ENOTSUP) { return [] }
+        guard laenge > 0 else { return ["?"] }
         var puffer = [CChar](repeating: 0, count: laenge)
         let n = listxattr(pfad, &puffer, laenge, XATTR_NOFOLLOW)
-        guard n > 0 else { return [] }
+        guard n > 0 else { return ["?"] }
         let namen = puffer.prefix(n).split(separator: 0).map { String(decoding: $0.map { UInt8(bitPattern: $0) }, as: UTF8.self) }
         return namen.filter { name in
             if egaleAttribute.contains(name) { return false }
@@ -460,13 +462,19 @@ enum PackenLoeschen {
         // 3. Probeweise auf den Mac entpacken. Von einem Netzlaufwerk wird die ZIP-Datei erst zurückgelesen.
         fortschritt(.entpacken)
         var quelle = zipTmp
+        // Stand der ZIP-Datei, der geprüft wird; nach dem Umbenennen muss es noch genau dieser sein.
+        let geprueft: Data
         if !zielVol.lokal {
             let kopie = pruef + "/kopie.zip"
             let fd = open(kopie, O_WRONLY | O_CREAT | O_EXCL, 0o600)
             guard fd >= 0 else { throw Fehler(.entpacken) }
             let gelesen = summe(zipTmp, abbruch: abbruch, kopieNach: fd)
-            guard close(fd) == 0, gelesen != nil else { throw abbruch() ? Fehler(.abgebrochen) : Fehler(.sichern) }
+            guard close(fd) == 0, let gelesen else { throw abbruch() ? Fehler(.abgebrochen) : Fehler(.sichern) }
+            geprueft = gelesen
             quelle = kopie
+        } else {
+            guard let d = summe(zipTmp, abbruch: abbruch) else { throw abbruch() ? Fehler(.abgebrochen) : Fehler(.sichern) }
+            geprueft = d
         }
         let aus = pruef + "/inhalt"
         guard mkdir(aus, 0o700) == 0 else { throw Fehler(.entpacken) }
@@ -491,6 +499,7 @@ enum PackenLoeschen {
         }
         guard sichern(plan.zielBasis, ordner: true), let d = summe(ziel, abbruch: abbruch), let s = lstatt(ziel),
               let abdruck = K.dateiAbdruck(ziel) else { throw abbruch() ? Fehler(.abgebrochen) : Fehler(.sichern) }
+        guard d == geprueft else { throw Fehler(.abweichung, [ziel]) }
         let protokoll = K.Protokoll(id: UUID(), datum: Date(), quellen: plan.quellen, ziel: ziel, istOrdner: false,
                                     anzahl: plan.eintraege.count, fingerabdruck: abdruck, rueckgaengigAm: nil)
         try? speicher.speichern(protokoll)
@@ -588,8 +597,8 @@ enum PackenLoeschen {
         func geloescht(_ id: UUID) -> Int {
             ((try? String(contentsOf: verlauf(id), encoding: .utf8)) ?? "").split(separator: "\n").count
         }
-        /// Läufe, die nicht zu Ende gingen (Absturz, Stromausfall) und noch nicht gezeigt wurden.
-        func offene() -> [Laufliste] { alle().filter { !$0.fertig && !$0.gesehen } }
+        /// Läufe, deren Ergebnis noch niemand gesehen hat (Absturz, ⌘Q, Stromausfall).
+        func offene() -> [Laufliste] { alle().filter { !$0.gesehen } }
         func alsGesehen(_ l: Laufliste) { var n = l; n.gesehen = true; try? speichern(n) }
     }
 
@@ -603,6 +612,8 @@ enum PackenLoeschen {
         var uebrig: Int
         var beispiele: [String] = []
         var zip: String
+        /// Kennung der Laufliste, um sie als gesehen zu vermerken.
+        var lauf: UUID?
     }
 
     /// Öffnet den Ordner `rel` unterhalb von `wurzel` Ebene für Ebene, ohne Links zu folgen.
@@ -637,16 +648,20 @@ enum PackenLoeschen {
         var liste = Laufliste(id: UUID(), datum: Date(), basis: plan.basis, zip: g.zip, zipSumme: g.zipSumme,
                               dateien: dateien.map(\.rel), fertig: false, gesehen: false)
         do { try journal.speichern(liste) } catch { return bericht }
+        // Endet es hier, wurde nichts gelöscht: nicht als offenen Lauf stehen lassen.
+        func verwerfen() { liste.fertig = true; journal.alsGesehen(liste) }
         let verlauf = open(journal.verlauf(liste.id).path, O_WRONLY | O_CREAT | O_APPEND, 0o600)
-        guard verlauf >= 0 else { return bericht }
+        guard verlauf >= 0 else { verwerfen(); return bericht }
         defer { close(verlauf) }
         // Ab jetzt ist die ZIP-Datei die einzige Kopie: kein „Rückgängig“ mehr, das sie in den Papierkorb legt.
         var protokoll = g.protokoll
         protokoll.originaleGeloescht = true
-        do { try speicher.speichern(protokoll) } catch { return bericht }
+        do { try speicher.speichern(protokoll) } catch { verwerfen(); return bericht }
+        bericht.lauf = liste.id
 
         var abgebrochen = false, ohneZip = false
-        var geloeschteInodes = Set<UInt64>()
+        /// Mehrfach verknüpfte Dateien: ihr Stand direkt nach unserem eigenen Löschen eines anderen Namens.
+        var nachLoeschen: [UInt64: Identitaet] = [:]
         for e in dateien {
             if abbruch() { abgebrochen = true; break }
             vorDatei(e.rel)
@@ -660,15 +675,14 @@ enum PackenLoeschen {
                 continue
             }
             let i = Identitaet(s)
-            var gleich = i == e.id
-            // Wurde ein anderer Name derselben Datei eben gelöscht, ändert sich nur die Statuszeit.
-            if !gleich && geloeschteInodes.contains(e.id.inode) {
-                var ohneStatus = i; ohneStatus.status = e.id.status
-                gleich = ohneStatus == e.id
-            }
+            // Wurde ein anderer Name derselben Datei eben gelöscht, gilt der Stand von danach.
+            var gleich = i == (nachLoeschen[e.id.inode] ?? e.id)
             if e.name == ".DS_Store" && e.art == .datei { gleich = s.st_mode & S_IFMT == S_IFREG }
+            let offen = gleich && e.mehrfach ? openat(ordner, e.name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK) : -1
+            defer { if offen >= 0 { close(offen) } }
             guard gleich, unlinkat(ordner, e.name, 0) == 0 else { merke(&bericht, e.rel); continue }
-            geloeschteInodes.insert(e.id.inode)
+            var danach = stat()
+            if offen >= 0, fstat(offen, &danach) == 0 { nachLoeschen[e.id.inode] = Identitaet(danach) }
             bericht.geloescht += 1; bericht.uebrig -= 1
             let zeile = e.rel + "\n"
             _ = zeile.withCString { write(verlauf, $0, strlen($0)) }

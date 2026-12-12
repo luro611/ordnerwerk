@@ -3,7 +3,7 @@ import AppKit
 
 /// Baustein „Komprimieren“: Dateien und Ordner zu einer ZIP-Datei packen.
 struct KomprimierenView: View {
-    @State private var s = KomprimierenSteuerung()
+    @State private var s = KomprimierenSteuerung.shared
     @State private var undoFrage = false
 
     var body: some View {
@@ -215,6 +215,7 @@ struct KomprimierenView: View {
             Button("plz.finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: b.zip)]) }
                 .buttonStyle(.borderless).font(.system(size: 12))
         }.padding(.horizontal, 28).padding(.top, 14).frame(maxWidth: .infinity, alignment: .leading)
+            .onAppear { s.berichtGezeigt() }
     }
 
     private func offenZeile(_ l: PackenLoeschen.Laufliste) -> some View {

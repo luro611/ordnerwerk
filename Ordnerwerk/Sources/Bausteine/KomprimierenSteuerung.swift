@@ -5,6 +5,9 @@ import Observation
 @MainActor
 @Observable
 final class KomprimierenSteuerung {
+    /// Die Seite wird beim Wechsel in der Seitenleiste neu gebaut; ein Lauf samt Bericht muss das überleben.
+    static let shared = KomprimierenSteuerung()
+
     private(set) var quellen: [URL] = [] { didSet { berechne() } }
     private(set) var zielBasis: URL? { didSet { berechne() } }
     var fuerWindows = true { didSet { if fuerWindows != oldValue { berechne() } } }
@@ -60,6 +63,12 @@ final class KomprimierenSteuerung {
 
     func geloescht(_ l: PackenLoeschen.Laufliste) -> Int { journal.geloescht(l.id) }
     func offenGesehen(_ l: PackenLoeschen.Laufliste) { journal.alsGesehen(l); offeneLaeufe.removeAll { $0.id == l.id } }
+
+    /// Der Bericht steht jetzt wirklich auf der Seite.
+    func berichtGezeigt() {
+        guard let id = loeschBericht?.lauf, let l = journal.alle().first(where: { $0.id == id }), !l.gesehen else { return }
+        journal.alsGesehen(l)
+    }
 
     var teilBytes: Int64? { zerlegen ? CommanderSucheSteuerung.bytes(teilMB).flatMap { $0 > 0 ? $0 : nil } : nil }
     var teilungUngueltig: Bool { zerlegen && teilBytes == nil }
@@ -131,7 +140,7 @@ final class KomprimierenSteuerung {
         let quellen = v.quellen, ziel = zielBasis?.path, windows = fuerWindows, teilen = zerlegen, mitPw = mitPasswort
         let pw: String? = mitPasswort ? passwort : nil
         let speicher = speicher, einstellung = einstellung
-        Task { [weak self] in
+        Task { [weak self, sperre] in
             _ = await Zugriff.bereitMachen(v.zielBasis)
             let r = await Task.detached(priority: .userInitiated) {
                 Result { () throws -> PackenLoeschen.Geprueft in
@@ -142,7 +151,7 @@ final class KomprimierenSteuerung {
                 }
             }.value
             PackenLoeschenRegister.shared.ende()
-            guard let self else { return }
+            guard let self else { sperre.freigeben(); return }
             self.arbeitet = false
             self.phase = nil
             self.passwort = ""; self.passwort2 = ""
@@ -186,8 +195,6 @@ final class KomprimierenSteuerung {
             self.arbeitet = false
             self.phase = nil
             self.loeschBericht = b
-            // Der Bericht steht jetzt auf der Seite.
-            if let l = journal.offene().first { journal.alsGesehen(l) }
             self.letztesLaden()
             self.quellen = []
         }

@@ -48,7 +48,8 @@ import Darwin
         #expect(b.ende == .vollstaendig && b.geloescht == 6 && b.uebrig == 0, Comment(rawValue: "\(b)"))
         #expect(!o.da("q/fotos") && o.da("q/fotos.zip") && o.da("q"))
         #expect(FileManager.default.fileExists(atPath: "/etc/hosts"))
-        #expect(o.j.alle().first?.fertig == true && o.j.offene().isEmpty)
+        // Fertig, aber erst „gesehen“, wenn der Bericht angezeigt wurde.
+        #expect(o.j.alle().first?.fertig == true && o.j.offene().map(\.id) == [b.lauf])
         // Die ZIP-Datei ist jetzt die einzige Kopie: kein Rückgängig.
         let p = try #require(o.s.alle().first)
         #expect(p.originaleGeloescht == true && K.rueckgaengig(p, speicher: o.s) == .einzigeKopie && o.da("q/fotos.zip"))
@@ -141,6 +142,7 @@ import Darwin
         // Wie nach einem Absturz: nicht als fertig vermerkt.
         var offen = l; offen.fertig = false; try o.j.speichern(offen)
         #expect(o.j.offene().count == 1)
+        #expect(b.lauf == l.id)
         o.j.alsGesehen(offen)
         #expect(o.j.offene().isEmpty)
     }
@@ -154,6 +156,23 @@ import Darwin
         let b = try loeschen(o, g)
         #expect(b.ende == .vollstaendig, Comment(rawValue: "\(b)"))
         #expect(try String(contentsOfFile: o.t.pfad("q/draussen"), encoding: .utf8) == "welt")
+    }
+
+    @Test func geaenderteDateiMitZweitemNamenBleibt() throws {
+        let o = try Ort()
+        link(o.t.pfad("q/fotos/a.txt"), o.t.pfad("q/fotos/hart"))
+        let g = try pruefen(o)
+        var erster: String?
+        let b = try loeschen(o, g, vorDatei: { rel in
+            guard rel == "fotos/a.txt" || rel == "fotos/hart" else { return }
+            guard erster != nil else { erster = rel; return }
+            // Nach dem Löschen des ersten Namens: gleiche Länge, Änderungszeit zurückgesetzt.
+            var s = stat(); lstat(o.t.pfad("q/" + rel), &s)
+            let h = FileHandle(forWritingAtPath: o.t.pfad("q/" + rel))!; try? h.write(contentsOf: Data("HALLO".utf8)); try? h.close()
+            var zeiten = [s.st_atimespec, s.st_mtimespec]
+            utimensat(AT_FDCWD, o.t.pfad("q/" + rel), &zeiten, 0)
+        })
+        #expect(b.uebrig == 1 && b.ende == .teilweise, Comment(rawValue: "\(b)"))
     }
 
     @Test func gruendeAusDenEinstellungen() {

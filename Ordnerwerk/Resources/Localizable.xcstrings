@@ -46393,31 +46393,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mehrfach verknüpfte Dateien: %lld. Andere Namen derselben Datei bleiben stehen."
+            "value": "Mehrfach verknüpfte Dateien: %lld. Namen derselben Datei außerhalb der Auswahl bleiben stehen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hard-linked files: %lld. Other names of the same file remain."
+            "value": "Hard-linked files: %lld. Names of the same file outside the selection remain."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fichiers à liens multiples : %lld. Les autres noms du même fichier restent."
+            "value": "Fichiers à liens multiples : %lld. Les noms du même fichier hors de la sélection restent."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Archivos con enlaces duros: %lld. Los otros nombres del mismo archivo permanecen."
+            "value": "Archivos con enlaces duros: %lld. Los nombres del mismo archivo fuera de la selección permanecen."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "File con collegamenti fisici: %lld. Gli altri nomi dello stesso file restano."
+            "value": "File con collegamenti fisici: %lld. I nomi dello stesso file fuori dalla selezione restano."
           }
         }
       }
@@ -46568,31 +46568,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Löschlauf wurde unterbrochen"
+            "value": "Bericht zum letzten Löschlauf"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A deletion run was interrupted"
+            "value": "Report on the last deletion"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une suppression a été interrompue"
+            "value": "Rapport de la dernière suppression"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se interrumpió un borrado"
+            "value": "Informe del último borrado"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un’eliminazione è stata interrotta"
+            "value": "Rapporto dell’ultima eliminazione"
           }
         }
       }
@@ -46603,31 +46603,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Löschen unterbrochen: %lld Dateien gelöscht, %lld noch da. Die gelöschten sind in %@."
+            "value": "Gelöschte Dateien: %lld, noch da: %lld. Die gelöschten sind in %@."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deletion interrupted: %lld files deleted, %lld still there. The deleted ones are in %@."
+            "value": "Files deleted: %lld, still there: %lld. The deleted ones are in %@."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suppression interrompue : %lld fichiers supprimés, %lld restants. Les fichiers supprimés sont dans %@."
+            "value": "Fichiers supprimés : %lld, restants : %lld. Les fichiers supprimés sont dans %@."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Borrado interrumpido: %lld archivos borrados, %lld presentes. Los borrados están en %@."
+            "value": "Archivos borrados: %lld, presentes: %lld. Los borrados están en %@."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eliminazione interrotta: %lld file eliminati, %lld presenti. Quelli eliminati sono in %@."
+            "value": "File eliminati: %lld, ancora presenti: %lld. Quelli eliminati sono in %@."
           }
         }
       }

@@ -229,7 +229,8 @@ enum Archive {
             let ziel = ["Symbolic Link", "Hard Link", "Copy Link"].compactMap { felder[$0] }.first { !$0.isEmpty }
             let istOrdner = felder["Folder"] == "+" || attr.hasPrefix("D") || unix.hasPrefix("d")
             if felder["Encrypted"] == "+" { inh.verschluesselt = true }
-            guard vorhanden.insert(pfad).inserted else { return }
+            // Zweimal derselbe Pfad (z. B. Ordner und Link) wird nicht entpackt.
+            guard vorhanden.insert(pfad).inserted else { inh.abgelehnt += 1; return }
             inh.eintraege.append(Eintrag(pfad: pfad, istOrdner: istOrdner, istLink: ziel != nil || (unix.count == 10 && unix.hasPrefix("l")),
                                          linkZiel: ziel, groesse: istOrdner ? 0 : Int64(felder["Size"] ?? "") ?? 0,
                                          datum: String((felder["Modified"] ?? "").prefix(10))))
