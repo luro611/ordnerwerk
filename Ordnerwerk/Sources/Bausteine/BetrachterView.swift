@@ -169,21 +169,28 @@ private struct SpaltenBreite: NSViewRepresentable {
             DispatchQueue.main.async { [weak self] in self?.einrichten() }
         }
 
-        private func einrichten() {
+        private var superviewTeilung: NSSplitView? {
             var v = superview
             while let x = v, !(x is NSSplitView) { v = x.superview }
-            guard window != nil, wache == nil, let teilung = v as? NSSplitView else { return }
+            return v as? NSSplitView
+        }
+
+        private func einrichten() {
+            guard window != nil, wache == nil, let teilung = superviewTeilung else { return }
             let gemerkt = UserDefaults.standard.double(forKey: SpaltenBreite.schluessel)
             // Unter der Seitenleiste liegt das linke Feld mit: Deren Breite zählt bei der Trennerstelle mit.
             guard let feld = teilung.arrangedSubviews.first else { return }
             let versatz = convert(bounds, to: feld).minX
             teilung.setPosition(versatz + (gemerkt > 0 ? gemerkt : SpaltenBreite.anfang), ofDividerAt: 0)
             wache = NotificationCenter.default.addObserver(forName: NSSplitView.didResizeSubviewsNotification, object: teilung, queue: .main) { [weak self] n in
-                // Nur das Ziehen am Trenner trägt diese Angabe, nicht das Ändern der Fenstergröße.
                 guard n.userInfo?["NSSplitViewDividerIndex"] != nil else { return }
                 MainActor.assumeIsolated {
-                    // Diese Ansicht liegt hinter der Spalte und ist genau so breit wie sie.
-                    guard let breite = self?.frame.width, breite > 0 else { return }
+                    // Nur echtes Ziehen am Trenner merken, nicht das Verkleinern des Fensters oder ein Umbau von selbst.
+                    guard let self, let fenster = self.window, !fenster.inLiveResize, NSApp.currentEvent?.type == .leftMouseDragged,
+                          let feld = self.superviewTeilung?.arrangedSubviews.first else { return }
+                    // Am Feld der Teilung ablesen (diese Ansicht selbst zieht erst einen Schritt später nach).
+                    let breite = feld.frame.width - self.convert(self.bounds, to: feld).minX
+                    guard breite > 0 else { return }
                     UserDefaults.standard.set(Double(breite), forKey: SpaltenBreite.schluessel)
                 }
             }

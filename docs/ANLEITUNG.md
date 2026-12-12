@@ -457,6 +457,8 @@ Stelle den Cursor im Commander auf eine Datei und drücke **⌥⌘Y** (oder wäh
 
 In der Seitenleiste steht unter **Dateimanager** der Eintrag **Betrachter**. Links siehst du den Ordnerbaum (Favoriten wie Bilder und Downloads, darunter alle Laufwerke, auch dein NAS), rechts alle Bilder, Videos und PDFs des gewählten Ordners als „Wasserfall“: dicht gepackt und im echten Seitenverhältnis. Vorbild für Aussehen und Bedienung ist das Programm [FlowVision](https://github.com/netdcy/FlowVision).
 
+Die linke Spalte kannst du am Trenner breiter oder schmaler ziehen; die App merkt sich die Breite.
+
 ![Betrachter mit Ordnerbaum und Vorschaubildern](bilder/24-betrachter.png)
 
 - **Ordner wählen:** links anklicken (mit dem Pfeil davor aufklappen), oder einen Ordner oder eine Datei auf das Fenster ziehen. Der zuletzt benutzte Ordner wird gemerkt, beim ersten Mal erscheint „Bilder“.
