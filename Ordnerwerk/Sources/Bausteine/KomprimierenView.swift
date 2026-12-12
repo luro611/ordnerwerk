@@ -11,6 +11,7 @@ struct KomprimierenView: View {
             ScrollView { VStack(alignment: .leading, spacing: 0) { kopf; Divider(); inhalt } }
             if let v = s.vorschau, v.anzahl > 0 { Divider(); fuss }
         }
+        .onDisappear { s.seiteVerlassen() }
         .alert(Text("kmp.confirm.title"), isPresented: Binding(get: { s.fragtNach }, set: { if !$0 { s.nachfrageVerwerfen() } })) {
             Button("kmp.confirm.go") { s.bestaetigen() }
             Button("run.cancel", role: .cancel) { s.nachfrageVerwerfen() }

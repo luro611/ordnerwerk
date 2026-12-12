@@ -64,6 +64,12 @@ final class KomprimierenSteuerung {
     func geloescht(_ l: PackenLoeschen.Laufliste) -> Int { journal.geloescht(l.id) }
     func offenGesehen(_ l: PackenLoeschen.Laufliste) { journal.alsGesehen(l); offeneLaeufe.removeAll { $0.id == l.id } }
 
+    /// Beim Wechsel zu einer anderen Seite: nichts wartet unsichtbar auf eine Antwort, kein Passwort bleibt liegen.
+    func seiteVerlassen() {
+        loeschenVerwerfen()
+        if !arbeitet { passwort = ""; passwort2 = "" }
+    }
+
     /// Der Bericht steht jetzt wirklich auf der Seite.
     func berichtGezeigt() {
         guard let id = loeschBericht?.lauf, let l = journal.alle().first(where: { $0.id == id }), !l.gesehen else { return }
