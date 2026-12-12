@@ -224,6 +224,8 @@ enum Archive {
         var verschluesselt = false
         /// So viele Dateien und Links (ohne Mac-Hilfsdateien) müssen nach dem Entpacken im Ziel liegen.
         var erwarteteDateien = 0
+        /// Ziel liegt auf einem Netzlaufwerk (dort dauern viele kleine Dateien länger).
+        var netzlaufwerk = false
         var zielPfad: String { zielBasis + "/" + zielName }
         func bestaetigen(angezeigteAnzahl: Int) -> Bestaetigung? {
             guard konflikt == nil, anzahl > 0, angezeigteAnzahl == anzahl else { return nil }
@@ -253,7 +255,8 @@ enum Archive {
         else if inhalt.verschluesselt && inhalt.abgelehnt > 0 { k = .unsicherePfade }
         else if let frei = freierPlatz(zielBasis), frei < groesse + groesse / 10 { k = .zuWenigPlatz }
         return Vorschau(archiv: archiv, zielBasis: zielBasis, zielName: name, auswahl: auswahl, anzahl: sel.count, groesse: groesse, konflikt: k, verschluesselt: inhalt.verschluesselt,
-                        erwarteteDateien: sel.filter { !$0.istOrdner && !istHilfsdatei($0.pfad) }.count)
+                        erwarteteDateien: sel.filter { !$0.istOrdner && !istHilfsdatei($0.pfad) }.count,
+                        netzlaufwerk: (try? URL(fileURLWithPath: zielBasis).resourceValues(forKeys: [.volumeIsLocalKey]))?.volumeIsLocal == false)
     }
 
     /// Freier Platz am Ziel; `nil`, wenn er unbekannt ist (dann wird nicht blockiert).
@@ -336,34 +339,63 @@ enum Archive {
 
     typealias Papierkorb = Zusammenfuehren.Papierkorb
 
-    /// Entpackt in einen neuen Ordner. Überschreibt nie (neuer Ordner, `-k`). Bei Abbruch oder Fehler geht der unvollständige
-    /// Ordner in den Papierkorb.
+    enum Phase: Sendable, Equatable { case entpacken(Int?), pruefen }
+
+    /// Liest die Prozentzahl aus der Fortschrittsausgabe von 7-Zip.
+    final class Prozent: @unchecked Sendable {
+        private let schloss = NSLock()
+        private var letzte: Int?
+        var wert: Int? { schloss.withLock { letzte } }
+        func lies(_ d: Data) {
+            let teile = String(decoding: d, as: UTF8.self).split(separator: "%", omittingEmptySubsequences: false).dropLast()
+            guard let t = teile.last else { return }
+            let ziffern = String(t.reversed().prefix { $0.isASCII && $0.isNumber }.reversed())
+            if let n = Int(ziffern), (0...100).contains(n) { schloss.withLock { letzte = n } }
+        }
+    }
+
+    /// Gibt dem Zwischenordner den endgültigen Namen, ohne etwas zu überschreiben.
+    static func umbenennen(_ von: String, nach: String) -> Bool {
+        if renamex_np(von, nach, UInt32(RENAME_EXCL)) == 0 { return true }
+        guard errno == ENOTSUP || errno == EINVAL else { return false }
+        guard DateiStat.lese(nach) == nil else { errno = EEXIST; return false }
+        return rename(von, nach) == 0
+    }
+
+    /// Entpackt in einen versteckten Zwischenordner und benennt ihn am Ende um. Überschreibt nie (`-k` bzw. `-aos`).
+    /// Bei Abbruch oder Fehler wird nur dieser Zwischenordner gelöscht.
     static func entpacken(_ v: Vorschau, bestaetigung: Bestaetigung, speicher: ProtokollSpeicher,
                           papierkorb: Papierkorb = Zusammenfuehren.systemPapierkorb,
                           abbruch: () -> Bool = { false }, passwort: String? = nil,
-                          siebenZipPfad: String? = Komprimieren.siebenZip()) -> Bericht {
-        let ziel = v.zielPfad
+                          siebenZipPfad: String? = Komprimieren.siebenZip(),
+                          fortschritt: (Phase) -> Void = { _ in }) -> Bericht {
+        let zielFertig = v.zielPfad
+        // Entpackt wird in einen versteckten Zwischenordner: Der Finder liest ihn nicht bei jeder neuen Datei neu ein
+        // (auf Netzlaufwerken bremst das sonst alles aus), und unter dem richtigen Namen liegt nie etwas Halbes.
+        let ziel = v.zielBasis + "/.ordnerwerk-entpacken-" + String(UUID().uuidString.prefix(8))
         guard mkdir(ziel, 0o755) == 0 else {
-            return Bericht(ausgang: .fehler, protokoll: nil, hinweise: [String(cString: strerror(errno))], zielPfad: ziel)
+            return Bericht(ausgang: .fehler, protokoll: nil, hinweise: [String(cString: strerror(errno))], zielPfad: zielFertig)
         }
         let logURL = FileManager.default.temporaryDirectory.appendingPathComponent("ordnerwerk-bsdtar-\(UUID().uuidString).log")
         FileManager.default.createFile(atPath: logURL.path, contents: nil)
         defer { try? FileManager.default.removeItem(at: logURL) }
         let p = Process()
         let eingabe = Pipe()
+        let ausgabe = Pipe()
+        let prozent = Prozent()
         let log = try? FileHandle(forWritingTo: logURL)
         p.environment = umgebung()
         if v.verschluesselt {
             // Passwort-ZIP: nur 7-Zip. Das Passwort geht über die Leitung, nie über die Befehlszeile, und wird nirgends gespeichert.
             guard let sz = siebenZipPfad, let pw = passwort, !pw.isEmpty else {
                 _ = rmdir(ziel)
-                return Bericht(ausgang: .fehler, protokoll: nil, hinweise: [tr("arc.err.passwort")], zielPfad: ziel)
+                return Bericht(ausgang: .fehler, protokoll: nil, hinweise: [tr("arc.err.passwort")], zielPfad: zielFertig)
             }
             p.executableURL = URL(fileURLWithPath: sz)
             // -aos: nichts überschreiben; -spd: Namen sind keine Muster.
-            p.arguments = ["x", "-o" + ziel, "-aos", "-spd", "-bd", "--", v.archiv] + (v.auswahl ?? [])
+            p.arguments = ["x", "-o" + ziel, "-aos", "-spd", "-bso0", "-bse2", "-bsp1", "--", v.archiv] + (v.auswahl ?? [])
             p.standardInput = eingabe
-            p.standardOutput = log ?? FileHandle.nullDevice
+            p.standardOutput = ausgabe
         } else {
             p.executableURL = URL(fileURLWithPath: bsdtar)
             var args = ["-x", "-k", "--no-same-owner", "-f", v.archiv, "-C", ziel]
@@ -374,13 +406,22 @@ enum Archive {
         }
         p.standardError = log ?? FileHandle.nullDevice
         func aufraeumen(_ ausgang: Bericht.Ausgang, _ hinweise: [String]) -> Bericht {
-            _ = try? papierkorb(URL(fileURLWithPath: ziel))
-            return Bericht(ausgang: ausgang, protokoll: nil, hinweise: hinweise, zielPfad: ziel)
+            try? FileManager.default.removeItem(atPath: ziel)   // nur unser eigener, gerade angelegter Zwischenordner
+            return Bericht(ausgang: ausgang, protokoll: nil, hinweise: hinweise, zielPfad: zielFertig)
         }
         do { try p.run() } catch { return aufraeumen(.fehler, [error.localizedDescription]) }
         if v.verschluesselt, let pw = passwort { Komprimieren.sendeUndSchliesse(Data((pw + "\n").utf8), an: eingabe.fileHandleForWriting) }
+        if v.verschluesselt {
+            ausgabe.fileHandleForReading.readabilityHandler = { h in
+                let d = h.availableData
+                if d.isEmpty { h.readabilityHandler = nil } else { prozent.lies(d) }
+            }
+        }
+        defer { ausgabe.fileHandleForReading.readabilityHandler = nil }
+        fortschritt(.entpacken(nil))
         var runde = 0
         while p.isRunning {
+            if let n = prozent.wert { fortschritt(.entpacken(n)) }
             if abbruch() { p.terminate(); p.waitUntilExit(); try? log?.close(); return aufraeumen(.abgebrochen, []) }
             usleep(100_000)
             runde += 1
@@ -399,16 +440,18 @@ enum Archive {
             if l.contains("Wrong password") { return aufraeumen(.fehler, [tr("arc.err.passwortfalsch")]) }
             return aufraeumen(.fehler, l.split(separator: "\n").filter { $0.contains("ERROR") }.prefix(5).map(String.init))
         }
+        fortschritt(.pruefen)
         // 7-Zip meldet auch dann Erfolg, wenn es gewählte Namen nicht findet oder gleich lautende überspringt: nachzählen.
         if v.verschluesselt && zaehleDateien(ziel) < v.erwarteteDateien { return aufraeumen(.fehler, [tr("arc.err.unvollstaendig")]) }
         if p.terminationStatus != 0 && !nurUnsicherePfadeVerweigert((try? String(contentsOf: logURL, encoding: .utf8)) ?? "") {
             let passwort = ((try? String(contentsOf: logURL, encoding: .utf8)) ?? "").lowercased().contains("passphrase")
             return aufraeumen(.fehler, passwort ? [tr("arc.err.passwort")] : meldungen)
         }
-        guard let fp = fingerabdruck(ziel) else { return aufraeumen(.abgebrochen, meldungen) }
-        let proto = Protokoll(id: UUID(), datum: Date(), archiv: v.archiv, ziel: ziel, anzahl: v.anzahl, fingerabdruck: fp, rueckgaengigAm: nil)
+        guard let fp = fingerabdruck(ziel, abbruch: abbruch), !abbruch() else { return aufraeumen(.abgebrochen, meldungen) }
+        guard umbenennen(ziel, nach: zielFertig) else { return aufraeumen(.fehler, [String(cString: strerror(errno))]) }
+        let proto = Protokoll(id: UUID(), datum: Date(), archiv: v.archiv, ziel: zielFertig, anzahl: v.anzahl, fingerabdruck: fp, rueckgaengigAm: nil)
         try? speicher.speichern(proto)
-        return Bericht(ausgang: .fertig, protokoll: proto, hinweise: meldungen, zielPfad: ziel)
+        return Bericht(ausgang: .fertig, protokoll: proto, hinweise: meldungen, zielPfad: zielFertig)
     }
 
     static func nurUnsicherePfadeVerweigert(_ log: String) -> Bool {

@@ -157,14 +157,32 @@ struct ArchiveView: View {
                 Text("arc.preview \(v.anzahl) \(Anzeige.bytes(v.groesse))").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
                 Text(verbatim: v.zielPfad).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.middle)
                 if let k = v.konflikt { Text(LocalizedStringKey("arc.conflict." + k.rawValue)).font(.system(size: 12)).foregroundStyle(Theme.warnung) }
+                if v.netzlaufwerk { Text("arc.network").font(.system(size: 11)).foregroundStyle(Theme.muted) }
+                if s.arbeitet { fortschritt }
                 HStack(spacing: 10) {
-                    if s.arbeitet { ProgressView().controlSize(.small); Button("run.cancel") { s.abbrechen() }.knopf() }
+                    if s.arbeitet { Button("run.cancel") { s.abbrechen() }.knopf() }
                     Spacer(minLength: 8)
                     Button("arc.go") { s.nachfragen() }.knopf(true).disabled(!s.kannStarten)
                 }
             }
         }
         .padding(.horizontal, 28).padding(.vertical, 12).background(Theme.surface)
+    }
+
+    @ViewBuilder private var fortschritt: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            switch s.phase {
+            case .entpacken(let n?):
+                Text("arc.step.extract.percent \(n)").font(.system(size: 12))
+                ProgressView(value: Double(n), total: 100)
+            case .pruefen:
+                Text("arc.step.check").font(.system(size: 12))
+                ProgressView().progressViewStyle(.linear)
+            default:
+                Text("arc.step.extract").font(.system(size: 12))
+                ProgressView().progressViewStyle(.linear)
+            }
+        }
     }
 
     private func archivWaehlen() -> URL? {

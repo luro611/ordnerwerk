@@ -14,6 +14,7 @@ final class ArchiveSteuerung {
     private(set) var vorschau: Archive.Vorschau?
     private(set) var fragtNach = false
     private(set) var arbeitet = false
+    private(set) var phase: Archive.Phase?
     private(set) var bericht: Archive.Bericht?
     private(set) var rueckgaengigMeldung: String?
     private(set) var letztes: Archive.Protokoll?
@@ -97,11 +98,13 @@ final class ArchiveSteuerung {
         Task { [weak self, sperre] in
             _ = await Zugriff.bereitMachen(v.zielBasis)
             let b = await Task.detached(priority: .userInitiated) {
-                Archive.entpacken(v, bestaetigung: ok, speicher: speicher, papierkorb: korb, abbruch: { z.gesetzt }, passwort: passwort)
+                Archive.entpacken(v, bestaetigung: ok, speicher: speicher, papierkorb: korb, abbruch: { z.gesetzt }, passwort: passwort,
+                                  fortschritt: { p in Task { @MainActor [weak self] in if self?.arbeitet == true { self?.phase = p } } })
             }.value
             sperre.freigeben()
             guard let self else { return }
             self.arbeitet = false
+            self.phase = nil
             self.bericht = b
             self.vorschau = nil
             self.letztesLaden()

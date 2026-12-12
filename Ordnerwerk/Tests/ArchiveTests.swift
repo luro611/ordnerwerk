@@ -203,6 +203,27 @@ import Foundation
         #expect(!FileManager.default.fileExists(atPath: v.zielPfad))
     }
 
+    @Test func keinZwischenordnerBleibtZurueck() throws {
+        for pw in ["geheim", "falsch"] {
+            let t = try TempOrdner(), o = try Ort(); try passwortArchiv(t)
+            let (b, v) = try entpacke(t, o, passwort: pw)
+            #expect(try FileManager.default.contentsOfDirectory(atPath: t.pfad("ziel")) == (pw == "geheim" ? [v.zielName] : []))
+            #expect(b.protokoll?.ziel == (pw == "geheim" ? v.zielPfad : nil))
+        }
+    }
+
+    @Test func umbenennenUeberschreibtNichts() throws {
+        let t = try TempOrdner(); try t.datei("a/neu.txt", "n"); try t.ordner("b")
+        #expect(!A.umbenennen(t.pfad("a"), nach: t.pfad("b")))
+        #expect(t.existiert("a/neu.txt"))
+    }
+
+    @Test func prozentAusSiebenZipAusgabe() {
+        let p = A.Prozent()
+        p.lies(Data("  0M Scan\u{8}\u{8}".utf8)); #expect(p.wert == nil)
+        p.lies(Data("  7% 3 - a\u{8} 42% 9 - b".utf8)); #expect(p.wert == 42)
+    }
+
     @Test func ohnePasswortNichtAlsVerschluesseltErkannt() throws {
         let t = try TempOrdner(); try beispiel(t)
         #expect(try lesen(t.pfad("t.zip")).verschluesselt == false)

@@ -43936,6 +43936,146 @@
           }
         }
       }
+    },
+    "arc.step.extract": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt 1 von 2: entpacken …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step 1 of 2: extracting …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape 1 sur 2 : décompression …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso 1 de 2: descomprimiendo …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo 1 di 2: estrazione …"
+          }
+        }
+      }
+    },
+    "arc.step.extract.percent %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt 1 von 2: entpacken … %lld %%"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step 1 of 2: extracting … %lld%%"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape 1 sur 2 : décompression … %lld %%"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso 1 de 2: descomprimiendo … %lld %%"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo 1 di 2: estrazione … %lld%%"
+          }
+        }
+      }
+    },
+    "arc.step.check": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt 2 von 2: prüfen, ob alles da ist …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step 2 of 2: checking that everything is there …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape 2 sur 2 : vérification que tout est là …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso 2 de 2: comprobando que está todo …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo 2 di 2: controllo che ci sia tutto …"
+          }
+        }
+      }
+    },
+    "arc.network": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Ziel ist ein Netzlaufwerk: Viele kleine Dateien brauchen dort einige Minuten. Auf den Mac geht es viel schneller."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The target is a network drive: many small files take a few minutes there. Extracting to the Mac is much faster."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La destination est un lecteur réseau : de nombreux petits fichiers y prennent quelques minutes. Sur le Mac, c’est bien plus rapide."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El destino es una unidad de red: muchos archivos pequeños tardan allí unos minutos. En el Mac es mucho más rápido."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La destinazione è un’unità di rete: molti piccoli file richiedono lì alcuni minuti. Sul Mac è molto più veloce."
+          }
+        }
+      }
     }
   }
 }
