@@ -76,12 +76,6 @@ struct ContentView: View {
             // Der Commander steht als vierter Punkt abgesetzt unter den drei Bereichen (Wunsch von Lutz, 10.12.2026).
             Section("section.dateimanager") {
                 Label(Baustein.commander.titel, systemImage: Baustein.commander.symbol).tag(Baustein.commander)
-                Label(Baustein.betrachter.titel, systemImage: Baustein.betrachter.symbol).tag(Baustein.betrachter)
-                    .dropDestination(for: URL.self) { urls, _ in
-                        guard BetrachterSteuerung.shared.ablegen(urls) else { return false }
-                        auswahl = .betrachter
-                        return true
-                    }
             }
         }
         .listStyle(.sidebar)
