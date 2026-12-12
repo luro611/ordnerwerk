@@ -124,6 +124,28 @@ import Foundation
         #expect(try FileManager.default.contentsOfDirectory(atPath: t.pfad("ziel/vorhanden")) == ["behalten.txt"])
     }
 
+    @Test func passwortZipWirdNieAlsFertigGemeldet() throws {
+        let t = try TempOrdner(), o = try Ort(); try t.datei("w/a.txt", "hallo"); try t.ordner("ziel")
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/zip")
+        p.arguments = ["-q", "-P", "geheim", t.pfad("enc.zip"), "a.txt"]
+        p.currentDirectoryURL = URL(fileURLWithPath: t.pfad("w"))
+        try p.run(); p.waitUntilExit()
+        let v = A.vorschau(inhalt: try lesen(t.pfad("enc.zip")), archiv: t.pfad("enc.zip"), zielBasis: t.pfad("ziel"), auswahl: nil)
+        let weg = t.url.appendingPathComponent("papierkorb-test")
+        let b = A.entpacken(v, bestaetigung: try #require(v.bestaetigen(angezeigteAnzahl: v.anzahl)), speicher: o.s,
+                            papierkorb: { u in try FileManager.default.moveItem(at: u, to: weg); return weg })
+        #expect(b.ausgang == .fehler && b.protokoll == nil)
+        #expect(!FileManager.default.fileExists(atPath: v.zielPfad), "keine halben oder leeren Dateien im Ziel")
+    }
+
+    @Test func nurUnsicherePfadeSindKeinFehler() {
+        #expect(Archive.nurUnsicherePfadeVerweigert("x: Path contains '..'\nbsdtar: Error exit delayed from previous errors.\n"))
+        #expect(!Archive.nurUnsicherePfadeVerweigert("a.txt: Too many incorrect passphrases\nbsdtar: Error exit delayed from previous errors."))
+        #expect(!Archive.nurUnsicherePfadeVerweigert("x: Path contains '..'\ny: Truncated input file\n"))
+        #expect(!Archive.nurUnsicherePfadeVerweigert(""))
+    }
+
     @Test func linkWirdAlsLinkEntpackt() throws {
         let t = try TempOrdner(), o = try Ort(); try beispiel(t); try t.ordner("ziel")
         let v = A.vorschau(inhalt: try lesen(t.pfad("t.tgz")), archiv: t.pfad("t.tgz"), zielBasis: t.pfad("ziel"), auswahl: nil)

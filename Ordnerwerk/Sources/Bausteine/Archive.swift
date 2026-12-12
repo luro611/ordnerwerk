@@ -321,13 +321,22 @@ enum Archive {
         }
         try? log?.close()
         let meldungen = ((try? String(contentsOf: logURL, encoding: .utf8)) ?? "").split(separator: "\n").prefix(5).map(String.init)
-        // Nichts entpackt und Fehlerstatus: Ordner weg, Fehler melden.
-        let leer = ((try? FileManager.default.contentsOfDirectory(atPath: ziel)) ?? []).isEmpty
-        if p.terminationStatus != 0 && leer { return aufraeumen(.fehler, meldungen) }
+        // Bei jedem Fehlerstatus nie „fertig“: `bsdtar` legt z. B. bei Passwort-ZIPs Dateien aus lauter Nullbytes an.
+        // Der (nur von uns gefüllte) Ordner kommt in den Papierkorb.
+        // Ausnahme: Es wurden nur absichtlich unsichere Pfade („..“) verweigert, die schon die Vorschau ausgeschlossen hat.
+        if p.terminationStatus != 0 && !nurUnsicherePfadeVerweigert((try? String(contentsOf: logURL, encoding: .utf8)) ?? "") {
+            let passwort = ((try? String(contentsOf: logURL, encoding: .utf8)) ?? "").lowercased().contains("passphrase")
+            return aufraeumen(.fehler, passwort ? [tr("arc.err.passwort")] : meldungen)
+        }
         guard let fp = fingerabdruck(ziel) else { return aufraeumen(.abgebrochen, meldungen) }
         let proto = Protokoll(id: UUID(), datum: Date(), archiv: v.archiv, ziel: ziel, anzahl: v.anzahl, fingerabdruck: fp, rueckgaengigAm: nil)
         try? speicher.speichern(proto)
         return Bericht(ausgang: .fertig, protokoll: proto, hinweise: meldungen, zielPfad: ziel)
+    }
+
+    static func nurUnsicherePfadeVerweigert(_ log: String) -> Bool {
+        let zeilen = log.split(separator: "\n").filter { !$0.contains("Error exit delayed") }
+        return !zeilen.isEmpty && zeilen.allSatisfy { $0.contains("Path contains '..'") }
     }
 
     // MARK: Rückgängig

@@ -43726,6 +43726,41 @@
           }
         }
       }
+    },
+    "arc.err.passwort": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Archiv ist mit einem Passwort geschützt. „Archive“ kann es noch nicht öffnen. Nichts wurde entpackt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This archive is password protected. “Archives” cannot open it yet. Nothing was extracted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette archive est protégée par un mot de passe. « Archives » ne peut pas encore l’ouvrir. Rien n’a été décompressé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo está protegido con contraseña. «Archivos» aún no puede abrirlo. No se ha descomprimido nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo archivio è protetto da password. “Archivi” non può ancora aprirlo. Non è stato estratto nulla."
+          }
+        }
+      }
     }
   }
 }
