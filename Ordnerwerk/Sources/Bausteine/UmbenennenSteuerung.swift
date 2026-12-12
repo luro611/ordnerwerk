@@ -42,6 +42,11 @@ final class UmbenennenSteuerung {
         letztesLaden()
     }
 
+    /// Eine Grenze, die keine ganze Zahl ist (z. B. „1.000“), darf nicht still wegfallen.
+    var bereichUngueltig: Bool {
+        [von, bis].contains { let t = $0.trimmingCharacters(in: .whitespaces); return !t.isEmpty && Int(t) == nil }
+    }
+
     var optionen: Umbenennen.Optionen {
         .init(unterordner: unterordner, versteckte: versteckte, nurEndungen: nurEndungen, mitEndung: mitEndung, regeln: regeln,
               nummerVon: Int(von.trimmingCharacters(in: .whitespaces)), nummerBis: Int(bis.trimmingCharacters(in: .whitespaces)),
@@ -127,7 +132,9 @@ final class UmbenennenSteuerung {
 
     // MARK: Ausführen (nur nach Bestätigung)
 
-    func nachfragen() { if let v = vorschau, !v.aenderungen.isEmpty, v.konflikte.isEmpty, !arbeitet { fragtNach = true } }
+    func nachfragen() {
+        if let v = vorschau, !v.aenderungen.isEmpty, v.konflikte.isEmpty, !arbeitet, !bereichUngueltig { fragtNach = true }
+    }
     func nachfrageVerwerfen() { fragtNach = false }
 
     func bestaetigen() {

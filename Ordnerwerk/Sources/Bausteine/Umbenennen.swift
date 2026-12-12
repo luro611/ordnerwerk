@@ -300,25 +300,34 @@ enum Umbenennen {
                 for n in [z.neuerName] + z.begleiter.map(\.neu) { gruppen[schluessel(e.ordner, n), default: 0] += 1 }
             }
         }
-        var zeilen: [Zeile] = []
-        zeilen.reserveCapacity(einlesung.eintraege.count)
-        for (i, e) in einlesung.eintraege.enumerated() {
-            let neu = neueNamen[i]
-            if let a = ausschluss[i] { zeilen.append(Zeile(eintrag: e, neuerName: neu, status: .aus(a))); continue }
-            guard neu != e.name else { zeilen.append(Zeile(eintrag: e, neuerName: neu, status: .gleich)); continue }
-            let namen = [neu] + Zeile(eintrag: e, neuerName: neu, status: .neu).begleiter.map(\.neu)
-            let status: Status
-            if neu.isEmpty || neu == "." || neu == ".." { status = .konflikt(.leer) }
-            else if neu.contains("/") || neu.contains("\u{0}") { status = .konflikt(.zeichen) }
-            else if namen.contains(where: { $0.utf8.count > 255 }) { status = .konflikt(.zuLang) }
-            else if neu.hasPrefix(".") && !e.name.hasPrefix(".") { status = .konflikt(.punkt) }
-            else if namen.contains(where: { (gruppen[schluessel(e.ordner, $0)] ?? 0) > 1 }) { status = .konflikt(.doppelt) }
-            else if namen.contains(where: { belegt[e.ordner]?.contains(Zusammenfuehren.namensSchluessel($0)) == true }) {
-                status = .konflikt(.vorhanden)
+        // Wer wegen eines Konflikts nicht umbenannt wird, behält seinen Namen: Der ist dann auch belegt.
+        // Deshalb wiederholen, bis kein neuer Konflikt mehr dazukommt.
+        var status = [Status](repeating: .gleich, count: einlesung.eintraege.count)
+        var neuerKonflikt = true
+        while neuerKonflikt {
+            neuerKonflikt = false
+            for (i, e) in einlesung.eintraege.enumerated() {
+                if case .konflikt = status[i] { continue }
+                let neu = neueNamen[i]
+                if let a = ausschluss[i] { status[i] = .aus(a); continue }
+                guard neu != e.name else { status[i] = .gleich; continue }
+                let namen = [neu] + Zeile(eintrag: e, neuerName: neu, status: .neu).begleiter.map(\.neu)
+                if neu.isEmpty || neu == "." || neu == ".." { status[i] = .konflikt(.leer) }
+                else if neu.contains("/") || neu.contains("\u{0}") { status[i] = .konflikt(.zeichen) }
+                else if namen.contains(where: { $0.utf8.count > 255 }) { status[i] = .konflikt(.zuLang) }
+                else if neu.hasPrefix(".") && !e.name.hasPrefix(".") { status[i] = .konflikt(.punkt) }
+                else if namen.contains(where: { (gruppen[schluessel(e.ordner, $0)] ?? 0) > 1 }) { status[i] = .konflikt(.doppelt) }
+                else if namen.contains(where: { belegt[e.ordner]?.contains(Zusammenfuehren.namensSchluessel($0)) == true }) {
+                    status[i] = .konflikt(.vorhanden)
+                }
+                else { status[i] = .neu }
+                if case .konflikt = status[i] {
+                    neuerKonflikt = true
+                    for n in [e.name] + e.begleiter.map(\.name) { belegt[e.ordner, default: []].insert(Zusammenfuehren.namensSchluessel(n)) }
+                }
             }
-            else { status = .neu }
-            zeilen.append(Zeile(eintrag: e, neuerName: neu, status: status))
         }
+        let zeilen = einlesung.eintraege.enumerated().map { Zeile(eintrag: $0.element, neuerName: neueNamen[$0.offset], status: status[$0.offset]) }
         return Vorschau(wurzel: wurzel, zeilen: zeilen)
     }
 
@@ -483,7 +492,8 @@ enum Umbenennen {
 
     // MARK: Ausführen
 
-    enum Grund: String, Sendable, Equatable { case fehlt, geaendert, nameVorhanden, fehler }
+    /// `bund`: selbst in Ordnung, aber eine zugehörige Datei ging nicht.
+    enum Grund: String, Sendable, Equatable { case fehlt, geaendert, nameVorhanden, fehler, bund }
     struct Uebersprungen: Sendable, Equatable { let pfad: String; let grund: Grund }
 
     struct Bericht: Sendable, Equatable {
@@ -547,25 +557,30 @@ enum Umbenennen {
     /// in Ordnung, wird keiner umbenannt; scheitert einer unterwegs, gehen die anderen zurück.
     static func umbenennenBuendel(_ schritte: [Schritt], abbruch: () -> Bool = { false }) -> (fertig: [Schritt], uebersprungen: [Uebersprungen]) {
         var uebersprungen: [Uebersprungen] = []
-        var kaputt: [String: Grund] = [:]
+        var eigene: [String: Grund] = [:]    // Pfad → eigener Grund
+        var kaputt = Set<String>()           // betroffene Bündel
         for s in schritte {
             guard let b = s.bund else { continue }
-            guard let q = DateiStat.lese(s.von) else { kaputt[b] = .fehlt; continue }
-            if q.art != .datei || q.groesse != s.groesse || q.geaendertNs != s.geaendertNs { kaputt[b] = .geaendert }
+            guard let q = DateiStat.lese(s.von) else { eigene[s.von] = .fehlt; kaputt.insert(b); continue }
+            if q.art != .datei || q.groesse != s.groesse || q.geaendertNs != s.geaendertNs { eigene[s.von] = .geaendert; kaputt.insert(b) }
         }
         let los = schritte.filter { s in
-            guard let g = s.bund.flatMap({ kaputt[$0] }) else { return true }
-            uebersprungen.append(.init(pfad: s.von, grund: g))
+            guard s.bund.map(kaputt.contains) ?? false else { return true }
+            uebersprungen.append(.init(pfad: s.von, grund: eigene[s.von] ?? .bund))
             return false
         }
         var (fertig, rest) = umbenennenBatch(los, abbruch: abbruch)
         uebersprungen += rest
-        let gescheitert = Set(rest.compactMap { u in los.first { $0.von == u.pfad }?.bund })
+        // Nicht über die gemeldeten Pfade suchen: Dort kann auch ein Zwischenname stehen.
+        let gegangen = Set(fertig.map(\.von))
+        let gescheitert = Set(los.filter { !gegangen.contains($0.von) }.compactMap(\.bund))
         let zurueck = fertig.filter { $0.bund.map(gescheitert.contains) ?? false }
         if !zurueck.isEmpty {
             let r = umbenennenBatch(zurueck.map { Schritt(von: $0.nach, nach: $0.von, groesse: $0.groesse, geaendertNs: $0.geaendertNs) })
             let wieder = Set(r.fertig.map(\.nach))
-            uebersprungen += fertig.filter { wieder.contains($0.von) }.map { Uebersprungen(pfad: $0.von, grund: .nameVorhanden) }
+            uebersprungen += fertig.filter { wieder.contains($0.von) }.map { Uebersprungen(pfad: $0.von, grund: .bund) }
+            // Ging auch die Rücknahme nicht, bleibt der Schritt im Protokoll und wird gemeldet.
+            uebersprungen += r.uebersprungen
             fertig.removeAll { wieder.contains($0.von) }
         }
         return (fertig, uebersprungen)
@@ -603,7 +618,10 @@ enum Umbenennen {
     static func rueckgaengig(_ p: Protokoll, speicher: ProtokollSpeicher) -> RueckgaengigBericht {
         var b = RueckgaengigBericht()
         guard p.rueckgaengigAm == nil else { return b }
-        let umgekehrt = p.schritte.map { s -> Schritt in
+        // Eine inzwischen gelöschte Begleitdatei hält die Hauptdatei nicht auf; ihr Schritt entfällt.
+        let weg = p.schritte.filter { $0.begleiter == true && DateiStat.lese($0.nach) == nil }
+        let vorhanden = p.schritte.filter { !weg.contains($0) }
+        let umgekehrt = vorhanden.map { s -> Schritt in
             var u = Schritt(von: s.nach, nach: s.von, groesse: s.groesse, geaendertNs: s.geaendertNs, bund: s.bund)
             // Begleitdateien werden von Fotoprogrammen weitergeschrieben; umbenennen verändert sie nicht.
             if s.begleiter == true, let q = DateiStat.lese(s.nach) { u.groesse = q.groesse; u.geaendertNs = q.geaendertNs }
@@ -611,11 +629,11 @@ enum Umbenennen {
         }
         let r = umbenennenBuendel(umgekehrt)
         b.zurueck = r.fertig.count
-        b.uebersprungen = r.uebersprungen
+        b.uebersprungen = r.uebersprungen + weg.map { Uebersprungen(pfad: $0.nach, grund: .fehlt) }
         // Wiederholbar bleibt alles, was nicht zurückbenannt wurde und nicht „fehlt“ oder „geändert“ ist
         // (auch ein Schritt, dessen Datei nach einem Fehler unter einem Zwischennamen liegt, geht nicht verloren).
         let fertigNach = Set(r.fertig.map(\.von))
-        let aufgegeben = Set(r.uebersprungen.filter { $0.grund == .fehlt || $0.grund == .geaendert }.map(\.pfad))
+        let aufgegeben = Set(b.uebersprungen.filter { $0.grund == .fehlt || $0.grund == .geaendert }.map(\.pfad))
         let rest = p.schritte.filter { !fertigNach.contains($0.nach) && !aufgegeben.contains($0.nach) }
         var neu = p
         if rest.isEmpty { neu.rueckgaengigAm = Date() }

@@ -119,6 +119,7 @@ struct UmbenennenView: View {
                 Button("ren.sel.all") { s.alleWaehlen() }.knopf()
                 Button("ren.sel.none") { s.keineWaehlen() }.knopf()
             }
+            if s.bereichUngueltig { Text("ren.sel.invalid").font(.callout).foregroundStyle(Theme.warnung) }
             Hinweistext("ren.sel.hint")
             Hinweistext("ren.xmp.hint")
         }
@@ -278,11 +279,13 @@ struct UmbenennenView: View {
         if case .konflikt = z.status { farbe = Theme.warnung }
         var aus: Umbenennen.Ausschluss?
         if case .aus(let a) = z.status { aus = a }
-        let gewaehlt = !s.abgewaehlt.contains(z.eintrag.pfad) && aus != .bereich
+        // Außerhalb von Bereich oder Serien lässt sich nichts anhaken.
+        let fest = aus == .bereich || aus == .ohneSerie
+        let gewaehlt = !s.abgewaehlt.contains(z.eintrag.pfad) && !fest
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             Toggle("", isOn: Binding(get: { gewaehlt }, set: { _ in s.umschalten(z.eintrag.pfad) }))
                 .toggleStyle(.checkbox).labelsHidden()
-                .disabled(aus == .bereich || s.arbeitet)
+                .disabled(fest || s.arbeitet)
                 .accessibilityLabel(Text(verbatim: z.eintrag.name))
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
@@ -316,7 +319,7 @@ struct UmbenennenView: View {
             }
             Spacer(minLength: 8)
             Button("ren.go") { s.nachfragen() }
-                .knopf(true).disabled(s.arbeitet || !v.konflikte.isEmpty || v.aenderungen.isEmpty)
+                .knopf(true).disabled(s.arbeitet || !v.konflikte.isEmpty || v.aenderungen.isEmpty || s.bereichUngueltig)
         }
         .padding(.horizontal, 28).padding(.vertical, 12)
         .background(Theme.surface)

@@ -130,7 +130,8 @@ final class DuplikateSteuerung {
     /// Anzahl und Größe, die der Vorschlag freigeben würde.
     var vorschlagSumme: (anzahl: Int, bytes: Int64) {
         let layout = layoutPfade
-        return gruppen.reduce((0, 0)) { summe, g in
+        // Wie „Vorschlag übernehmen“: in der Einzelansicht zählt nur, was der Filter zeigt.
+        return (ansicht == .gruppen ? sichtbareGruppen : gruppen).reduce((0, 0)) { summe, g in
             let n = Duplikate.vorschlag(g, layout: layout).count
             return (summe.0 + n, summe.1 + Int64(n) * g.groesse)
         }

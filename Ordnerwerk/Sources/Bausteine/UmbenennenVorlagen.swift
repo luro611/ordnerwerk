@@ -23,8 +23,8 @@ extension Umbenennen {
             try FileManager.default.createDirectory(at: datei.deletingLastPathComponent(), withIntermediateDirectories: true)
             // Eine unlesbare Datei (neuere Fassung, beschädigt) nicht überschreiben, sondern beiseitelegen.
             if let d = try? Data(contentsOf: datei), (try? JSONDecoder().decode([Vorlage].self, from: d)) == nil {
-                let alt = datei.appendingPathExtension("alt")
-                try? FileManager.default.removeItem(at: alt)
+                // Eigener Name je Sicherung: Eine frühere wird nie überschrieben.
+                let alt = datei.appendingPathExtension("\(UUID().uuidString).alt")
                 try FileManager.default.moveItem(at: datei, to: alt)
             }
             try JSONEncoder().encode(v).write(to: datei, options: .atomic)

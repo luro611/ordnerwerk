@@ -48786,6 +48786,41 @@
           }
         }
       }
+    },
+    "ren.sel.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitte nur ganze Zahlen ohne Punkt eingeben, z. B. 1000."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please enter whole numbers only, without separators, e.g. 1000."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez des nombres entiers sans séparateur, p. ex. 1000."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce solo números enteros sin separadores, p. ej. 1000."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci solo numeri interi senza separatori, ad es. 1000."
+          }
+        }
+      }
     }
   }
 }

@@ -141,7 +141,10 @@ import Foundation
         // Unlesbare Datei wird beiseitegelegt, nicht überschrieben.
         try t.datei("v.json", "kaputt")
         try s.speichern([v])
-        #expect(t.existiert("v.json.alt") && s.alle() == [v])
+        try t.datei("v.json", "wieder kaputt")
+        try s.speichern([v])
+        let sicherungen = namenIn(t).filter { $0.hasSuffix(".alt") }
+        #expect(sicherungen.count == 2 && s.alle() == [v])
     }
 
     @MainActor @Test func steuerungVorlageUndAuswahl() async throws {
@@ -166,5 +169,67 @@ import Foundation
         #expect(s.regeln.first?.art == .neuerName)
         s.vorlageLoeschen("Muster")
         #expect(s.vorlagen.isEmpty)
+    }
+
+    @Test func rueckgaengigOhneBegleitdateiHoltDieHauptdatei() throws {
+        let t = try TempOrdner()
+        let (_, s) = try speicher()
+        try t.datei("a.nef", "raw"); try t.datei("a.xmp", "x")
+        _ = try ausfuehren(try vorschau(t, .init(regeln: [muster([text("n")])])), s)
+        try FileManager.default.removeItem(atPath: t.pfad("n.xmp"))
+        let r = U.rueckgaengig(try #require(s.alle().first), speicher: s)
+        #expect(r.zurueck == 1 && r.uebersprungen.map(\.grund) == [.fehlt])
+        #expect(namenIn(t) == ["a.nef"])
+        #expect(s.alle().first?.rueckgaengigAm != nil)
+    }
+
+    @Test func buendelMeldetNurBeimAusloeserDenGrund() throws {
+        let t = try TempOrdner()
+        let (_, s) = try speicher()
+        try t.datei("a.nef", "raw"); try t.datei("a.xmp", "x")
+        let v = try vorschau(t, .init(regeln: [muster([text("n")])]))
+        try t.datei("a.xmp", "länger geworden")
+        let b = try ausfuehren(v, s)
+        #expect(Set(b.uebersprungen.map(\.grund)) == [.geaendert, .bund])
+        #expect(b.uebersprungen.first { $0.grund == .geaendert }?.pfad == t.pfad("a.xmp"))
+    }
+
+    @Test func scheitertEinTeilUnterwegsGehtDasBuendelZurueck() throws {
+        let t = try TempOrdner()
+        try t.datei("a.nef", "raw"); try t.datei("a.xmp", "x"); try t.datei("m.xmp", "fremd")
+        let a = try #require(DateiStat.lese(t.pfad("a.nef"))), x = try #require(DateiStat.lese(t.pfad("a.xmp")))
+        let r = U.umbenennenBuendel([
+            .init(von: t.pfad("a.nef"), nach: t.pfad("n.nef"), groesse: a.groesse, geaendertNs: a.geaendertNs, bund: "a"),
+            .init(von: t.pfad("a.xmp"), nach: t.pfad("m.xmp"), groesse: x.groesse, geaendertNs: x.geaendertNs, bund: "a", begleiter: true),
+        ])
+        #expect(r.fertig.isEmpty)
+        #expect(Set(r.uebersprungen.map(\.grund)) == [.nameVorhanden, .bund])
+        #expect(namenIn(t) == ["a.nef", "a.xmp", "m.xmp"])
+    }
+
+    @Test func konfliktzeileBelegtIhrenAltenNamen() {
+        // „a“ bekäme einen zu langen Namen und bleibt; „b“ soll dann nicht „a“ heißen dürfen.
+        let e = { (n: String) in U.Eintrag(ordner: "/x", name: n, groesse: 0, geaendertNs: 0, erstelltNs: 0) }
+        var lang = U.Regel(); lang.art = .ersetzen; lang.suche = "a"; lang.durch = String(repeating: "z", count: 300)
+        var um = U.Regel(); um.art = .ersetzen; um.suche = "b"; um.durch = "a"
+        let v = U.vorschau(wurzel: "/x", .init(eintraege: [e("a"), e("b")]), optionen: .init(regeln: [lang, um]))
+        #expect(v.zeilen.map(\.status) == [.konflikt(.zuLang), .konflikt(.vorhanden)])
+    }
+
+    @MainActor @Test func unlesbarerBereichSperrtDasUmbenennen() async throws {
+        let t = try TempOrdner()
+        try t.datei("f/1.txt")
+        let s = UmbenennenSteuerung(speicher: .init(ordner: t.url.appendingPathComponent("p")), sperreOrdner: t.url,
+                                    vorlagen: .init(datei: t.url.appendingPathComponent("v.json")))
+        s.waehleOrdner(t.url.appendingPathComponent("f"))
+        while s.vorschau == nil { try await Task.sleep(for: .milliseconds(20)) }
+        s.regeln = [muster([text("x")])]
+        s.bis = "1.000"
+        #expect(s.bereichUngueltig)
+        s.nachfragen()
+        #expect(!s.fragtNach)
+        s.bis = "1000"
+        s.nachfragen()
+        #expect(!s.bereichUngueltig && s.fragtNach)
     }
 }
