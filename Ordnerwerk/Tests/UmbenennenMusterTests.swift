@@ -246,4 +246,40 @@ import Foundation
             #expect(namenIn(t) == (loeschen ? ["n.xmp"] : ["n.nef", "n.xmp"]))
         }
     }
+
+    private func nummerRegel(_ start: Int, _ stellen: Int) -> U.Regel {
+        var r = U.Regel(); r.art = .nummerAendern; r.start = start; r.stellen = stellen; return r
+    }
+
+    @Test func nummerAendernSchliesstLueckenUndLaesstDenRest() throws {
+        let t = try TempOrdner()
+        for n in [1000, 1001, 1005, 2500] { try t.datei("xxxxx\(n)-vi.tif") }
+        try t.datei("ohne.tif")
+        var o = U.Optionen(regeln: [nummerRegel(100, 3)]); o.nummerVon = nil
+        let v = try vorschau(t, o)
+        #expect(neu(v) == ["xxxxx100-vi.tif", "xxxxx101-vi.tif", "xxxxx102-vi.tif", "xxxxx103-vi.tif"])
+        #expect(v.zeilen.first { $0.eintrag.name == "ohne.tif" }?.status == .aus(.ohneNummer))
+        o.nummerVon = 1000; o.nummerBis = 2000
+        #expect(neu(try vorschau(t, o)).count == 3)
+    }
+
+    @Test func nummerAendernBreiteWieBisherJeOrdnerUndEndung() throws {
+        let t = try TempOrdner()
+        try t.datei("a/Bild0007.mp3"); try t.datei("a/Bild0009.mp3"); try t.datei("b/Bild0050.mp3")
+        let v = try vorschau(t, .init(unterordner: true, mitEndung: true, regeln: [nummerRegel(1, 0)]))
+        #expect(neu(v) == ["Bild0001.mp3", "Bild0002.mp3", "Bild0001.mp3"])
+    }
+
+    @Test func nummerAendernUeberlappendUndZurueck() throws {
+        // 2→1, 3→2: Die Ziele sind erst belegt; nichts darf überschrieben werden.
+        let t = try TempOrdner()
+        let (_, s) = try speicher()
+        try t.datei("x2", "zwei"); try t.datei("x3", "drei")
+        _ = try ausfuehren(try vorschau(t, .init(regeln: [nummerRegel(1, 0)])), s)
+        #expect(namenIn(t) == ["x1", "x2"])
+        #expect(try String(contentsOfFile: t.pfad("x1"), encoding: .utf8) == "zwei")
+        _ = U.rueckgaengig(try #require(s.alle().first), speicher: s)
+        #expect(namenIn(t) == ["x2", "x3"])
+        #expect(try String(contentsOfFile: t.pfad("x3"), encoding: .utf8) == "drei")
+    }
 }

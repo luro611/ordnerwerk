@@ -51,7 +51,7 @@ enum Umbenennen {
 
     /// Eine Regel; die Felder gelten je nach `art`. Flach gehalten, damit die Oberfläche sie direkt binden kann.
     struct Regel: Identifiable, Equatable, Codable, Sendable {
-        enum Art: String, CaseIterable, Codable, Sendable { case neuerName, ersetzen, schreibweise, nummer, datum, text, leerzeichen }
+        enum Art: String, CaseIterable, Codable, Sendable { case neuerName, nummerAendern, ersetzen, schreibweise, nummer, datum, text, leerzeichen }
         var id = UUID()
         var art: Art = .ersetzen
         // ersetzen
@@ -241,7 +241,7 @@ enum Umbenennen {
 
     enum Konflikt: String, Sendable, Equatable { case leer, zeichen, zuLang, punkt, doppelt, vorhanden }
     /// Warum eine Datei nicht mitmacht.
-    enum Ausschluss: String, Sendable, Equatable { case abgewaehlt, bereich, ohneSerie }
+    enum Ausschluss: String, Sendable, Equatable { case abgewaehlt, bereich, ohneSerie, ohneNummer }
     enum Status: Sendable, Equatable { case gleich, neu, konflikt(Konflikt), aus(Ausschluss) }
 
     struct Zeile: Sendable, Equatable, Identifiable {
@@ -337,6 +337,7 @@ enum Umbenennen {
             guard let n, n >= (o.nummerVon ?? Int.min), n <= (o.nummerBis ?? Int.max) else { return .bereich }
         }
         if o.abgewaehlt.contains(e.pfad) { return .abgewaehlt }
+        if o.regeln.contains(where: { $0.art == .nummerAendern }), ziffern(e.name) == nil { return .ohneNummer }
         if o.regeln.contains(where: { $0.brauchtSerie && $0.serie(fuer: n) == nil }) { return .ohneSerie }
         return nil
     }
@@ -370,7 +371,9 @@ enum Umbenennen {
         let hatEndung = !endung.isEmpty && !optionen.mitEndung
         var basis = hatEndung ? ns.deletingPathExtension : e.name
         for r in optionen.regeln {
-            if r.art == .neuerName {
+            if r.art == .nummerAendern {
+                basis = nummerErsetzen(r, in: basis, e, mitEndung: optionen.mitEndung, zaehler: &zaehler)
+            } else if r.art == .neuerName {
                 // Ohne Bausteine ändert die Regel nichts.
                 if !r.bausteine.isEmpty { basis = zusammensetzen(r, alterName: basis, e, zaehler: &zaehler) }
             } else {
@@ -378,6 +381,24 @@ enum Umbenennen {
             }
         }
         return hatEndung ? basis + "." + endung : basis
+    }
+
+    /// Ersetzt nur die letzte Zahl im Namen. Gezählt wird je Ordner fortlaufend (Lücken werden geschlossen);
+    /// `stellen` 0 heißt: so breit wie die alte Zahl.
+    private static func nummerErsetzen(_ r: Regel, in basis: String, _ e: Eintrag, mitEndung: Bool, zaehler: inout Zaehler) -> String {
+        // Mit „Endung mit ändern“ steht die Endung in `basis`; die „3“ aus „.mp3“ ist keine Nummer.
+        let endung = mitEndung ? (basis as NSString).pathExtension : ""
+        let stamm = endung.isEmpty ? basis : (basis as NSString).deletingPathExtension
+        func ziffer(_ c: Character) -> Bool { c.isASCII && c.isNumber }
+        guard let letzte = stamm.lastIndex(where: ziffer) else { return basis }
+        var anfang = letzte
+        while anfang > stamm.startIndex, ziffer(stamm[stamm.index(before: anfang)]) { anfang = stamm.index(before: anfang) }
+        let alt = stamm[anfang...letzte]
+        let schluessel = e.ordner + "/" + Zusammenfuehren.namensSchluessel((e.name as NSString).deletingPathExtension)
+        let n = r.start &+ zaehler.wert(folge: r.id.uuidString + "\u{0}" + e.ordner, stamm: schluessel)
+        let breite = r.stellen > 0 ? min(r.stellen, 12) : min(alt.count, 40)
+        let neu = stamm[..<anfang] + String(format: "%0\(max(1, breite))ld", n) + stamm[stamm.index(after: letzte)...]
+        return endung.isEmpty ? String(neu) : neu + "." + endung
     }
 
     private static func zusammensetzen(_ r: Regel, alterName: String, _ e: Eintrag, zaehler: inout Zaehler) -> String {
@@ -420,7 +441,7 @@ enum Umbenennen {
 
     static func anwenden(_ r: Regel, auf s: String, _ e: Eintrag, index: Int) -> String {
         switch r.art {
-        case .neuerName:
+        case .neuerName, .nummerAendern:
             return s     // braucht die Zähler, siehe `neuerName`
         case .ersetzen:
             guard !r.suche.isEmpty else { return s }

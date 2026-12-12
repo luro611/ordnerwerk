@@ -153,6 +153,10 @@ struct UmbenennenView: View {
                         ForEach(Umbenennen.Regel.Art.allCases, id: \.self) { Text(ls("ren.kind." + $0.rawValue)).tag($0) }
                     }
                     .labelsHidden().fixedSize()
+                    .onChange(of: r.art) { alt, art in
+                        // „Nummer ändern“ beginnt mit „Stellen wie bisher“ (0).
+                        if art == .nummerAendern { r.stellen = 0 } else if alt == .nummerAendern, r.stellen == 0 { r.stellen = 3 }
+                    }
                     felder($r)
                     Spacer(minLength: 0)
                     Button { s.regelVerschieben(r.id, um: -1) } label: { Image(systemName: "chevron.up") }
@@ -162,6 +166,7 @@ struct UmbenennenView: View {
                     Button { s.regelWeg(r.id) } label: { Image(systemName: "minus.circle") }
                         .buttonStyle(.borderless).help(Text("ren.rule.remove"))
                 }
+                if r.art == .nummerAendern { Hinweistext("ren.renum.hint").padding(.leading, 20) }
                 if r.art == .neuerName { BausteinEditor(regel: $r).padding(.leading, 20) }
               }
             }
@@ -173,6 +178,10 @@ struct UmbenennenView: View {
         switch r.wrappedValue.art {
         case .neuerName:
             EmptyView()
+        case .nummerAendern:
+            zahlFeld("ren.f.start", r.start)
+            zahlFeld("ren.f.digits", r.stellen)
+            Text("ren.part.asis").font(.caption).foregroundStyle(.secondary)
         case .ersetzen:
             TextField("ren.f.search", text: r.suche).luroFeld().frame(minWidth: 110, maxWidth: 190)
             Image(systemName: "arrow.right").foregroundStyle(Theme.muted)
@@ -280,7 +289,7 @@ struct UmbenennenView: View {
         var aus: Umbenennen.Ausschluss?
         if case .aus(let a) = z.status { aus = a }
         // Außerhalb von Bereich oder Serien lässt sich nichts anhaken.
-        let fest = aus == .bereich || aus == .ohneSerie
+        let fest = aus == .bereich || aus == .ohneSerie || aus == .ohneNummer
         let gewaehlt = !s.abgewaehlt.contains(z.eintrag.pfad) && !fest
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             Toggle("", isOn: Binding(get: { gewaehlt }, set: { _ in s.umschalten(z.eintrag.pfad) }))

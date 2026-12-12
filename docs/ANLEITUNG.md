@@ -242,6 +242,7 @@ Der Baustein **Umbenennen** benennt viele Dateien auf einmal um. Praktisch für 
 2. **Welche Dateien:** Mit **Nummer von … bis** nimmst du nur Dateien, deren Nummer im Namen in diesem Bereich liegt (leer = alle). Einzelne Dateien wählst du unten in der Vorschau mit dem Häkchen ab. Was abgewählt ist, bleibt unberührt, und sein Name gilt als vergeben.
 3. Stelle unter **Regeln** zusammen, was geschehen soll. Die Regeln wirken **von oben nach unten** auf jeden Namen. Mit den Pfeilen änderst du die Reihenfolge, mit **−** nimmst du eine Regel weg:
    - **Neuer Name (Muster)** (siehe unten),
+   - **Nummer ändern:** Nur die letzte Zahl im Namen wird neu, der Rest bleibt. Du gibst **Start** und **Stellen** an (0 = so breit wie bisher). Gezählt wird je Ordner **ohne Lücken**. Beispiel mit Start 100 und 3 Stellen: `xxxxx1000`, `xxxxx1001`, `xxxxx1005` werden zu `xxxxx100`, `xxxxx101`, `xxxxx102`,
    - **Suchen und ersetzen** (mit oder ohne Beachten der Groß-/Kleinschreibung),
    - **Groß-/Kleinschreibung** (alles klein, ALLES GROSS, Jedes Wort Groß, Erster Buchstabe groß),
    - **Nummerieren** (Start, Schritt, Stellen, Trenner, vorn oder hinten),

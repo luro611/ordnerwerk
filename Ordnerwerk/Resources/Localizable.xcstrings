@@ -48821,6 +48821,111 @@
           }
         }
       }
+    },
+    "ren.kind.nummerAendern": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nummer ändern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change number"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer le numéro"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar número"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia numero"
+          }
+        }
+      }
+    },
+    "ren.renum.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur die letzte Zahl im Namen wird neu, der Rest bleibt. Gezählt wird je Ordner ohne Lücken. Dateien ohne Zahl bleiben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the last number in the name changes, the rest stays. Counting restarts per folder, without gaps. Files without a number stay."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seul le dernier nombre du nom change, le reste est conservé. Numérotation sans trous, par dossier. Les fichiers sans nombre restent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo cambia el último número del nombre; el resto se mantiene. Se numera sin huecos en cada carpeta. Los archivos sin número no cambian."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia solo l’ultimo numero del nome, il resto resta. Numerazione senza buchi per cartella. I file senza numero restano."
+          }
+        }
+      }
+    },
+    "ren.aus.ohneNummer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ohne Nummer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no number"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sans numéro"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sin número"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "senza numero"
+          }
+        }
+      }
     }
   }
 }
