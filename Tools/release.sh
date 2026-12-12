@@ -4,6 +4,7 @@
 #         Tools/release.sh --adhoc    (bewusst ohne Zertifikat, z. B. für Tests; nicht veröffentlichen)
 # Ergebnis: dist/Ordnerwerk-<Version>.zip und .sha256 (ad-hoc: dist/Ordnerwerk-<Version>-adhoc.zip,
 #           damit eine veröffentlichte ZIP nie überschrieben wird)
+# Danach werden ZIPs und .sha256 älterer Versionen in dist/ gelöscht (ad-hoc: nur ältere ad-hoc-Bauten).
 # Nichts wird hochgeladen oder gepusht.
 set -euo pipefail
 source "$(cd "$(dirname "$0")" && pwd)/update-gemeinsam.sh"
@@ -73,5 +74,7 @@ ZIP="$OUT/$NAMEZIP"
 rm -f "$ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
 ( cd "$OUT" && shasum -a 256 "$NAMEZIP" | tee "$NAMEZIP.sha256" )
+# Erst jetzt, nach erfolgreichem Bau. Ein ad-hoc-Lauf rührt keine veröffentlichte ZIP an.
+if [ "$MODUS" = "--adhoc" ]; then alte_zips_entfernen "$OUT" "$VERSION" adhoc; else alte_zips_entfernen "$OUT" "$VERSION"; fi
 echo "Fertig: $ZIP"
 [ "$MODUS" = "--adhoc" ] || echo "Nächster Schritt (nur du, in der Terminal-App): Tools/update-vorbereiten.sh $VERSION"

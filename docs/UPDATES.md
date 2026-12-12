@@ -40,6 +40,8 @@ und die Datei danach löschen. Nie einen neuen Schlüssel anlegen: Alte Installa
 4. Hochladen nach Ansage: GitHub-Release; auf lurohome.de **erst die ZIP, dann `appcast.xml`** (nur durch die lurohome-Sitzung). `appcast.xml` danach nicht mehr verändern, auch keine Zeilenenden.
 5. `Tools/update-pruefen.sh <Version>` (lädt von den öffentlichen Adressen und prüft).
 
+Die Schritte 2 und 3 löschen nach Erfolg die lokalen ZIPs älterer Versionen (samt `.sha256`) in `dist/` bzw. `dist/update/`; veröffentlichte Stände liegen in den GitHub-Releases. `appcast.xml` bleibt. Für das Zurückziehen (unten) kommt die vorige ZIP aus dem GitHub-Release.
+
 Probelauf ohne echten Schlüssel (läuft auch in den Tests): `Tools/update-vorbereiten.sh --probe`.
 
 Zurückziehen einer fehlerhaften Version: zuerst die vorige `appcast.xml` wieder hochladen, dann die ZIP. Das schützt nur, wer noch nicht aktualisiert hat: Sparkle spielt nie eine ältere Nummer ein. Wer die fehlerhafte Version schon hat, bekommt nur eine höhere (also bei einem Fehler in 0.6.0 eine 0.6.1 vorbereiten).

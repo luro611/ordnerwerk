@@ -20,6 +20,25 @@ build_nummer() {
   echo $((a * 1000000 + b * 10000 + c * 100))
 }
 
+# Löscht in $1 die ZIPs (samt .sha256, auch verwaiste) von Versionen, die älter als $2 sind.
+# $3 = adhoc: nur „-adhoc“-Probebauten. Ohne $3: veröffentlichte und ad-hoc-Namen.
+# Alles andere (appcast.xml, $2 selbst, neuere Versionen, fremde Namen) bleibt liegen.
+alte_zips_entfernen() {
+  local ordner="$1" aktuell datei version build
+  aktuell="$(build_nummer "$2")" || return 1
+  for datei in "$ordner"/Ordnerwerk-*.zip "$ordner"/Ordnerwerk-*.zip.sha256; do
+    [ -f "$datei" ] || continue
+    version="${datei##*/Ordnerwerk-}"; version="${version%.sha256}"; version="${version%.zip}"
+    if [ "${3:-}" = adhoc ]; then
+      case "$version" in *-adhoc) ;; *) continue ;; esac
+    fi
+    build="$(build_nummer "${version%-adhoc}")" || continue
+    [ "$build" -lt "$aktuell" ] || continue
+    rm -f "$datei"
+    echo "Alten Stand entfernt: $datei"
+  done
+}
+
 # 44 Zeichen Base64 = 32 Byte.
 schluessel_gueltig() {
   [[ "${1:-}" =~ ^[A-Za-z0-9+/]{43}=$ ]] || return 1

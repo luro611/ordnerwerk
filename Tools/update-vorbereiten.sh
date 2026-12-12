@@ -7,6 +7,7 @@
 #       Probelauf mit Wegwerf-Schlüssel und Probe-ZIP, der Schlüsselbund bleibt unberührt
 #
 # Ergebnis: dist/update/appcast.xml und dist/update/Ordnerwerk-<Version>.zip
+# Ältere ZIPs in dist/update/ werden danach gelöscht (nicht beim Probelauf).
 set -euo pipefail
 source "$(cd "$(dirname "$0")" && pwd)/update-gemeinsam.sh"
 hilfe() { awk 'NR>1 && /^#/ {print; next} NR>1 {exit}' "$0"; }
@@ -146,6 +147,7 @@ TEXT
 ja_gefragt "Unterschreiben?" || exit 0
 SIGNIEREN=("$SPARKLE/bin/sign_update" --account "$KONTO")
 erzeuge "$ZIP" "$ALT" "$OEFFENTLICH" "$VERSION" "$FEED" "$PROJ/dist/update" "$MINIMUM"
+alte_zips_entfernen "$PROJ/dist/update" "$VERSION"
 
 cat <<TEXT
 
