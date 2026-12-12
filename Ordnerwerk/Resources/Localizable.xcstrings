@@ -34223,31 +34223,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Inhalt wird verschlüsselt, die Dateinamen bleiben sichtbar. Zum Öffnen braucht man 7-Zip, WinZip oder Ordnerwerk; der Finder und der Windows-Explorer können das nicht. Ohne Passwort ist der Inhalt nicht zu retten, Ordnerwerk speichert es nirgends."
+            "value": "Der Inhalt wird verschlüsselt, die Dateinamen bleiben sichtbar. Zum Öffnen gehen Ordnerwerk, 7-Zip, WinZip und der Finder auf neueren macOS-Versionen; der Windows-Explorer kann das nicht. Ohne Passwort ist der Inhalt nicht zu retten, Ordnerwerk speichert es nirgends."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The content is encrypted, file names stay visible. To open it you need 7-Zip, WinZip or Ordnerwerk; the Finder and Windows Explorer cannot. Without the password the content cannot be recovered; Ordnerwerk stores it nowhere."
+            "value": "The content is encrypted, the file names stay visible. Ordnerwerk, 7-Zip, WinZip and the Finder on recent macOS versions can open it; Windows Explorer cannot. Without the password the content cannot be recovered; Ordnerwerk does not store it."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le contenu est chiffré, les noms de fichiers restent visibles. Pour l'ouvrir il faut 7-Zip, WinZip ou Ordnerwerk ; le Finder et l'Explorateur Windows ne le peuvent pas. Sans le mot de passe, le contenu est perdu ; Ordnerwerk ne l'enregistre nulle part."
+            "value": "Le contenu est chiffré, les noms de fichiers restent visibles. Ordnerwerk, 7-Zip, WinZip et le Finder des versions récentes de macOS peuvent l’ouvrir ; l’Explorateur Windows ne le peut pas. Sans le mot de passe, le contenu est perdu ; Ordnerwerk ne l’enregistre nulle part."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El contenido se cifra, los nombres de archivo siguen visibles. Para abrirlo hace falta 7-Zip, WinZip u Ordnerwerk; el Finder y el Explorador de Windows no pueden. Sin la contraseña el contenido no se puede recuperar; Ordnerwerk no la guarda en ningún sitio."
+            "value": "El contenido se cifra, los nombres de archivo quedan visibles. Lo abren Ordnerwerk, 7-Zip, WinZip y el Finder en las versiones recientes de macOS; el Explorador de Windows no. Sin la contraseña no se puede recuperar el contenido; Ordnerwerk no la guarda."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il contenuto è cifrato, i nomi dei file restano visibili. Per aprirlo servono 7-Zip, WinZip od Ordnerwerk; il Finder e Esplora risorse di Windows non possono. Senza la password il contenuto non è recuperabile; Ordnerwerk non la salva da nessuna parte."
+            "value": "Il contenuto viene cifrato, i nomi dei file restano visibili. Lo aprono Ordnerwerk, 7-Zip, WinZip e il Finder nelle versioni recenti di macOS; Esplora file di Windows no. Senza password il contenuto non è recuperabile; Ordnerwerk non la salva."
           }
         }
       }
@@ -43733,31 +43733,206 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Archiv ist mit einem Passwort geschützt. „Archive“ kann es noch nicht öffnen. Nichts wurde entpackt."
+            "value": "Dieses Archiv ist mit einem Passwort geschützt. Ordnerwerk kann es nur auf einem Mac mit Apple-Chip und mit eingegebenem Passwort öffnen. Nichts wurde entpackt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This archive is password protected. “Archives” cannot open it yet. Nothing was extracted."
+            "value": "This archive is password protected. Ordnerwerk can only open it on a Mac with Apple silicon and with the password entered. Nothing was extracted."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette archive est protégée par un mot de passe. « Archives » ne peut pas encore l’ouvrir. Rien n’a été décompressé."
+            "value": "Cette archive est protégée par un mot de passe. Ordnerwerk ne peut l’ouvrir que sur un Mac avec puce Apple et avec le mot de passe saisi. Rien n’a été décompressé."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este archivo está protegido con contraseña. «Archivos» aún no puede abrirlo. No se ha descomprimido nada."
+            "value": "Este archivo está protegido con contraseña. Ordnerwerk solo puede abrirlo en un Mac con chip de Apple y con la contraseña escrita. No se ha descomprimido nada."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo archivio è protetto da password. “Archivi” non può ancora aprirlo. Non è stato estratto nulla."
+            "value": "Questo archivio è protetto da password. Ordnerwerk può aprirlo solo su un Mac con chip Apple e con la password inserita. Non è stato estratto nulla."
+          }
+        }
+      }
+    },
+    "arc.password": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot de passe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraseña"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password"
+          }
+        }
+      }
+    },
+    "arc.confirm.password %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Archiv ist mit einem Passwort geschützt. Gib es ein. Entpackt wird nach %2$@ (%1$lld Einträge)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This archive is password protected. Enter the password. It will be extracted to %2$@ (%1$lld items)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette archive est protégée par un mot de passe. Saisissez-le. Extraction vers %2$@ (%1$lld éléments)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo está protegido con contraseña. Escríbela. Se descomprimirá en %2$@ (%1$lld elementos)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo archivio è protetto da password. Inseriscila. Verrà estratto in %2$@ (%1$lld elementi)."
+          }
+        }
+      }
+    },
+    "arc.err.passwortfalsch": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Passwort ist falsch. Nichts wurde entpackt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The password is wrong. Nothing was extracted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mot de passe est faux. Rien n’a été décompressé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La contraseña es incorrecta. No se ha descomprimido nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La password è errata. Non è stato estratto nulla."
+          }
+        }
+      }
+    },
+    "arc.conflict.unsicherePfade": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Archiv enthält unsichere Pfade (zum Beispiel „..“). Es wird nicht entpackt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The archive contains unsafe paths (for example “..”). It will not be extracted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’archive contient des chemins dangereux (par exemple « .. »). Elle ne sera pas décompressée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo contiene rutas no seguras (por ejemplo «..»). No se descomprimirá."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’archivio contiene percorsi non sicuri (per esempio “..”). Non verrà estratto."
+          }
+        }
+      }
+    },
+    "arc.err.unvollstaendig": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es konnten nicht alle Dateien entpackt werden. Der unvollständige Ordner wurde weggeräumt. Entpacke in diesem Fall alles statt einer Auswahl, oder nimm ein anderes Entpackprogramm."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not all files could be extracted. The incomplete folder was removed. In this case extract everything instead of a selection, or use another tool."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les fichiers n’ont pas pu être décompressés. Le dossier incomplet a été retiré. Dans ce cas, décompressez tout au lieu d’une sélection, ou utilisez un autre outil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se han podido descomprimir todos los archivos. La carpeta incompleta se ha retirado. En este caso, descomprime todo en lugar de una selección, o usa otra herramienta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile estrarre tutti i file. La cartella incompleta è stata rimossa. In questo caso estrai tutto invece di una selezione, oppure usa un altro programma."
           }
         }
       }

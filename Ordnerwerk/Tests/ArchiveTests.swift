@@ -139,6 +139,75 @@ import Foundation
         #expect(!FileManager.default.fileExists(atPath: v.zielPfad), "keine halben oder leeren Dateien im Ziel")
     }
 
+    private func passwortArchiv(_ t: TempOrdner, link: String? = nil) throws {
+        try t.datei("w/Ord ner/a.txt", "hallo"); try t.datei("w/x[1].txt", "stern"); try t.ordner("ziel")
+        if let link { try FileManager.default.createSymbolicLink(atPath: t.pfad("w/Ord ner/raus"), withDestinationPath: link) }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: try #require(Komprimieren.siebenZip(), "7-Zip fehlt"))
+        p.arguments = ["a", "-tzip", "-mem=AES256", "-snl", "-pgeheim", t.pfad("aes.zip"), "."]
+        p.currentDirectoryURL = URL(fileURLWithPath: t.pfad("w"))
+        p.standardOutput = FileHandle.nullDevice
+        try p.run(); p.waitUntilExit()
+    }
+
+    private func entpacke(_ t: TempOrdner, _ o: Ort, passwort: String?, auswahl: [String]? = nil) throws -> (A.Bericht, A.Vorschau) {
+        let i = try lesen(t.pfad("aes.zip"))
+        #expect(i.verschluesselt)
+        let v = A.vorschau(inhalt: i, archiv: t.pfad("aes.zip"), zielBasis: t.pfad("ziel"), auswahl: auswahl)
+        let weg = t.url.appendingPathComponent("papierkorb-test")
+        let b = A.entpacken(v, bestaetigung: try #require(v.bestaetigen(angezeigteAnzahl: v.anzahl)), speicher: o.s,
+                            papierkorb: { u in try FileManager.default.moveItem(at: u, to: weg); return weg }, passwort: passwort)
+        return (b, v)
+    }
+
+    @Test func passwortZipMitRichtigemPasswort() throws {
+        let t = try TempOrdner(), o = try Ort(); try passwortArchiv(t)
+        let (b, v) = try entpacke(t, o, passwort: "geheim")
+        #expect(b.ausgang == .fertig, Comment(rawValue: b.hinweise.joined()))
+        #expect(try String(contentsOfFile: v.zielPfad + "/Ord ner/a.txt", encoding: .utf8) == "hallo")
+        #expect(try String(contentsOfFile: v.zielPfad + "/x[1].txt", encoding: .utf8) == "stern")
+    }
+
+    @Test func passwortZipNurAuswahl() throws {
+        let t = try TempOrdner(), o = try Ort(); try passwortArchiv(t)
+        let (b, v) = try entpacke(t, o, passwort: "geheim", auswahl: ["x[1].txt"])
+        #expect(b.ausgang == .fertig)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: v.zielPfad) == ["x[1].txt"])
+    }
+
+    @Test func passwortZipFalschesOderLeeresPasswortLaesstNichtsStehen() throws {
+        for pw in ["falsch", ""] {
+            let t = try TempOrdner(), o = try Ort(); try passwortArchiv(t)
+            let (b, v) = try entpacke(t, o, passwort: pw)
+            #expect(b.ausgang == .fehler && b.protokoll == nil, "\(pw)")
+            #expect(!FileManager.default.fileExists(atPath: v.zielPfad), "\(pw)")
+        }
+    }
+
+    @Test func passwortZipMitLinkNachAussenWirdNieAlsFertigGemeldet() throws {
+        let t = try TempOrdner(), o = try Ort(); try passwortArchiv(t, link: "../../../draussen")
+        let (b, v) = try entpacke(t, o, passwort: "geheim")
+        #expect(b.ausgang == .fehler)
+        #expect(!FileManager.default.fileExists(atPath: v.zielPfad))
+    }
+
+    @Test func passwortZipFehlendeAuswahlIstNieFertig() throws {
+        let t = try TempOrdner(), o = try Ort(); try passwortArchiv(t)
+        let i = try lesen(t.pfad("aes.zip"))
+        var v = A.vorschau(inhalt: i, archiv: t.pfad("aes.zip"), zielBasis: t.pfad("ziel"), auswahl: ["x[1].txt"])
+        v.erwarteteDateien = 2   // wie wenn 7-Zip einen gewählten Namen nicht findet
+        let weg = t.url.appendingPathComponent("papierkorb-test")
+        let b = A.entpacken(v, bestaetigung: try #require(v.bestaetigen(angezeigteAnzahl: v.anzahl)), speicher: o.s,
+                            papierkorb: { u in try FileManager.default.moveItem(at: u, to: weg); return weg }, passwort: "geheim")
+        #expect(b.ausgang == .fehler && b.protokoll == nil)
+        #expect(!FileManager.default.fileExists(atPath: v.zielPfad))
+    }
+
+    @Test func ohnePasswortNichtAlsVerschluesseltErkannt() throws {
+        let t = try TempOrdner(); try beispiel(t)
+        #expect(try lesen(t.pfad("t.zip")).verschluesselt == false)
+    }
+
     @Test func nurUnsicherePfadeSindKeinFehler() {
         #expect(Archive.nurUnsicherePfadeVerweigert("x: Path contains '..'\nbsdtar: Error exit delayed from previous errors.\n"))
         #expect(!Archive.nurUnsicherePfadeVerweigert("a.txt: Too many incorrect passphrases\nbsdtar: Error exit delayed from previous errors."))

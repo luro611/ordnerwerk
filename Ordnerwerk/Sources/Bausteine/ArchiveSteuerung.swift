@@ -87,7 +87,7 @@ final class ArchiveSteuerung {
     func nachfragen() { if kannStarten { fragtNach = true } }
     func nachfrageVerwerfen() { fragtNach = false }
 
-    func bestaetigen() {
+    func bestaetigen(passwort: String? = nil) {
         guard fragtNach, kannStarten, let v = vorschau, let ok = v.bestaetigen(angezeigteAnzahl: anzahlFuerBestaetigung) else { fragtNach = false; return }
         fragtNach = false
         guard sperre.nehmen(grund: "Ordnerwerk Archive") else { meldung = AktionsSperrenHalter.meldung; return }
@@ -97,7 +97,7 @@ final class ArchiveSteuerung {
         Task { [weak self, sperre] in
             _ = await Zugriff.bereitMachen(v.zielBasis)
             let b = await Task.detached(priority: .userInitiated) {
-                Archive.entpacken(v, bestaetigung: ok, speicher: speicher, papierkorb: korb, abbruch: { z.gesetzt })
+                Archive.entpacken(v, bestaetigung: ok, speicher: speicher, papierkorb: korb, abbruch: { z.gesetzt }, passwort: passwort)
             }.value
             sperre.freigeben()
             guard let self else { return }

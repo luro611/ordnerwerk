@@ -290,7 +290,9 @@ Der Baustein **Archive** zeigt den Inhalt eines **ZIP-** oder **TAR-Archivs** (a
 3. Erst nach deiner **Bestätigung** wird entpackt. Es wird nie etwas überschrieben. Pfade mit `..` oder aus dem Archiv heraus werden abgelehnt, und Besitzer aus dem Archiv werden nicht übernommen.
 4. **Rückgängig** legt den neuen Ordner in den Papierkorb, aber nur, wenn darin nichts hinzugekommen oder verändert wurde. Bricht du das Entpacken ab, geht der unvollständige Ordner in den Papierkorb.
 
-Archive werden hier nur gelesen, nie verändert. RAR, 7z und verschlüsselte Archive werden nicht unterstützt.
+**ZIP mit Passwort:** Bei einem ZIP mit Passwort fragt Ordnerwerk bei der Bestätigung danach. Das Passwort wird nicht gespeichert. Ist es falsch, wird nichts entpackt. Dafür braucht es einen Mac mit Apple-Chip.
+
+Archive werden hier nur gelesen, nie verändert. RAR und 7z werden noch nicht unterstützt.
 
 ![Archive: ein ZIP wie einen Ordner ansehen, mit den Knöpfen zum Entpacken](bilder/21-archive.png)
 
@@ -314,7 +316,7 @@ Der Baustein **Komprimieren** packt Dateien und Ordner zu einer ZIP-Datei. Die O
 
 1. **Dateien und Ordner wählen …**, dann **Zielordner wählen …**. Der Zielordner darf nicht in einer der gewählten Quellen liegen.
 2. **Für Windows aufräumen** (eingeschaltet): lässt Mac-Hilfsdateien weg (`.DS_Store`, `._`-Dateien, `__MACOSX`). Sonst sehen Windows-Nutzer lauter fremde Dateien im ZIP.
-3. **Mit Passwort verschlüsseln (AES-256):** verschlüsselt den Inhalt. Die Dateinamen bleiben sichtbar. Das Passwort wird zweimal eingegeben und nirgends gespeichert; ohne Passwort ist der Inhalt nicht zu retten. Der Finder und der Windows-Explorer können solche ZIPs nicht öffnen, dafür braucht man 7-Zip oder WinZip. Mit Passwort müssen alle gewählten Dateien im selben Ordner liegen. Auch der Baustein **Archive** kann solche ZIPs noch nicht öffnen; entpacke sie mit 7-Zip.
+3. **Mit Passwort verschlüsseln (AES-256):** verschlüsselt den Inhalt. Die Dateinamen bleiben sichtbar. Das Passwort wird zweimal eingegeben und nirgends gespeichert; ohne Passwort ist der Inhalt nicht zu retten. Der Windows-Explorer kann solche ZIPs nicht öffnen, dafür braucht man 7-Zip oder WinZip. Der Finder fragt auf neueren macOS-Versionen nach dem Passwort. Mit Passwort müssen alle gewählten Dateien im selben Ordner liegen. Entpacken kannst du sie in Ordnerwerk mit dem Baustein **Archive**.
 4. **Gleich in Teile zerlegen:** schneidet das ZIP in Stücke (z. B. 700 MB oder 4 GB), etwa für Mail, USB-Stick oder FAT32. Das Ergebnis ist ein Ordner wie im Baustein „Teilen“ und lässt sich dort wieder zusammenfügen. Ist das ZIP kleiner als ein Teil, bleibt es ganz.
 5. **Packen …** zeigt vorher, wie viele Einträge gepackt werden, und fragt noch einmal nach. **Rückgängig** legt das Ergebnis in den Papierkorb, aber nur, wenn es unverändert ist.
 

@@ -5,6 +5,7 @@ import AppKit
 struct ArchiveView: View {
     @State private var s = ArchiveSteuerung()
     @State private var undoFrage = false
+    @State private var passwort = ""
 
     @ViewBuilder private var inhaltOderLeer: some View {
         if s.archiv == nil && !s.liest {
@@ -42,10 +43,14 @@ struct ArchiveView: View {
             }
         }
         .alert(Text("arc.confirm.title"), isPresented: Binding(get: { s.fragtNach }, set: { if !$0 { s.nachfrageVerwerfen() } })) {
-            Button("arc.confirm.go") { s.bestaetigen() }
-            Button("run.cancel", role: .cancel) { s.nachfrageVerwerfen() }
+            if s.vorschau?.verschluesselt == true { SecureField("arc.password", text: $passwort) }
+            Button("arc.confirm.go") { let pw = passwort; passwort = ""; s.bestaetigen(passwort: pw) }
+            Button("run.cancel", role: .cancel) { passwort = ""; s.nachfrageVerwerfen() }
         } message: {
-            if let v = s.vorschau { Text("arc.confirm.text \(v.anzahl) \(v.zielPfad)") }
+            if let v = s.vorschau {
+                if v.verschluesselt { Text("arc.confirm.password \(v.anzahl) \(v.zielPfad)") }
+                else { Text("arc.confirm.text \(v.anzahl) \(v.zielPfad)") }
+            }
         }
     }
 
