@@ -44,8 +44,8 @@ import Foundation
     private func lesen(_ p: String) throws -> A.Inhalt { try A.lesen(archiv: p, abbruch: { false }) }
 
     @Test func endungenUndBasisName() {
-        for n in ["a.zip", "a.TAR", "a.tgz", "a.tar.gz", "a.tar.bz2", "a.tar.xz", "a.TBZ2"] { #expect(A.istArchiv(n), Comment(rawValue: n)) }
-        for n in ["a.txt", "zip", "a.gz", "a.rar"] { #expect(!A.istArchiv(n), Comment(rawValue: n)) }
+        for n in ["a.zip", "a.7z", "a.RAR", "a.TAR", "a.tgz", "a.tar.gz", "a.tar.bz2", "a.tar.xz", "a.TBZ2"] { #expect(A.istArchiv(n), Comment(rawValue: n)) }
+        for n in ["a.txt", "zip", "a.gz", "a.cab"] { #expect(!A.istArchiv(n), Comment(rawValue: n)) }
         #expect(A.basisName("foo.tar.gz") == "foo" && A.basisName("bar.zip") == "bar" && A.basisName("x.y.tgz") == "x.y")
     }
 

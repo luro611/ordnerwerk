@@ -22,6 +22,13 @@ struct ArchiveView: View {
 
     var body: some View {
         inhaltOderLeer
+        .alert(Text("arc.open.password.title"), isPresented: Binding(get: { s.fragtLesePasswort }, set: { if !$0 { s.fragtLesePasswort = false } })) {
+            SecureField("arc.password", text: $passwort)
+            Button("arc.open.password.go") { let pw = passwort; passwort = ""; s.oeffnen(passwort: pw) }
+            Button("run.cancel", role: .cancel) { passwort = ""; s.lesePasswortVerwerfen() }
+        } message: {
+            Text("arc.open.password.text")
+        }
         .alert(Text("arc.undo.title"), isPresented: $undoFrage) {
             Button("arc.undo.go") { s.rueckgaengig() }
             Button("run.cancel", role: .cancel) {}
@@ -43,12 +50,12 @@ struct ArchiveView: View {
             }
         }
         .alert(Text("arc.confirm.title"), isPresented: Binding(get: { s.fragtNach }, set: { if !$0 { s.nachfrageVerwerfen() } })) {
-            if s.vorschau?.verschluesselt == true { SecureField("arc.password", text: $passwort) }
+            if s.vorschau?.verschluesselt == true && s.lesePasswort == nil { SecureField("arc.password", text: $passwort) }
             Button("arc.confirm.go") { let pw = passwort; passwort = ""; s.bestaetigen(passwort: pw) }
             Button("run.cancel", role: .cancel) { passwort = ""; s.nachfrageVerwerfen() }
         } message: {
             if let v = s.vorschau {
-                if v.verschluesselt { Text("arc.confirm.password \(v.anzahl) \(v.zielPfad)") }
+                if v.verschluesselt && s.lesePasswort == nil { Text("arc.confirm.password \(v.anzahl) \(v.zielPfad)") }
                 else { Text("arc.confirm.text \(v.anzahl) \(v.zielPfad)") }
             }
         }

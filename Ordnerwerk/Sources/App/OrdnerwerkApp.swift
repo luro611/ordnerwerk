@@ -149,9 +149,37 @@ private struct InfoMenueKnopf: View {
 final class OrdnerwerkAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         UpdateSteuerung.shared.ersteFrageWennNoetig()
+        zeigeOffenenLoeschlauf()
+    }
+
+    /// Ein Löschlauf, der nicht zu Ende ging (Absturz, Stromausfall): sagen, wie weit er kam.
+    private func zeigeOffenenLoeschlauf() {
+        let journal = PackenLoeschen.JournalSpeicher.standard
+        guard !journal.offene().isEmpty, let s = try? CommanderSperre.nehmen(in: Commander.Journal.standardOrdner) else { return }
+        defer { s.freigeben() }
+        for l in journal.offene() {
+            let n = journal.geloescht(l.id)
+            let a = NSAlert()
+            a.messageText = tr("pl.offen.titel")
+            a.informativeText = tr("pl.offen.text \(n) \(l.dateien.count - n) \(l.zip)")
+            a.addButton(withTitle: tr("pl.offen.ok"))
+            a.runModal()
+            journal.alsGesehen(l)
+        }
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if PackenLoeschenRegister.shared.laeuft {
+            let a = NSAlert()
+            a.messageText = tr("quit.lauf.titel")
+            a.informativeText = tr("pl.quit.text")
+            a.addButton(withTitle: tr("cmd.quit.weiter"))
+            a.addButton(withTitle: tr("quit.lauf.beenden"))
+            guard a.runModal() == .alertSecondButtonReturn else { return .terminateCancel }
+            guard PackenLoeschenRegister.shared.laeuft else { return .terminateNow }
+            PackenLoeschenRegister.shared.abbrechenUndMelden { NSApp.reply(toApplicationShouldTerminate: true) }
+            return .terminateLater
+        }
         let register = CommanderLaufRegister.shared
         if let st = register.stand {
             let a = NSAlert()

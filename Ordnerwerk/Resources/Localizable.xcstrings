@@ -29248,31 +29248,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sieh in ein ZIP- oder TAR-Archiv hinein wie in einen Ordner, ohne es zu entpacken. Entpackt wird nur auf Wunsch, immer in einen neuen Ordner. Dabei wird nie etwas überschrieben."
+            "value": "Sieh in ein ZIP-, 7z-, RAR- oder TAR-Archiv hinein wie in einen Ordner, ohne es zu entpacken. Entpackt wird nur auf Wunsch, immer in einen neuen Ordner. Dabei wird nie etwas überschrieben."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Look into a ZIP or TAR archive like a folder, without unpacking it. Unpacking happens only on request, always into a new folder. Nothing is ever overwritten."
+            "value": "Look into a ZIP, 7z, RAR or TAR archive like a folder, without unpacking it. Unpacking happens only on request, always into a new folder. Nothing is ever overwritten."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Regardez dans une archive ZIP ou TAR comme dans un dossier, sans la décompresser. La décompression n’a lieu que sur demande, toujours dans un nouveau dossier. Rien n’est jamais écrasé."
+            "value": "Regardez dans une archive ZIP, 7z, RAR ou TAR comme dans un dossier, sans la décompresser. La décompression n’a lieu que sur demande, toujours dans un nouveau dossier. Rien n’est jamais écrasé."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mire dentro de un archivo ZIP o TAR como en una carpeta, sin descomprimirlo. Solo se descomprime si lo pide, siempre en una carpeta nueva. Nunca se sobrescribe nada."
+            "value": "Mire dentro de un archivo ZIP, 7z, RAR o TAR como en una carpeta, sin descomprimirlo. Solo se descomprime si usted lo pide, siempre en una carpeta nueva. Nunca se sobrescribe nada."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guarda dentro un archivio ZIP o TAR come in una cartella, senza estrarlo. Si estrae solo su richiesta, sempre in una cartella nuova. Non viene mai sovrascritto nulla."
+            "value": "Guarda dentro un archivio ZIP, 7z, RAR o TAR come in una cartella, senza estrarlo. L’estrazione avviene solo su richiesta, sempre in una nuova cartella. Nulla viene mai sovrascritto."
           }
         }
       }
@@ -29318,31 +29318,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das ist kein unterstütztes Archiv (ZIP, TAR, TGZ, TAR.GZ, TAR.BZ2, TAR.XZ)."
+            "value": "Das ist kein unterstütztes Archiv (ZIP, 7z, RAR, TAR, TGZ, TAR.GZ, TAR.BZ2, TAR.XZ)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is not a supported archive (ZIP, TAR, TGZ, TAR.GZ, TAR.BZ2, TAR.XZ)."
+            "value": "This is not a supported archive (ZIP, 7z, RAR, TAR, TGZ, TAR.GZ, TAR.BZ2, TAR.XZ)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce n’est pas une archive prise en charge (ZIP, TAR, TGZ, TAR.GZ, TAR.BZ2, TAR.XZ)."
+            "value": "Ce n’est pas une archive prise en charge (ZIP, 7z, RAR, TAR, TGZ, TAR.GZ, TAR.BZ2, TAR.XZ)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No es un archivo compatible (ZIP, TAR, TGZ, TAR.GZ, TAR.BZ2, TAR.XZ)."
+            "value": "No es un archivo compatible (ZIP, 7z, RAR, TAR, TGZ, TAR.GZ, TAR.BZ2, TAR.XZ)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è un archivio supportato (ZIP, TAR, TGZ, TAR.GZ, TAR.BZ2, TAR.XZ)."
+            "value": "Non è un archivio supportato (ZIP, 7z, RAR, TAR, TGZ, TAR.GZ, TAR.BZ2, TAR.XZ)."
           }
         }
       }
@@ -32748,31 +32748,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Packt Dateien und Ordner zu einer ZIP-Datei. Die Originale bleiben unverändert, es wird nichts überschrieben. Auf Wunsch ohne Mac-Hilfsdateien und gleich in Teile zerlegt."
+            "value": "Packt Dateien und Ordner zu einer ZIP-Datei, ohne etwas zu überschreiben. Die Originale bleiben, außer du wählst „Packen und Originale löschen“."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Packs files and folders into one ZIP file. The originals stay untouched and nothing is overwritten. Optionally without Mac helper files and split into parts right away."
+            "value": "Packs files and folders into one ZIP file without overwriting anything. The originals stay unless you choose “Pack and delete originals”."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Place des fichiers et dossiers dans un fichier ZIP. Les originaux restent intacts et rien n'est écrasé. En option sans fichiers auxiliaires du Mac et fractionné en parties."
+            "value": "Place des fichiers et dossiers dans un fichier ZIP sans rien écraser. Les originaux restent, sauf si vous choisissez « Compresser et supprimer les originaux »."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empaqueta archivos y carpetas en un archivo ZIP. Los originales no cambian y no se sobrescribe nada. Opcionalmente sin archivos auxiliares del Mac y dividido en partes."
+            "value": "Empaqueta archivos y carpetas en un ZIP sin sobrescribir nada. Los originales se mantienen, salvo que elija «Empaquetar y borrar originales»."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impacchetta file e cartelle in un file ZIP. Gli originali restano invariati e nulla viene sovrascritto. Facoltativamente senza file ausiliari del Mac e diviso in parti."
+            "value": "Comprime file e cartelle in un file ZIP senza sovrascrivere nulla. Gli originali restano, a meno che tu scelga «Comprimi ed elimina originali»."
           }
         }
       }
@@ -33238,31 +33238,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Originale bleiben, nichts wird überschrieben."
+            "value": "Nichts wird überschrieben."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The originals stay, nothing is overwritten."
+            "value": "Nothing is overwritten."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les originaux restent, rien n'est écrasé."
+            "value": "Rien n’est écrasé."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los originales se mantienen, no se sobrescribe nada."
+            "value": "No se sobrescribe nada."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gli originali restano, nulla viene sovrascritto."
+            "value": "Nulla viene sovrascritto."
           }
         }
       }
@@ -44073,6 +44073,2631 @@
           "stringUnit": {
             "state": "translated",
             "value": "La destinazione è un’unità di rete: molti piccoli file richiedono lì alcuni minuti. Sul Mac è molto più veloce."
+          }
+        }
+      }
+    },
+    "arc.err.siebenzip": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für 7z und RAR braucht es einen Mac mit Apple-Chip."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7z and RAR need a Mac with Apple silicon."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les formats 7z et RAR nécessitent un Mac avec puce Apple."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para 7z y RAR se necesita un Mac con chip de Apple."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per 7z e RAR serve un Mac con chip Apple."
+          }
+        }
+      }
+    },
+    "arc.err.links": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Archiv enthält Verknüpfungen, die nach außen zeigen. Es wurde nichts behalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The archive contains links that point outside. Nothing was kept."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’archive contient des liens qui pointent vers l’extérieur. Rien n’a été conservé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo contiene enlaces que apuntan fuera. No se ha conservado nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’archivio contiene collegamenti che puntano all’esterno. Non è stato conservato nulla."
+          }
+        }
+      }
+    },
+    "arc.err.passwort.lesen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne das Passwort lässt sich dieses Archiv nicht ansehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This archive cannot be viewed without the password."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’afficher cette archive sans le mot de passe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin la contraseña no se puede ver este archivo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senza la password non è possibile vedere questo archivio."
+          }
+        }
+      }
+    },
+    "arc.open.password.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort nötig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password required"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot de passe requis"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se necesita contraseña"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password necessaria"
+          }
+        }
+      }
+    },
+    "arc.open.password.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei diesem Archiv sind auch die Dateinamen verschlüsselt. Das Passwort wird nicht gespeichert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file names in this archive are encrypted too. The password is not stored."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les noms de fichiers de cette archive sont aussi chiffrés. Le mot de passe n’est pas enregistré."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En este archivo también están cifrados los nombres. La contraseña no se guarda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In questo archivio anche i nomi dei file sono cifrati. La password non viene salvata."
+          }
+        }
+      }
+    },
+    "arc.open.password.go": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri"
+          }
+        }
+      }
+    },
+    "kmp.target.same": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am selben Ort (neben den gewählten Dateien)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same place (next to the chosen files)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au même endroit (à côté des fichiers choisis)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el mismo lugar (junto a los archivos elegidos)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nello stesso posto (accanto ai file scelti)"
+          }
+        }
+      }
+    },
+    "kmp.choose.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anderer Ordner …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other folder …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autre dossier …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra carpeta …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altra cartella …"
+          }
+        }
+      }
+    },
+    "kmp.target.reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück auf „am selben Ort“"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to “same place”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenir au « même endroit »"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a «mismo lugar»"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torna a «stesso posto»"
+          }
+        }
+      }
+    },
+    "kmp.go.here": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am selben Ort packen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pack in the same place …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compresser au même endroit …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empaquetar en el mismo lugar …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprimi nello stesso posto …"
+          }
+        }
+      }
+    },
+    "kmp.conflict.zielNoetig": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Dateien liegen in verschiedenen Ordnern. Wähle einen Zielordner."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The files are in different folders. Choose a target folder."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers sont dans des dossiers différents. Choisissez un dossier de destination."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los archivos están en carpetas distintas. Elija una carpeta de destino."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I file si trovano in cartelle diverse. Scegli una cartella di destinazione."
+          }
+        }
+      }
+    },
+    "kmp.conflict.zielNichtBeschreibbar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diesen Ordner kann nicht geschrieben werden. Wähle einen anderen Ordner."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This folder cannot be written to. Choose another folder."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’écrire dans ce dossier. Choisissez-en un autre."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede escribir en esta carpeta. Elija otra."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è possibile scrivere in questa cartella. Scegline un’altra."
+          }
+        }
+      }
+    },
+    "kmp.undo.result.einzigeKopie": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Originale sind gelöscht. Die ZIP-Datei ist die einzige Kopie und bleibt liegen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The originals are deleted. The ZIP file is the only copy and stays."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les originaux sont supprimés. Le fichier ZIP est la seule copie et reste en place."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los originales se han borrado. El ZIP es la única copia y se queda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli originali sono eliminati. Il file ZIP è l’unica copia e resta."
+          }
+        }
+      }
+    },
+    "pl.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packen und Originale löschen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pack and delete originals …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compresser et supprimer les originaux …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empaquetar y borrar originales …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprimi ed elimina originali …"
+          }
+        }
+      }
+    },
+    "pl.button.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen nicht möglich:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting not possible:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppression impossible :"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede borrar:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminazione non possibile:"
+          }
+        }
+      }
+    },
+    "pl.sperre.windows": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit „Für Windows aufräumen“ würden Dateien fehlen. Schalte das aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With “Clean up for Windows” some files would be missing. Turn it off."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec « Nettoyer pour Windows », des fichiers manqueraient. Désactivez-le."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con «Limpiar para Windows» faltarían archivos. Desactívelo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con «Pulisci per Windows» mancherebbero dei file. Disattivalo."
+          }
+        }
+      }
+    },
+    "pl.sperre.teilen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Zerlegen in Teile geht das nicht. Schalte das Zerlegen aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available when splitting into parts. Turn splitting off."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible avec le fractionnement. Désactivez-le."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es posible al dividir en partes. Desactive la división."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non possibile con la divisione in parti. Disattivala."
+          }
+        }
+      }
+    },
+    "pl.sperre.verschiedeneOrdner": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle gewählten Dateien müssen im selben Ordner liegen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All chosen files must be in the same folder."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les fichiers choisis doivent être dans le même dossier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los archivos elegidos deben estar en la misma carpeta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti i file scelti devono essere nella stessa cartella."
+          }
+        }
+      }
+    },
+    "pl.sperre.gleicheNamen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwei gewählte Namen unterscheiden sich nur in Groß- und Kleinschreibung oder Schreibweise."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two chosen names differ only in upper/lower case or encoding."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deux noms choisis ne diffèrent que par la casse ou l’encodage."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos nombres elegidos solo difieren en mayúsculas o codificación."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due nomi scelti differiscono solo per maiuscole o codifica."
+          }
+        }
+      }
+    },
+    "pl.sperre.zielInQuelle": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Zielordner liegt in einer der gewählten Quellen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The target folder is inside one of the chosen sources."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dossier de destination se trouve dans une des sources."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carpeta de destino está dentro de un origen elegido."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cartella di destinazione è dentro una delle origini."
+          }
+        }
+      }
+    },
+    "pl.sperre.fehlt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Datei oder ein Ordner ist nicht mehr da."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A file or folder is no longer there."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un fichier ou un dossier n’existe plus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un archivo o carpeta ya no está."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un file o una cartella non c’è più."
+          }
+        }
+      }
+    },
+    "pl.sperre.nichtLesbar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht alles lässt sich lesen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not everything can be read."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout n’est pas lisible."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No todo se puede leer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non tutto è leggibile."
+          }
+        }
+      }
+    },
+    "pl.sperre.sonderdatei": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es sind Sonderdateien dabei, die kein ZIP speichern kann."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are special files that no ZIP can store."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains fichiers spéciaux ne peuvent pas être mis dans un ZIP."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay archivos especiales que un ZIP no puede guardar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ci sono file speciali che uno ZIP non può contenere."
+          }
+        }
+      }
+    },
+    "pl.sperre.cloudPlatzhalter": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manche Dateien liegen nur in der Cloud. Lade sie erst vollständig."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some files are only in the cloud. Download them completely first."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains fichiers ne sont que dans le cloud. Téléchargez-les d’abord."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunos archivos solo están en la nube. Descárguelos primero."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcuni file sono solo nel cloud. Scaricali prima del tutto."
+          }
+        }
+      }
+    },
+    "pl.sperre.verwechselbareNamen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In einem Ordner unterscheiden sich Namen nur in Groß- und Kleinschreibung oder Schreibweise."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In one folder, names differ only in upper/lower case or encoding."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans un dossier, des noms ne diffèrent que par la casse ou l’encodage."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En una carpeta hay nombres que solo difieren en mayúsculas o codificación."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In una cartella ci sono nomi che differiscono solo per maiuscole o codifica."
+          }
+        }
+      }
+    },
+    "pl.sperre.schreibgeschuetzt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manches ist gesperrt oder schreibgeschützt und ließe sich nicht löschen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some items are locked or write protected and could not be deleted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains éléments sont verrouillés ou protégés et ne pourraient pas être supprimés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunos elementos están bloqueados o protegidos y no se podrían borrar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcuni elementi sono bloccati o protetti e non si potrebbero eliminare."
+          }
+        }
+      }
+    },
+    "pl.sperre.mediathek": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediatheken und Programme werden nicht gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media libraries and apps are not deleted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les médiathèques et les applications ne sont pas supprimées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las fototecas y las apps no se borran."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le librerie multimediali e le app non vengono eliminate."
+          }
+        }
+      }
+    },
+    "pl.sperre.systemordner": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus System- und Bibliotheksordnern wird nichts gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing is deleted from system and library folders."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n’est supprimé des dossiers système et Bibliothèque."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se borra nada de las carpetas del sistema y la Biblioteca."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalle cartelle di sistema e Libreria non si elimina nulla."
+          }
+        }
+      }
+    },
+    "pl.sperre.dateisystem": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Laufwerk oder dieser Netzverbindung ist das nicht sicher genug."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This drive or network connection is not safe enough for this."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce disque ou cette connexion réseau n’est pas assez sûr pour cela."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta unidad o conexión de red no es lo bastante segura para esto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo disco o collegamento di rete non è abbastanza sicuro."
+          }
+        }
+      }
+    },
+    "pl.sperre.zweitesLaufwerk": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Auswahl steckt ein weiteres Laufwerk."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selection contains another drive."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sélection contient un autre disque."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La selección contiene otra unidad."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La selezione contiene un altro disco."
+          }
+        }
+      }
+    },
+    "pl.sperre.zusatzdaten": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manche Dateien haben Mac-Zusatzdaten (z. B. Tags, Kommentare oder Ressourcen), die nicht ins ZIP kämen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some files carry extra Mac data (tags, comments or resources) that would not make it into the ZIP."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains fichiers ont des données Mac supplémentaires (tags, commentaires, ressources) qui n’iraient pas dans le ZIP."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunos archivos tienen datos extra del Mac (etiquetas, comentarios, recursos) que no entrarían en el ZIP."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcuni file hanno dati Mac aggiuntivi (tag, commenti, risorse) che non finirebbero nello ZIP."
+          }
+        }
+      }
+    },
+    "pl.sperre.linkNachAussen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Passwort gehen Verknüpfungen, die nach außen zeigen, nicht sicher ins ZIP."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With a password, links pointing outside cannot be stored safely."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec un mot de passe, les liens pointant vers l’extérieur ne sont pas conservés sûrement."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con contraseña, los enlaces que apuntan fuera no se guardan con seguridad."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con la password i collegamenti verso l’esterno non si salvano in modo sicuro."
+          }
+        }
+      }
+    },
+    "pl.sperre.zeilenumbruch": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Dateiname enthält einen Zeilenumbruch."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A file name contains a line break."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nom de fichier contient un saut de ligne."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nombre de archivo contiene un salto de línea."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nome di file contiene un’interruzione di riga."
+          }
+        }
+      }
+    },
+    "pl.sperre.zuViele": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu viele Einträge (mehr als 200.000)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many items (more than 200,000)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop d’éléments (plus de 200 000)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiados elementos (más de 200.000)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Troppi elementi (più di 200.000)."
+          }
+        }
+      }
+    },
+    "pl.sperre.leer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es sind keine Dateien zum Löschen dabei."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no files to delete."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a aucun fichier à supprimer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay archivos que borrar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ci sono file da eliminare."
+          }
+        }
+      }
+    },
+    "pl.sperre.platzZiel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am Ziel ist nicht genug Platz frei."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough free space at the target."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas assez d’espace libre à la destination."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay espacio libre suficiente en el destino."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spazio libero insufficiente nella destinazione."
+          }
+        }
+      }
+    },
+    "pl.sperre.platzMac": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Mac fehlt Platz für die Prüfkopie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Mac does not have room for the verification copy."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Mac manque de place pour la copie de vérification."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta espacio en el Mac para la copia de comprobación."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sul Mac manca spazio per la copia di controllo."
+          }
+        }
+      }
+    },
+    "pl.sperre.siebenZipFehlt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Passwort braucht einen Mac mit Apple-Chip."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A password requires a Mac with Apple silicon."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un mot de passe nécessite un Mac avec puce Apple."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La contraseña requiere un Mac con chip de Apple."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La password richiede un Mac con chip Apple."
+          }
+        }
+      }
+    },
+    "pl.sperre.zielNichtBeschreibbar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In den Zielordner kann nicht geschrieben werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The target folder cannot be written to."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’écrire dans le dossier de destination."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede escribir en la carpeta de destino."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è possibile scrivere nella cartella di destinazione."
+          }
+        }
+      }
+    },
+    "pl.platz %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebraucht: %@, frei: %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needed: %@, free: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessaire : %@, libre : %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesario: %@, libre: %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necessario: %@, libero: %@."
+          }
+        }
+      }
+    },
+    "pl.phase.erfassen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dateien werden erfasst …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listing files …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inventaire des fichiers …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listando archivos …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elenco dei file …"
+          }
+        }
+      }
+    },
+    "pl.phase.packen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt 1 von 4: packen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step 1 of 4: packing …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape 1 sur 4 : compression …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso 1 de 4: empaquetando …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo 1 di 4: compressione …"
+          }
+        }
+      }
+    },
+    "pl.phase.sichern": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt 2 von 4: ZIP sichern und gegenlesen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step 2 of 4: saving and re-reading the ZIP …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape 2 sur 4 : enregistrement et relecture du ZIP …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso 2 de 4: guardando y releyendo el ZIP …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo 2 di 4: salvataggio e rilettura dello ZIP …"
+          }
+        }
+      }
+    },
+    "pl.phase.entpacken": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt 3 von 4: probeweise entpacken …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step 3 of 4: unpacking a test copy …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape 3 sur 4 : décompression d’essai …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso 3 de 4: descomprimiendo de prueba …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo 3 di 4: estrazione di prova …"
+          }
+        }
+      }
+    },
+    "pl.phase.vergleichen %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt 4 von 4: vergleichen … %lld von %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step 4 of 4: comparing … %lld of %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape 4 sur 4 : comparaison … %lld sur %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso 4 de 4: comparando … %lld de %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo 4 di 4: confronto … %lld di %lld"
+          }
+        }
+      }
+    },
+    "pl.phase.loeschen %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen … %lld von %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting … %lld of %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppression … %lld sur %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrando … %lld de %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminazione … %lld di %lld"
+          }
+        }
+      }
+    },
+    "pl.fehler.packen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Packen hat nicht fehlerfrei geklappt. Nichts wurde gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packing did not finish without errors. Nothing was deleted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La compression ne s’est pas terminée sans erreur. Rien n’a été supprimé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El empaquetado no terminó sin errores. No se ha borrado nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La compressione non è terminata senza errori. Non è stato eliminato nulla."
+          }
+        }
+      }
+    },
+    "pl.fehler.sichern": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die ZIP-Datei konnte nicht sicher gespeichert werden. Nichts wurde gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ZIP file could not be saved safely. Nothing was deleted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier ZIP n’a pas pu être enregistré de façon sûre. Rien n’a été supprimé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar el ZIP con seguridad. No se ha borrado nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile salvare lo ZIP in modo sicuro. Non è stato eliminato nulla."
+          }
+        }
+      }
+    },
+    "pl.fehler.gegenprobe": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Gegenprobe der ZIP-Datei ist fehlgeschlagen. Nichts wurde gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The second check of the ZIP file failed. Nothing was deleted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La contre-vérification du ZIP a échoué. Rien n’a été supprimé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La segunda comprobación del ZIP ha fallado. No se ha borrado nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La seconda verifica dello ZIP è fallita. Non è stato eliminato nulla."
+          }
+        }
+      }
+    },
+    "pl.fehler.entpacken": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das probeweise Entpacken hat nicht geklappt. Nichts wurde gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The test extraction failed. Nothing was deleted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La décompression d’essai a échoué. Rien n’a été supprimé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La descompresión de prueba ha fallado. No se ha borrado nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’estrazione di prova è fallita. Non è stato eliminato nulla."
+          }
+        }
+      }
+    },
+    "pl.fehler.abweichung": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die ZIP-Datei stimmt nicht genau mit den Originalen überein. Nichts wurde gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ZIP file does not match the originals exactly. Nothing was deleted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le ZIP ne correspond pas exactement aux originaux. Rien n’a été supprimé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ZIP no coincide exactamente con los originales. No se ha borrado nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo ZIP non corrisponde esattamente agli originali. Non è stato eliminato nulla."
+          }
+        }
+      }
+    },
+    "pl.fehler.geaendert": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Während des Packens wurde etwas verändert. Nichts wurde gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something changed while packing. Nothing was deleted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelque chose a changé pendant la compression. Rien n’a été supprimé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo cambió durante el empaquetado. No se ha borrado nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qualcosa è cambiato durante la compressione. Non è stato eliminato nulla."
+          }
+        }
+      }
+    },
+    "pl.fehler.hilfsdateien": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Laufwerk liegen „._“-Dateien, die ein ZIP nicht getreu speichert. Nichts wurde gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This drive holds “._” files that a ZIP cannot store faithfully. Nothing was deleted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce disque contient des fichiers « ._ » qu’un ZIP ne conserve pas fidèlement. Rien n’a été supprimé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta unidad tiene archivos «._» que un ZIP no guarda fielmente. No se ha borrado nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo disco contiene file «._» che uno ZIP non conserva fedelmente. Non è stato eliminato nulla."
+          }
+        }
+      }
+    },
+    "pl.fehler.abgebrochen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgebrochen. Nichts wurde gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelled. Nothing was deleted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulé. Rien n’a été supprimé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelado. No se ha borrado nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annullato. Non è stato eliminato nulla."
+          }
+        }
+      }
+    },
+    "pl.nurgepackt %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die ZIP-Datei wurde erstellt und geprüft: %@. Die Originale sind nicht gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ZIP file was created and checked: %@. The originals were not deleted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier ZIP a été créé et vérifié : %@. Les originaux ne sont pas supprimés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ZIP se creó y comprobó: %@. Los originales no se han borrado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo ZIP è stato creato e verificato: %@. Gli originali non sono stati eliminati."
+          }
+        }
+      }
+    },
+    "pl.bericht %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Dateien gelöscht, %lld noch da."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld files deleted, %lld still there."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers supprimés : %lld, restants : %lld."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivos borrados: %lld, todavía presentes: %lld."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File eliminati: %lld, ancora presenti: %lld."
+          }
+        }
+      }
+    },
+    "pl.bericht.zipweg": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die ZIP-Datei wurde verändert oder ist weg. Es wurde sofort aufgehört."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ZIP file was changed or is gone. Deleting stopped at once."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le ZIP a été modifié ou a disparu. La suppression s’est arrêtée aussitôt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ZIP cambió o ya no está. Se dejó de borrar al instante."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo ZIP è stato modificato o non c’è più. L’eliminazione si è fermata subito."
+          }
+        }
+      }
+    },
+    "pl.bericht.nicht": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es konnte nicht sicher mit dem Löschen begonnen werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting could not be started safely."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La suppression n’a pas pu commencer de façon sûre."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo empezar a borrar con seguridad."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile iniziare l’eliminazione in sicurezza."
+          }
+        }
+      }
+    },
+    "pl.bericht.rest": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was noch da ist, wurde nachträglich verändert, ließ sich nicht löschen oder wurde nicht mehr erreicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What remains was changed afterwards, could not be deleted or was not reached."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui reste a été modifié entre-temps, n’a pas pu être supprimé ou n’a pas été atteint."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que queda se modificó después, no se pudo borrar o no se llegó a ello."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciò che resta è stato modificato dopo, non si è potuto eliminare o non è stato raggiunto."
+          }
+        }
+      }
+    },
+    "pl.blatt.titel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originale endgültig löschen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the originals for good?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer définitivement les originaux ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Borrar los originales definitivamente?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare definitivamente gli originali?"
+          }
+        }
+      }
+    },
+    "pl.blatt.geprueft %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die ZIP-Datei ist geprüft. Alle Dateien stimmen überein: %lld."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ZIP file is checked. All files match: %lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le ZIP est vérifié. Tous les fichiers concordent : %lld."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ZIP está comprobado. Todos los archivos coinciden: %lld."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo ZIP è verificato. Tutti i file coincidono: %lld."
+          }
+        }
+      }
+    },
+    "pl.blatt.weg": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Originale sind danach unwiederbringlich weg. Sie kommen nicht in den Papierkorb."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The originals are then gone for good. They do not go to the Trash."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les originaux seront perdus définitivement. Ils ne vont pas à la corbeille."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los originales se pierden definitivamente. No van a la Papelera."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli originali saranno persi per sempre. Non vanno nel Cestino."
+          }
+        }
+      }
+    },
+    "pl.blatt.verlust": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstelldatum, Rechte und Angaben wie die Herkunft eines Downloads bleiben nicht erhalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creation date, permissions and details such as where a download came from are not preserved."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La date de création, les droits et des détails comme l’origine d’un téléchargement ne sont pas conservés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se conservan la fecha de creación, los permisos ni datos como el origen de una descarga."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data di creazione, permessi e dati come l’origine di un download non vengono conservati."
+          }
+        }
+      }
+    },
+    "pl.blatt.passwort": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort vergessen heißt: alles ist weg."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you forget the password, everything is lost."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot de passe oublié signifie que tout est perdu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si olvida la contraseña, lo pierde todo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se dimentichi la password, è tutto perso."
+          }
+        }
+      }
+    },
+    "pl.blatt.cloud": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Ordner liegt in einer Cloud: Das Löschen wirkt auf allen Geräten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The folder is in a cloud: deleting affects all devices."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dossier est dans un cloud : la suppression s’applique à tous les appareils."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carpeta está en la nube: el borrado afecta a todos los dispositivos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cartella è in un cloud: l’eliminazione vale su tutti i dispositivi."
+          }
+        }
+      }
+    },
+    "pl.blatt.fat": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Laufwerk merkt sich Änderungen nur grob. Arbeite währenddessen nicht in dem Ordner."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This drive records changes only roughly. Do not work in the folder meanwhile."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce disque n’enregistre les changements qu’approximativement. Ne travaillez pas dans le dossier pendant ce temps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta unidad registra los cambios de forma imprecisa. No trabaje en la carpeta mientras tanto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo disco registra le modifiche solo in modo approssimativo. Intanto non lavorare nella cartella."
+          }
+        }
+      }
+    },
+    "pl.blatt.hardlinks %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehrfach verknüpfte Dateien: %lld. Andere Namen derselben Datei bleiben stehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hard-linked files: %lld. Other names of the same file remain."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers à liens multiples : %lld. Les autres noms du même fichier restent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivos con enlaces duros: %lld. Los otros nombres del mismo archivo permanecen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File con collegamenti fisici: %lld. Gli altri nomi dello stesso file restano."
+          }
+        }
+      }
+    },
+    "pl.blatt.windows %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter Windows nicht entpackbare Namen: %lld."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Names that cannot be unpacked on Windows: %lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noms impossibles à décompresser sous Windows : %lld."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombres que no se pueden descomprimir en Windows: %lld."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nomi non estraibili su Windows: %lld."
+          }
+        }
+      }
+    },
+    "pl.blatt.eintippen %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe zur Bestätigung die Anzahl der Dateien ein: %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To confirm, type the number of files: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour confirmer, saisissez le nombre de fichiers : %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para confirmar, escriba el número de archivos: %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per confermare, digita il numero di file: %lld"
+          }
+        }
+      }
+    },
+    "pl.blatt.abbrechen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do not delete"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne pas supprimer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No borrar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non eliminare"
+          }
+        }
+      }
+    },
+    "pl.blatt.loeschen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originale löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete originals"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer les originaux"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar originales"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina originali"
+          }
+        }
+      }
+    },
+    "pl.offen.titel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Löschlauf wurde unterbrochen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A deletion run was interrupted"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une suppression a été interrompue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se interrumpió un borrado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’eliminazione è stata interrotta"
+          }
+        }
+      }
+    },
+    "pl.offen.text %lld %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen unterbrochen: %lld Dateien gelöscht, %lld noch da. Die gelöschten sind in %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deletion interrupted: %lld files deleted, %lld still there. The deleted ones are in %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppression interrompue : %lld fichiers supprimés, %lld restants. Les fichiers supprimés sont dans %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrado interrumpido: %lld archivos borrados, %lld presentes. Los borrados están en %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminazione interrotta: %lld file eliminati, %lld presenti. Quelli eliminati sono in %@."
+          }
+        }
+      }
+    },
+    "pl.offen.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verstanden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Got it"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compris"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entendido"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ho capito"
+          }
+        }
+      }
+    },
+    "pl.quit.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordnerwerk packt oder löscht gerade. Beim Beenden wird zwischen zwei Dateien angehalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordnerwerk is packing or deleting. Quitting stops between two files."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordnerwerk compresse ou supprime. Quitter arrête entre deux fichiers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordnerwerk está empaquetando o borrando. Al salir se detiene entre dos archivos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordnerwerk sta comprimendo o eliminando. Uscendo si ferma tra un file e l’altro."
           }
         }
       }

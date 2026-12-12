@@ -18,7 +18,7 @@ enum Komprimieren {
         name == ".DS_Store" || name.hasPrefix("._") || [".Spotlight-V100", ".Trashes", ".fseventsd", ".TemporaryItems", "__MACOSX"].contains(name)
     }
 
-    enum Konflikt: String, Sendable, Equatable { case nichtsGewaehlt, quelleFehlt, zielFehlt, zuWenigPlatz, zielInQuelle, zuViele, siebenZipFehlt, verschiedeneOrdner }
+    enum Konflikt: String, Sendable, Equatable { case nichtsGewaehlt, quelleFehlt, zielFehlt, zuWenigPlatz, zielInQuelle, zuViele, siebenZipFehlt, verschiedeneOrdner, zielNoetig, zielNichtBeschreibbar }
 
     struct Vorschau: Sendable, Equatable {
         let quellen: [String]
@@ -91,8 +91,17 @@ enum Komprimieren {
         return (anzahl, groesse, false)
     }
 
-    static func vorschau(quellen: [String], zielBasis: String, fuerWindows: Bool, teilGroesse: Int64?, mitPasswort: Bool = false,
+    /// Ordner, in dem alle Quellen liegen; `nil`, wenn es mehrere sind.
+    static func gemeinsamerOrdner(_ quellen: [String]) -> String? {
+        let eltern = Set(quellen.map { Array(($0 as NSString).deletingLastPathComponent.utf8) })
+        guard eltern.count == 1, let e = eltern.first else { return nil }
+        return String(decoding: e, as: UTF8.self)
+    }
+
+    /// `zielBasis` `nil` = am selben Ort, neben den gewählten Dateien.
+    static func vorschau(quellen: [String], zielBasis gewaehltesZiel: String?, fuerWindows: Bool, teilGroesse: Int64?, mitPasswort: Bool = false,
                          siebenZipPfad: String? = siebenZip(), freierPlatz: (String) -> Int64? = Archive.freierPlatz) -> Vorschau {
+        let zielBasis = gewaehltesZiel ?? gemeinsamerOrdner(quellen) ?? ""
         let z = zaehlen(quellen, fuerWindows: fuerWindows)
         let basis = quellen.count == 1 ? (quellen[0] as NSString).lastPathComponent : "Archiv"
         let zielName = freierZipName(basis.isEmpty ? "Archiv" : basis, in: zielBasis)
@@ -103,8 +112,10 @@ enum Komprimieren {
         else if mitPasswort && siebenZipPfad == nil { k = .siebenZipFehlt }
         else if mitPasswort && Set(quellen.map { ($0 as NSString).deletingLastPathComponent }).count > 1 { k = .verschiedeneOrdner }
         else if quellen.contains(where: { DateiStat.lese($0) == nil }) { k = .quelleFehlt }
+        else if zielBasis.isEmpty { k = .zielNoetig }
         else if DateiStat.lese(zielBasis)?.art != .ordner { k = .zielFehlt }
         else if inQuelle { k = .zielInQuelle }
+        else if access(zielBasis, W_OK) != 0 { k = .zielNichtBeschreibbar }
         else if z.zuViele { k = .zuViele }
         else if z.anzahl == 0 { k = .nichtsGewaehlt }
         else if let frei = freierPlatz(zielBasis), frei < z.groesse + z.groesse / 10 + 1_000_000 { k = .zuWenigPlatz }
@@ -135,6 +146,8 @@ enum Komprimieren {
         /// ZIP-Datei: „Größe|Zeit“. Ordner mit Teilen: Fingerabdruck wie beim Entpacken.
         var fingerabdruck: String
         var rueckgaengigAm: Date?
+        /// Die Originale wurden gelöscht: Die ZIP-Datei ist die einzige Kopie, „Rückgängig“ gibt es dann nicht.
+        var originaleGeloescht: Bool? = nil
     }
 
     struct ProtokollSpeicher: Sendable {
@@ -289,9 +302,10 @@ enum Komprimieren {
 
     // MARK: Rückgängig
 
-    enum RueckgaengigErgebnis: Sendable, Equatable { case zurueck, fehlt, geaendert, fehler, schonErledigt }
+    enum RueckgaengigErgebnis: Sendable, Equatable { case zurueck, fehlt, geaendert, fehler, schonErledigt, einzigeKopie }
 
     static func rueckgaengig(_ p: Protokoll, speicher: ProtokollSpeicher, papierkorb: Papierkorb = Zusammenfuehren.systemPapierkorb) -> RueckgaengigErgebnis {
+        guard p.originaleGeloescht != true else { return .einzigeKopie }
         guard p.rueckgaengigAm == nil else { return .schonErledigt }
         guard let st = DateiStat.lese(p.ziel) else { return .fehlt }
         let aktuell = p.istOrdner ? Archive.fingerabdruck(p.ziel) : dateiAbdruck(p.ziel)

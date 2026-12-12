@@ -19,6 +19,10 @@ final class ArchiveSteuerung {
     private(set) var rueckgaengigMeldung: String?
     private(set) var letztes: Archive.Protokoll?
 
+    /// Die Dateinamen sind verschlüsselt: erst mit Passwort gibt es etwas zu sehen.
+    var fragtLesePasswort = false
+    /// Nur im Speicher, bis ein anderes Archiv gewählt wird; wird weder gespeichert noch protokolliert.
+    private(set) var lesePasswort: String?
     private var task: Task<Void, Never>?
     private var abbruchZeichen: Abbruchzeichen?
     private var erzeugung = 0
@@ -46,20 +50,44 @@ final class ArchiveSteuerung {
     func waehleArchiv(_ u: URL) {
         task?.cancel()
         archiv = u; inhalt = nil; pfad = ""; auswahl = []; meldung = nil; vorschau = nil; bericht = nil; rueckgaengigMeldung = nil
+        lesePasswort = nil; fragtLesePasswort = false
         guard Archive.istArchiv(u.lastPathComponent) else { meldung = tr("arc.err.type"); return }
+        lies(u, passwort: nil)
+    }
+
+    /// Antwort auf die Passwort-Frage beim Öffnen.
+    func oeffnen(passwort: String) {
+        fragtLesePasswort = false
+        guard let u = archiv, !passwort.isEmpty else { meldung = tr("arc.err.passwort.lesen"); return }
+        meldung = nil
+        lies(u, passwort: passwort)
+    }
+    func lesePasswortVerwerfen() {
+        fragtLesePasswort = false
+        meldung = tr("arc.err.passwort.lesen")
+    }
+
+    private func lies(_ u: URL, passwort: String?) {
         erzeugung += 1
         let gen = erzeugung
         liest = true
         task = Task { [weak self] in
             _ = await Zugriff.bereitMachen(u.path)
-            let r = await Task.detached(priority: .userInitiated) { Result { try Archive.lesen(archiv: u.path) } }.value
+            let lesen = Task.detached(priority: .userInitiated) { Result { try Archive.lesen(archiv: u.path, passwort: passwort) } }
+            let r = await withTaskCancellationHandler { await lesen.value } onCancel: { lesen.cancel() }
             guard let self, gen == self.erzeugung else { return }
             self.liest = false
             switch r {
             case .success(let i):
                 self.inhalt = i
+                self.lesePasswort = passwort
                 if i.eintraege.isEmpty { self.meldung = tr("arc.err.empty") }
             case .failure(is CancellationError): break
+            case .failure(Archive.Fehler.passwortNoetig): self.fragtLesePasswort = true
+            case .failure(Archive.Fehler.passwortFalsch):
+                self.meldung = tr("arc.err.passwortfalsch")
+                self.fragtLesePasswort = true
+            case .failure(Archive.Fehler.siebenZipFehlt): self.meldung = tr("arc.err.siebenzip")
             case .failure: self.meldung = tr("arc.err.read")
             }
         }
@@ -95,6 +123,7 @@ final class ArchiveSteuerung {
         arbeitet = true
         let z = Abbruchzeichen(); abbruchZeichen = z
         let speicher = speicher, korb = papierkorb
+        let passwort = lesePasswort ?? passwort
         Task { [weak self, sperre] in
             _ = await Zugriff.bereitMachen(v.zielBasis)
             let b = await Task.detached(priority: .userInitiated) {

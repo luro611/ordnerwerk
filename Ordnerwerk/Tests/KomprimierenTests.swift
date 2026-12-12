@@ -57,6 +57,18 @@ import Foundation
         #expect(K.vorschau(quellen: [o.t.pfad("fotos")], zielBasis: o.t.pfad("ziel"), fuerWindows: true, teilGroesse: nil, freierPlatz: { _ in 10 }).konflikt == .zuWenigPlatz)
     }
 
+    @Test func ohneZielLandetDasZipNebenDenDateien() throws {
+        let o = try Ort(); try o.aufbauen()
+        let v = K.vorschau(quellen: [o.t.pfad("fotos/a.txt"), o.t.pfad("fotos/unter")], zielBasis: nil, fuerWindows: true, teilGroesse: nil)
+        #expect(v.konflikt == nil && v.zielBasis == o.t.pfad("fotos") && v.zielName == "Archiv.zip")
+        let b = K.packen(v, bestaetigung: try #require(v.bestaetigen(angezeigteAnzahl: v.anzahl)), speicher: o.s, papierkorb: o.papierkorb)
+        #expect(b.ausgang == .fertig && b.zielPfad == o.t.pfad("fotos/Archiv.zip"))
+        #expect(K.vorschau(quellen: [o.t.pfad("fotos/a.txt"), o.t.pfad("fotos/unter/b.txt")], zielBasis: nil, fuerWindows: true, teilGroesse: nil).konflikt == .zielNoetig)
+        chmod(o.t.pfad("fotos/unter"), 0o500)
+        defer { chmod(o.t.pfad("fotos/unter"), 0o700) }
+        #expect(K.vorschau(quellen: [o.t.pfad("fotos/unter/b.txt")], zielBasis: nil, fuerWindows: true, teilGroesse: nil).konflikt == .zielNichtBeschreibbar)
+    }
+
     @Test func zipOhneMacHilfsdateienUndOriginaleBleiben() throws {
         let o = try Ort(); try o.aufbauen()
         let (_, b) = try packen(o, quellen: [o.t.pfad("fotos")], windows: true)

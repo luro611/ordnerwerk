@@ -10,11 +10,17 @@ enum Archive {
 
     static let bsdtar = "/usr/bin/bsdtar"
     static let maxEintraege = 200_000
-    static let endungen = ["zip", "tar", "tgz", "tar.gz", "tbz", "tbz2", "tar.bz2", "txz", "tar.xz"]
+    static let endungen = ["zip", "7z", "rar", "tar", "tgz", "tar.gz", "tbz", "tbz2", "tar.bz2", "txz", "tar.xz"]
 
     static func istArchiv(_ name: String) -> Bool {
         let n = name.lowercased()
         return endungen.contains { n.hasSuffix("." + $0) }
+    }
+
+    /// Diese Formate liest und entpackt nur das mitgelieferte 7-Zip.
+    static func istSiebenZipFormat(_ name: String) -> Bool {
+        let n = name.lowercased()
+        return n.hasSuffix(".7z") || n.hasSuffix(".rar")
     }
 
     /// Name des Archivs ohne Endung („foo.tar.gz“ → „foo“).
@@ -81,7 +87,7 @@ enum Archive {
         return n
     }
 
-    enum Fehler: Error, Equatable { case nichtLesbar, werkzeugFehlt }
+    enum Fehler: Error, Equatable { case nichtLesbar, werkzeugFehlt, siebenZipFehlt, passwortNoetig, passwortFalsch }
 
     private static func umgebung() -> [String: String] { ["LC_ALL": "en_US.UTF-8", "PATH": "/usr/bin:/bin"] }
 
@@ -125,7 +131,11 @@ enum Archive {
     }
 
     /// Liest das Inhaltsverzeichnis. Läuft synchron, im Hintergrund aufrufen. Verändert nichts.
-    static func lesen(archiv: String, abbruch: () -> Bool = { Task.isCancelled }) throws -> Inhalt {
+    static func lesen(archiv: String, passwort: String? = nil, siebenZipPfad: String? = Komprimieren.siebenZip(),
+                      abbruch: () -> Bool = { Task.isCancelled }) throws -> Inhalt {
+        if istSiebenZipFormat(archiv) {
+            return try lesenSiebenZip(archiv: archiv, passwort: passwort, siebenZipPfad: siebenZipPfad, abbruch: abbruch)
+        }
         guard FileManager.default.isExecutableFile(atPath: bsdtar) else { throw Fehler.werkzeugFehlt }
         let p = Process()
         p.executableURL = URL(fileURLWithPath: bsdtar)
@@ -164,6 +174,110 @@ enum Archive {
         if archiv.lowercased().hasSuffix(".zip") { inh.verschluesselt = istVerschluesselt(archiv: archiv) }
         if inh.eintraege.isEmpty, p.terminationStatus != 0 || inh.abgelehnt > 0 { throw Fehler.nichtLesbar }
         return inh
+    }
+
+    // MARK: 7z und RAR (7-Zip)
+
+    /// Liest 7z und RAR mit `7zz l -slt`. Das Passwort geht nur über die Standardeingabe.
+    /// Nötig ist es zum Lesen nur, wenn auch die Dateinamen verschlüsselt sind.
+    static func lesenSiebenZip(archiv: String, passwort: String?, siebenZipPfad: String?, abbruch: () -> Bool) throws -> Inhalt {
+        guard let sz = siebenZipPfad else { throw Fehler.siebenZipFehlt }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: sz)
+        p.arguments = ["l", "-slt", "-ba", "-bd", "--", archiv]
+        p.environment = umgebung()
+        let aus = Pipe(), eingabe = Pipe()
+        p.standardOutput = aus
+        p.standardError = aus
+        p.standardInput = eingabe
+        do { try p.run() } catch { throw Fehler.werkzeugFehlt }
+        Komprimieren.sendeUndSchliesse(Data(passwort.map { ($0 + "\n").utf8 } ?? "".utf8), an: eingabe.fileHandleForWriting)
+        var daten = Data()
+        while true {
+            if abbruch() { p.terminate(); p.waitUntilExit(); throw CancellationError() }
+            let d = aus.fileHandleForReading.availableData
+            if d.isEmpty { break }
+            daten.append(d)
+            if daten.count > 200_000_000 { p.terminate(); throw Fehler.nichtLesbar }
+        }
+        p.waitUntilExit()
+        let text = String(decoding: daten, as: UTF8.self)
+        var inh = liesSlt(text)
+        if p.terminationStatus != 0 {
+            if text.contains("Enter password") || text.contains("Wrong password") || text.contains("encrypted archive") {
+                throw passwort == nil ? Fehler.passwortNoetig : Fehler.passwortFalsch
+            }
+            throw Fehler.nichtLesbar
+        }
+        // Waren die Namen verschlüsselt, ist es das ganze Archiv.
+        if passwort != nil, text.contains("Enter password") { inh.verschluesselt = true }
+        return inh
+    }
+
+    /// Wertet die Blöcke „Schlüssel = Wert“ von `7zz l -slt -ba` aus.
+    static func liesSlt(_ text: String) -> Inhalt {
+        var inh = Inhalt()
+        var felder: [String: String] = [:]
+        var vorhanden = Set<String>()
+        func fertig() {
+            defer { felder = [:] }
+            guard let roh = felder["Path"] else { return }
+            guard let pfad = normalisiere(roh) else { inh.abgelehnt += 1; return }
+            if inh.eintraege.count >= maxEintraege { inh.abgeschnitten = true; return }
+            let attr = felder["Attributes"] ?? ""
+            let unix = attr.split(separator: " ").last.map(String.init) ?? ""
+            let ziel = ["Symbolic Link", "Hard Link", "Copy Link"].compactMap { felder[$0] }.first { !$0.isEmpty }
+            let istOrdner = felder["Folder"] == "+" || attr.hasPrefix("D") || unix.hasPrefix("d")
+            if felder["Encrypted"] == "+" { inh.verschluesselt = true }
+            guard vorhanden.insert(pfad).inserted else { return }
+            inh.eintraege.append(Eintrag(pfad: pfad, istOrdner: istOrdner, istLink: ziel != nil || (unix.count == 10 && unix.hasPrefix("l")),
+                                         linkZiel: ziel, groesse: istOrdner ? 0 : Int64(felder["Size"] ?? "") ?? 0,
+                                         datum: String((felder["Modified"] ?? "").prefix(10))))
+        }
+        for z in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            if z.isEmpty { fertig(); continue }
+            if z.hasPrefix("Enter password") { continue }
+            if let r = z.range(of: " =") {
+                let schluessel = String(z[..<r.lowerBound])
+                if schluessel == "Path", felder["Path"] != nil { fertig() }
+                felder[schluessel] = String(z[r.upperBound...].dropFirst())
+            }
+        }
+        fertig()
+        // Ein Eintrag unterhalb eines Links würde beim Entpacken durch den Link hindurch schreiben.
+        let links = Set(inh.eintraege.filter(\.istLink).map(\.pfad))
+        for e in inh.eintraege {
+            let teile = e.pfad.split(separator: "/")
+            if teile.count > 1, (1..<teile.count).contains(where: { links.contains(teile.prefix($0).joined(separator: "/")) }) { inh.abgelehnt += 1 }
+            else if let z = e.linkZiel, !linkBleibtDrin(pfad: e.pfad, ziel: z) { inh.abgelehnt += 1 }
+        }
+        return inh
+    }
+
+    /// Zeigt ein Link sicher auf etwas innerhalb des entpackten Ordners? Streng: nicht absolut, „..“ nur vorn
+    /// und nie über die oberste Ebene hinaus.
+    static func linkBleibtDrin(pfad: String, ziel: String) -> Bool {
+        if ziel.hasPrefix("/") { return false }
+        var tiefe = pfad.split(separator: "/").count - 1
+        var abwaerts = false
+        for t in ziel.split(separator: "/") where t != "." {
+            if t == ".." {
+                if abwaerts || tiefe == 0 { return false }
+                tiefe -= 1
+            } else { abwaerts = true }
+        }
+        return true
+    }
+
+    /// Alle Links unter dem Ordner bleiben darin (Prüfung nach dem Entpacken mit 7-Zip).
+    static func linksBleibenDrin(_ ordner: String) -> Bool {
+        guard let e = FileManager.default.enumerator(atPath: ordner) else { return false }
+        while let pfad = e.nextObject() as? String {
+            guard e.fileAttributes?[.type] as? FileAttributeType == .typeSymbolicLink else { continue }
+            guard let z = try? FileManager.default.destinationOfSymbolicLink(atPath: ordner + "/" + pfad),
+                  linkBleibtDrin(pfad: pfad, ziel: z) else { return false }
+        }
+        return true
     }
 
     // MARK: Ordneransicht
@@ -252,7 +366,7 @@ enum Archive {
         if !basisOk { k = .zielFehlt }
         else if sel.isEmpty { k = .nichtsGewaehlt }
         else if inhalt.abgeschnitten { k = .zuViele }
-        else if inhalt.verschluesselt && inhalt.abgelehnt > 0 { k = .unsicherePfade }
+        else if (inhalt.verschluesselt || istSiebenZipFormat(archiv)) && inhalt.abgelehnt > 0 { k = .unsicherePfade }
         else if let frei = freierPlatz(zielBasis), frei < groesse + groesse / 10 { k = .zuWenigPlatz }
         return Vorschau(archiv: archiv, zielBasis: zielBasis, zielName: name, auswahl: auswahl, anzahl: sel.count, groesse: groesse, konflikt: k, verschluesselt: inhalt.verschluesselt,
                         erwarteteDateien: sel.filter { !$0.istOrdner && !istHilfsdatei($0.pfad) }.count,
@@ -385,11 +499,12 @@ enum Archive {
         let prozent = Prozent()
         let log = try? FileHandle(forWritingTo: logURL)
         p.environment = umgebung()
-        if v.verschluesselt {
-            // Passwort-ZIP: nur 7-Zip. Das Passwort geht über die Leitung, nie über die Befehlszeile, und wird nirgends gespeichert.
-            guard let sz = siebenZipPfad, let pw = passwort, !pw.isEmpty else {
+        // Passwort-ZIP, 7z und RAR: nur 7-Zip. Das Passwort geht über die Leitung, nie über die Befehlszeile, und wird nirgends gespeichert.
+        let mitSiebenZip = v.verschluesselt || istSiebenZipFormat(v.archiv)
+        if mitSiebenZip {
+            guard let sz = siebenZipPfad, !v.verschluesselt || passwort?.isEmpty == false else {
                 _ = rmdir(ziel)
-                return Bericht(ausgang: .fehler, protokoll: nil, hinweise: [tr("arc.err.passwort")], zielPfad: zielFertig)
+                return Bericht(ausgang: .fehler, protokoll: nil, hinweise: [tr(siebenZipPfad == nil ? "arc.err.siebenzip" : "arc.err.passwort")], zielPfad: zielFertig)
             }
             p.executableURL = URL(fileURLWithPath: sz)
             // -aos: nichts überschreiben; -spd: Namen sind keine Muster.
@@ -410,8 +525,8 @@ enum Archive {
             return Bericht(ausgang: ausgang, protokoll: nil, hinweise: hinweise, zielPfad: zielFertig)
         }
         do { try p.run() } catch { return aufraeumen(.fehler, [error.localizedDescription]) }
-        if v.verschluesselt, let pw = passwort { Komprimieren.sendeUndSchliesse(Data((pw + "\n").utf8), an: eingabe.fileHandleForWriting) }
-        if v.verschluesselt {
+        if mitSiebenZip {
+            Komprimieren.sendeUndSchliesse(Data(passwort.map { ($0 + "\n").utf8 } ?? "".utf8), an: eingabe.fileHandleForWriting)
             ausgabe.fileHandleForReading.readabilityHandler = { h in
                 let d = h.availableData
                 if d.isEmpty { h.readabilityHandler = nil } else { prozent.lies(d) }
@@ -426,7 +541,7 @@ enum Archive {
             usleep(100_000)
             runde += 1
             // `bsdtar` fragt bei einem unerkannten Passwort-ZIP bei jeder Datei endlos nach: sofort abbrechen.
-            if !v.verschluesselt, runde % 5 == 0, ((try? String(contentsOf: logURL, encoding: .utf8)) ?? "").lowercased().contains("passphrase") {
+            if !mitSiebenZip, runde % 5 == 0, ((try? String(contentsOf: logURL, encoding: .utf8)) ?? "").lowercased().contains("passphrase") {
                 p.terminate(); p.waitUntilExit(); try? log?.close(); return aufraeumen(.fehler, [tr("arc.err.passwort")])
             }
         }
@@ -435,14 +550,15 @@ enum Archive {
         // Bei jedem Fehlerstatus nie „fertig“: `bsdtar` legt z. B. bei Passwort-ZIPs Dateien aus lauter Nullbytes an.
         // Der (nur von uns gefüllte) Ordner kommt in den Papierkorb.
         // Ausnahme: Es wurden nur absichtlich unsichere Pfade („..“) verweigert, die schon die Vorschau ausgeschlossen hat.
-        if v.verschluesselt && p.terminationStatus != 0 {
+        if mitSiebenZip && p.terminationStatus != 0 {
             let l = (try? String(contentsOf: logURL, encoding: .utf8)) ?? ""
             if l.contains("Wrong password") { return aufraeumen(.fehler, [tr("arc.err.passwortfalsch")]) }
             return aufraeumen(.fehler, l.split(separator: "\n").filter { $0.contains("ERROR") }.prefix(5).map(String.init))
         }
         fortschritt(.pruefen)
         // 7-Zip meldet auch dann Erfolg, wenn es gewählte Namen nicht findet oder gleich lautende überspringt: nachzählen.
-        if v.verschluesselt && zaehleDateien(ziel) < v.erwarteteDateien { return aufraeumen(.fehler, [tr("arc.err.unvollstaendig")]) }
+        if mitSiebenZip && zaehleDateien(ziel) < v.erwarteteDateien { return aufraeumen(.fehler, [tr("arc.err.unvollstaendig")]) }
+        if mitSiebenZip && !linksBleibenDrin(ziel) { return aufraeumen(.fehler, [tr("arc.err.links")]) }
         if p.terminationStatus != 0 && !nurUnsicherePfadeVerweigert((try? String(contentsOf: logURL, encoding: .utf8)) ?? "") {
             let passwort = ((try? String(contentsOf: logURL, encoding: .utf8)) ?? "").lowercased().contains("passphrase")
             return aufraeumen(.fehler, passwort ? [tr("arc.err.passwort")] : meldungen)
