@@ -153,11 +153,12 @@ final class OrdnerwerkAppDelegate: NSObject, NSApplicationDelegate {
         zeigeOffenenLoeschlauf()
     }
 
-    /// Ein Löschlauf, der nicht zu Ende ging (Absturz, Stromausfall): sagen, wie weit er kam.
+    /// Reste von 1.7.0: Ein Löschlauf, der nicht zu Ende ging (Absturz, Stromausfall), wird noch gemeldet.
     private func zeigeOffenenLoeschlauf() {
-        let journal = PackenLoeschen.JournalSpeicher.standard
-        guard !journal.offene().isEmpty, let s = try? CommanderSperre.nehmen(in: Commander.Journal.standardOrdner) else { return }
+        guard let s = try? CommanderSperre.nehmen(in: Commander.Journal.standardOrdner) else { return }
         defer { s.freigeben() }
+        AlterLoeschlauf.raeumePruefOrdner()
+        let journal = AlterLoeschlauf.JournalSpeicher.standard
         for l in journal.offene() {
             let n = journal.geloescht(l.id)
             let a = NSAlert()
@@ -170,17 +171,6 @@ final class OrdnerwerkAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        if PackenLoeschenRegister.shared.laeuft {
-            let a = NSAlert()
-            a.messageText = tr("quit.lauf.titel")
-            a.informativeText = tr("pl.quit.text")
-            a.addButton(withTitle: tr("cmd.quit.weiter"))
-            a.addButton(withTitle: tr("quit.lauf.beenden"))
-            guard a.runModal() == .alertSecondButtonReturn else { return .terminateCancel }
-            guard PackenLoeschenRegister.shared.laeuft else { return .terminateNow }
-            PackenLoeschenRegister.shared.abbrechenUndMelden { NSApp.reply(toApplicationShouldTerminate: true) }
-            return .terminateLater
-        }
         let register = CommanderLaufRegister.shared
         if let st = register.stand {
             let a = NSAlert()

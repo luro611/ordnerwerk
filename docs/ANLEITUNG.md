@@ -336,9 +336,9 @@ Der Baustein **Teilen** zerlegt eine große Datei in gleich große Teile (zum Ve
 
 ## 9f. Komprimieren: Dateien zu ZIP packen
 
-Der Baustein **Komprimieren** packt Dateien und Ordner zu einer ZIP-Datei. Es wird nichts überschrieben, und die Originale bleiben (außer bei „Packen und Originale löschen“, siehe unten): Gibt es den Namen schon, heißt das neue ZIP „Name 2.zip“.
+Der Baustein **Komprimieren** packt Dateien und Ordner zu einer ZIP-Datei. Es wird nichts überschrieben, und die Originale bleiben: Gibt es den Namen schon, heißt das neue ZIP „Name 2.zip“.
 
-![Komprimieren: gewählter Ordner, Optionen, Vorschau und die beiden Knöpfe](bilder/20-komprimieren.png)
+![Komprimieren: gewählter Ordner, Optionen, Vorschau und der Knopf zum Packen](bilder/20-komprimieren.png)
 
 1. **Dateien und Ordner wählen …**. Ohne weitere Angabe landet das ZIP **am selben Ort**, neben den gewählten Dateien. Für einen anderen Platz: **Anderer Ordner …** (mit ✕ wieder zurück). Liegen die Dateien in verschiedenen Ordnern, musst du einen Ordner wählen. Der Zielordner darf nicht in einer der gewählten Quellen liegen.
 2. **Für Windows aufräumen** (eingeschaltet): lässt Mac-Hilfsdateien weg (`.DS_Store`, `._`-Dateien, `__MACOSX`). Sonst sehen Windows-Nutzer lauter fremde Dateien im ZIP.
@@ -348,16 +348,7 @@ Der Baustein **Komprimieren** packt Dateien und Ordner zu einer ZIP-Datei. Es wi
 
 Gepackt wird mit dem Systemwerkzeug `bsdtar` (große ZIPs über 4 GB und über 100.000 Dateien sind getestet), mit Passwort mit 7-Zip.
 
-### Packen und Originale löschen
-
-Der Knopf **Packen und Originale löschen …** macht aus Dateien ein ZIP und entfernt danach die Originale. **Sie sind dann endgültig weg, nicht im Papierkorb.** Darum geht die App so vor:
-
-1. Sie packt, sichert die ZIP-Datei und liest sie mit einem zweiten Werkzeug gegen.
-2. Sie entpackt das ZIP probeweise auf den Mac und vergleicht **jede Datei** mit dem Original. Dafür braucht der Mac so viel freien Platz, wie die Dateien groß sind. Die Prüfkopie wird gleich wieder entfernt.
-3. Du siehst die Warnungen und **tippst die Anzahl der Dateien ein**. Erst dann geht „Originale löschen“. Mit „Nicht löschen“ bleiben ZIP und Originale.
-4. Jede Datei wird direkt vor dem Löschen noch einmal geprüft. Wurde sie verändert, ist sie neu oder ist die ZIP-Datei weg, bleibt sie stehen. Am Ende steht: „X Dateien gelöscht, Y noch da“. Wurde das Löschen unterbrochen (z. B. Stromausfall), sagt die App es beim nächsten Start. Ein „Rückgängig“ gibt es nicht; mit **Archive** kannst du das ZIP wieder entpacken.
-
-**Gesperrt ist das Löschen unter anderem**, wenn „Für Windows aufräumen“ oder das Zerlegen eingeschaltet ist, die Dateien in verschiedenen Ordnern liegen, Cloud-Platzhalter, gesperrte Dateien, Mediatheken oder Programme dabei sind, oder wenn Dateien **Mac-Zusatzdaten** haben (z. B. Finder-Tags, Kommentare, Ressourcen): Die kämen nicht ins ZIP. Die App nennt immer den Grund und die betroffenen Dateien. Lokale Platten (APFS, Mac OS Extended) und Freigaben per SMB gehen; FAT/exFAT mit Hinweis; WebDAV, FTP und AFP nicht.
+**Originale löschen:** Das macht Ordnerwerk beim Packen nie. Wenn du Platz brauchst, prüfe das ZIP (zum Beispiel mit **Archive**) und lösche die Originale danach selbst im Finder oder im **Commander**. Der Knopf „Packen und Originale löschen“ aus Version 1.7.0 wurde wieder entfernt.
 
 ## 10. Commander: zwei Ordner nebeneinander
 

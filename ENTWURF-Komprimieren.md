@@ -5,7 +5,10 @@
 2. **Woanders hin:** Knopf **„Anderer Ordner …“** wie heute; ist er gewählt, heißt der Hauptknopf **„Packen“**, ein „×“ setzt zurück auf „am selben Ort“.
 3. Nichts wird überschrieben (freier Name wie heute). Ist der Quellordner nicht beschreibbar, Hinweis, anderen Ordner zu wählen.
 
-## Teil B: Packen und Originale löschen (Risiko HOCH, endgültiges Löschen)
+## Teil B: Packen und Originale löschen (verworfen)
+
+**Verworfen von Lutz am 12.12.2026, nach dem Test von 1.7.0:** Ordnerwerk löscht nie automatisch Originale. Man packt und löscht danach selbst im Finder oder Commander. Die Funktion war nur in 1.7.0 und ist wieder entfernt; geblieben sind die Meldung eines dort unterbrochenen Löschlaufs (`AlterLoeschlauf.swift`) und dass „Rückgängig“ das einzige ZIP nicht wegräumt. Der Text unten ist nur noch die Vorgeschichte.
+
 (Nach der Opus-Prüfung überarbeitet.) Eigener, abgesetzter Knopf **„Packen und Originale löschen …“**, nie der Standard.
 
 **Wann gesperrt** (mit verständlichem Grund)

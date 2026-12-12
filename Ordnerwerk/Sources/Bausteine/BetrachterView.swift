@@ -27,7 +27,8 @@ struct BetrachterView: View {
     var body: some View {
         HSplitView {
             BetrachterBaum(modell: modell, baum: baum)
-                .frame(minWidth: 170, idealWidth: 220, maxWidth: 300, maxHeight: .infinity)
+                .frame(minWidth: 200, maxWidth: 420, maxHeight: .infinity)
+                .background(SpaltenBreite())
             VStack(spacing: 0) {
                 Group { if modell.gross { grossLeiste } else { rasterLeiste } }
                     .padding(.horizontal, 12).frame(height: 40)
@@ -144,6 +145,48 @@ struct BetrachterView: View {
         case "-": guard let z = zoom.zoomen else { return false }; z(1 / 1.4); return true
         case "0": guard let p = zoom.passen else { return false }; p(); return true
         default: return false
+        }
+    }
+}
+
+/// Breite der linken Spalte: `HSplitView` öffnet sie sonst ganz schmal und merkt sich nichts.
+/// Setzt beim Öffnen die gemerkte Breite und speichert sie, wenn am Trenner gezogen wird.
+private struct SpaltenBreite: NSViewRepresentable {
+    static let schluessel = "betrachter.baumbreite"
+    static let anfang = 260.0
+
+    func makeNSView(context: Context) -> Sucher { Sucher() }
+    func updateNSView(_ v: Sucher, context: Context) {}
+
+    final class Sucher: NSView {
+        private var wache: NSObjectProtocol?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if let wache { NotificationCenter.default.removeObserver(wache); self.wache = nil }
+            guard window != nil else { return }
+            // Erst nach dem ersten Aufbau steht die Teilung mit ihrer Größe.
+            DispatchQueue.main.async { [weak self] in self?.einrichten() }
+        }
+
+        private func einrichten() {
+            var v = superview
+            while let x = v, !(x is NSSplitView) { v = x.superview }
+            guard window != nil, wache == nil, let teilung = v as? NSSplitView else { return }
+            let gemerkt = UserDefaults.standard.double(forKey: SpaltenBreite.schluessel)
+            // Unter der Seitenleiste liegt das linke Feld mit: Deren Breite zählt bei der Trennerstelle mit.
+            guard let feld = teilung.arrangedSubviews.first else { return }
+            let versatz = convert(bounds, to: feld).minX
+            teilung.setPosition(versatz + (gemerkt > 0 ? gemerkt : SpaltenBreite.anfang), ofDividerAt: 0)
+            wache = NotificationCenter.default.addObserver(forName: NSSplitView.didResizeSubviewsNotification, object: teilung, queue: .main) { [weak self] n in
+                // Nur das Ziehen am Trenner trägt diese Angabe, nicht das Ändern der Fenstergröße.
+                guard n.userInfo?["NSSplitViewDividerIndex"] != nil else { return }
+                MainActor.assumeIsolated {
+                    // Diese Ansicht liegt hinter der Spalte und ist genau so breit wie sie.
+                    guard let breite = self?.frame.width, breite > 0 else { return }
+                    UserDefaults.standard.set(Double(breite), forKey: SpaltenBreite.schluessel)
+                }
+            }
         }
     }
 }
