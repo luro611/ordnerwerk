@@ -1,3 +1,5 @@
+> Ersetzt: Der Betrachter wurde in 1.7.0 nach dem Vorbild FlowVision neu gebaut.
+
 # Entwurf: Betrachter wie ein kleiner Finder (zur Freigabe durch Lutz)
 
 **So soll er funktionieren:** Klick auf „Betrachter“ öffnet ein Fenster. Links siehst du den Ordner wie im Finder, rechts die gewählte Datei groß. Keine Schalter, die man erklären muss.

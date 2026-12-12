@@ -1,23 +1,180 @@
 import SwiftUI
 import AppKit
-import QuickLookUI
 
-/// Quick-Look-Vorschau als Ansicht im Fenster (Bilder, PDF, Video, Text, Office …).
-private struct VorschauAnsicht: NSViewRepresentable {
-    let url: URL
+/// Die Seite im Hauptfenster.
+struct BetrachterSeite: View {
+    var body: some View { BetrachterView(modell: .seite, imFenster: false) }
+}
 
-    func makeNSView(context: Context) -> QLPreviewView {
-        let v = QLPreviewView(frame: .zero, style: .normal)!
-        v.autostarts = true
-        v.previewItem = url as NSURL
-        return v
+/// Das eigene Fenster (⌥⌘Y im Commander, Symbol in der Menüleiste).
+struct BetrachterFenster: View {
+    var body: some View {
+        @Bindable var m = BetrachterModell.fenster
+        BetrachterView(modell: m, imFenster: true)
+            .frame(minWidth: 720, minHeight: 440)
+            .background(FensterEbene(vorn: m.immerVorn))
+            .navigationTitle(m.gross ? (m.aktuell?.lastPathComponent ?? String(localized: "btr.titel")) : String(localized: "btr.titel"))
+            .onChange(of: m.kennung) { m.uebernehmen() }
+    }
+}
+
+struct BetrachterView: View {
+    @Bindable var modell: BetrachterModell
+    let imFenster: Bool
+    @State private var baum = BetrachterBaumModell()
+    @State private var zoom = BetrachterZoom()
+
+    var body: some View {
+        HSplitView {
+            BetrachterBaum(modell: modell, baum: baum)
+                .frame(minWidth: 170, idealWidth: 220, maxWidth: 300, maxHeight: .infinity)
+            VStack(spacing: 0) {
+                Group { if modell.gross { grossLeiste } else { rasterLeiste } }
+                    .padding(.horizontal, 12).frame(height: 40)
+                Divider()
+                ZStack {
+                    BetrachterRaster(modell: modell, listenStand: modell.listenStand, massStand: modell.massStand,
+                                     groesse: modell.groesse, aktuell: modell.aktuell, gross: modell.gross)
+                        .opacity(modell.gross ? 0 : 1)
+                        .accessibilityHidden(modell.gross)
+                        .overlay { if !modell.gross { leerHinweis } }
+                    if modell.gross, let u = modell.aktuell {
+                        BetrachterGross(url: u, zoom: zoom)
+                            .id(u)
+                            .background(Color(nsColor: .underPageBackgroundColor))
+                            .background(TastenWache(taste: taste))
+                    }
+                }
+                if modell.abgeschnitten {
+                    Text("btr.abgeschnitten \(Betrachter.hoechstens)").font(.caption).foregroundStyle(.secondary).padding(6)
+                }
+            }
+            .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
+            .layoutPriority(1)
+        }
+        .onAppear { modell.beginnen() }
+        .dropDestination(for: URL.self) { urls, _ in modell.ablegen(urls) }
     }
 
-    func updateNSView(_ v: QLPreviewView, context: Context) {
-        if (v.previewItem as? NSURL) as URL? != url { v.previewItem = url as NSURL }
+    // MARK: Leisten
+
+    private var rasterLeiste: some View {
+        HStack(spacing: 10) {
+            Text(modell.ordner.map { FileManager.default.displayName(atPath: $0.path) } ?? "")
+                .font(.headline).lineLimit(1).truncationMode(.middle).help(modell.ordner?.path ?? "")
+            if modell.liest { ProgressView().controlSize(.small) }
+            Text("btr.anzahl \(modell.dateien.count)").font(.callout).foregroundStyle(.secondary).lineLimit(1)
+            Spacer(minLength: 8)
+            Toggle("btr.unterordner", isOn: $modell.mitUnterordnern).toggleStyle(.checkbox).fixedSize()
+            Image(systemName: "square.grid.3x3").foregroundStyle(.secondary).accessibilityHidden(true)
+            Slider(value: $modell.groesse, in: BetrachterModell.groessen) { Text("btr.groesse") }
+                .labelsHidden().frame(width: 110).help("btr.groesse")
+            Image(systemName: "square.grid.2x2").foregroundStyle(.secondary).accessibilityHidden(true)
+            Button { modell.neuLesen(); baum.neuLesen(); BetrachterVorschauen.shared.leeren() } label: { Label("btr.neuladen", systemImage: "arrow.clockwise") }
+                .labelStyle(.iconOnly).help("btr.neuladen")
+                .keyboardShortcut("r", modifiers: .command)
+            vorn
+        }
     }
 
-    static func dismantleNSView(_ v: QLPreviewView, coordinator: ()) { v.close() }
+    private var grossLeiste: some View {
+        HStack(spacing: 10) {
+            Button { modell.schliesseGross() } label: { Label("btr.uebersicht", systemImage: "square.grid.2x2") }
+                .help("btr.uebersicht.hilfe")
+            Button { modell.blaettern(-1) } label: { Label("btr.zurueck", systemImage: "chevron.left") }
+                .labelStyle(.iconOnly).help("btr.zurueck")
+            Button { modell.blaettern(1) } label: { Label("btr.weiter", systemImage: "chevron.right") }
+                .labelStyle(.iconOnly).help("btr.weiter")
+            Text(modell.aktuell?.lastPathComponent ?? "").font(.headline).lineLimit(1).truncationMode(.middle)
+                .help(modell.aktuell?.path ?? "")
+            if let p = modell.position {
+                Text("btr.position \(p.nummer) \(p.von)").font(.callout).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            if modell.folgtCommander {
+                Text("btr.folgt").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            if zoombar {
+                Button { zoom.zoomen?(1 / 1.4) } label: { Label("btr.kleiner", systemImage: "minus.magnifyingglass") }
+                    .labelStyle(.iconOnly).help("btr.kleiner")
+                Button { zoom.passen?() } label: { Label("btr.passen", systemImage: "arrow.up.left.and.down.right.magnifyingglass") }
+                    .labelStyle(.iconOnly).help("btr.passen")
+                Button { zoom.zoomen?(1.4) } label: { Label("btr.groesser", systemImage: "plus.magnifyingglass") }
+                    .labelStyle(.iconOnly).help("btr.groesser")
+            }
+            vorn
+        }
+    }
+
+    /// Vergrößern gibt es nur bei Bildern und PDFs (Videos und andere Dateien haben ihre eigenen Bedienelemente).
+    private var zoombar: Bool {
+        guard let u = modell.aktuell else { return false }
+        let art = Betrachter.art(u.lastPathComponent)
+        return art == .bild || art == .pdf
+    }
+
+    @ViewBuilder private var vorn: some View {
+        if imFenster {
+            Toggle(isOn: $modell.immerVorn) { Label("btr.vorn", systemImage: modell.immerVorn ? "pin.fill" : "pin") }
+                .toggleStyle(.button).labelStyle(.iconOnly).help("btr.vorn.hilfe")
+        }
+    }
+
+    @ViewBuilder private var leerHinweis: some View {
+        if modell.fehler {
+            BetrachterHinweis(symbol: "lock", text: "btr.fehler")
+        } else if modell.dateien.isEmpty && !modell.liest {
+            BetrachterHinweis(symbol: "photo.on.rectangle", text: modell.mitUnterordnern ? "btr.leer" : "btr.leer.unterordner")
+        }
+    }
+
+    /// Tasten in der Großansicht. `true`: verbraucht.
+    private func taste(_ e: NSEvent) -> Bool {
+        let befehl = e.modifierFlags.contains(.command)
+        if e.modifierFlags.intersection([.control, .option]) != [] { return false }
+        switch e.keyCode {
+        case 53: modell.schliesseGross(); return true                        // Esc
+        case 123 where !befehl: modell.blaettern(-1); return true
+        case 124 where !befehl: modell.blaettern(1); return true
+        case 49 where !befehl && zoom.abspielen != nil: zoom.abspielen?(); return true
+        default: break
+        }
+        switch e.charactersIgnoringModifiers {
+        case "+", "=": guard let z = zoom.zoomen else { return false }; z(1.4); return true
+        case "-": guard let z = zoom.zoomen else { return false }; z(1 / 1.4); return true
+        case "0": guard let p = zoom.passen else { return false }; p(); return true
+        default: return false
+        }
+    }
+}
+
+/// Fängt die Tasten im eigenen Fenster ab, solange die Großansicht zu sehen ist
+/// (Video- und PDF-Ansicht würden die Pfeiltasten sonst selbst verbrauchen).
+private struct TastenWache: NSViewRepresentable {
+    let taste: (NSEvent) -> Bool
+
+    func makeNSView(context: Context) -> Wache { let w = Wache(); w.taste = taste; return w }
+    func updateNSView(_ w: Wache, context: Context) { w.taste = taste }
+
+    final class Wache: NSView {
+        var taste: ((NSEvent) -> Bool)?
+        private var monitor: Any?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if let monitor { NSEvent.removeMonitor(monitor); self.monitor = nil }
+            guard window != nil else { return }
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] e in
+                // Ein lokaler Monitor läuft immer auf dem Hauptfaden.
+                let verbraucht = MainActor.assumeIsolated { () -> Bool in
+                    guard let self, let w = self.window, e.window === w, w.attachedSheet == nil,
+                          !(w.firstResponder is NSText) else { return false }
+                    return self.taste?(e) ?? false
+                }
+                return verbraucht ? nil : e
+            }
+        }
+    }
 }
 
 /// Setzt die Fensterebene („immer im Vordergrund“).
@@ -26,100 +183,5 @@ private struct FensterEbene: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView { NSView() }
     func updateNSView(_ v: NSView, context: Context) {
         DispatchQueue.main.async { v.window?.level = vorn ? .floating : .normal }
-    }
-}
-
-/// Die Seite im Hauptfenster: Hinweis und Knopf, öffnet das Betrachter-Fenster (beim Anklicken von selbst).
-struct BetrachterSeite: View {
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "eye").font(.system(size: 38)).foregroundStyle(.secondary)
-            Text("nav.betrachter").font(.title2.weight(.semibold))
-            Text("btr.seite.text").foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 420)
-            Button("btr.seite.knopf") { oeffnen() }.buttonStyle(.borderedProminent).controlSize(.large)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .dropDestination(for: URL.self) { urls, _ in
-            guard BetrachterSteuerung.shared.ablegen(urls) else { return false }
-            oeffnen(); return true
-        }
-        .onAppear { oeffnen() }
-    }
-
-    private func oeffnen() {
-        BetrachterSteuerung.shared.ausSeitenleisteOeffnen()
-        openWindow(id: "betrachter")
-    }
-}
-
-struct BetrachterView: View {
-    @State private var s = BetrachterSteuerung.shared
-
-    var body: some View {
-        Group {
-            if let u = s.aktuell {
-                if Betrachter.liegtNurInICloud(u) {
-                    Hinweis(symbol: "icloud.and.arrow.down", text: "btr.icloud")
-                } else {
-                    VorschauAnsicht(url: u).id(u)
-                }
-            } else {
-                Hinweis(symbol: "eye", text: "btr.leer")
-            }
-        }
-        .frame(minWidth: 360, minHeight: 280)
-        .background(FensterEbene(vorn: s.immerVorn))
-        .navigationTitle(s.aktuell?.lastPathComponent ?? String(localized: "btr.titel"))
-        .navigationSubtitle(untertitel)
-        .toolbar {
-            ToolbarItemGroup(placement: .navigation) {
-                Button { s.blaettern(-1) } label: { Label("btr.zurueck", systemImage: "chevron.left") }
-                    .keyboardShortcut(.leftArrow, modifiers: [])
-                Button { s.blaettern(1) } label: { Label("btr.weiter", systemImage: "chevron.right") }
-                    .keyboardShortcut(.rightArrow, modifiers: [])
-            }
-            ToolbarItem {
-                Button { ordnerWaehlen() } label: { Label("btr.ordner", systemImage: "folder") }
-                    .help("btr.ordner.hilfe")
-            }
-            ToolbarItem {
-                Toggle(isOn: Binding(get: { s.folgtCommander }, set: { s.folgen($0) })) { Label("btr.folgen", systemImage: "rectangle.split.2x1") }
-                    .disabled(s.commander == nil)
-                    .help("btr.folgen.hilfe")
-            }
-            ToolbarItem {
-                Toggle(isOn: $s.immerVorn) { Label("btr.vorn", systemImage: s.immerVorn ? "pin.fill" : "pin") }
-                    .help("btr.vorn.hilfe")
-            }
-        }
-        .onChange(of: s.kennung) { s.uebernehmen() }
-        .dropDestination(for: URL.self) { urls, _ in s.ablegen(urls) }
-    }
-
-    private func ordnerWaehlen() {
-        let p = NSOpenPanel()
-        p.canChooseDirectories = true; p.canChooseFiles = false; p.allowsMultipleSelection = false
-        p.prompt = String(localized: "btr.ordner.waehlen")
-        if let o = s.ordner { p.directoryURL = o }
-        if p.runModal() == .OK, let u = p.url { s.zeige(ordner: u) }
-    }
-
-    private var untertitel: String {
-        guard let p = s.position else { return "" }
-        return String(localized: "btr.position \(p.nummer) \(p.von)")
-    }
-
-    private struct Hinweis: View {
-        let symbol: String
-        let text: LocalizedStringKey
-        var body: some View {
-            VStack(spacing: 10) {
-                Image(systemName: symbol).font(.system(size: 34)).foregroundStyle(.secondary)
-                Text(text).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 320)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
     }
 }

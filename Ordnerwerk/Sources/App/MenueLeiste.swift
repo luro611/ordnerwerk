@@ -74,6 +74,7 @@ struct MenueLeisteInhalt: View {
             .onAppear { UeberfaelligStatus.shared.aktualisieren(auftraege: speicher.auftraege) }
         Button("mb.oeffnen") { hauptfensterZeigen(nil) }
         Button("mb.zeitplan") { hauptfensterZeigen(.zeitplan) }
+        Button("mb.betrachter") { NSApp.activate(ignoringOtherApps: true); openWindow(id: "betrachter") }
         Divider()
         Button("mb.beenden") { NSApp.terminate(nil) }
     }

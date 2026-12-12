@@ -425,6 +425,49 @@ import AppKit
         #expect(s.info == nil)
     }
 
+    @Test func betrachterZeigtDieDateiUnterDemCursorUndFolgtIhm() async throws {
+        let w = try SWelt(); try w.datei("src/a.txt", "A"); try w.datei("src/b.png", "B")
+        let s = steuerung(w, TestOeffner())
+        try await bereit(s, w); try setzeCursor(s, "a.txt")
+        let m = BetrachterModell(vorgaben: UserDefaults(suiteName: "btr-\(UUID())")!)
+        m.oeffnen(s)
+        #expect(m.folgtCommander && m.gross && m.aktuell?.path == w.b.p("src/a.txt") && m.ordner?.path == w.b.p("src"))
+        #expect(m.position! == (1, 2))
+        let vorher = m.kennung
+        try setzeCursor(s, "b.png")
+        #expect(m.kennung != vorher)
+        m.uebernehmen()
+        #expect(m.aktuell?.path == w.b.p("src/b.png"))
+        m.schliesseGross()
+        try setzeCursor(s, "a.txt")
+        m.uebernehmen()
+        #expect(!m.folgtCommander && m.aktuell?.path == w.b.p("src/b.png"), "nach Esc folgt er nicht mehr")
+    }
+
+    @Test func betrachterFolgtAuchWennDerCursorZuerstAufEinemOrdnerSteht() async throws {
+        let w = try SWelt(); try w.ordner("src/unter"); try w.datei("src/b.png", "B")
+        let s = steuerung(w, TestOeffner())
+        try await bereit(s, w); try setzeCursor(s, "unter")
+        let m = BetrachterModell(vorgaben: UserDefaults(suiteName: "btr-\(UUID())")!)
+        m.oeffnen(s)
+        #expect(m.folgtCommander && !m.gross)
+        try setzeCursor(s, "b.png")
+        m.uebernehmen()
+        #expect(m.gross && m.aktuell?.path == w.b.p("src/b.png"))
+    }
+
+    @Test func betrachterFolgtWeiterWennDerGemerkteOrdnerErstSpaeterKommt() async throws {
+        let w = try SWelt(); try w.ordner("src/unter"); try w.datei("src/b.png", "B")
+        let s = steuerung(w, TestOeffner())
+        try await bereit(s, w); try setzeCursor(s, "unter")
+        let v = UserDefaults(suiteName: "btr-\(UUID())")!
+        v.set(w.b.p("src"), forKey: BetrachterModell.merkSchluessel)
+        let m = BetrachterModell(vorgaben: v)
+        m.oeffnen(s)
+        for _ in 0..<500 where m.ordner == nil { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(m.ordner != nil && m.folgtCommander)
+    }
+
     @Test func dateiSchnellansichtSchaltetNurDenZaehlerUndVerandertNichts() async throws {
         let w = try SWelt(); try w.datei("src/a.txt", "A")
         let o = TestOeffner(); let s = steuerung(w, o)

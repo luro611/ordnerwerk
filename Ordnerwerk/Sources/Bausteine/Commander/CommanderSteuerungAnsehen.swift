@@ -101,13 +101,13 @@ extension CommanderSteuerung {
     /// Die URL, die die Schnellansicht zeigt: der Eintrag unter dem Cursor des aktiven Panels (nur Dateien und Links).
     func schnellblickURL() -> URL? {
         guard let (e, pfad) = eintragUnterCursor(aktivesPanel), e.art == .datei || e.art == .symlink || e.istPaket else { return nil }
-        return URL(fileURLWithPath: pfad)
+        return URL(fileURLWithPath: pfad, isDirectory: e.istPaket)
     }
 
     /// ⌥⌘Y: öffnet das Betrachter-Fenster (folgt danach dem Cursor des aktiven Panels). Nur lesen.
     func betrachterOeffnen(von seite: CommanderPanel.Seite? = nil) {
         if let seite { aktiviere(seite) }
-        BetrachterSteuerung.shared.oeffnen(self)
+        BetrachterModell.fenster.oeffnen(self)
         betrachterFenster?()
     }
 

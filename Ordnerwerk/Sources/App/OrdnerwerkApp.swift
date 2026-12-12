@@ -26,6 +26,7 @@ struct OrdnerwerkApp: App {
         #if DEBUG
         // Nur für die Handprüfung: ORDNERWERK_DUNKEL=1 erzwingt den Dunkelmodus, ohne den Mac umzustellen.
         if ProcessInfo.processInfo.environment["ORDNERWERK_DUNKEL"] == "1" { NSApplication.shared.appearance = NSAppearance(named: .darkAqua) }
+        if ProcessInfo.processInfo.environment["ORDNERWERK_HELL"] == "1" { NSApplication.shared.appearance = NSAppearance(named: .aqua) }
         #endif
         // Zuletzt: Sparkle liest die gespeicherten Einstellungen. Hier beginnt auch die tägliche Suche.
         _ = UpdateSteuerung.shared
@@ -121,9 +122,9 @@ struct OrdnerwerkApp: App {
         .windowResizability(.contentSize)
 
         Window("btr.titel", id: "betrachter") {
-            BetrachterView()
+            BetrachterFenster()
         }
-        .defaultSize(width: 760, height: 560)
+        .defaultSize(width: 1000, height: 680)
         .restorationBehavior(.disabled)
 
         Window("help.title", id: "anleitung") {

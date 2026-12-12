@@ -1,93 +1,185 @@
 import Testing
 import Foundation
+import AppKit
 @testable import Ordnerwerk
 
-@Suite struct BetrachterTests {
-    private let liste = ["a", "b", "c"].map { URL(fileURLWithPath: "/t/\($0).jpg") }
+/// Kleine echte Bilddatei mit bekannten Maßen.
+private func png(_ u: URL, _ b: Int, _ h: Int) throws {
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: b, pixelsHigh: h, bitsPerSample: 8, samplesPerPixel: 4,
+                               hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    try rep.representation(using: .png, properties: [:])!.write(to: u)
+}
 
-    @Test func blaettertVorUndZurueckOhneUmbruch() {
+private func baum() throws -> URL {
+    let fm = FileManager.default
+    let t = fm.temporaryDirectory.appendingPathComponent("btr-\(UUID())", isDirectory: true)
+    try fm.createDirectory(at: t.appendingPathComponent("b-unter/tief"), withIntermediateDirectories: true)
+    try fm.createDirectory(at: t.appendingPathComponent("a-unter"), withIntermediateDirectories: true)
+    try fm.createDirectory(at: t.appendingPathComponent("Paket.app/Contents"), withIntermediateDirectories: true)
+    try fm.createDirectory(at: t.appendingPathComponent(".versteckt"), withIntermediateDirectories: true)
+    try png(t.appendingPathComponent("bild10.png"), 40, 20)
+    try png(t.appendingPathComponent("bild2.png"), 20, 40)
+    for n in ["film.mov", "seite.pdf", "notiz.txt", "lied.mp3", ".unsichtbar.png",
+              "a-unter/eins.JPG", "b-unter/zwei.heic", "b-unter/tief/drei.cr2", "Paket.app/Contents/nein.png", ".versteckt/nein.png"] {
+        try Data("x".utf8).write(to: t.appendingPathComponent(n))
+    }
+    // Verknüpfung auf einen Ordner (auch im Kreis): wird nicht betreten.
+    try fm.createSymbolicLink(at: t.appendingPathComponent("b-unter/kreis"), withDestinationURL: t)
+    return t
+}
+
+private func lies(_ t: URL, unter: Bool, limit: Int = Betrachter.hoechstens) -> ([String], Betrachter.Ergebnis) {
+    var namen: [String] = []
+    let r = Betrachter.lesen(t, unterordner: unter, limit: limit) { namen.append(contentsOf: $0.map { $0.url.lastPathComponent }) }
+    return (namen, r)
+}
+
+@Suite struct BetrachterTests {
+    let liste = ["a", "b", "c"].map { URL(fileURLWithPath: "/x/\($0)") }
+
+    @Test func blaetternOhneUmbruch() {
         #expect(Betrachter.nachbar(in: liste, von: liste[0], schritt: 1) == liste[1])
         #expect(Betrachter.nachbar(in: liste, von: liste[1], schritt: -1) == liste[0])
         #expect(Betrachter.nachbar(in: liste, von: liste[2], schritt: 1) == liste[2], "am Ende bleibt es stehen")
         #expect(Betrachter.nachbar(in: liste, von: liste[0], schritt: -1) == liste[0], "am Anfang bleibt es stehen")
-    }
-
-    @Test func unbekannteDateiNimmtDieErste() {
         #expect(Betrachter.nachbar(in: liste, von: nil, schritt: 1) == liste[0])
-        #expect(Betrachter.nachbar(in: liste, von: URL(fileURLWithPath: "/andere.jpg"), schritt: 1) == liste[0])
         #expect(Betrachter.nachbar(in: [], von: nil, schritt: 1) == nil)
-    }
-
-    @Test func positionZaehltAbEins() {
-        let p = Betrachter.position(in: liste, von: liste[1])
-        #expect(p?.nummer == 2 && p?.von == 3)
+        #expect(Betrachter.position(in: liste, von: liste[1])! == (2, 3))
         #expect(Betrachter.position(in: liste, von: nil) == nil)
     }
 
-    @Test func normaleDateiIstNichtNurInICloud() throws {
-        let u = FileManager.default.temporaryDirectory.appendingPathComponent("betrachter-\(UUID()).txt")
-        try "x".write(to: u, atomically: true, encoding: .utf8)
-        defer { try? FileManager.default.removeItem(at: u) }
-        #expect(!Betrachter.liegtNurInICloud(u))
+    @Test func artNachEndung() {
+        #expect(["a.jpg", "a.HEIC", "a.cr2", "a.nef", "a.arw", "a.dng", "a.png"].allSatisfy { Betrachter.art($0) == .bild })
+        #expect(Betrachter.art("a.mov") == .video && Betrachter.art("a.mp4") == .video)
+        #expect(Betrachter.art("a.pdf") == .pdf)
+        #expect(["a.txt", "a.mp3", "ohne"].allSatisfy { Betrachter.art($0) == .andere })
+    }
+
+    @Test func nurEinOrdner() throws {
+        let t = try baum(); defer { try? FileManager.default.removeItem(at: t) }
+        let (namen, r) = lies(t, unter: false)
+        #expect(namen == ["bild2.png", "bild10.png", "film.mov", "seite.pdf"])
+        #expect(r.anzahl == 4 && !r.abgeschnitten && !r.fehler)
+    }
+
+    @Test func mitUnterordnernOhneVerstecktesPaketeUndVerknuepfungen() throws {
+        let t = try baum(); defer { try? FileManager.default.removeItem(at: t) }
+        #expect(lies(t, unter: true).0 == ["bild2.png", "bild10.png", "film.mov", "seite.pdf", "eins.JPG", "zwei.heic", "drei.cr2"])
+    }
+
+    @Test func obergrenzeAbbruchUndFehler() throws {
+        let t = try baum(); defer { try? FileManager.default.removeItem(at: t) }
+        let (namen, r) = lies(t, unter: true, limit: 3)
+        #expect(namen.count == 3 && r.abgeschnitten)
+        var etwas = false
+        Betrachter.lesen(t, unterordner: true, abbruch: { true }) { _ in etwas = true }
+        #expect(!etwas)
+        #expect(lies(t.appendingPathComponent("gibtsnicht"), unter: true).1.fehler)
+    }
+
+    @Test func seitenverhaeltnisAusDemKopf() throws {
+        let t = try baum(); defer { try? FileManager.default.removeItem(at: t) }
+        #expect(Betrachter.verhaeltnis(Betrachter.datei(t.appendingPathComponent("bild10.png"))) == 2)
+        #expect(Betrachter.verhaeltnis(Betrachter.datei(t.appendingPathComponent("bild2.png"))) == 0.5)
+        #expect(Betrachter.verhaeltnis(.init(url: t.appendingPathComponent("bild2.png"), art: .bild, nurCloud: true)) == nil, "Cloud-Dateien werden nicht angefasst")
         #expect(!Betrachter.liegtNurInICloud(URL(fileURLWithPath: "/gibt/es/nicht")))
+    }
+
+    @Test func wasserfallDichtOhneUeberlappung() {
+        let v = (0..<500).map { [0.5, 1.0, 1.5, 0.05, 20][$0 % 5] }
+        let w = Betrachter.wasserfall(verhaeltnisse: v, breite: 800, spaltenBreite: 180, abstand: 8)
+        #expect(w.spalten.count == 4 && w.rahmen.count == 500)
+        #expect(w.rahmen.allSatisfy { $0.minX >= 8 && $0.maxX <= 792.5 && $0.maxY <= w.hoehe })
+        for s in w.spalten {
+            for (a, b) in zip(s, s.dropFirst()) { #expect(w.rahmen[b].minY == w.rahmen[a].maxY + 8) }
+        }
+        // Echtes Seitenverhältnis: ein doppelt so breites Bild ist halb so hoch.
+        #expect(abs(w.rahmen[1].height - w.rahmen[1].width) <= 1)
+        #expect(abs(w.rahmen[0].height - w.rahmen[0].width * 2) <= 1)
+        let ausschnitt = CGRect(x: 0, y: 3000, width: 800, height: 600)
+        #expect(w.sichtbar(ausschnitt) == w.rahmen.indices.filter { w.rahmen[$0].maxY >= ausschnitt.minY && w.rahmen[$0].minY <= ausschnitt.maxY })
+        #expect(w.oberUnter(w.spalten[0][1], schritt: -1) == w.spalten[0][0])
+        #expect(Betrachter.wasserfall(verhaeltnisse: [1], breite: 50, spaltenBreite: 400, abstand: 8).spalten.count == 1)
+    }
+
+    @Test func wegImBaum() {
+        #expect(Betrachter.vorfahren(von: "/Users/a/Bilder/x", ab: "/Users/a") == ["/Users/a", "/Users/a/Bilder"])
+        #expect(Betrachter.vorfahren(von: "/Volumes/nas", ab: "/") == ["/", "/Volumes"])
+        #expect(Betrachter.vorfahren(von: "/Users/a", ab: "/Users/a").isEmpty)
+        #expect(Betrachter.vorfahren(von: "/Users/ab/c", ab: "/Users/a").isEmpty)
     }
 }
 
-@Suite struct BetrachterOrdnerTests {
-    private func ordner() throws -> URL {
-        let t = FileManager.default.temporaryDirectory.appendingPathComponent("ow-btr-\(UUID())")
-        try FileManager.default.createDirectory(at: t.appendingPathComponent("unter"), withIntermediateDirectories: true)
-        for n in ["b10.txt", "b2.txt", "a.txt", ".versteckt"] { try "x".write(to: t.appendingPathComponent(n), atomically: true, encoding: .utf8) }
-        return t
-    }
-    private func vorgaben() -> UserDefaults { let d = UserDefaults(suiteName: "ow-test-\(UUID())")!; return d }
+@MainActor @Suite struct BetrachterModellTests {
+    private func vorgaben() -> UserDefaults { UserDefaults(suiteName: "btr-\(UUID())")! }
 
-    @Test func ordnerlisteOhneUnterordnerUndVersteckteInFinderReihenfolge() throws {
-        let t = try ordner(); defer { try? FileManager.default.removeItem(at: t) }
-        #expect(Betrachter.dateien(imOrdner: t).map(\.lastPathComponent) == ["a.txt", "b2.txt", "b10.txt"])
-        #expect(Betrachter.dateien(imOrdner: t.appendingPathComponent("gibtsnicht")).isEmpty)
+    /// Wartet, bis eine Bedingung gilt (das Lesen läuft im Hintergrund).
+    private func warte(_ b: () -> Bool) async {
+        for _ in 0..<500 where !b() { try? await Task.sleep(for: .milliseconds(10)) }
     }
 
-    @MainActor @Test func ordnerWaehlenMerktUndStartetBeiDerErstenDatei() throws {
-        let t = try ordner(); defer { try? FileManager.default.removeItem(at: t) }
+    @Test func ordnerZeigenMerkenUndGroesse() async throws {
+        let t = try baum(); defer { try? FileManager.default.removeItem(at: t) }
         let v = vorgaben()
-        let s = BetrachterSteuerung(vorgaben: v)
-        #expect(s.ordner == nil && !s.folgtCommander)
-        s.zeige(ordner: t)
-        #expect(s.aktuell?.lastPathComponent == "a.txt" && s.position?.nummer == 1 && s.position?.von == 3)
-        s.blaettern(1); s.blaettern(1); s.blaettern(1)
-        #expect(s.aktuell?.lastPathComponent == "b10.txt")
-        // Neuer Start: der Ordner kommt aus dem Gedächtnis.
-        let neu = BetrachterSteuerung(vorgaben: v)
-        #expect(neu.ordner?.standardizedFileURL.path == t.standardizedFileURL.path)
-        neu.ausSeitenleisteOeffnen()
-        #expect(neu.aktuell?.lastPathComponent == "a.txt")
+        let m = BetrachterModell(vorgaben: v)
+        m.groesse = 300
+        m.zeige(ordner: t)
+        await m.aufgabe?.value
+        #expect(m.dateien.count == 4 && !m.liest && !m.gross && m.aktuell == nil)
+        #expect(m.verhaeltnisse[m.dateien[0].url] == 0.5)
+        m.mitUnterordnern = true
+        await m.aufgabe?.value
+        #expect(m.dateien.count == 7)
+        let neu = BetrachterModell(vorgaben: v)
+        #expect(neu.groesse == 300 && !neu.mitUnterordnern)
+        neu.beginnen()
+        await warte { neu.ordner != nil }
+        #expect(neu.ordner?.path == t.path)
     }
 
-    @MainActor @Test func gemerkterOrdnerDerFehltWirdIgnoriert() {
-        let v = vorgaben(); v.set("/gibt/es/nicht", forKey: BetrachterSteuerung.merkSchluessel)
-        let s = BetrachterSteuerung(vorgaben: v)
-        s.ausSeitenleisteOeffnen()
-        #expect(s.ordner == nil && s.aktuell == nil && v.string(forKey: BetrachterSteuerung.merkSchluessel) == nil)
+    @Test func gemerkterOrdnerDerFehltBleibtGemerkt() async throws {
+        let v = vorgaben(); v.set("/gibt/es/nicht", forKey: BetrachterModell.merkSchluessel)
+        let m = BetrachterModell(vorgaben: v)
+        m.beginnen()
+        await warte { m.ordner != nil }
+        #expect(m.ordner?.path != "/gibt/es/nicht" && v.string(forKey: BetrachterModell.merkSchluessel) == "/gibt/es/nicht")
     }
 
-    @MainActor @Test func ablegenOrdnerOderDatei() throws {
-        let t = try ordner(); defer { try? FileManager.default.removeItem(at: t) }
-        let s = BetrachterSteuerung(vorgaben: vorgaben())
-        #expect(s.ablegen([t]))
-        #expect(s.aktuell?.lastPathComponent == "a.txt")
-        #expect(s.ablegen([t.appendingPathComponent("b2.txt")]))
-        #expect(s.aktuell?.lastPathComponent == "b2.txt" && s.position?.nummer == 2)
-        #expect(!s.ablegen([t.appendingPathComponent("gibtsnicht.txt")]))
-        #expect(!s.ablegen([]))
-        #expect(!s.ablegen([URL(string: "https://example.com/x")!]))
+    @Test func abgelegtesGewinntGegenDasBeginnen() async throws {
+        let t = try baum(); defer { try? FileManager.default.removeItem(at: t) }
+        let v = vorgaben(); v.set(t.path, forKey: BetrachterModell.merkSchluessel)
+        let m = BetrachterModell(vorgaben: v)
+        #expect(m.ablegen([t.appendingPathComponent("a-unter")]))
+        m.beginnen()
+        await warte { m.ordner?.lastPathComponent == "a-unter" }
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(m.ordner?.lastPathComponent == "a-unter")
     }
 
-    @MainActor @Test func ohneCommanderKannManNichtFolgen() throws {
-        let t = try ordner(); defer { try? FileManager.default.removeItem(at: t) }
-        let s = BetrachterSteuerung(vorgaben: vorgaben())
-        s.zeige(ordner: t)
-        s.folgen(true)
-        #expect(!s.folgtCommander && s.kennung.isEmpty)
+    @Test func grossBlaetternUndZurueck() async throws {
+        let t = try baum(); defer { try? FileManager.default.removeItem(at: t) }
+        let m = BetrachterModell(vorgaben: vorgaben())
+        m.zeige(ordner: t)
+        await m.aufgabe?.value
+        m.oeffneGross(m.dateien[1].url)
+        #expect(m.gross && m.position! == (2, 4))
+        m.blaettern(1)
+        #expect(m.aktuell == m.dateien[2].url)
+        m.schliesseGross()
+        #expect(!m.gross && m.aktuell == m.dateien[2].url, "die Auswahl bleibt")
+        m.zeige(ordner: t.appendingPathComponent("a-unter"))
+        #expect(m.aktuell == nil && !m.gross)
+    }
+
+    @Test func ablegenOrdnerUndDatei() async throws {
+        let t = try baum(); defer { try? FileManager.default.removeItem(at: t) }
+        let m = BetrachterModell(vorgaben: vorgaben())
+        #expect(m.ablegen([t.appendingPathComponent("bild10.png")]))
+        await warte { m.ordner != nil }
+        #expect(m.ordner?.lastPathComponent == t.lastPathComponent && m.gross && m.aktuell?.lastPathComponent == "bild10.png")
+        #expect(m.ablegen([t.appendingPathComponent("a-unter")]))
+        await warte { m.ordner?.lastPathComponent == "a-unter" }
+        #expect(!m.gross)
+        #expect(!m.ablegen([URL(string: "https://example.com/a.png")!]))
     }
 }

@@ -98,7 +98,7 @@ Im Baustein **Zeitplan** wählst du links einen Auftrag und schaltest **Automati
 
 **Warnung „überfällig“:** Hat ein Auftrag mit eingeschaltetem Zeitplan seit mehr als **zwei Planabständen** keinen erfolgreichen Lauf (täglich: 2 Tage, wöchentlich: 14 Tage, stündlich: 24 Stunden), zeigt der Zeitplan eine Warnung, an **Zeitplan** in der Seitenleiste steht eine Zahl, und es gibt höchstens einmal am Tag eine Mitteilung. Ein frisch eingeschalteter Plan ist nicht sofort überfällig. Mit dem Schalter **Warnen, wenn überfällig** stellst du das pro Auftrag ab.
 
-**Symbol in der Menüleiste:** In den **Einstellungen (⌘,)** kannst du **Symbol in der Menüleiste zeigen** einschalten (Standard: aus). Das Menü zeigt je geplantem Auftrag den Stand (OK, Fehler, überfällig) und öffnet Ordnerwerk und den Zeitplan. Es kopiert und löscht nichts. Bei Überfälligem oder einem Fehler zeigt das Symbol ein Warndreieck.
+**Symbol in der Menüleiste:** In den **Einstellungen (⌘,)** kannst du **Symbol in der Menüleiste zeigen** einschalten (Standard: aus). Das Menü zeigt je geplantem Auftrag den Stand (OK, Fehler, überfällig) und öffnet Ordnerwerk, den Zeitplan und den Betrachter. Es kopiert und löscht nichts. Bei Überfälligem oder einem Fehler zeigt das Symbol ein Warndreieck.
 
 **Netzlaufwerk automatisch verbinden:** Im Auftrag unter **Weitere Einstellungen → Netzlaufwerk automatisch verbinden** trägst du die Adresse ein, zum Beispiel `smb://nas.local/Freigabe` (ohne Benutzer und Passwort). Fehlt vor einem Lauf die Quelle oder das Ziel, verbindet Ordnerwerk diese Adresse (höchstens 20 Sekunden, ohne Fenster). **Ordnerwerk speichert kein Passwort.** Verbinde das Laufwerk einmal im Finder (Menü **Gehe zu → Mit Server verbinden**) und setze den Haken **Passwort im Schlüsselbund sichern**. Ohne gespeichertes Passwort bleibt es bei „Ziel fehlt“. Mit **Verbindung testen** siehst du sofort, ob es klappt. Nach dem Lauf wird das Laufwerk nicht getrennt.
 
@@ -451,14 +451,7 @@ Markiere eine oder mehrere Dateien (oder stelle den Cursor darauf) und wähle im
 
 ### Betrachter (⌥⌘Y)
 
-Der Betrachter ist ein **eigenes Fenster**, das den Inhalt einer Datei zeigt: Bilder, PDF, Videos, Text und vieles mehr. Stelle den Cursor im Commander auf eine Datei und drücke **⌥⌘Y** (oder wähle **Commander → Im Betrachter öffnen**, oder im Rechtsklick-Menü **Im Betrachter öffnen**). Das Fenster bleibt offen, auch wenn du in einem anderen Programm arbeitest, zum Beispiel eine Mail liest.
-
-- Der Betrachter **folgt dem Cursor im aktiven Panel**: Wechselst du im Commander zur nächsten Datei, zeigt er diese.
-
-- Mit den **Pfeiltasten** (oder den Knöpfen oben im Fenster) gehst du im Betrachter zur vorigen und zur nächsten Datei des Ordners. Ordner werden übersprungen, am Ende bleibt er bei der letzten Datei. Oben steht, die wievielte Datei es ist („3 von 24“).
-- Der Knopf mit der Stecknadel schaltet **Immer im Vordergrund** ein. Dann liegt das Fenster über anderen Programmen.
-- Dateien, die nur in iCloud liegen, lädt der Betrachter **nicht** herunter. Lade sie zuerst im Finder.
-- Der Betrachter liest nur und verändert nichts. **F3 und ⌘Y** öffnen weiter die schwebende Schnellansicht, die sich schließt, wenn du wegklickst.
+Stelle den Cursor im Commander auf eine Datei und drücke **⌥⌘Y** (oder wähle **Commander → Im Betrachter öffnen**, oder im Rechtsklick-Menü **Im Betrachter öffnen**). Es öffnet sich das Betrachter-Fenster und zeigt die Datei groß. Solange oben **Folgt dem Commander** steht, zeigt es immer die Datei unter dem Cursor. Sonst funktioniert es wie in Abschnitt 10a. **F3 und ⌘Y** öffnen weiter die schwebende Schnellansicht, die sich schließt, wenn du wegklickst.
 
 ### Sicherheitsregeln
 
@@ -468,6 +461,25 @@ Der Betrachter ist ein **eigenes Fenster**, das den Inhalt einer Datei zeigt: Bi
 - Vor dem Verändern prüft der Commander noch einmal, ob die Quelle unverändert ist. Sonst überspringt er den Eintrag und nennt den Grund im Bericht.
 - Beendest du Ordnerwerk mit **⌘Q** mitten in einem Lauf, fragt die App und bricht sauber ab.
 - Der Commander braucht keine Administratorrechte. Fehlt der **Festplattenvollzugriff**, zeigt das Panel eine Karte mit dem Weg zu den Einstellungen (Abschnitt 2).
+
+## 10a. Betrachter: Bilder und Videos ansehen
+
+In der Seitenleiste steht unter **Dateimanager** der Eintrag **Betrachter**. Links siehst du den Ordnerbaum (Favoriten wie Bilder und Downloads, darunter alle Laufwerke, auch dein NAS), rechts alle Bilder, Videos und PDFs des gewählten Ordners als „Wasserfall“: dicht gepackt und im echten Seitenverhältnis. Vorbild für Aussehen und Bedienung ist das Programm [FlowVision](https://github.com/netdcy/FlowVision).
+
+![Betrachter mit Ordnerbaum und Vorschaubildern](bilder/24-betrachter.png)
+
+- **Ordner wählen:** links anklicken (mit dem Pfeil davor aufklappen), oder einen Ordner oder eine Datei auf das Fenster ziehen. Der zuletzt benutzte Ordner wird gemerkt, beim ersten Mal erscheint „Bilder“.
+- **Mit Unterordnern** zeigt alles aus allen Ordnern darunter zusammen. Versteckte Dateien, Programme und die Foto-Mediathek werden nicht durchsucht. Es werden höchstens 30.000 Dateien gezeigt.
+- Mit dem **Schieberegler** stellst du die Größe der Vorschaubilder ein. **Neu laden** (⌘R) liest den Ordner noch einmal.
+- **Doppelklick** (oder Eingabe und Leertaste) zeigt eine Datei groß. Mit den **Pfeiltasten** blätterst du, **Esc** oder **Übersicht** geht zurück.
+- **Vergrößern:** mit zwei Fingern auf dem Trackpad, mit den Lupen-Knöpfen oder ⌘+ / ⌘− / ⌘0. Ein Doppelklick auf das große Bild wechselt zwischen „ganz“ und vergrößert, mit der Maus verschiebst du den Ausschnitt.
+
+![Ein Bild groß im Betrachter](bilder/25-betrachter-gross.png)
+
+- Angezeigt wird, was macOS selbst kann, auch **RAW-Fotos**. Videos laufen direkt im Fenster (Leertaste: Pause). Manche Videoformate (zum Beispiel MKV) kann macOS nicht abspielen.
+- Dateien, die **nur in iCloud** liegen, lädt der Betrachter nicht herunter (Wolken-Zeichen). Lade sie zuerst im Finder.
+- Der Betrachter **liest nur**: Es wird nichts gelöscht, verschoben oder geändert.
+- Das eigene Fenster öffnest du auch über das Symbol in der Menüleiste. Dort schaltet die **Stecknadel** „Immer im Vordergrund“ ein.
 
 ## 11. Wie sicher ist das?
 
