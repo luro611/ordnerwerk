@@ -320,6 +320,7 @@ final class TempOrdner {
         let s = DuplikateSteuerung(sperreOrdner: t.url)
         s.suchen(in: t.url)
         while s.zustand != .fertig { try await Task.sleep(for: .milliseconds(20)) }
+        s.nurGleicheNamen = false      // die Testdateien heißen verschieden
         let g = try #require(s.ergebnis?.gruppen.first { $0.dateien.count == 3 })
         #expect(s.markierteAnzahl == 3)
         // a bleibt (älteste). Markiere alle anderen weiter; a lässt sich nicht markieren.
@@ -350,6 +351,7 @@ final class TempOrdner {
         let s = DuplikateSteuerung(sperreOrdner: t.url)
         s.suchen(in: t.url)
         while s.zustand != .fertig { try await Task.sleep(for: .milliseconds(20)) }
+        s.nurGleicheNamen = false      // die Testdateien heißen verschieden
         s.mindestgroesse = 1_000_000_000          // blendet alles aus
         s.ansicht = .gruppen
         #expect(s.markierteAnzahl == 0 && s.markierteBytes == 0)
@@ -370,6 +372,7 @@ final class TempOrdner {
         let s = DuplikateSteuerung(sperreOrdner: t.url)
         s.suchen(in: t.url)
         while s.zustand != .fertig { try await Task.sleep(for: .milliseconds(20)) }
+        s.nurGleicheNamen = false      // die Testdateien heißen verschieden
         // Unveränderter Vorschlag: keine Rückfrage.
         s.vorschlagAnfordern(.nurWaehlen)
         #expect(s.vorschlagFrage == nil)

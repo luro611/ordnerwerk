@@ -5,12 +5,17 @@ import Observation
 @MainActor
 @Observable
 final class UmbenennenSteuerung {
-    private(set) var wurzel: URL? { didSet { neuEinlesen() } }
+    private(set) var wurzel: URL? { didSet { abgewaehlt = []; von = ""; bis = ""; neuEinlesen() } }
     var unterordner = false { didSet { if unterordner != oldValue { neuEinlesen() } } }
     var versteckte = false { didSet { if versteckte != oldValue { neuEinlesen() } } }
     var nurEndungen = "" { didSet { if nurEndungen != oldValue { neuEinlesen() } } }
     var mitEndung = false { didSet { if mitEndung != oldValue { neuRechnen() } } }
     var regeln: [Umbenennen.Regel] = [Umbenennen.Regel()] { didSet { if regeln != oldValue { neuRechnen() } } }
+    /// Nummernbereich als Text; leer heißt ohne Grenze.
+    var von = "" { didSet { if von != oldValue { neuRechnen() } } }
+    var bis = "" { didSet { if bis != oldValue { neuRechnen() } } }
+    private(set) var abgewaehlt: Set<String> = [] { didSet { if abgewaehlt != oldValue { neuRechnen() } } }
+    private(set) var vorlagen: [Umbenennen.Vorlage] = []
 
     private(set) var vorschau: Umbenennen.Vorschau?
     private(set) var liest = false
@@ -26,15 +31,51 @@ final class UmbenennenSteuerung {
     private var einleseTask: Task<Void, Never>?
     private let speicher: Umbenennen.ProtokollSpeicher
     @ObservationIgnored private let sperre: AktionsSperrenHalter
+    private let vorlagenSpeicher: Umbenennen.VorlagenSpeicher
 
-    init(speicher: Umbenennen.ProtokollSpeicher = .standard, sperreOrdner: URL = Commander.Journal.standardOrdner) {
+    init(speicher: Umbenennen.ProtokollSpeicher = .standard, sperreOrdner: URL = Commander.Journal.standardOrdner,
+         vorlagen: Umbenennen.VorlagenSpeicher = .standard) {
         self.speicher = speicher
+        vorlagenSpeicher = vorlagen
+        self.vorlagen = vorlagen.alle()
         sperre = AktionsSperrenHalter(ordner: sperreOrdner)
         letztesLaden()
     }
 
     var optionen: Umbenennen.Optionen {
-        .init(unterordner: unterordner, versteckte: versteckte, nurEndungen: nurEndungen, mitEndung: mitEndung, regeln: regeln)
+        .init(unterordner: unterordner, versteckte: versteckte, nurEndungen: nurEndungen, mitEndung: mitEndung, regeln: regeln,
+              nummerVon: Int(von.trimmingCharacters(in: .whitespaces)), nummerBis: Int(bis.trimmingCharacters(in: .whitespaces)),
+              abgewaehlt: abgewaehlt)
+    }
+
+    // MARK: Auswahl
+
+    func umschalten(_ pfad: String) {
+        if abgewaehlt.contains(pfad) { abgewaehlt.remove(pfad) } else { abgewaehlt.insert(pfad) }
+    }
+    func alleWaehlen() { abgewaehlt = [] }
+    func keineWaehlen() { abgewaehlt = Set(einlesung?.eintraege.map(\.pfad) ?? []) }
+
+    // MARK: Vorlagen
+
+    func vorlageSpeichern(_ name: String) {
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !n.isEmpty else { return }
+        let v = Umbenennen.Vorlage(name: n, regeln: regeln, mitEndung: mitEndung, unterordner: unterordner, nurEndungen: nurEndungen)
+        vorlagenSchreiben(vorlagen.filter { $0.name != n } + [v])
+    }
+    func vorlageLaden(_ v: Umbenennen.Vorlage) {
+        regeln = v.regeln
+        mitEndung = v.mitEndung
+        unterordner = v.unterordner
+        nurEndungen = v.nurEndungen
+    }
+    func vorlageLoeschen(_ name: String) { vorlagenSchreiben(vorlagen.filter { $0.name != name }) }
+
+    private func vorlagenSchreiben(_ neu: [Umbenennen.Vorlage]) {
+        let sortiert = neu.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        do { try vorlagenSpeicher.speichern(sortiert); vorlagen = sortiert }
+        catch { meldung = tr("ren.err.template") }
     }
 
     func waehleOrdner(_ u: URL) { bericht = nil; rueckgaengigBericht = nil; wurzel = u }
@@ -103,6 +144,7 @@ final class UmbenennenSteuerung {
             self.bericht = b
             self.rueckgaengigBericht = nil
             self.letztesLaden()
+            self.abgewaehlt = []
             self.neuEinlesen()
         }
     }

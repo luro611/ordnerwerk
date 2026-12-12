@@ -20,6 +20,8 @@ enum Duplikate {
         let id: Int
         let groesse: Int64
         var dateien: [Datei]
+        /// Kopien mit gleichem Inhalt, aber anderem Namen, die wegen „Nur bei gleichem Namen“ nicht in diesem Block stehen.
+        var ausgeblendet = 0
         /// Speicher, der frei würde, wenn nur eine Kopie bliebe.
         var ersparnis: Int64 { Int64(dateien.count - 1) * groesse }
     }
@@ -36,6 +38,8 @@ enum Duplikate {
         var gruppen: [Gruppe]
         var dateienGesehen: Int
         var nichtLesbar: Int
+        /// Dateien, die zu einem Layoutprojekt gehören (siehe `LayoutProjekt`). Sie werden nie von allein markiert.
+        var layoutPfade: Set<String> = []
         var ersparnis: Int64 { gruppen.reduce(0) { $0 + $1.ersparnis } }
         var anzahlDateien: Int { gruppen.reduce(0) { $0 + $1.dateien.count } }
     }
@@ -125,7 +129,8 @@ enum Duplikate {
             }
         }
         fortschritt(Fortschritt(phase: .vergleichen, erledigt: zuPruefen, gesamt: zuPruefen))
-        return Ergebnis(gruppen: nummerieren(gruppen), dateienGesehen: gesehen, nichtLesbar: nichtLesbar)
+        return Ergebnis(gruppen: nummerieren(gruppen), dateienGesehen: gesehen, nichtLesbar: nichtLesbar,
+                        layoutPfade: LayoutProjekt.betroffene(gruppen.flatMap { $0.dateien.map(\.pfad) }))
     }
 
     private struct InodeSchluessel: Hashable {
@@ -139,7 +144,35 @@ enum Duplikate {
             var g = g; g.dateien.sort { $0.pfad < $1.pfad }; return g
         }
         sortiert.sort { $0.ersparnis != $1.ersparnis ? $0.ersparnis > $1.ersparnis : $0.dateien[0].pfad < $1.dateien[0].pfad }
-        return sortiert.enumerated().map { Gruppe(id: $0.offset, groesse: $0.element.groesse, dateien: $0.element.dateien) }
+        return sortiert.enumerated().map {
+            Gruppe(id: $0.offset, groesse: $0.element.groesse, dateien: $0.element.dateien, ausgeblendet: $0.element.ausgeblendet)
+        }
+    }
+
+    /// Schlüssel für „gleicher Name“: ohne Unterschied bei Groß-/Kleinschreibung und Unicode-Schreibweise.
+    static func namensSchluessel(_ pfad: String) -> String {
+        Zusammenfuehren.namensSchluessel((pfad as NSString).lastPathComponent)
+    }
+
+    /// Teilt jede Gruppe nach dem Dateinamen: Ein Block enthält nur Dateien, die auch gleich heißen.
+    /// Was danach allein steht, ist kein Block mehr und kann so auch nie markiert oder gelöscht werden.
+    static func nachNamen(_ gruppen: [Gruppe]) -> [Gruppe] {
+        var neu: [Gruppe] = []
+        for g in gruppen {
+            for (_, dateien) in Dictionary(grouping: g.dateien, by: { namensSchluessel($0.pfad) }) where dateien.count > 1 {
+                neu.append(Gruppe(id: 0, groesse: g.groesse, dateien: dateien, ausgeblendet: g.dateien.count - dateien.count))
+            }
+        }
+        return nummerieren(neu)
+    }
+
+    /// Was der Vorschlag markiert: Von den freien Dateien (nicht in einem Layoutprojekt) bleibt die älteste,
+    /// die übrigen freien sind markiert. Dateien eines Layoutprojekts werden nie von allein markiert.
+    static func vorschlag(_ g: Gruppe, layout: Set<String>) -> Set<String> {
+        let frei = g.dateien.filter { !layout.contains($0.pfad) }
+        guard frei.count > 1 else { return [] }
+        let behalten = standardBehalten(Gruppe(id: g.id, groesse: g.groesse, dateien: frei)).pfad
+        return Set(frei.map(\.pfad).filter { $0 != behalten })
     }
 
     /// Vorschlag, welche Kopie bleibt: die älteste, bei Gleichstand der kürzeste Pfad, dann alphabetisch.
@@ -149,6 +182,35 @@ enum Duplikate {
             let la = a.pfad.utf8.count, lb = b.pfad.utf8.count
             return la != lb ? la < lb : a.pfad < b.pfad
         }!
+    }
+}
+
+/// Erkennt Ordner von Layoutprojekten: `Links`, `Document fonts` und ähnliche Ordner, die neben
+/// InDesign- oder QuarkXPress-Dateien liegen. Dort braucht jedes Projekt seine eigene Kopie.
+enum LayoutProjekt {
+    static let ordnerNamen: Set<String> = ["links", "fonts", "document fonts", "verknüpfungen", "schriften"]
+    static let layoutEndungen: Set<String> = ["indd", "indb", "idml", "indt", "qxp", "afpub"]
+
+    /// Die Pfade, die in einem solchen Ordner (auch tiefer darin) liegen. Liest nur Ordnerinhalte.
+    static func betroffene(_ pfade: [String]) -> Set<String> {
+        var merker: [String: Bool] = [:]
+        func hatLayoutDatei(_ ordner: String) -> Bool {
+            if let w = merker[ordner] { return w }
+            let w = (try? FileManager.default.contentsOfDirectory(atPath: ordner))?
+                .contains { !$0.hasPrefix(".") && layoutEndungen.contains(($0 as NSString).pathExtension.lowercased()) } ?? false
+            merker[ordner] = w
+            return w
+        }
+        return Set(pfade.filter { pfad in
+            var ordner = (pfad as NSString).deletingLastPathComponent
+            while ordner.count > 1 {
+                let name = (ordner as NSString).lastPathComponent.precomposedStringWithCanonicalMapping.lowercased()
+                let eltern = (ordner as NSString).deletingLastPathComponent
+                if ordnerNamen.contains(name), hatLayoutDatei(eltern) { return true }
+                ordner = eltern
+            }
+            return false
+        })
     }
 }
 

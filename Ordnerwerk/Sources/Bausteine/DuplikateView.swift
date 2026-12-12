@@ -35,7 +35,7 @@ struct DuplikateView: View {
                 }
             Divider()
             inhalt
-            if s.zustand == .fertig, let e = s.ergebnis, !e.gruppen.isEmpty {
+            if s.zustand == .fertig, !s.gruppen.isEmpty {
                 Divider()
                 fuss
             }
@@ -88,11 +88,16 @@ struct DuplikateView: View {
                 hinweis(Text("dup.none \(e.dateienGesehen)"), farbe: Theme.muted)
                 Spacer()
             } else {
-                zusammenfassung(e)
-                Divider()
+                if !s.gruppen.isEmpty {
+                    zusammenfassung
+                    Divider()
+                }
                 leiste
                 Divider()
-                if s.ansicht == .ordner { ordnerListe } else { gruppenListe }
+                if s.gruppen.isEmpty {
+                    hinweis(Text("dup.samename.none"), farbe: Theme.muted)
+                    Spacer()
+                } else if s.ansicht == .ordner { ordnerListe } else { gruppenListe }
             }
         } else {
             if s.abgebrochen { hinweis(Text("dup.cancelled"), farbe: Theme.muted) }
@@ -107,10 +112,11 @@ struct DuplikateView: View {
     }
 
     /// Der klare Satz oben und der große Knopf.
-    private func zusammenfassung(_ e: Duplikate.Ergebnis) -> some View {
-        HStack(alignment: .center, spacing: 18) {
+    private var zusammenfassung: some View {
+        let summe = s.vorschlagSumme
+        return HStack(alignment: .center, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("dup.headline \(DuplikateAnsicht.ueberzaehlige(e.gruppen)) \(Anzeige.bytes(e.ersparnis))")
+                Text("dup.headline \(summe.anzahl) \(Anzeige.bytes(summe.bytes))")
                     .font(Font.title2.weight(.semibold)).foregroundStyle(Theme.ink)
                 Text("dup.headline.sub").font(.system(size: 12)).foregroundStyle(Theme.muted)
             }
@@ -118,33 +124,45 @@ struct DuplikateView: View {
             Button("dup.apply") { s.vorschlagAnfordern(.uebernehmen) }
                 .knopf(true)
                 .controlSize(.large)
-                .disabled(s.laeuft)
+                .disabled(s.laeuft || summe.anzahl == 0)
                 .help(Text("dup.apply.help"))
         }
         .padding(.horizontal, 28).padding(.vertical, 16)
     }
 
-    /// Umschalter Ordner/Einzeln, Mindestgröße, Ein-/Ausklappen.
+    /// „Nur bei gleichem Namen“, Umschalter Ordner/Einzeln, Mindestgröße, Ein-/Ausklappen.
     private var leiste: some View {
-        HStack(spacing: 12) {
-            LuroUmschalter(auswahl: Binding(get: { s.ansicht }, set: { s.ansicht = $0 }),
-                           optionen: [(wert: DuplikateSteuerung.Ansicht.ordner, titel: LocalizedStringKey("dup.view.folders")),
-                                      (wert: DuplikateSteuerung.Ansicht.gruppen, titel: LocalizedStringKey("dup.view.files"))])
-                .frame(maxWidth: 260)
-            if s.ansicht == .gruppen {
-                Text("dup.minsize").font(.system(size: 12)).foregroundStyle(Theme.muted)
-                Picker("", selection: Binding(get: { s.mindestgroesse }, set: { s.mindestgroesse = $0 })) {
-                    Text("dup.min.all").tag(Int64(0))
-                    ForEach([Int64(1_000_000), 10_000_000, 100_000_000], id: \.self) { n in
-                        Text(verbatim: Anzeige.bytes(n)).tag(n)
-                    }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                Toggle("dup.samename", isOn: Binding(get: { s.nurGleicheNamen }, set: { s.nurGleicheNamen = $0 }))
+                    .toggleStyle(.switch).controlSize(.small)
+                    .help(Text("dup.samename.help"))
+                    .disabled(s.laeuft)
+                if s.ausgeblendeteBloecke > 0 {
+                    Text("dup.samename.hidden \(s.ausgeblendeteBloecke)").font(.callout).foregroundStyle(.secondary)
                 }
-                .pickerStyle(.menu).labelsHidden().frame(width: 100)
-                Spacer(minLength: 8)
-                Button("dup.collapse") { s.alleEinklappen() }.knopf()
-                Button("dup.expand") { s.alleAusklappen() }.knopf()
-            } else {
                 Spacer(minLength: 0)
+            }
+            HStack(spacing: 12) {
+                LuroUmschalter(auswahl: Binding(get: { s.ansicht }, set: { s.ansicht = $0 }),
+                               optionen: [(wert: DuplikateSteuerung.Ansicht.ordner, titel: LocalizedStringKey("dup.view.folders")),
+                                          (wert: DuplikateSteuerung.Ansicht.gruppen, titel: LocalizedStringKey("dup.view.files"))])
+                    .frame(maxWidth: 260, alignment: .leading).fixedSize()
+                if s.ansicht == .gruppen {
+                    Text("dup.minsize").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                    Picker("", selection: Binding(get: { s.mindestgroesse }, set: { s.mindestgroesse = $0 })) {
+                        Text("dup.min.all").tag(Int64(0))
+                        ForEach([Int64(1_000_000), 10_000_000, 100_000_000], id: \.self) { n in
+                            Text(verbatim: Anzeige.bytes(n)).tag(n)
+                        }
+                    }
+                    .pickerStyle(.menu).labelsHidden().frame(width: 100)
+                    Spacer(minLength: 8)
+                    Button("dup.collapse") { s.alleEinklappen() }.knopf()
+                    Button("dup.expand") { s.alleAusklappen() }.knopf()
+                } else {
+                    Spacer(minLength: 0)
+                }
             }
         }
         .padding(.horizontal, 28).padding(.vertical, 10)
@@ -188,12 +206,12 @@ struct DuplikateView: View {
                 Spacer()
             } else {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
+                    LazyVStack(alignment: .leading, spacing: 14) {
                         ForEach(sichtbar) { g in
                             GruppenZeile(gruppe: g, s: s)
-                            Divider()
                         }
                     }
+                    .padding(.horizontal, 20).padding(.vertical, 14)
                 }
             }
         }
@@ -267,64 +285,99 @@ private struct PaarZeile: View {
     }
 }
 
-/// Eine Gruppe gleicher Dateien: Vorschau (bei Bildern), Dateiname, je Kopie „bleibt“ oder „kommt in den Papierkorb“.
+/// Ein Block mit gleichem Inhalt als eigener Kasten: je Datei der ganze Name, darunter der Ordner,
+/// und ob sie bleibt oder in den Papierkorb kommt.
 private struct GruppenZeile: View {
     let gruppe: Duplikate.Gruppe
     let s: DuplikateSteuerung
 
     var body: some View {
         let eingeklappt = s.istEingeklappt(gruppe.id)
-        let kurz = DuplikateAnsicht.kuerzen(gruppe.dateien.map(\.pfad))
-        VStack(alignment: .leading, spacing: 8) {
-            Button { s.einklappenUmschalten(gruppe.id) } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: eingeklappt ? "chevron.right" : "chevron.down")
-                        .font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted).frame(width: 12)
-                    VorschauBild(pfad: gruppe.dateien[0].pfad)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: (gruppe.dateien[0].pfad as NSString).lastPathComponent)
-                            .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
-                            .lineLimit(1).truncationMode(.middle)
-                        HStack(spacing: 8) {
-                            Text(Anzeige.bytes(gruppe.groesse)).font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(Theme.ink)
-                            Text("dup.group \(gruppe.dateien.count) \(Anzeige.bytes(gruppe.ersparnis))")
-                                .font(.system(size: 12)).foregroundStyle(Theme.muted)
-                        }
-                    }
-                    Spacer(minLength: 8)
-                }
-                .contentShape(Rectangle())
+        let abweichend = DuplikateAnsicht.abweichendeNamen(gruppe)
+        let layout = s.layoutPfade
+        VStack(alignment: .leading, spacing: 0) {
+            kopf(eingeklappt: eingeklappt, abweichend: !abweichend.isEmpty)
+            if gruppe.dateien.contains(where: { layout.contains($0.pfad) }) {
+                Label("dup.layout.warn", systemImage: "exclamationmark.triangle.fill")
+                    .symbolRenderingMode(.multicolor)
+                    .font(.callout).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 14).padding(.bottom, 10)
             }
-            .buttonStyle(.plain)
             if !eingeklappt {
-                ForEach(Array(gruppe.dateien.enumerated()), id: \.element.pfad) { i, d in
-                    kopie(d, kurz: kurz[i])
+                ForEach(gruppe.dateien, id: \.pfad) { d in
+                    Divider()
+                    kopie(d, anders: abweichend.contains(d.pfad), imLayout: layout.contains(d.pfad))
                 }
             }
         }
-        .padding(.horizontal, 28).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.line, lineWidth: 1))
     }
 
-    private func kopie(_ d: Duplikate.Datei, kurz: String) -> some View {
+    private func kopf(eingeklappt: Bool, abweichend: Bool) -> some View {
+        Button { s.einklappenUmschalten(gruppe.id) } label: {
+            HStack(spacing: 12) {
+                Image(systemName: eingeklappt ? "chevron.right" : "chevron.down")
+                    .font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted).frame(width: 12)
+                VorschauBild(pfad: gruppe.dateien[0].pfad)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("dup.block \(gruppe.dateien.count)").font(.headline)
+                    HStack(spacing: 8) {
+                        Text("dup.block.size \(Anzeige.bytes(gruppe.groesse))").font(.callout).foregroundStyle(.secondary)
+                        if gruppe.ausgeblendet > 0 {
+                            Text("dup.block.hidden \(gruppe.ausgeblendet)").font(.callout).foregroundStyle(.secondary)
+                        }
+                        if abweichend { Gelb { Text("dup.othername").font(.callout.weight(.medium)) } }
+                    }
+                    if eingeklappt {
+                        Text(verbatim: (gruppe.dateien[0].pfad as NSString).lastPathComponent)
+                            .font(.callout).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 8)
+            }
+            .padding(14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func kopie(_ d: Duplikate.Datei, anders: Bool, imLayout: Bool) -> some View {
         let markiert = s.istMarkiert(gruppe.id, d.pfad)
-        return HStack(spacing: 10) {
+        let ordner = DuplikateAnsicht.relativ(DuplikateAnsicht.ordner(von: d.pfad), zu: s.wurzel?.path)
+        let name = Text(verbatim: (d.pfad as NSString).lastPathComponent)
+            .font(.title3.weight(.medium))
+            .foregroundStyle(markiert ? Theme.muted : Theme.ink)
+        return HStack(alignment: .top, spacing: 10) {
             Button { s.umschalten(gruppe.id, d.pfad) } label: {
                 Image(systemName: markiert ? "trash.square.fill" : "checkmark.square.fill")
+                    .font(.title3)
                     .foregroundStyle(markiert ? Theme.accent : Theme.muted)
             }
             .buttonStyle(.plain)
             .disabled(!s.darfMarkieren(gruppe.id, d.pfad))
             .help(Text("dup.toggle.help"))
-            Text(markiert ? "dup.trashed" : "dup.stays")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(markiert ? Theme.accent : Theme.ink)
-                .lineLimit(1).frame(width: 170, alignment: .leading)
-            Text(verbatim: kurz).font(.system(size: 11, design: .monospaced)).foregroundStyle(markiert ? Theme.muted : Theme.ink)
-                .lineLimit(1).truncationMode(.middle)
-                .help(Text(verbatim: d.pfad))
+            VStack(alignment: .leading, spacing: 3) {
+                Group {
+                    if anders { Gelb { name } } else { name }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+                Label { Text(verbatim: ordner) } icon: { Image(systemName: "folder") }
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .help(Text(verbatim: d.pfad))
+                HStack(spacing: 8) {
+                    Text(markiert ? "dup.trashed" : "dup.stays")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(markiert ? Theme.accent : Theme.ink)
+                    Text(d.datum.formatted(date: .abbreviated, time: .shortened))
+                        .font(.caption).foregroundStyle(.secondary)
+                    if imLayout { Text("dup.layout.badge").font(.caption.weight(.medium)).foregroundStyle(.orange) }
+                }
+            }
             Spacer(minLength: 8)
-            Text(d.datum.formatted(date: .abbreviated, time: .omitted))
-                .font(.system(size: 11)).foregroundStyle(Theme.muted).lineLimit(1)
             Button { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: d.pfad)]) } label: {
                 Image(systemName: "magnifyingglass")
             }
@@ -333,7 +386,17 @@ private struct GruppenZeile: View {
                 Button("dup.keep") { s.nurBehalten(gruppe.id, d.pfad) }.knopf()
             }
         }
-        .padding(.leading, 24)
+        .padding(.horizontal, 14).padding(.vertical, 8)
+    }
+}
+
+/// Gelb hinterlegt (wie ein Textmarker), in Hell und Dunkel lesbar.
+private struct Gelb<Inhalt: View>: View {
+    @ViewBuilder var inhalt: () -> Inhalt
+    var body: some View {
+        inhalt()
+            .padding(.horizontal, 4)
+            .background(RoundedRectangle(cornerRadius: 4).fill(Color.yellow.opacity(0.32)))
     }
 }
 

@@ -189,20 +189,23 @@ Ist das Ziel nicht angesteckt, zeigt die App „Ziel nicht erreichbar“.
 
 ## 8. Duplikate finden
 
-Der Baustein **Duplikate** sucht in einem Ordner oder auf einem ganzen Volume nach Dateien mit **gleichem Inhalt**, auch wenn sie anders heißen.
+Der Baustein **Duplikate** sucht in einem Ordner oder auf einem ganzen Volume nach Dateien mit **gleichem Inhalt**. Verglichen wird immer der Inhalt, nie nur der Name.
 
 1. Im Menü **Duplikate**, dann **Ordner wählen und suchen …** und den Ordner wählen.
 2. Ordnerwerk sortiert nach Größe, vergleicht dann den Anfang und zuletzt die ganze Datei (Prüfsumme SHA-256). Bei großen Ordnern kannst du den Fortschritt sehen und die Suche abbrechen.
-3. Oben steht, wie viele Dateien doppelt sind und wie viel Platz frei werden kann. Darunter hast du zwei Ansichten:
+3. Der Schalter **Nur bei gleichem Namen** ist **eingeschaltet**: Du siehst nur Dateien, die gleichen Inhalt **und** gleichen Namen haben. Anders benannte Dateien sind ausgeblendet; sie werden nicht markiert, nicht mitgezählt und nie in den Papierkorb gelegt. Groß- und Kleinschreibung spielt dabei keine Rolle. Schaltest du ihn aus, siehst du auch diese: Sie sind **gelb** markiert („gleicher Inhalt, anderer Name“).
+4. Oben steht, wie viele Dateien doppelt sind und wie viel Platz frei werden kann. Darunter hast du zwei Ansichten:
    - **Ordner:** welche zwei Ordner gleiche Dateien teilen, die größten zuerst. So erkennst du ganze doppelte Ordner.
-   - **Einzelne Dateien:** jede Gruppe mit Dateiname und Vorschaubild. Bei jeder Kopie steht, ob sie **bleibt** oder in den **Papierkorb** kommt. Gruppen lassen sich einklappen, und mit der Lupe zeigst du eine Datei im Finder.
+   - **Einzeln:** jeder Block ist ein eigener Kasten, „**N Dateien mit gleichem Inhalt**“. Je Zeile steht der ganze Dateiname, darunter der Ordner, und ob die Datei **bleibt** oder in den **Papierkorb** kommt. Blöcke lassen sich einklappen, und mit der Lupe zeigst du eine Datei im Finder.
 
    ![Duplikate, Ansicht Ordner: welche Ordner gleiche Dateien teilen](bilder/07-duplikate-ordner.png)
 
-   ![Duplikate, Ansicht Einzeln: jede Gruppe mit Vorschaubild, „bleibt“ und „kommt in den Papierkorb“](bilder/08-duplikate-einzeln.png)
+   ![Duplikate, Ansicht Einzeln: ein Kasten je Block, mit Warnung bei einem Layoutprojekt](bilder/08-duplikate-einzeln.png)
 
-4. Pro Gruppe bleibt immer **mindestens eine Kopie**. Nach der Suche ist schon ein Vorschlag markiert (die älteste Kopie bleibt). Mit **Diese behalten** bestimmst du die Kopie selbst, **Nichts markieren** hebt alle Markierungen auf. Hast du selbst etwas geändert, fragt Ordnerwerk, bevor ein Vorschlag deine Auswahl ersetzt.
-5. **In den Papierkorb …** legt die markierten Dateien nach einer Bestätigung in den **Papierkorb des Macs**. Von dort holst du sie zurück. Vor dem Verschieben prüft Ordnerwerk, ob sich die Dateien seit der Suche geändert haben.
+5. Pro Block bleibt immer **mindestens eine Kopie**. Nach der Suche ist schon ein Vorschlag markiert (die älteste Kopie bleibt). Mit **Diese behalten** bestimmst du die Kopie selbst, **Nichts markieren** hebt alle Markierungen auf. Hast du selbst etwas geändert, fragt Ordnerwerk, bevor ein Vorschlag deine Auswahl ersetzt.
+6. **In den Papierkorb …** legt die markierten Dateien nach einer Bestätigung in den **Papierkorb des Macs**. Von dort holst du sie zurück. Vor dem Verschieben prüft Ordnerwerk, ob sich die Dateien seit der Suche geändert haben.
+
+**Layoutprojekte (InDesign, QuarkXPress, Affinity Publisher):** Liegt eine Datei in einem Ordner wie `Links`, `Fonts` oder `Document fonts` neben einer Layoutdatei, braucht jedes Projekt seine eigene Kopie. Ordnerwerk warnt dort und markiert solche Dateien **nie von allein**. Von Hand kannst du sie einzeln markieren.
 
 > Filterst du nach Mindestgröße oder nach einem Ordnerpaar, kommt nur das in den Papierkorb, was der Filter zeigt. Ausgeblendete Dateien bleiben.
 
@@ -233,22 +236,42 @@ Der Baustein **Ordner zusammenführen** holt alle Dateien aus den Unterordnern (
 
 ## 9a. Dateien umbenennen
 
-Der Baustein **Umbenennen** benennt viele Dateien auf einmal um, nach Regeln, die du selbst zusammenstellst. Praktisch für Fotos („IMG 4021“ zu „Urlaub 4021“), Rechnungen oder Downloads.
+Der Baustein **Umbenennen** benennt viele Dateien auf einmal um. Praktisch für Fotos, gescannte Bilder, CDs, Rechnungen oder Downloads.
 
 1. Im Menü **Umbenennen**, **Ordner wählen …**. Wahlweise **Mit Unterordnern**, **Versteckte Dateien** und **Nur Endungen** (zum Beispiel `jpg, png`).
-2. Stelle unter **Regeln** zusammen, was geschehen soll. Die Regeln wirken **von oben nach unten** auf jeden Namen. Mit den Pfeilen änderst du die Reihenfolge, mit **−** nimmst du eine Regel weg:
+2. **Welche Dateien:** Mit **Nummer von … bis** nimmst du nur Dateien, deren Nummer im Namen in diesem Bereich liegt (leer = alle). Einzelne Dateien wählst du unten in der Vorschau mit dem Häkchen ab. Was abgewählt ist, bleibt unberührt, und sein Name gilt als vergeben.
+3. Stelle unter **Regeln** zusammen, was geschehen soll. Die Regeln wirken **von oben nach unten** auf jeden Namen. Mit den Pfeilen änderst du die Reihenfolge, mit **−** nimmst du eine Regel weg:
+   - **Neuer Name (Muster)** (siehe unten),
    - **Suchen und ersetzen** (mit oder ohne Beachten der Groß-/Kleinschreibung),
    - **Groß-/Kleinschreibung** (alles klein, ALLES GROSS, Jedes Wort Groß, Erster Buchstabe groß),
    - **Nummerieren** (Start, Schritt, Stellen, Trenner, vorn oder hinten),
    - **Datum einfügen** (Änderungs- oder Erstellungsdatum der Datei, in drei Schreibweisen),
    - **Text davor/dahinter** und **Leerzeichen ersetzen**.
-3. Die **Endung** bleibt, wie sie ist. Nur mit **Endung mit ändern** gilt eine Regel auch für sie.
-4. Unten siehst du sofort **vorher und nachher**. Es passiert noch nichts. Rot markierte Zeilen haben einen **Konflikt** (Name doppelt, schon vergeben, leer, zu lang). Solange einer offen ist, bleibt **Umbenennen …** gesperrt; ändere dann die Regeln.
+4. Die **Endung** bleibt, wie sie ist. Nur mit **Endung mit ändern** gilt eine Regel auch für sie.
+5. Unten siehst du sofort **vorher und nachher**. Es passiert noch nichts. Rot markierte Zeilen haben einen **Konflikt** (Name doppelt, schon vergeben, leer, zu lang). Solange einer offen ist, bleibt **Umbenennen …** gesperrt; ändere dann die Regeln.
 
-![Vorschau mit zwei Regeln, vorher und nachher](bilder/17-umbenennen-vorschau.png)
+![Muster mit Serien-Tabelle, unten vorher und nachher](bilder/17-umbenennen-vorschau.png)
 
-5. **Umbenennen …** fragt noch einmal nach. Es wird **nie etwas überschrieben**, und nur die Namen ändern sich.
-6. **Rückgängig** gibt allen Dateien ihren alten Namen zurück, soweit sie noch da und unverändert sind. Das Protokoll liegt im Datenordner (Abschnitt 16).
+6. **Umbenennen …** fragt noch einmal nach. Es wird **nie etwas überschrieben**, und nur die Namen ändern sich.
+7. **Rückgängig** gibt allen Dateien ihren alten Namen zurück, soweit sie noch da und unverändert sind. Das Protokoll liegt im Datenordner (Abschnitt 16).
+
+### Neuer Name aus Bausteinen
+
+Mit **Baustein hinzufügen** setzt du den Namen in beliebiger Reihenfolge zusammen: **Freier Text**, **Zähler** (Stellen, Start, wahlweise **je Ordner neu**), **Alte Nummer** (die letzte Zahl im alten Namen), **Ordnername** (Leerzeichen und Punkte lassen sich ersetzen), **Datum**, **Alter Name** und **Serie**.
+
+**Serien:** In der Tabelle gibst du Nummernbereichen einen Namen, zum Beispiel 1–157 = `Serie1`, 158–300 = `Serie2`. Gemeint ist die Nummer im alten Namen. Jede Serie zählt neu. Dateien außerhalb aller Bereiche bleiben unberührt.
+
+Drei Beispiele:
+
+| Du hast | Bausteine | Ergebnis |
+|---|---|---|
+| `MarjanvanGessel00001-vi.tif` … | Text `Marjan_`, Serie, Text `_`, Zähler (3 Stellen) | `Marjan_Serie1_001.tif` |
+| `DSC_0001.NEF` im Ordner „2004.10.10 Amsterdam“ (**Mit Unterordnern**) | Ordnername, Text `_`, Zähler (3 Stellen, je Ordner neu) | `2004-10-10_Amsterdam_001.NEF` |
+| Doppel-CD `01` … `20`, Serien 1–10 = `1` und 11–20 = `2` | Serie, Text `-`, Zähler (2 Stellen) | `1-01` … `1-10`, `2-01` … `2-10` |
+
+**Vorlagen:** Unter **Vorlagen** speicherst du die Regeln samt Optionen unter einem Namen und lädst sie später wieder.
+
+**Begleitdateien:** Gehört zu einer Datei eine `.xmp`-Datei (Bearbeitungen aus Fotoprogrammen), wird sie mit umbenannt. Dateien mit gleichem Namen und anderer Endung (RAW und JPEG) bekommen beim Zähler im Muster dieselbe Zahl. **Fotos aus einem Lightroom-Katalog benennst du besser in Lightroom um**, sonst findet der Katalog sie nicht mehr.
 
 ## 9b. Platz belegt: was frisst den Speicher?
 

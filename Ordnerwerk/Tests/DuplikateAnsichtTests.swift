@@ -39,22 +39,10 @@ import Foundation
         #expect(DuplikateAnsicht.ueberzaehlige([g, gruppe(1, 1, ["/a/1", "/b/1"])]) == 3)
     }
 
-    @Test func kuerzenLaesstGemeinsamenAnfangWeg() {
-        let k = DuplikateAnsicht.kuerzen(["/Volumes/Bilder/2020/Urlaub/a.jpg", "/Volumes/Bilder/2021/Urlaub/a.jpg"])
-        #expect(k == ["…/2020/Urlaub/a.jpg", "…/2021/Urlaub/a.jpg"])
-    }
-
-    @Test func kuerzenSchneidetNurGanzeOrdnerAb() {
-        // „/x/Bild“ und „/x/Bilder“ sind verschiedene Ordner: nur „x“ ist gemeinsam.
-        let k = DuplikateAnsicht.kuerzen(["/x/Bild/a.jpg", "/x/Bilder/a.jpg"])
-        #expect(k == ["…/Bild/a.jpg", "…/Bilder/a.jpg"])
-    }
-
-    @Test func kuerzenOhneGemeinsamkeitUndMitEinemPfad() {
-        #expect(DuplikateAnsicht.kuerzen(["/A/a", "/B/a"]) == ["/A/a", "/B/a"])
-        #expect(DuplikateAnsicht.kuerzen(["/A/B/a"]) == ["/A/B/a"])
-        // Datei in übergeordnetem Ordner: der Name bleibt sichtbar
-        #expect(DuplikateAnsicht.kuerzen(["/A/a.txt", "/A/B/a.txt"]) == ["…/a.txt", "…/B/a.txt"])
+    @Test func abweichendeNamenMarkiertNurDieAndersheissenden() {
+        let g = gruppe(0, 5, ["/A/foto.jpg", "/B/kopie.jpg", "/C/Foto.JPG"])
+        #expect(DuplikateAnsicht.abweichendeNamen(g) == ["/B/kopie.jpg"])
+        #expect(DuplikateAnsicht.abweichendeNamen(gruppe(0, 5, ["/A/a", "/B/A"])).isEmpty)
     }
 
     @Test func relativZurWurzel() {

@@ -11,6 +11,13 @@ final class DuplikateSteuerung {
     private(set) var zustand: Zustand = .leer
     private(set) var fortschritt: Duplikate.Fortschritt?
     private(set) var ergebnis: Duplikate.Ergebnis?
+    /// Die Blöcke, mit denen gearbeitet wird (Anzeige, Markierung, Summen, Papierkorb): je nach
+    /// „Nur bei gleichem Namen“ die Inhaltsgruppen oder ihre Teile mit gleichem Namen.
+    private(set) var gruppen: [Duplikate.Gruppe] = []
+    /// Standard: an. Dateien, die anders heißen, sind dann ausgeblendet und werden nie angefasst.
+    var nurGleicheNamen = true {
+        didSet { if nurGleicheNamen != oldValue { gruppieren(auswahlBehalten: eigeneAuswahl) } }
+    }
     /// Je Gruppe die Pfade, die in den Papierkorb sollen. Mindestens eine Kopie je Gruppe bleibt immer unmarkiert.
     private(set) var markiert: [Int: Set<String>] = [:]
     /// Hat der Nutzer die Auswahl selbst geändert? Dann fragt „Vorschlag“ erst nach.
@@ -49,6 +56,8 @@ final class DuplikateSteuerung {
         zustand = .sucht
         fortschritt = nil
         ergebnis = nil
+        gruppen = []
+        nurGleicheNamen = true
         bericht = nil
         meldung = nil
         abgebrochen = false
@@ -89,9 +98,7 @@ final class DuplikateSteuerung {
         case .success(let e):
             ergebnis = e
             zustand = .fertig
-            gruppenNachId = Dictionary(uniqueKeysWithValues: e.gruppen.map { ($0.id, $0) })
-            ordnerPaare = DuplikateAnsicht.ordnerPaare(e.gruppen)
-            standardWaehlen()
+            gruppieren(auswahlBehalten: false)
         case .failure(let fehler):
             zustand = ergebnis == nil ? .leer : .fertig
             if fehler is CancellationError { abgebrochen = true }
@@ -99,15 +106,52 @@ final class DuplikateSteuerung {
         }
     }
 
+    /// Baut die Blöcke neu auf. `auswahlBehalten`: Markierungen der Pfade bleiben, soweit der Block dabei nicht
+    /// ganz markiert wäre; sonst gilt wieder der Vorschlag.
+    private func gruppieren(auswahlBehalten: Bool) {
+        let vorher = markiert.values.reduce(into: Set<String>()) { $0.formUnion($1) }
+        let alle = ergebnis?.gruppen ?? []
+        gruppen = nurGleicheNamen ? Duplikate.nachNamen(alle) : alle
+        gruppenNachId = Dictionary(uniqueKeysWithValues: gruppen.map { ($0.id, $0) })
+        ordnerPaare = DuplikateAnsicht.ordnerPaare(gruppen)
+        paarFilter = nil
+        eingeklappt = []
+        anfrage = nil
+        meldung = nil
+        guard auswahlBehalten else { return standardWaehlen() }
+        markiert = [:]
+        for g in gruppen {
+            let pfade = Set(g.dateien.map(\.pfad)).intersection(vorher)
+            // Nie alle Kopien: Ist die behaltene Kopie nicht mehr im Block, wird dort nichts markiert.
+            if !pfade.isEmpty, pfade.count < g.dateien.count { markiert[g.id] = pfade }
+        }
+    }
+
+    /// Anzahl und Größe, die der Vorschlag freigeben würde.
+    var vorschlagSumme: (anzahl: Int, bytes: Int64) {
+        let layout = layoutPfade
+        return gruppen.reduce((0, 0)) { summe, g in
+            let n = Duplikate.vorschlag(g, layout: layout).count
+            return (summe.0 + n, summe.1 + Int64(n) * g.groesse)
+        }
+    }
+    var layoutPfade: Set<String> { ergebnis?.layoutPfade ?? [] }
+    /// Blöcke mit gleichem Inhalt, die wegen „Nur bei gleichem Namen“ gar nicht erscheinen.
+    var ausgeblendeteBloecke: Int {
+        guard nurGleicheNamen, let e = ergebnis else { return 0 }
+        return e.gruppen.filter { g in Set(g.dateien.map { Duplikate.namensSchluessel($0.pfad) }).count == g.dateien.count }.count
+    }
+
     // MARK: Auswahl
 
     /// Je Gruppe bleibt die älteste Kopie (bei Gleichstand der kürzeste Pfad), alle anderen sind markiert.
+    /// Dateien eines Layoutprojekts bleiben immer unmarkiert.
     func standardWaehlen() {
         markiert = [:]
-        guard let e = ergebnis else { return }
-        for g in e.gruppen {
-            let behalten = Duplikate.standardBehalten(g).pfad
-            markiert[g.id] = Set(g.dateien.map(\.pfad).filter { $0 != behalten })
+        let layout = layoutPfade
+        for g in gruppen {
+            let weg = Duplikate.vorschlag(g, layout: layout)
+            if !weg.isEmpty { markiert[g.id] = weg }
         }
         eigeneAuswahl = false
     }
@@ -153,10 +197,12 @@ final class DuplikateSteuerung {
         eigeneAuswahl = true
     }
 
-    /// Diese Kopie bleibt, alle anderen der Gruppe werden markiert.
+    /// Diese Kopie bleibt, alle anderen der Gruppe werden markiert. Kopien in Layoutprojekten ausgenommen:
+    /// Die lassen sich nur einzeln markieren.
     func nurBehalten(_ gruppe: Int, _ pfad: String) {
         guard let g = gruppenNachId[gruppe], g.dateien.contains(where: { $0.pfad == pfad }) else { return }
-        markiert[gruppe] = Set(g.dateien.map(\.pfad).filter { $0 != pfad })
+        let layout = layoutPfade
+        markiert[gruppe] = Set(g.dateien.map(\.pfad).filter { $0 != pfad && !layout.contains($0) })
         eigeneAuswahl = true
     }
 
@@ -181,9 +227,9 @@ final class DuplikateSteuerung {
     /// Öffnet die Übersicht zur Bestätigung. Nichts wird bewegt.
     func vorbereiten() {
         meldung = nil
-        guard let e = ergebnis else { return }
+        guard ergebnis != nil else { return }
         do {
-            let plan = try DuplikatPlan.erstellen(gruppen: e.gruppen, markiert: loeschAuswahl)
+            let plan = try DuplikatPlan.erstellen(gruppen: gruppen, markiert: loeschAuswahl)
             if plan.anzahl == 0 { meldung = tr("dup.err.nothing"); return }
             anfrage = plan
         } catch { meldung = tr("dup.err.plan") }
@@ -216,8 +262,6 @@ final class DuplikateSteuerung {
         zustand = .fertig
         guard var e = ergebnis else { return }
         let weg = Set(b.verschoben.map(\.pfad))
-        // Die Auswahl der übrigen (auch ausgeblendeten) Gruppen bleibt, wie der Nutzer sie hatte.
-        let vorher = markiert.values.reduce(into: Set<String>()) { $0.formUnion($1) }
         var neu: [Duplikate.Gruppe] = []
         for g in e.gruppen {
             var g = g
@@ -225,25 +269,17 @@ final class DuplikateSteuerung {
             if g.dateien.count > 1 { neu.append(g) }
         }
         e.gruppen = Duplikate.nummerieren(neu)
+        e.layoutPfade.subtract(weg)
         ergebnis = e
-        gruppenNachId = Dictionary(uniqueKeysWithValues: e.gruppen.map { ($0.id, $0) })
-        ordnerPaare = DuplikateAnsicht.ordnerPaare(e.gruppen)
-        paarFilter = nil
-        eingeklappt = []
-        markiert = [:]
-        for g in e.gruppen {
-            let pfade = Set(g.dateien.map(\.pfad)).intersection(vorher)
-            // Nie alle Kopien: Ist die behaltene Kopie verschwunden, wird in der Gruppe nichts markiert.
-            if !pfade.isEmpty, pfade.count < g.dateien.count { markiert[g.id] = pfade }
-        }
+        // Die Auswahl der übrigen (auch ausgeblendeten) Gruppen bleibt, wie der Nutzer sie hatte.
+        gruppieren(auswahlBehalten: true)
     }
 
     // MARK: Darstellung
 
     /// Die Gruppen, die gerade sichtbar sind (nach Mindestgröße und gewähltem Ordnerpaar). Größte Ersparnis zuerst.
     var sichtbareGruppen: [Duplikate.Gruppe] {
-        guard let e = ergebnis else { return [] }
-        return e.gruppen.filter { g in
+        return gruppen.filter { g in
             g.groesse >= mindestgroesse && (paarFilter.map { DuplikateAnsicht.gruppe(g, trifft: $0) } ?? true)
         }
     }

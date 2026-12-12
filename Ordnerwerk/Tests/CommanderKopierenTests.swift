@@ -420,6 +420,7 @@ import AppKit
         let s = DuplikateSteuerung(sperreOrdner: sperrOrdner.url)
         s.suchen(in: dt.url)
         while s.zustand != .fertig { try await Task.sleep(for: .milliseconds(20)) }
+        s.nurGleicheNamen = false      // x.txt und y.txt heißen verschieden
         s.vorbereiten()
         #expect(s.anfrage != nil)
         s.bestaetigen()

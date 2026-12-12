@@ -49,19 +49,14 @@ enum DuplikateAnsicht {
         gruppen.reduce(0) { $0 + $1.dateien.count - 1 }
     }
 
-    /// Kürzt Pfade um den gemeinsamen Anfang (ganze Ordnernamen). Bleibt etwas weggelassen, steht „…/“ davor.
-    /// Gibt es keinen gemeinsamen Anfang oder nur einen Pfad, bleibt der Pfad unverändert.
-    static func kuerzen(_ pfade: [String]) -> [String] {
-        guard pfade.count > 1 else { return pfade }
-        let teile = pfade.map { ordner(von: $0).split(separator: "/", omittingEmptySubsequences: true).map(String.init) }
-        var gemeinsam = 0
-        let kuerzeste = teile.map(\.count).min() ?? 0
-        while gemeinsam < kuerzeste, teile.allSatisfy({ $0[gemeinsam] == teile[0][gemeinsam] }) { gemeinsam += 1 }
-        guard gemeinsam > 0 else { return pfade }
-        return zip(pfade, teile).map { pfad, t in
-            let name = (pfad as NSString).lastPathComponent
-            return "…/" + (Array(t.dropFirst(gemeinsam)) + [name]).joined(separator: "/")
-        }
+    /// Die Dateien eines Blocks, die anders heißen als die meisten (bei Gleichstand: als die erste).
+    static func abweichendeNamen(_ g: Duplikate.Gruppe) -> Set<String> {
+        let namen = g.dateien.map { Duplikate.namensSchluessel($0.pfad) }
+        let anzahl = namen.reduce(into: [String: Int]()) { $0[$1, default: 0] += 1 }
+        guard anzahl.count > 1 else { return [] }
+        let meiste = anzahl.values.max() ?? 0
+        let ueblich = namen.first { anzahl[$0] == meiste }
+        return Set(zip(g.dateien, namen).filter { $0.1 != ueblich }.map { $0.0.pfad })
     }
 
     /// Ordnerpfad relativ zur Wurzel der Suche, beginnend mit dem Namen der Wurzel; die Wurzel selbst heißt nur so.
