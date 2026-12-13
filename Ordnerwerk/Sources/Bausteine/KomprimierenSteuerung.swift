@@ -8,7 +8,9 @@ final class KomprimierenSteuerung {
     /// Die Seite wird beim Wechsel in der Seitenleiste neu gebaut; ein Lauf samt Bericht muss das überleben.
     static let shared = KomprimierenSteuerung()
 
-    private(set) var quellen: [URL] = [] { didSet { zaehlung = nil; berechne() } }
+    private(set) var quellen: [URL] = [] { didSet { zaehlung = nil; if quellen != oldValue { archivName = "" }; berechne() } }
+    /// Eigener Name des Archivs ohne „.zip“; leer = wie die Quelle.
+    var archivName = "" { didSet { if archivName != oldValue { berechne() } } }
     private(set) var zielBasis: URL? { didSet { zaehlung = nil; berechne() } }
     var fuerWindows = true { didSet { if fuerWindows != oldValue { berechne() } } }
     var zerlegen = false { didSet { if zerlegen != oldValue { berechne() } } }
@@ -84,17 +86,20 @@ final class KomprimierenSteuerung {
         gezaehlt = nil
         guard !quellen.isEmpty else { vorschau = nil; zaehlt = false; return }
         zaehlt = true
-        let pfade = quellen.map(\.path), ziel = zielBasis?.path, windows = fuerWindows, teil = teilBytes, mitPw = mitPasswort
+        let pfade = quellen.map(\.path), ziel = zielBasis?.path, windows = fuerWindows, teil = teilBytes, mitPw = mitPasswort, name = archivName
         // Länger als eine Minute alte Zahlen nicht weiterverwenden (für die Platzprüfung).
         let bekannt = zaehlung.flatMap { $0.fuerWindows == windows && Date().timeIntervalSince($0.wann) < 60 ? $0.ergebnis : nil }
         if bekannt == nil { vorschau = nil; gezaehlt = 0 }
         vorschauAufgabe = Task { [weak self] in
+            // Beim Tippen des Namens nicht bei jedem Buchstaben den Zielordner lesen.
+            if bekannt != nil { try? await Task.sleep(for: .milliseconds(250)) }
+            if Task.isCancelled { return }
             let arbeit = Task.detached(priority: .userInitiated) { () -> (Komprimieren.Zaehlung, Komprimieren.Vorschau)? in
                 let z = bekannt ?? Komprimieren.zaehlen(pfade, fuerWindows: windows, abbruch: { Task.isCancelled },
                                                         gezaehlt: { n in Task { @MainActor [weak self] in
                                                             if let self, self.zaehlLauf == lauf, self.gezaehlt != nil { self.gezaehlt = max(self.gezaehlt ?? 0, n) } } })
                 if Task.isCancelled { return nil }
-                return (z, Komprimieren.vorschau(quellen: pfade, zielBasis: ziel, fuerWindows: windows, teilGroesse: teil, mitPasswort: mitPw, gezaehlt: z))
+                return (z, Komprimieren.vorschau(quellen: pfade, zielBasis: ziel, fuerWindows: windows, teilGroesse: teil, mitPasswort: mitPw, gezaehlt: z, name: name))
             }
             let r = await withTaskCancellationHandler { await arbeit.value } onCancel: { arbeit.cancel() }
             guard let self, !Task.isCancelled, let (z, v) = r else { return }

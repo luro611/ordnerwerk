@@ -44,6 +44,15 @@ struct KomprimierenView: View {
                                 .buttonStyle(.borderless).help("kmp.target.reset").accessibilityLabel("kmp.target.reset")
                         }
                     }
+                    Divider()
+                    HStack(spacing: 8) {
+                        Text("kmp.name").foregroundStyle(.secondary)
+                        TextField("", text: Bindable(s).archivName,
+                                  prompt: s.quellen.isEmpty ? Text("kmp.name.hint") : Text(verbatim: Komprimieren.standardName(s.quellen.map(\.path))))
+                            .luroFeld().frame(maxWidth: 320).accessibilityLabel("kmp.name")
+                        Text(verbatim: ".zip").foregroundStyle(.secondary)
+                        Spacer(minLength: 0)
+                    }
                 }
                 Abschnitt(titel: "auswahl.optionen") {
                     Toggle("kmp.windows", isOn: Bindable(s).fuerWindows)

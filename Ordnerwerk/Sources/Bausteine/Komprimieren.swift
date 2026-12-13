@@ -18,7 +18,7 @@ enum Komprimieren {
         name == ".DS_Store" || name.hasPrefix("._") || [".Spotlight-V100", ".Trashes", ".fseventsd", ".TemporaryItems", "__MACOSX"].contains(name)
     }
 
-    enum Konflikt: String, Sendable, Equatable { case nichtsGewaehlt, quelleFehlt, zielFehlt, zuWenigPlatz, zielInQuelle, zuViele, siebenZipFehlt, verschiedeneOrdner, zielNoetig, zielNichtBeschreibbar }
+    enum Konflikt: String, Sendable, Equatable { case nichtsGewaehlt, quelleFehlt, zielFehlt, zuWenigPlatz, zielInQuelle, zuViele, siebenZipFehlt, verschiedeneOrdner, zielNoetig, zielNichtBeschreibbar, nameUngueltig }
 
     struct Vorschau: Sendable, Equatable {
         let quellen: [String]
@@ -115,18 +115,38 @@ enum Komprimieren {
         return String(decoding: e, as: UTF8.self)
     }
 
+    /// Name ohne „.zip“, den das Archiv ohne eigene Angabe bekommt.
+    static func standardName(_ quellen: [String]) -> String {
+        let basis = quellen.count == 1 ? (quellen[0] as NSString).lastPathComponent : "Archiv"
+        return basis.isEmpty ? "Archiv" : basis
+    }
+
+    /// Eingegebener Name: ohne Leerraum am Rand und ohne „.zip“ (das kommt von selbst). Leer = Standardname.
+    static func bereinigterName(_ eingabe: String) -> String {
+        var n = eingabe.trimmingCharacters(in: .whitespacesAndNewlines)
+        if n.lowercased().hasSuffix(".zip") { n = String(n.dropLast(4)).trimmingCharacters(in: .whitespaces) }
+        return n
+    }
+
+    /// Kein Ordnertrenner, nicht versteckt, und mit „ 999.zip“ noch kurz genug.
+    static func nameGueltig(_ n: String) -> Bool {
+        !n.contains("/") && !n.contains("\0") && !n.hasPrefix(".") && n.utf8.count <= 240
+    }
+
     /// `zielBasis` `nil` = am selben Ort, neben den gewählten Dateien.
     static func vorschau(quellen: [String], zielBasis gewaehltesZiel: String?, fuerWindows: Bool, teilGroesse: Int64?, mitPasswort: Bool = false,
                          siebenZipPfad: String? = siebenZip(), freierPlatz: (String) -> Int64? = Archive.freierPlatz,
-                         gezaehlt: Zaehlung? = nil) -> Vorschau {
+                         gezaehlt: Zaehlung? = nil, name: String = "") -> Vorschau {
         let zielBasis = gewaehltesZiel ?? gemeinsamerOrdner(quellen) ?? ""
         let z = gezaehlt ?? zaehlen(quellen, fuerWindows: fuerWindows)
-        let basis = quellen.count == 1 ? (quellen[0] as NSString).lastPathComponent : "Archiv"
-        let zielName = freierZipName(basis.isEmpty ? "Archiv" : basis, in: zielBasis)
+        let eigener = bereinigterName(name)
+        let gueltig = nameGueltig(eigener)
+        let zielName = freierZipName(eigener.isEmpty || !gueltig ? standardName(quellen) : eigener, in: zielBasis)
         let basisEcht = echterPfad(URL(fileURLWithPath: zielBasis))
         let inQuelle = quellen.contains { let q = echterPfad(URL(fileURLWithPath: $0)); return basisEcht == q || basisEcht.hasPrefix(q + "/") }
         var k: Konflikt?
         if quellen.isEmpty { k = .nichtsGewaehlt }
+        else if !gueltig { k = .nameUngueltig }
         else if mitPasswort && siebenZipPfad == nil { k = .siebenZipFehlt }
         else if mitPasswort && Set(quellen.map { ($0 as NSString).deletingLastPathComponent }).count > 1 { k = .verschiedeneOrdner }
         else if quellen.contains(where: { DateiStat.lese($0) == nil }) { k = .quelleFehlt }

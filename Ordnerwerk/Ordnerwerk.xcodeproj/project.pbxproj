@@ -167,6 +167,7 @@
 		BFBC56B554A64442724588DB /* UpdateWache.swift in Sources */ = {isa = PBXBuildFile; fileRef = DED5D85C923102708F8789F5 /* UpdateWache.swift */; };
 		C0AC762388005EA126507C0B /* Teilen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF11CF01B4DC36C25597F032 /* Teilen.swift */; };
 		C11B477EA517B48213634B88 /* CommanderSchutz.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF4A0FE0F3396B9F5435DF5E /* CommanderSchutz.swift */; };
+		C38BF9103F01CBE95D1DF5AD /* NeuerNameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DB52C8FE281823BA3D72086 /* NeuerNameTests.swift */; };
 		C3C8D05CDF895137EF48BFB0 /* Komponenten.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05CD771473D90D8336712BD3 /* Komponenten.swift */; };
 		C481206A235D9850C04B4DE7 /* RsyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CFCE563C15DEF22D555F1C4 /* RsyncTests.swift */; };
 		C8877B7431505DC68A87372E /* RechteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C3BD2EDA1786EEED14984B0 /* RechteView.swift */; };
@@ -255,6 +256,7 @@
 		1AD7852F80B02C8E48A17A19 /* WiederherstellenSteuerung.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiederherstellenSteuerung.swift; sourceTree = "<group>"; };
 		1BFF6EDC36DC80407E7A1741 /* CommanderSRueckgaengigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderSRueckgaengigTests.swift; sourceTree = "<group>"; };
 		1CFCE563C15DEF22D555F1C4 /* RsyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RsyncTests.swift; sourceTree = "<group>"; };
+		1DB52C8FE281823BA3D72086 /* NeuerNameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeuerNameTests.swift; sourceTree = "<group>"; };
 		1DCAE52574097CA6F1479714 /* AnleitungView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnleitungView.swift; sourceTree = "<group>"; };
 		1E0C20D97A88C1636805932A /* UpdateKonfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateKonfig.swift; sourceTree = "<group>"; };
 		1E8064511EF1826AD38FE447 /* CommanderVolume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderVolume.swift; sourceTree = "<group>"; };
@@ -694,6 +696,7 @@
 				AC0F00BC22D2C27B494A5841 /* LinksTests.swift */,
 				EA438A102A1895C4A9EB7268 /* MitgeliefertesRsyncTests.swift */,
 				D48A2666EDE9583F088F7BE4 /* NachholenTests.swift */,
+				1DB52C8FE281823BA3D72086 /* NeuerNameTests.swift */,
 				DC1560F5574534EAB8ACB369 /* PapierkorbTests.swift */,
 				D06A969640AB9F58A8F45347 /* PlatzbelegungTests.swift */,
 				D676AEF6AAA88762151587F4 /* PruefenTests.swift */,
@@ -930,6 +933,7 @@
 				B04574CFC47FC0F79A779F2E /* LinksTests.swift in Sources */,
 				30D9904DFB6C3C53399091B1 /* MitgeliefertesRsyncTests.swift in Sources */,
 				67CF69E673259A0713C6424C /* NachholenTests.swift in Sources */,
+				C38BF9103F01CBE95D1DF5AD /* NeuerNameTests.swift in Sources */,
 				085570D813DB8882B919BECC /* PapierkorbTests.swift in Sources */,
 				89767753640ACD7F97532DEC /* PlatzbelegungTests.swift in Sources */,
 				E0F31E57A503528E8730DA3C /* PruefenTests.swift in Sources */,
@@ -1138,7 +1142,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1090000;
+				CURRENT_PROJECT_VERSION = 2000000;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_APP_SANDBOX = NO;
@@ -1154,7 +1158,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.9.0;
+				MARKETING_VERSION = 2.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1202,7 +1206,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1090000;
+				CURRENT_PROJECT_VERSION = 2000000;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_APP_SANDBOX = NO;
@@ -1224,7 +1228,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.9.0;
+				MARKETING_VERSION = 2.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

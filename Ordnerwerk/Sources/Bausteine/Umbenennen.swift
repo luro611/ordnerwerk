@@ -51,7 +51,7 @@ enum Umbenennen {
 
     /// Eine Regel; die Felder gelten je nach `art`. Flach gehalten, damit die Oberfläche sie direkt binden kann.
     struct Regel: Identifiable, Equatable, Codable, Sendable {
-        enum Art: String, CaseIterable, Codable, Sendable { case neuerName, nummerAendern, ersetzen, schreibweise, nummer, datum, text, leerzeichen }
+        enum Art: String, CaseIterable, Codable, Sendable { case nameUndNummer, neuerName, nummerAendern, ersetzen, schreibweise, nummer, datum, text, leerzeichen }
         var id = UUID()
         var art: Art = .ersetzen
         // ersetzen
@@ -75,6 +75,9 @@ enum Umbenennen {
         var textHinten = ""
         // leerzeichen
         var ersatz = "_"
+        // nameUndNummer (nutzt außerdem `durch` als neuen Namen, `start`, `stellen`, `trenner`)
+        /// `true`: die vorhandene Nummer übernehmen statt neu zu zählen. Optional, damit alte Vorlagen lesbar bleiben.
+        var alteNummer: Bool?
         // neuerName
         var bausteine: [Baustein] = []
         var serien: [Serie] = []
@@ -84,6 +87,8 @@ enum Umbenennen {
             guard let n = nummer else { return nil }
             return serien.first { min($0.von, $0.bis) <= n && n <= max($0.von, $0.bis) }?.name
         }
+        /// „Neuer Name + Nummer“ mit der alten Nummer; ohne neuen Namen tut die Regel nichts.
+        var behaeltNummer: Bool { art == .nameUndNummer && alteNummer == true && !durch.isEmpty }
         var brauchtSerie: Bool { art == .neuerName && bausteine.contains { $0.art == .serie } }
     }
 
@@ -337,7 +342,7 @@ enum Umbenennen {
             guard let n, n >= (o.nummerVon ?? Int.min), n <= (o.nummerBis ?? Int.max) else { return .bereich }
         }
         if o.abgewaehlt.contains(e.pfad) { return .abgewaehlt }
-        if o.regeln.contains(where: { $0.art == .nummerAendern }), ziffern(e.name) == nil { return .ohneNummer }
+        if o.regeln.contains(where: { $0.art == .nummerAendern || $0.behaeltNummer }), ziffern(e.name) == nil { return .ohneNummer }
         if o.regeln.contains(where: { $0.brauchtSerie && $0.serie(fuer: n) == nil }) { return .ohneSerie }
         return nil
     }
@@ -371,7 +376,9 @@ enum Umbenennen {
         let hatEndung = !endung.isEmpty && !optionen.mitEndung
         var basis = hatEndung ? ns.deletingPathExtension : e.name
         for r in optionen.regeln {
-            if r.art == .nummerAendern {
+            if r.art == .nameUndNummer {
+                basis = nameMitNummer(r, in: basis, e, mitEndung: optionen.mitEndung, zaehler: &zaehler)
+            } else if r.art == .nummerAendern {
                 basis = nummerErsetzen(r, in: basis, e, mitEndung: optionen.mitEndung, zaehler: &zaehler)
             } else if r.art == .neuerName {
                 // Ohne Bausteine ändert die Regel nichts.
@@ -381,6 +388,28 @@ enum Umbenennen {
             }
         }
         return hatEndung ? basis + "." + endung : basis
+    }
+
+    /// Ersetzt den ganzen Namen durch den neuen und hängt eine Nummer an: neu gezählt (je Ordner ohne Lücken,
+    /// RAW und JPEG gleich) oder die vorhandene. `stellen` 0 heißt bei der vorhandenen: wie bisher.
+    private static func nameMitNummer(_ r: Regel, in basis: String, _ e: Eintrag, mitEndung: Bool, zaehler: inout Zaehler) -> String {
+        guard !r.durch.isEmpty else { return basis }
+        let endung = mitEndung ? (basis as NSString).pathExtension : ""
+        let zahl: String
+        if r.alteNummer == true {
+            guard let z = ziffern(e.name) else { return basis }
+            if r.stellen > 0 {
+                let kurz = z.drop { $0 == "0" }
+                let ohne = kurz.isEmpty ? "0" : String(kurz)
+                zahl = String(repeating: "0", count: max(0, min(r.stellen, 12) - ohne.count)) + ohne
+            } else { zahl = z }
+        } else {
+            let stamm = e.ordner + "/" + Zusammenfuehren.namensSchluessel((e.name as NSString).deletingPathExtension)
+            let n = r.start &+ zaehler.wert(folge: r.id.uuidString + "\u{0}" + e.ordner, stamm: stamm)
+            zahl = String(format: "%0\(max(1, min(r.stellen, 12)))ld", n)
+        }
+        let neu = r.durch + r.trenner + zahl
+        return endung.isEmpty ? neu : neu + "." + endung
     }
 
     /// Ersetzt nur die letzte Zahl im Namen. Gezählt wird je Ordner fortlaufend (Lücken werden geschlossen);
@@ -441,7 +470,7 @@ enum Umbenennen {
 
     static func anwenden(_ r: Regel, auf s: String, _ e: Eintrag, index: Int) -> String {
         switch r.art {
-        case .neuerName, .nummerAendern:
+        case .nameUndNummer, .neuerName, .nummerAendern:
             return s     // braucht die Zähler, siehe `neuerName`
         case .ersetzen:
             guard !r.suche.isEmpty else { return s }

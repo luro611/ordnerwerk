@@ -10,7 +10,7 @@ final class UmbenennenSteuerung {
     var versteckte = false { didSet { if versteckte != oldValue { neuEinlesen() } } }
     var nurEndungen = "" { didSet { if nurEndungen != oldValue { neuEinlesen() } } }
     var mitEndung = false { didSet { if mitEndung != oldValue { neuRechnen() } } }
-    var regeln: [Umbenennen.Regel] = [Umbenennen.Regel()] { didSet { if regeln != oldValue { neuRechnen() } } }
+    var regeln: [Umbenennen.Regel] = [Umbenennen.Regel(art: .nameUndNummer)] { didSet { if regeln != oldValue { neuRechnen() } } }
     /// Nummernbereich als Text; leer heißt ohne Grenze.
     var von = "" { didSet { if von != oldValue { neuRechnen() } } }
     var bis = "" { didSet { if bis != oldValue { neuRechnen() } } }

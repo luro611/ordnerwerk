@@ -166,6 +166,10 @@ struct UmbenennenView: View {
                     Button { s.regelWeg(r.id) } label: { Image(systemName: "minus.circle") }
                         .buttonStyle(.borderless).help(Text("ren.rule.remove"))
                 }
+                if r.art == .nameUndNummer {
+                    nummerZeile($r).padding(.leading, 20)
+                    Hinweistext("ren.newnum.hint").padding(.leading, 20)
+                }
                 if r.art == .nummerAendern { Hinweistext("ren.renum.hint").padding(.leading, 20) }
                 if r.art == .neuerName { BausteinEditor(regel: $r).padding(.leading, 20) }
               }
@@ -174,8 +178,29 @@ struct UmbenennenView: View {
         }
     }
 
+    /// Zweite Zeile von „Neuer Name + Nummer“.
+    private func nummerZeile(_ r: Binding<Umbenennen.Regel>) -> some View {
+        HStack(spacing: 8) {
+            Picker("", selection: Binding(get: { r.wrappedValue.alteNummer == true }, set: { alt in
+                r.wrappedValue.alteNummer = alt
+                r.wrappedValue.stellen = alt ? 0 : 3
+            })) {
+                Text("ren.num.new").tag(false)
+                Text("ren.num.keep").tag(true)
+            }
+            .labelsHidden().fixedSize()
+            if r.wrappedValue.alteNummer != true { zahlFeld("ren.f.start", r.start) }
+            zahlFeld("ren.f.digits", r.stellen)
+            Text("ren.f.sep").font(.system(size: 12)).foregroundStyle(Theme.muted)
+            TextField("", text: r.trenner).luroFeld().frame(width: 50).accessibilityLabel("ren.f.sep")
+            Spacer(minLength: 0)
+        }
+    }
+
     @ViewBuilder private func felder(_ r: Binding<Umbenennen.Regel>) -> some View {
         switch r.wrappedValue.art {
+        case .nameUndNummer:
+            TextField("ren.f.newName", text: r.durch).luroFeld().frame(minWidth: 140, maxWidth: 320)
         case .neuerName:
             EmptyView()
         case .nummerAendern:
