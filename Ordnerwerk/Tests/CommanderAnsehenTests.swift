@@ -349,6 +349,15 @@ import AppKit
         #expect(s.hinweisText == nil)
         frei = false; try setzeCursor(s, "unter"); s.komprimierenOeffnen()
         #expect(s.hinweisText != nil)
+        // Solange etwas läuft, wird nichts übergeben (der Seitenwechsel nähme den Vorgang mit).
+        frei = true; s.hinweisText = nil
+        for setze in [{ s.rueckgaengigLaeuft = true }, { s.vergleichLaeuft = true }] {
+            setze()
+            #expect(!s.kannKomprimieren)
+            s.komprimierenOeffnen()
+            s.rueckgaengigLaeuft = false; s.vergleichLaeuft = false
+        }
+        #expect(erhalten.count == 3 && s.hinweisText != nil)
     }
 
     @Test func komprimierenUebernimmtAuswahlFrisch() throws {

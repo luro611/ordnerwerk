@@ -3,6 +3,8 @@ import AppKit
 
 /// Baustein „Commander“: zwei Panels nebeneinander. Schritte 1–2: Lesen, Navigieren, Markieren (nichts wird geändert).
 struct CommanderView: View {
+    /// Wechselt die Seite dieses Fensters zu „Komprimieren“.
+    var zuKomprimieren: () -> Void = {}
     @State private var s = CommanderSteuerung()
     @State private var hoehe: CGFloat = 800
     @Environment(\.openWindow) private var openWindow
@@ -23,7 +25,14 @@ struct CommanderView: View {
         .background(Theme.bg)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hoehe = $0 }
         .task { s.start() }
-        .onAppear { s.betrachterFenster = { openWindow(id: "betrachter") } }
+        .onAppear {
+            s.betrachterFenster = { openWindow(id: "betrachter") }
+            s.anKomprimieren = { urls in
+                guard KomprimierenSteuerung.shared.uebernehmen(urls) else { return false }
+                zuKomprimieren()
+                return true
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in s.aktualisiereAlle() }
         .sheet(item: $s.musterDialog, onDismiss: { s.fokusZurueck() }) { d in MusterBlatt(steuerung: s, dialog: d) }
         .sheet(item: Binding(get: { s.blatt }, set: { if $0 == nil, s.anfrage != nil, !s.lauf.aktiv { s.anfrageVerwerfen() } }),

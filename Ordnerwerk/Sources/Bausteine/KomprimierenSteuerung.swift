@@ -81,7 +81,8 @@ final class KomprimierenSteuerung {
     /// Auswahl aus dem Commander: neue Quellen, Ziel „am selben Ort“, Name und Passwort leer. `false`, solange gepackt wird.
     func uebernehmen(_ u: [URL]) -> Bool {
         guard !arbeitet, !u.isEmpty else { return false }
-        zielZuruecksetzen(); passwort = ""; passwort2 = ""
+        if zielBasis != nil { zielZuruecksetzen() }
+        passwort = ""; passwort2 = ""
         waehleQuellen(u)
         archivName = ""
         return true

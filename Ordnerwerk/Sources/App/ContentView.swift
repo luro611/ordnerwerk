@@ -47,7 +47,7 @@ struct ContentView: View {
             case .archive: ArchiveView()
             case .komprimieren: KomprimierenView()
             case .teilen: TeilenView()
-            case .commander: CommanderView()
+            case .commander: CommanderView(zuKomprimieren: { auswahl = .komprimieren })
             case .betrachter: BetrachterSeite()
             case .pruefen: PruefenView()
             default: BausteinPlatzhalter(baustein: auswahl)

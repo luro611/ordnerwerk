@@ -162,19 +162,24 @@ extension CommanderSteuerung {
     }
 
     /// Gibt die markierten Einträge (sonst den unter dem Cursor) an die Seite „Komprimieren“ weiter und wechselt dorthin.
-    /// Gepackt wird erst dort, mit Vorschau und Rückfrage.
+    /// Gepackt wird erst dort, mit Vorschau und Rückfrage. Nie, solange hier etwas läuft: Der Seitenwechsel nähme
+    /// Fortschritt, Ergebnis und Rückgängig mit.
     func komprimierenOeffnen(von seite: CommanderPanel.Seite? = nil) {
-        let p = pfadeFuerAktion(seite)
-        guard !p.isEmpty else { return }
-        if !anKomprimieren(p.map { URL(fileURLWithPath: $0) }) { hinweisText = tr("cmd.komprimieren.busy") }
+        guard !beschaeftigt else { hinweisText = tr("cmd.komprimieren.busy"); return }
+        let q = quellenFuerAktion(in: panel(seite ?? aktiv))
+        guard !q.isEmpty else { return }
+        // „Komprimieren“ arbeitet mit Textpfaden: Ein Name, der kein gültiges UTF-8 ist, käme verfälscht an.
+        guard q.allSatisfy({ String(bytes: $0.pfad.bytes, encoding: .utf8) != nil }) else { hinweisText = tr("cmd.komprimieren.name"); return }
+        if !anKomprimieren(q.map { URL(fileURLWithPath: $0.pfad.text) }) { hinweisText = tr("cmd.komprimieren.busy") }
     }
+
+    private var beschaeftigt: Bool { blattOffen || rueckgaengigLaeuft || vergleichLaeuft }
 
     /// Ist der Knopf „Komprimieren“ der Leiste unten bedienbar?
     var kannKomprimieren: Bool {
         let p = aktivesPanel
         _ = p.cursorStand
-        if lauf.aktiv || anfrage != nil || oeffnenFrage != nil || info != nil { return false }
-        return p.zustand == .fertig && !pfadeFuerAktion(nil).isEmpty
+        return !beschaeftigt && p.zustand == .fertig && !pfadeFuerAktion(nil).isEmpty
     }
 
     func pfadKopieren(von seite: CommanderPanel.Seite? = nil) {

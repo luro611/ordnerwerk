@@ -47931,31 +47931,66 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es wird gerade gepackt. Warte, bis das fertig ist, oder brich es unter „Komprimieren“ ab."
+            "value": "Gerade läuft noch etwas. Warte, bis es fertig ist, und versuche es dann noch einmal."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Packing is in progress. Wait until it finishes, or cancel it on the “Compress” page."
+            "value": "Something is still running. Wait until it finishes, then try again."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une compression est en cours. Attends la fin ou annule-la sur la page « Compresser »."
+            "value": "Une opération est encore en cours. Attends qu’elle se termine, puis réessaie."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se está comprimiendo. Espera a que termine o cancélalo en la página «Comprimir»."
+            "value": "Todavía hay algo en marcha. Espera a que termine y vuelve a intentarlo."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compressione in corso. Attendi la fine o annullala nella pagina “Comprimi”."
+            "value": "Qualcosa è ancora in corso. Attendi che finisca e riprova."
+          }
+        }
+      }
+    },
+    "cmd.komprimieren.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Name enthält Zeichen, die „Komprimieren“ nicht lesen kann. Benenne ihn zuerst um (F2)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A name contains characters that “Compress” cannot read. Rename it first (F2)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nom contient des caractères que « Compresser » ne peut pas lire. Renomme-le d’abord (F2)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nombre contiene caracteres que «Comprimir» no puede leer. Cámbiale el nombre primero (F2)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nome contiene caratteri che “Comprimi” non sa leggere. Rinominalo prima (F2)."
           }
         }
       }
