@@ -9,7 +9,7 @@ final class KomprimierenSteuerung {
     static let shared = KomprimierenSteuerung()
 
     private(set) var quellen: [URL] = [] { didSet { zaehlung = nil; berechne() } }
-    private(set) var zielBasis: URL? { didSet { berechne() } }
+    private(set) var zielBasis: URL? { didSet { zaehlung = nil; berechne() } }
     var fuerWindows = true { didSet { if fuerWindows != oldValue { berechne() } } }
     var zerlegen = false { didSet { if zerlegen != oldValue { berechne() } } }
     /// Nur im Speicher; wird weder gespeichert noch protokolliert.
@@ -34,7 +34,9 @@ final class KomprimierenSteuerung {
 
     @ObservationIgnored private var schaetzung = Restzeit()
     /// Gezählte Quellen merken, damit Häkchen und Teilgröße nicht jedes Mal alles neu zählen (dauert auf dem NAS).
-    @ObservationIgnored private var zaehlung: (fuerWindows: Bool, ergebnis: Komprimieren.Zaehlung)?
+    @ObservationIgnored private var zaehlung: (fuerWindows: Bool, ergebnis: Komprimieren.Zaehlung, wann: Date)?
+    /// Meldungen einer abgelösten Zählung zählen nicht mehr.
+    @ObservationIgnored private var zaehlLauf = 0
     @ObservationIgnored private var vorschauAufgabe: Task<Void, Never>?
 
     private var abbruchZeichen: Abbruchzeichen?
@@ -77,23 +79,26 @@ final class KomprimierenSteuerung {
     private func berechne() {
         fragtNach = false; meldung = nil
         vorschauAufgabe?.cancel()
+        zaehlLauf += 1
+        let lauf = zaehlLauf
         gezaehlt = nil
         guard !quellen.isEmpty else { vorschau = nil; zaehlt = false; return }
         zaehlt = true
         let pfade = quellen.map(\.path), ziel = zielBasis?.path, windows = fuerWindows, teil = teilBytes, mitPw = mitPasswort
-        let bekannt = zaehlung.flatMap { $0.fuerWindows == windows ? $0.ergebnis : nil }
+        // Länger als eine Minute alte Zahlen nicht weiterverwenden (für die Platzprüfung).
+        let bekannt = zaehlung.flatMap { $0.fuerWindows == windows && Date().timeIntervalSince($0.wann) < 60 ? $0.ergebnis : nil }
         if bekannt == nil { vorschau = nil; gezaehlt = 0 }
         vorschauAufgabe = Task { [weak self] in
             let arbeit = Task.detached(priority: .userInitiated) { () -> (Komprimieren.Zaehlung, Komprimieren.Vorschau)? in
                 let z = bekannt ?? Komprimieren.zaehlen(pfade, fuerWindows: windows, abbruch: { Task.isCancelled },
                                                         gezaehlt: { n in Task { @MainActor [weak self] in
-                                                            if let self, self.gezaehlt != nil { self.gezaehlt = max(self.gezaehlt ?? 0, n) } } })
+                                                            if let self, self.zaehlLauf == lauf, self.gezaehlt != nil { self.gezaehlt = max(self.gezaehlt ?? 0, n) } } })
                 if Task.isCancelled { return nil }
                 return (z, Komprimieren.vorschau(quellen: pfade, zielBasis: ziel, fuerWindows: windows, teilGroesse: teil, mitPasswort: mitPw, gezaehlt: z))
             }
             let r = await withTaskCancellationHandler { await arbeit.value } onCancel: { arbeit.cancel() }
             guard let self, !Task.isCancelled, let (z, v) = r else { return }
-            self.zaehlung = (windows, z)
+            if bekannt == nil { self.zaehlung = (windows, z, Date()) }
             self.vorschau = v
             self.zaehlt = false
             self.gezaehlt = nil

@@ -25,13 +25,41 @@ import Foundation
         #expect(l.meldungen.last == "bsdtar: ohne Ende")
     }
 
+    @Test func bsdtarListeVerstehtSonderzeichen() {
+        #expect(K.BsdtarListe.name(Data("a q/back\\\\slash".utf8)) == "q/back\\slash")
+        #expect(K.BsdtarListe.name(Data("a q/tab\\there".utf8)) == "q/tab\there")
+        #expect(K.BsdtarListe.name(Data("a q/zwj\\342\\200\\215x".utf8)) == "q/zwj\u{200D}x")
+        let l = K.BsdtarListe(groessen: ["q/a": 7, "q/Projekt : Alt": 0])
+        l.lies(Data("a q/Projekt : Alt\na q/absdtar: Couldn't read\n".utf8))
+        #expect(l.meldungen == ["bsdtar: Couldn't read"] && l.fertigeBytes == 7)
+    }
+
+    @Test func packenMitSchwierigenNamenOhneWarnungen() throws {
+        let t = try TempOrdner()
+        try t.ordner("q"); try t.ordner("ziel"); try t.ordner("q/Projekt : Alt")
+        let namen = ["q/herz \u{2764}\u{FE0F}.txt", "q/back\\slash", "q/tab\there", "q/a : b", "q/zwj\u{200D}x", "q/nbsp\u{A0}x"]
+        for n in namen { try t.datei(n, daten: Data("x".utf8)) }
+        let v = K.vorschau(quellen: [t.pfad("q")], zielBasis: t.pfad("ziel"), fuerWindows: true, teilGroesse: nil)
+        let b = K.packen(v, bestaetigung: try #require(v.bestaetigen(angezeigteAnzahl: v.anzahl)), speicher: .init(ordner: t.url.appendingPathComponent("p")))
+        #expect(b.ausgang == .fertig && b.hinweise == [], "\(b.hinweise)")
+        // Jeder Name, den bsdtar nennt, wird wiedererkannt: Die Summe stimmt.
+        let p = Process(); p.executableURL = URL(fileURLWithPath: K.bsdtar); p.arguments = K.argumente(v, zip: t.pfad("zweites.zip"))
+        p.environment = ["LC_ALL": "en_US.UTF-8"]
+        let aus = Pipe(); p.standardError = aus; p.standardOutput = FileHandle.nullDevice
+        try p.run()
+        let liste = K.BsdtarListe(groessen: v.groessen)
+        liste.lies(aus.fileHandleForReading.readDataToEndOfFile()); p.waitUntilExit()
+        liste.lies(Data("\n".utf8))
+        #expect(liste.fertigeBytes == v.groesse, "\(liste.fertigeBytes) von \(v.groesse)")
+    }
+
     @Test func zaehlenMerktGroessenUnterDemNamenImZip() throws {
         let t = try TempOrdner()
         try t.ordner("fotos"); try t.ordner("fotos/unter")
         try t.datei("fotos/unter/b.txt", daten: Data("welt".utf8))
         try t.datei("lose.txt", daten: Data("abc".utf8))
         let z = K.zaehlen([t.pfad("fotos"), t.pfad("lose.txt")], fuerWindows: true)
-        #expect(z.groessen == ["fotos/unter/b.txt": 4, "lose.txt": 3] && z.groesse == 7)
+        #expect(z.groessen == ["fotos": 0, "fotos/unter": 0, "fotos/unter/b.txt": 4, "lose.txt": 3] && z.groesse == 7)
     }
 
     @Test func restzeitErstWennSieTaugt() {
@@ -49,6 +77,10 @@ import Foundation
         let p = Archive.Prozent()
         p.lies(Data("\u{8}\u{8} 11% 5 + ordner/50%off.txt".utf8))
         #expect(p.wert == 11)
+        p.lies(Data("\u{8}    \u{8} 3% 12 + Ordner/Rabatt 100%.pdf".utf8))
+        #expect(p.wert == 3)
+        p.lies(Data("\u{8}\u{8} 4".utf8)); p.lies(Data("2% 13".utf8))   // mitten in der Zahl geteilt
+        #expect(p.wert == 42)
     }
 
     private func packeMitStaenden(passwort: String?) throws -> (K.Bericht, [K.Stand], Int64) {

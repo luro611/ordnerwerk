@@ -75,7 +75,7 @@ enum Komprimieren {
     static func zaehlen(_ quellen: [String], fuerWindows: Bool, abbruch: () -> Bool = { false }, gezaehlt: (Int) -> Void = { _ in }) -> Zaehlung {
         var z = Zaehlung()
         func datei(_ st: DateiStat, _ name: String) {
-            guard st.art == .datei else { return }
+            guard st.art == .datei else { z.groessen[name] = 0; return }
             z.groesse += st.groesse
             z.groessen[name] = st.groesse
         }
@@ -87,6 +87,7 @@ enum Komprimieren {
             if st.art == .ordner {
                 // Eigene Runde über `readdir`: Foundation lässt „._“-Dateien aus, die ins ZIP kämen.
                 var offen = [(q, basis)]
+                datei(st, basis)
                 while let (ordner, imZip) = offen.popLast() {
                     if abbruch() { return z }
                     for name in namenIn(ordner) {

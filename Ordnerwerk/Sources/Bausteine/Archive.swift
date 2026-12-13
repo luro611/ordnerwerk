@@ -456,20 +456,30 @@ enum Archive {
 
     enum Phase: Sendable, Equatable { case entpacken(Int?), pruefen }
 
-    /// Liest die Prozentzahl aus der Fortschrittsausgabe von 7-Zip.
+    /// Liest die Prozentzahl aus der Fortschrittsausgabe von 7-Zip. Jede Meldung beginnt nach Rückschritt- oder
+    /// Zeilenzeichen mit „ 12%“; dahinter steht der Dateiname, in dem auch „50 %“ vorkommen darf.
     final class Prozent: @unchecked Sendable {
         private let schloss = NSLock()
         private var letzte: Int?
+        private var offen: [UInt8] = []
         var wert: Int? { schloss.withLock { letzte } }
         func lies(_ d: Data) {
-            let teile = String(decoding: d, as: UTF8.self).split(separator: "%", omittingEmptySubsequences: false).dropLast()
-            // Die Zahl steht am Anfang der Meldung; „50%“ mitten in einem Dateinamen zählt nicht.
-            for stueck in teile.reversed() {
-                let ziffern = String(stueck.reversed().prefix { $0.isASCII && $0.isNumber }.reversed())
-                let davor = stueck.dropLast(ziffern.count).last
-                guard davor == nil || davor == " " || davor == "\u{8}" || davor == "\r" || davor == "\n" else { continue }
-                if let n = Int(ziffern), (0...100).contains(n) { schloss.withLock { letzte = n }; return }
+            schloss.withLock {
+                var meldung = offen
+                for b in d {
+                    if b == 8 || b == 10 || b == 13 { uebernimm(meldung); meldung.removeAll(keepingCapacity: true) }
+                    else if meldung.count < 16 { meldung.append(b) }   // nur der Anfang zählt
+                }
+                uebernimm(meldung)
+                offen = meldung
             }
+        }
+        private func uebernimm(_ meldung: [UInt8]) {
+            let rest = meldung.drop { $0 == 32 }
+            let ziffern = rest.prefix { (48...57).contains($0) }
+            guard rest.dropFirst(ziffern.count).first == 37, let n = Int(String(decoding: ziffern, as: UTF8.self)),
+                  (0...100).contains(n) else { return }
+            letzte = n
         }
     }
 
@@ -542,13 +552,20 @@ enum Archive {
         var runde = 0
         // bsdtar nennt keine Prozente: Wie weit es im Archiv gelesen hat, sagt das System.
         let archivGroesse = mitSiebenZip ? 0 : DateiStat.lese(v.archiv)?.groesse ?? 0
+        // Erst zählen, wenn die erste Datei da ist: Vorher liest bsdtar das Inhaltsverzeichnis am Ende des Archivs.
+        var begonnen = false
+        var weiteste = 0
         while p.isRunning {
             if let n = prozent.wert { fortschritt(.entpacken(n)) }
             if abbruch() { p.terminate(); p.waitUntilExit(); try? log?.close(); return aufraeumen(.abgebrochen, []) }
             usleep(100_000)
             runde += 1
-            if archivGroesse > 0, runde % 5 == 0, let stelle = Leseposition.in_(v.archiv, pid: p.processIdentifier) {
-                fortschritt(.entpacken(Int(min(99, max(0, stelle) * 100 / archivGroesse))))
+            if archivGroesse > 0, runde % 5 == 0 {
+                if !begonnen { begonnen = !Komprimieren.namenIn(ziel).isEmpty }
+                if begonnen, let stelle = Leseposition.in_(v.archiv, pid: p.processIdentifier) {
+                    weiteste = max(weiteste, Int(min(99, max(0, stelle) * 100 / archivGroesse)))
+                    fortschritt(.entpacken(weiteste))
+                }
             }
             // `bsdtar` fragt bei einem unerkannten Passwort-ZIP bei jeder Datei endlos nach: sofort abbrechen.
             if !mitSiebenZip, runde % 5 == 0, ((try? String(contentsOf: logURL, encoding: .utf8)) ?? "").lowercased().contains("passphrase") {
