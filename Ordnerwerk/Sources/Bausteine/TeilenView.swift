@@ -83,7 +83,7 @@ struct TeilenView: View {
         if let m = s.meldung { zeile(Text(verbatim: m), Theme.muted) }
         if s.arbeitet {
             VStack(alignment: .leading, spacing: 6) {
-                ProgressView(value: Double(s.gelesen), total: Double(max(s.gesamtBytes, 1)))
+                FortschrittsAnzeige(titel: s.reiter == .teilen ? "kmp.step.split" : "tei.step.join", fertig: s.gelesen, gesamt: s.gesamtBytes, rest: s.rest)
                 Button("run.cancel") { s.abbrechen() }.knopf()
             }.padding(.horizontal, 28).padding(.top, 14)
         }

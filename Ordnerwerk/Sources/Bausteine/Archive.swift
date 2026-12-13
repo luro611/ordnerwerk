@@ -463,9 +463,13 @@ enum Archive {
         var wert: Int? { schloss.withLock { letzte } }
         func lies(_ d: Data) {
             let teile = String(decoding: d, as: UTF8.self).split(separator: "%", omittingEmptySubsequences: false).dropLast()
-            guard let t = teile.last else { return }
-            let ziffern = String(t.reversed().prefix { $0.isASCII && $0.isNumber }.reversed())
-            if let n = Int(ziffern), (0...100).contains(n) { schloss.withLock { letzte = n } }
+            // Die Zahl steht am Anfang der Meldung; „50%“ mitten in einem Dateinamen zählt nicht.
+            for stueck in teile.reversed() {
+                let ziffern = String(stueck.reversed().prefix { $0.isASCII && $0.isNumber }.reversed())
+                let davor = stueck.dropLast(ziffern.count).last
+                guard davor == nil || davor == " " || davor == "\u{8}" || davor == "\r" || davor == "\n" else { continue }
+                if let n = Int(ziffern), (0...100).contains(n) { schloss.withLock { letzte = n }; return }
+            }
         }
     }
 
@@ -536,11 +540,16 @@ enum Archive {
         defer { ausgabe.fileHandleForReading.readabilityHandler = nil }
         fortschritt(.entpacken(nil))
         var runde = 0
+        // bsdtar nennt keine Prozente: Wie weit es im Archiv gelesen hat, sagt das System.
+        let archivGroesse = mitSiebenZip ? 0 : DateiStat.lese(v.archiv)?.groesse ?? 0
         while p.isRunning {
             if let n = prozent.wert { fortschritt(.entpacken(n)) }
             if abbruch() { p.terminate(); p.waitUntilExit(); try? log?.close(); return aufraeumen(.abgebrochen, []) }
             usleep(100_000)
             runde += 1
+            if archivGroesse > 0, runde % 5 == 0, let stelle = Leseposition.in_(v.archiv, pid: p.processIdentifier) {
+                fortschritt(.entpacken(Int(min(99, max(0, stelle) * 100 / archivGroesse))))
+            }
             // `bsdtar` fragt bei einem unerkannten Passwort-ZIP bei jeder Datei endlos nach: sofort abbrechen.
             if !mitSiebenZip, runde % 5 == 0, ((try? String(contentsOf: logURL, encoding: .utf8)) ?? "").lowercased().contains("passphrase") {
                 p.terminate(); p.waitUntilExit(); try? log?.close(); return aufraeumen(.fehler, [tr("arc.err.passwort")])

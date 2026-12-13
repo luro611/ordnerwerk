@@ -94,8 +94,8 @@ struct KomprimierenView: View {
     @ViewBuilder private var inhalt: some View {
         if let m = s.meldung { zeile(Text(verbatim: m), Theme.muted) }
         if s.arbeitet {
-            VStack(alignment: .leading, spacing: 6) {
-                ProgressView()
+            VStack(alignment: .leading, spacing: 8) {
+                fortschritt
                 Button("run.cancel") { s.abbrechen() }.knopf()
             }.padding(.horizontal, 28).padding(.top, 14)
         }
@@ -108,9 +108,28 @@ struct KomprimierenView: View {
                 Spacer(minLength: 0)
             }.padding(.horizontal, 28).padding(.top, 14)
         }
-        if let v = s.vorschau { vorschauZeile(v) }
+        if let n = s.gezaehlt, !s.arbeitet {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                if n > 0 { Text("kmp.step.count.n \(n)") } else { Text("kmp.step.count") }
+            }
+            .font(.system(size: 13)).foregroundStyle(Theme.muted).padding(.horizontal, 28).padding(.top, 14)
+        }
+        if let v = s.vorschau, !s.arbeitet { vorschauZeile(v) }
         if s.passwortUngleich { zeile(Text("kmp.err.pwmismatch"), Theme.warnung) }
         if s.teilungUngueltig { zeile(Text("kmp.err.size"), Theme.warnung) }
+    }
+
+    @ViewBuilder private var fortschritt: some View {
+        if let st = s.stand {
+            switch st.phase {
+            case .packen: FortschrittsAnzeige(titel: "kmp.step.pack", fertig: st.fertig, gesamt: st.gesamt, rest: s.rest)
+            case .abschliessen: FortschrittsAnzeige(titel: "kmp.step.finish", fertig: st.fertig, gesamt: st.gesamt, unbestimmt: true)
+            case .zerlegen: FortschrittsAnzeige(titel: "kmp.step.split", fertig: st.fertig, gesamt: st.gesamt, rest: s.rest)
+            }
+        } else {
+            FortschrittsAnzeige(titel: "kmp.step.prepare", fertig: 0, gesamt: 0)
+        }
     }
 
     private func berichtZeile(_ b: Komprimieren.Bericht) -> some View {

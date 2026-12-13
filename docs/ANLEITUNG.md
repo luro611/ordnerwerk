@@ -326,6 +326,8 @@ Archive werden hier nur gelesen, nie verändert. 7z- und RAR-Archive erzeugen ka
 
 Der Baustein **Teilen** zerlegt eine große Datei in gleich große Teile (zum Verschicken oder für kleine Datenträger) und fügt Teile wieder zusammen. Das Original und die Teile bleiben dabei unverändert.
 
+Während des Teilens und Zusammenfügens zeigt ein Balken Prozent, Größe und nach einigen Sekunden die Restzeit.
+
 **Teilen:** Datei wählen, **Größe je Teil** eintragen (oder eine Schnellwahl wie 700 MB oder 4 GB) und einen **Zielordner** wählen. Die Vorschau nennt die Zahl der Teile. Nach der Bestätigung entsteht im Zielordner ein **neuer Ordner** „Name (geteilt)“ mit den Teilen `Name.part001`, `Name.part002` … und der Datei `Name.teile.json`. Darin stehen Name, Größe und SHA-256-Prüfsummen von jedem Teil und vom Ganzen. Ändert sich die Datei währenddessen, wird nichts behalten.
 
 **Zusammenfügen:** Wähle die Datei `….teile.json` (oder irgendeinen Teil `….part001` bzw. `….001`; auch Teile aus anderen Programmen mit `.001`, `.002` gehen) und einen Zielordner. Die App findet alle Teile im selben Ordner und zeigt, was fehlt oder die falsche Größe hat. Zusammengefügt wird erst in eine Hilfsdatei; stimmt eine Prüfsumme nicht (ein Teil beschädigt), entsteht **keine** Datei, und die App nennt den beschädigten Teil. Gibt es den Namen im Zielordner schon, heißt die neue Datei „Name 2.ext“; es wird nie etwas überschrieben.
@@ -345,6 +347,8 @@ Der Baustein **Komprimieren** packt Dateien und Ordner zu einer ZIP-Datei. Es wi
 3. **Mit Passwort verschlüsseln (AES-256):** verschlüsselt den Inhalt. Die Dateinamen bleiben sichtbar. Das Passwort wird zweimal eingegeben und nirgends gespeichert; ohne Passwort ist der Inhalt nicht zu retten. Der Windows-Explorer kann solche ZIPs nicht öffnen, dafür braucht man 7-Zip oder WinZip. Der Finder fragt auf neueren macOS-Versionen nach dem Passwort. Mit Passwort müssen alle gewählten Dateien im selben Ordner liegen. Entpacken kannst du sie in Ordnerwerk mit dem Baustein **Archive**.
 4. **Gleich in Teile zerlegen:** schneidet das ZIP in Stücke (z. B. 700 MB oder 4 GB), etwa für Mail, USB-Stick oder FAT32. Das Ergebnis ist ein Ordner wie im Baustein „Teilen“ und lässt sich dort wieder zusammenfügen. Ist das ZIP kleiner als ein Teil, bleibt es ganz.
 5. **Am selben Ort packen …** bzw. **Packen …** zeigt vorher, wie viele Einträge gepackt werden, und fragt noch einmal nach. **Rückgängig** legt das Ergebnis in den Papierkorb, aber nur, wenn es unverändert ist.
+
+**Fortschritt:** Beim Packen zeigt ein Balken die Prozentzahl und wie viel von der gesamten Größe schon verarbeitet ist. Nach einigen Sekunden kommt die geschätzte Restzeit dazu; sie wird genauer, je länger es läuft, und schwankt auf einem Netzlaufwerk etwas. Vorher siehst du „Dateien werden gezählt“, am Ende „ZIP wird fertig geschrieben“ und gegebenenfalls „Wird in Teile zerlegt“. **Abbrechen** geht jederzeit, dabei bleibt nichts zurück.
 
 Gepackt wird mit dem Systemwerkzeug `bsdtar` (große ZIPs über 4 GB und über 100.000 Dateien sind getestet), mit Passwort mit 7-Zip.
 

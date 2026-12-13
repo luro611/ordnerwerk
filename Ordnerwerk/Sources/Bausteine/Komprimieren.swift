@@ -34,6 +34,8 @@ enum Komprimieren {
         let anzahl: Int
         let groesse: Int64
         let konflikt: Konflikt?
+        /// Größe je Datei unter ihrem Namen im ZIP (für die Fortschrittsanzeige).
+        var groessen: [String: Int64] = [:]
         var zielPfad: String { zielBasis + "/" + zielName }
         func bestaetigen(angezeigteAnzahl: Int) -> Bestaetigung? {
             guard konflikt == nil, anzahl > 0, angezeigteAnzahl == anzahl else { return nil }
@@ -62,33 +64,47 @@ enum Komprimieren {
         return r
     }
 
-    /// Zählt Einträge und Bytes der Quellen (ohne Mac-Hilfsdateien, wenn `fuerWindows`).
-    static func zaehlen(_ quellen: [String], fuerWindows: Bool) -> (anzahl: Int, groesse: Int64, zuViele: Bool) {
+    struct Zaehlung: Sendable, Equatable {
         var anzahl = 0
         var groesse: Int64 = 0
+        var zuViele = false
+        var groessen: [String: Int64] = [:]
+    }
+
+    /// Zählt Einträge und Bytes der Quellen (ohne Mac-Hilfsdateien, wenn `fuerWindows`).
+    static func zaehlen(_ quellen: [String], fuerWindows: Bool, abbruch: () -> Bool = { false }, gezaehlt: (Int) -> Void = { _ in }) -> Zaehlung {
+        var z = Zaehlung()
+        func datei(_ st: DateiStat, _ name: String) {
+            guard st.art == .datei else { return }
+            z.groesse += st.groesse
+            z.groessen[name] = st.groesse
+        }
         for q in quellen {
             guard let st = DateiStat.lese(q) else { continue }
-            if fuerWindows && istMacMuell((q as NSString).lastPathComponent) { continue }
-            anzahl += 1
+            let basis = (q as NSString).lastPathComponent
+            if fuerWindows && istMacMuell(basis) { continue }
+            z.anzahl += 1
             if st.art == .ordner {
                 // Eigene Runde über `readdir`: Foundation lässt „._“-Dateien aus, die ins ZIP kämen.
-                var offen = [q]
-                while let ordner = offen.popLast() {
+                var offen = [(q, basis)]
+                while let (ordner, imZip) = offen.popLast() {
+                    if abbruch() { return z }
                     for name in namenIn(ordner) {
                         if fuerWindows && istMacMuell(name) { continue }
-                        anzahl += 1
+                        z.anzahl += 1
+                        if z.anzahl % 500 == 0 { gezaehlt(z.anzahl); if abbruch() { return z } }
                         let pfad = ordner + "/" + name
                         if let s = DateiStat.lese(pfad) {
-                            if s.art == .datei { groesse += s.groesse }
-                            if s.art == .ordner { offen.append(pfad) }
+                            datei(s, imZip + "/" + name)
+                            if s.art == .ordner { offen.append((pfad, imZip + "/" + name)) }
                         }
-                        if anzahl > maxEintraege { return (anzahl, groesse, true) }
+                        if z.anzahl > maxEintraege { z.zuViele = true; return z }
                     }
                 }
-            } else if st.art == .datei { groesse += st.groesse }
-            if anzahl > maxEintraege { return (anzahl, groesse, true) }
+            } else { datei(st, basis) }
+            if z.anzahl > maxEintraege { z.zuViele = true; return z }
         }
-        return (anzahl, groesse, false)
+        return z
     }
 
     /// Ordner, in dem alle Quellen liegen; `nil`, wenn es mehrere sind.
@@ -100,9 +116,10 @@ enum Komprimieren {
 
     /// `zielBasis` `nil` = am selben Ort, neben den gewählten Dateien.
     static func vorschau(quellen: [String], zielBasis gewaehltesZiel: String?, fuerWindows: Bool, teilGroesse: Int64?, mitPasswort: Bool = false,
-                         siebenZipPfad: String? = siebenZip(), freierPlatz: (String) -> Int64? = Archive.freierPlatz) -> Vorschau {
+                         siebenZipPfad: String? = siebenZip(), freierPlatz: (String) -> Int64? = Archive.freierPlatz,
+                         gezaehlt: Zaehlung? = nil) -> Vorschau {
         let zielBasis = gewaehltesZiel ?? gemeinsamerOrdner(quellen) ?? ""
-        let z = zaehlen(quellen, fuerWindows: fuerWindows)
+        let z = gezaehlt ?? zaehlen(quellen, fuerWindows: fuerWindows)
         let basis = quellen.count == 1 ? (quellen[0] as NSString).lastPathComponent : "Archiv"
         let zielName = freierZipName(basis.isEmpty ? "Archiv" : basis, in: zielBasis)
         let basisEcht = echterPfad(URL(fileURLWithPath: zielBasis))
@@ -120,7 +137,7 @@ enum Komprimieren {
         else if z.anzahl == 0 { k = .nichtsGewaehlt }
         else if let frei = freierPlatz(zielBasis), frei < z.groesse + z.groesse / 10 + 1_000_000 { k = .zuWenigPlatz }
         return Vorschau(quellen: quellen, zielBasis: zielBasis, zielName: zielName, fuerWindows: fuerWindows,
-                        teilGroesse: teilGroesse, mitPasswort: mitPasswort, anzahl: z.anzahl, groesse: z.groesse, konflikt: k)
+                        teilGroesse: teilGroesse, mitPasswort: mitPasswort, anzahl: z.anzahl, groesse: z.groesse, konflikt: k, groessen: z.groessen)
     }
 
     /// 7-Zip (`7zz`): im Programmpaket; zum Entwickeln auch aus Homebrew.
@@ -190,7 +207,7 @@ enum Komprimieren {
     // MARK: Ausführen
 
     static func argumente(_ v: Vorschau, zip: String) -> [String] {
-        var a = ["--format", "zip", "-c", "-f", zip]
+        var a = ["--format", "zip", "-v", "-c", "-f", zip]   // -v: Liste für die Fortschrittsanzeige
         if v.fuerWindows {
             a += ["--no-mac-metadata"]
             for m in [".DS_Store", "._*", "__MACOSX", ".Spotlight-V100", ".Trashes", ".fseventsd", ".TemporaryItems"] { a += ["--exclude", m] }
@@ -207,7 +224,7 @@ enum Komprimieren {
     /// 7-Zip: AES-256, Passwort kommt über die Standardeingabe (nie in der Befehlszeile). Läuft im gemeinsamen Ordner der Quellen.
     static func argumenteSiebenZip(_ v: Vorschau, zip: String) -> [String] {
         // -spd: Namen sind keine Muster (sonst packt „b*“ auch „bx“ mit).
-        var a = ["a", "-tzip", "-mem=AES256", "-p", "-spd", "-mmt=on", "-bd", "-y"]
+        var a = ["a", "-tzip", "-mem=AES256", "-p", "-spd", "-mmt=on", "-bso0", "-bse2", "-bsp1", "-y"]
         if v.fuerWindows { for m in [".DS_Store", "._*", "__MACOSX", ".Spotlight-V100", ".Trashes", ".fseventsd", ".TemporaryItems"] { a.append("-xr!" + m) } }
         a += ["--", zip] + v.quellen.map { ($0 as NSString).lastPathComponent }
         return a
@@ -223,7 +240,7 @@ enum Komprimieren {
 
     static func packen(_ v: Vorschau, bestaetigung: Bestaetigung, speicher: ProtokollSpeicher,
                        papierkorb: Papierkorb = Zusammenfuehren.systemPapierkorb, passwort: String? = nil,
-                       abbruch: () -> Bool = { false }) -> Bericht {
+                       abbruch: () -> Bool = { false }, fortschritt: (Stand) -> Void = { _ in }) -> Bericht {
         let fm = FileManager.default
         let tmp = v.zielBasis + "/.ordnerwerk-" + UUID().uuidString
         let basisName = String(v.zielName.dropLast(4))
@@ -252,27 +269,55 @@ enum Komprimieren {
             p.standardInput = FileHandle.nullDevice
         }
         p.environment = ["LC_ALL": "en_US.UTF-8", "PATH": "/usr/bin:/bin"]
-        p.standardOutput = FileHandle.nullDevice
+        // Fortschritt: 7-Zip nennt Prozente (Ausgabe), bsdtar die Dateien (Fehlerausgabe, zusammen mit den Meldungen).
+        let leitung = Pipe()
+        let prozent = Archive.Prozent()
+        let liste = BsdtarListe(groessen: v.groessen)
         let log = try? FileHandle(forWritingTo: logURL)
-        p.standardError = log ?? FileHandle.nullDevice
+        if v.mitPasswort {
+            p.standardOutput = leitung
+            p.standardError = log ?? FileHandle.nullDevice
+        } else {
+            p.standardOutput = FileHandle.nullDevice
+            p.standardError = leitung
+        }
+        fortschritt(Stand(phase: .packen, fertig: 0, gesamt: v.groesse))
         do { try p.run() } catch { return weg(.fehler, [error.localizedDescription]) }
         if v.mitPasswort, let pw = passwort {
             // Zweimal (Eingabe und Wiederholung), nur über die Leitung.
             sendeUndSchliesse(Data((pw + "\n" + pw + "\n").utf8), an: eingabe.fileHandleForWriting)
         }
-        while p.isRunning {
-            if abbruch() { p.terminate(); p.waitUntilExit(); try? log?.close(); return weg(.abgebrochen) }
-            usleep(100_000)
+        let mitPasswort = v.mitPasswort
+        let leser = AusgabeLeser(leitung.fileHandleForReading) { d in
+            if mitPasswort { prozent.lies(d) } else { liste.lies(d) }
         }
+        var runde = 0
+        var weiteste: Int64 = 0
+        while p.isRunning {
+            if abbruch() { p.terminate(); p.waitUntilExit(); leser.warte(); try? log?.close(); return weg(.abgebrochen) }
+            usleep(100_000)
+            runde += 1
+            guard runde % 5 == 0, p.isRunning else { continue }
+            let fertig = mitPasswort ? Int64(Double(v.groesse) * Double(prozent.wert ?? 0) / 100) : liste.gepackt(pid: p.processIdentifier)
+            weiteste = max(weiteste, min(fertig, v.groesse))
+            fortschritt(Stand(phase: v.groesse > 0 && weiteste >= v.groesse ? .abschliessen : .packen, fertig: weiteste, gesamt: v.groesse))
+        }
+        leser.warte()
         try? log?.close()
-        let meldungen = ((try? String(contentsOf: logURL, encoding: .utf8)) ?? "").split(separator: "\n").prefix(5).map(String.init)
+        let meldungen = mitPasswort ? ((try? String(contentsOf: logURL, encoding: .utf8)) ?? "").split(separator: "\n").prefix(5).map(String.init) : liste.meldungen
         guard p.terminationStatus == 0, let zipGroesse = DateiStat.lese(zipTmp)?.groesse else { return weg(.fehler, meldungen) }
 
         // Zerlegen, wenn gewünscht und das ZIP größer als ein Teil ist.
         if let teil = v.teilGroesse, zipGroesse > teil {
             let tv = Teilen.teilenVorschau(quelle: zipTmp, teilGroesse: teil, zielBasis: v.zielBasis)
             guard let ok = tv.bestaetigen(angezeigteAnzahl: tv.anzahl) else { return weg(.fehler, [tr("kmp.err.split")]) }
-            let r = Teilen.teilen(tv, bestaetigung: ok, speicher: speicher.teileSpeicher, papierkorb: papierkorb, abbruch: abbruch)
+            fortschritt(Stand(phase: .zerlegen, fertig: 0, gesamt: zipGroesse))
+            var gemeldet = Date.distantPast
+            let r = Teilen.teilen(tv, bestaetigung: ok, speicher: speicher.teileSpeicher, papierkorb: papierkorb, abbruch: abbruch) { n in
+                guard Date().timeIntervalSince(gemeldet) >= 0.5 else { return }
+                gemeldet = Date()
+                fortschritt(Stand(phase: .zerlegen, fertig: n, gesamt: zipGroesse))
+            }
             try? fm.removeItem(atPath: tmp)
             switch r.ausgang {
             case .fertig:

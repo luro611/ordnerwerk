@@ -8,7 +8,7 @@ final class KomprimierenSteuerung {
     /// Die Seite wird beim Wechsel in der Seitenleiste neu gebaut; ein Lauf samt Bericht muss das überleben.
     static let shared = KomprimierenSteuerung()
 
-    private(set) var quellen: [URL] = [] { didSet { berechne() } }
+    private(set) var quellen: [URL] = [] { didSet { zaehlung = nil; berechne() } }
     private(set) var zielBasis: URL? { didSet { berechne() } }
     var fuerWindows = true { didSet { if fuerWindows != oldValue { berechne() } } }
     var zerlegen = false { didSet { if zerlegen != oldValue { berechne() } } }
@@ -25,6 +25,17 @@ final class KomprimierenSteuerung {
     private(set) var rueckgaengigMeldung: String?
     private(set) var meldung: String?
     private(set) var letztes: Komprimieren.Protokoll?
+    /// Vorschau wird gerade berechnet; `gezaehlt` läuft dabei mit, solange noch Dateien gezählt werden.
+    private(set) var zaehlt = false
+    private(set) var gezaehlt: Int?
+    /// Stand des laufenden Packens (`nil` = wird vorbereitet) und geschätzte Restzeit in Sekunden.
+    private(set) var stand: Komprimieren.Stand?
+    private(set) var rest: Double?
+
+    @ObservationIgnored private var schaetzung = Restzeit()
+    /// Gezählte Quellen merken, damit Häkchen und Teilgröße nicht jedes Mal alles neu zählen (dauert auf dem NAS).
+    @ObservationIgnored private var zaehlung: (fuerWindows: Bool, ergebnis: Komprimieren.Zaehlung)?
+    @ObservationIgnored private var vorschauAufgabe: Task<Void, Never>?
 
     private var abbruchZeichen: Abbruchzeichen?
     private let speicher: Komprimieren.ProtokollSpeicher
@@ -48,7 +59,7 @@ final class KomprimierenSteuerung {
     var teilungUngueltig: Bool { zerlegen && teilBytes == nil }
     var passwortFehlt: Bool { mitPasswort && passwort.isEmpty }
     var passwortUngleich: Bool { mitPasswort && !passwort.isEmpty && passwort != passwort2 }
-    var kannStarten: Bool { !arbeitet && !teilungUngueltig && !passwortFehlt && !passwortUngleich && vorschau.map { $0.konflikt == nil && $0.anzahl > 0 } == true }
+    var kannStarten: Bool { !arbeitet && !zaehlt && !teilungUngueltig && !passwortFehlt && !passwortUngleich && vorschau.map { $0.konflikt == nil && $0.anzahl > 0 } == true }
     private func letztesLaden() {
         let l = speicher.alle().first { $0.rueckgaengigAm == nil }
         letztes = l?.originaleGeloescht == true ? nil : l
@@ -65,8 +76,35 @@ final class KomprimierenSteuerung {
 
     private func berechne() {
         fragtNach = false; meldung = nil
-        guard !quellen.isEmpty else { vorschau = nil; return }
-        vorschau = Komprimieren.vorschau(quellen: quellen.map(\.path), zielBasis: zielBasis?.path, fuerWindows: fuerWindows, teilGroesse: teilBytes, mitPasswort: mitPasswort)
+        vorschauAufgabe?.cancel()
+        gezaehlt = nil
+        guard !quellen.isEmpty else { vorschau = nil; zaehlt = false; return }
+        zaehlt = true
+        let pfade = quellen.map(\.path), ziel = zielBasis?.path, windows = fuerWindows, teil = teilBytes, mitPw = mitPasswort
+        let bekannt = zaehlung.flatMap { $0.fuerWindows == windows ? $0.ergebnis : nil }
+        if bekannt == nil { vorschau = nil; gezaehlt = 0 }
+        vorschauAufgabe = Task { [weak self] in
+            let arbeit = Task.detached(priority: .userInitiated) { () -> (Komprimieren.Zaehlung, Komprimieren.Vorschau)? in
+                let z = bekannt ?? Komprimieren.zaehlen(pfade, fuerWindows: windows, abbruch: { Task.isCancelled },
+                                                        gezaehlt: { n in Task { @MainActor [weak self] in
+                                                            if let self, self.gezaehlt != nil { self.gezaehlt = max(self.gezaehlt ?? 0, n) } } })
+                if Task.isCancelled { return nil }
+                return (z, Komprimieren.vorschau(quellen: pfade, zielBasis: ziel, fuerWindows: windows, teilGroesse: teil, mitPasswort: mitPw, gezaehlt: z))
+            }
+            let r = await withTaskCancellationHandler { await arbeit.value } onCancel: { arbeit.cancel() }
+            guard let self, !Task.isCancelled, let (z, v) = r else { return }
+            self.zaehlung = (windows, z)
+            self.vorschau = v
+            self.zaehlt = false
+            self.gezaehlt = nil
+        }
+    }
+
+    private func melde(_ s: Komprimieren.Stand) {
+        guard arbeitet else { return }
+        if s.phase != stand?.phase { schaetzung = Restzeit(); rest = nil }
+        stand = s
+        rest = schaetzung.neu(zeit: ProcessInfo.processInfo.systemUptime, bytes: s.fertig, gesamt: s.gesamt)
     }
 
     func nachfragen() { if kannStarten { fragtNach = true } }
@@ -77,7 +115,7 @@ final class KomprimierenSteuerung {
         guard fragtNach, kannStarten, let v = vorschau else { fragtNach = false; return }
         fragtNach = false
         guard sperre.nehmen(grund: "Ordnerwerk Komprimieren") else { meldung = AktionsSperrenHalter.meldung; return }
-        arbeitet = true; berichteLeeren()
+        arbeitet = true; berichteLeeren(); stand = nil; rest = nil
         let z = Abbruchzeichen(); abbruchZeichen = z
         let speicher = speicher, korb = papierkorb
         let pw: String? = v.mitPasswort ? passwort : nil
@@ -85,14 +123,17 @@ final class KomprimierenSteuerung {
             _ = await Zugriff.bereitMachen(v.zielBasis)
             let ergebnis: Komprimieren.Bericht? = await Task.detached(priority: .userInitiated) {
                 guard let ok = v.bestaetigen(angezeigteAnzahl: v.anzahl) else { return nil }
-                return Komprimieren.packen(v, bestaetigung: ok, speicher: speicher, papierkorb: korb, passwort: pw, abbruch: { z.gesetzt })
+                return Komprimieren.packen(v, bestaetigung: ok, speicher: speicher, papierkorb: korb, passwort: pw, abbruch: { z.gesetzt },
+                                           fortschritt: { s in Task { @MainActor [weak self] in self?.melde(s) } })
             }.value
             sperre.freigeben()
             guard let self else { return }
             self.arbeitet = false
+            self.stand = nil; self.rest = nil
             self.passwort = ""; self.passwort2 = ""
             self.bericht = ergebnis
             self.letztesLaden()
+            self.zaehlung = nil   // neu zählen: Seit dem Zählen kann sich etwas geändert haben.
             self.berechne()
         }
     }

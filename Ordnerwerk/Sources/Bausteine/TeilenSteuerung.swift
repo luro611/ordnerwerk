@@ -22,6 +22,8 @@ final class TeilenSteuerung {
     private(set) var fragtNach = false
     private(set) var arbeitet = false
     private(set) var gelesen: Int64 = 0
+    private(set) var rest: Double?
+    @ObservationIgnored private var schaetzung = Restzeit()
     private(set) var bericht: Teilen.Bericht?
     private(set) var rueckgaengigMeldung: String?
     private(set) var meldung: String?
@@ -67,6 +69,12 @@ final class TeilenSteuerung {
         if let s = satz, let z = zielBasis { fuegenVorschau = Teilen.fuegenVorschau(satz: s, zielBasis: z.path) } else { fuegenVorschau = nil }
     }
 
+    private func melde(_ n: Int64) {
+        guard arbeitet else { return }
+        gelesen = n
+        rest = schaetzung.neu(zeit: ProcessInfo.processInfo.systemUptime, bytes: n, gesamt: gesamtBytes)
+    }
+
     func nachfragen() { if kannStarten { fragtNach = true } }
     func nachfrageVerwerfen() { fragtNach = false }
     func abbrechen() { abbruchZeichen?.setzen() }
@@ -75,11 +83,11 @@ final class TeilenSteuerung {
         guard fragtNach, kannStarten else { fragtNach = false; return }
         fragtNach = false
         guard sperre.nehmen(grund: "Ordnerwerk Teilen") else { meldung = AktionsSperrenHalter.meldung; return }
-        arbeitet = true; gelesen = 0; bericht = nil; rueckgaengigMeldung = nil
+        arbeitet = true; gelesen = 0; rest = nil; schaetzung = Restzeit(); bericht = nil; rueckgaengigMeldung = nil
         let z = Abbruchzeichen(); abbruchZeichen = z
         let speicher = speicher, korb = papierkorb
         let fort: @Sendable (Int64) -> Void = { [weak self] n in
-            if n % (16 << 20) < Int64(Teilen.stueck) { Task { @MainActor in self?.gelesen = n } }
+            if n % (16 << 20) < Int64(Teilen.stueck) { Task { @MainActor in self?.melde(n) } }
         }
         let modus = reiter, tv = teilenVorschau, fv = fuegenVorschau
         Task { [weak self, sperre] in
