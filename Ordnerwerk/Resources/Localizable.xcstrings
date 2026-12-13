@@ -47826,31 +47826,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Name darf kein „/“ enthalten, nicht mit einem Punkt beginnen und nicht zu lang sein."
+            "value": "Der Name darf kein „/“ oder „:“ enthalten, nicht mit einem Punkt beginnen und nicht zu lang sein. Mit „Für Windows aufräumen“ auch keines von \\ * ? \" < > |"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The name must not contain “/”, start with a dot or be too long."
+            "value": "The name must not contain “/” or “:”, start with a dot or be too long. With “Tidy up for Windows” also none of \\ * ? \" < > |"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le nom ne doit pas contenir « / », commencer par un point ni être trop long."
+            "value": "Le nom ne doit pas contenir « / » ni « : », commencer par un point ni être trop long. Avec le nettoyage pour Windows, aucun de \\ * ? \" < > |"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El nombre no puede contener «/», empezar por un punto ni ser demasiado largo."
+            "value": "El nombre no puede contener «/» ni «:», empezar por un punto ni ser demasiado largo. Con la limpieza para Windows, tampoco \\ * ? \" < > |"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il nome non può contenere “/”, iniziare con un punto o essere troppo lungo."
+            "value": "Il nome non può contenere “/” o “:”, iniziare con un punto o essere troppo lungo. Con la pulizia per Windows nemmeno \\ * ? \" < > |"
           }
         }
       }

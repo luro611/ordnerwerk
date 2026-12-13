@@ -75,7 +75,9 @@ enum Umbenennen {
         var textHinten = ""
         // leerzeichen
         var ersatz = "_"
-        // nameUndNummer (nutzt außerdem `durch` als neuen Namen, `start`, `stellen`, `trenner`)
+        // nameUndNummer (nutzt außerdem `start`, `stellen`, `trenner`); eigenes Feld, damit beim Wechsel der Regelart
+        // nicht der Ersatztext von „Suchen und ersetzen“ zum Namen wird.
+        var neuerNameText: String?
         /// `true`: die vorhandene Nummer übernehmen statt neu zu zählen. Optional, damit alte Vorlagen lesbar bleiben.
         var alteNummer: Bool?
         // neuerName
@@ -88,7 +90,7 @@ enum Umbenennen {
             return serien.first { min($0.von, $0.bis) <= n && n <= max($0.von, $0.bis) }?.name
         }
         /// „Neuer Name + Nummer“ mit der alten Nummer; ohne neuen Namen tut die Regel nichts.
-        var behaeltNummer: Bool { art == .nameUndNummer && alteNummer == true && !durch.isEmpty }
+        var behaeltNummer: Bool { art == .nameUndNummer && alteNummer == true && !(neuerNameText ?? "").isEmpty }
         var brauchtSerie: Bool { art == .neuerName && bausteine.contains { $0.art == .serie } }
     }
 
@@ -393,8 +395,14 @@ enum Umbenennen {
     /// Ersetzt den ganzen Namen durch den neuen und hängt eine Nummer an: neu gezählt (je Ordner ohne Lücken,
     /// RAW und JPEG gleich) oder die vorhandene. `stellen` 0 heißt bei der vorhandenen: wie bisher.
     private static func nameMitNummer(_ r: Regel, in basis: String, _ e: Eintrag, mitEndung: Bool, zaehler: inout Zaehler) -> String {
-        guard !r.durch.isEmpty else { return basis }
-        let endung = mitEndung ? (basis as NSString).pathExtension : ""
+        guard let name = r.neuerNameText, !name.isEmpty else { return basis }
+        var endung = mitEndung ? (basis as NSString).pathExtension : ""
+        // „backup.tar.gz“: Das „.tar“ gehört zur Endung.
+        if ["gz", "bz2", "xz", "zst"].contains((e.name as NSString).pathExtension.lowercased()) {
+            let stamm = endung.isEmpty ? basis : (basis as NSString).deletingPathExtension
+            let innen = (stamm as NSString).pathExtension
+            if innen.lowercased() == "tar" { endung = endung.isEmpty ? innen : innen + "." + endung }
+        }
         let zahl: String
         if r.alteNummer == true {
             guard let z = ziffern(e.name) else { return basis }
@@ -408,7 +416,7 @@ enum Umbenennen {
             let n = r.start &+ zaehler.wert(folge: r.id.uuidString + "\u{0}" + e.ordner, stamm: stamm)
             zahl = String(format: "%0\(max(1, min(r.stellen, 12)))ld", n)
         }
-        let neu = r.durch + r.trenner + zahl
+        let neu = name + r.trenner + zahl
         return endung.isEmpty ? neu : neu + "." + endung
     }
 

@@ -7,7 +7,7 @@ import Foundation
 
     private func regel(_ name: String, alt: Bool = false, stellen: Int = 3, start: Int = 1, trenner: String = "_") -> U.Regel {
         var r = U.Regel(art: .nameUndNummer)
-        r.durch = name; r.alteNummer = alt; r.stellen = stellen; r.start = start; r.trenner = trenner
+        r.neuerNameText = name; r.alteNummer = alt; r.stellen = stellen; r.start = start; r.trenner = trenner
         return r
     }
     private func neu(_ namen: [String], _ r: U.Regel, mitEndung: Bool = false) -> [String] {
@@ -37,9 +37,16 @@ import Foundation
         #expect(neu(["lied.mp3"], regel("Song"), mitEndung: true) == ["Song_001.mp3"])
     }
 
+    @Test func doppelteEndungBleibtUndErsatztextWirdNichtZumNamen() {
+        #expect(neu(["backup.tar.gz"], regel("Sicherung")) == ["Sicherung_001.tar.gz"])
+        #expect(neu(["backup.tar.gz"], regel("Sicherung"), mitEndung: true) == ["Sicherung_001.tar.gz"])
+        var r = U.Regel(art: .nameUndNummer); r.durch = "-"
+        #expect(neu(["a_b.txt"], r) == ["a_b.txt"])
+    }
+
     @Test func alteVorlageOhneNeuesFeldBleibtLesbar() throws {
         var d = try JSONSerialization.jsonObject(with: JSONEncoder().encode(U.Regel())) as! [String: Any]
-        d.removeValue(forKey: "alteNummer")
+        d.removeValue(forKey: "alteNummer"); d.removeValue(forKey: "neuerNameText")
         let r = try JSONDecoder().decode(U.Regel.self, from: JSONSerialization.data(withJSONObject: d))
         #expect(r.alteNummer == nil && r.art == .ersetzen)
     }
@@ -54,7 +61,9 @@ import Foundation
         #expect(v("").zielName == "fotos.zip")
         #expect(v("  Urlaub 2026.ZIP ").zielName == "Urlaub 2026.zip")
         #expect(v("a/b").konflikt == .nameUngueltig && v(".geheim").konflikt == .nameUngueltig)
-        #expect(v(String(repeating: "x", count: 241)).konflikt == .nameUngueltig)
+        #expect(v(String(repeating: "x", count: 221)).konflikt == .nameUngueltig)
+        #expect(v("Fotos: Rom").konflikt == .nameUngueltig && v("Was?").konflikt == .nameUngueltig)
+        #expect(Komprimieren.nameGueltig("Was?", fuerWindows: false))
         let gewaehlt = v("-Mein Archiv")
         let b = Komprimieren.packen(gewaehlt, bestaetigung: try #require(gewaehlt.bestaetigen(angezeigteAnzahl: gewaehlt.anzahl)),
                                     speicher: .init(ordner: t.url.appendingPathComponent("p")))

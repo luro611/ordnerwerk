@@ -8,9 +8,13 @@ final class KomprimierenSteuerung {
     /// Die Seite wird beim Wechsel in der Seitenleiste neu gebaut; ein Lauf samt Bericht muss das überleben.
     static let shared = KomprimierenSteuerung()
 
-    private(set) var quellen: [URL] = [] { didSet { zaehlung = nil; if quellen != oldValue { archivName = "" }; berechne() } }
+    private(set) var quellen: [URL] = [] { didSet {
+        zaehlung = nil
+        // Ein neuer Name rechnet selbst, sonst hier.
+        if quellen != oldValue, !archivName.isEmpty { archivName = "" } else { berechne() }
+    } }
     /// Eigener Name des Archivs ohne „.zip“; leer = wie die Quelle.
-    var archivName = "" { didSet { if archivName != oldValue { berechne() } } }
+    var archivName = "" { didSet { if archivName != oldValue { berechne(nurName: true) } } }
     private(set) var zielBasis: URL? { didSet { zaehlung = nil; berechne() } }
     var fuerWindows = true { didSet { if fuerWindows != oldValue { berechne() } } }
     var zerlegen = false { didSet { if zerlegen != oldValue { berechne() } } }
@@ -78,7 +82,7 @@ final class KomprimierenSteuerung {
     /// Zurück auf „am selben Ort“.
     func zielZuruecksetzen() { zielBasis = nil }
 
-    private func berechne() {
+    private func berechne(nurName: Bool = false) {
         fragtNach = false; meldung = nil
         vorschauAufgabe?.cancel()
         zaehlLauf += 1
@@ -87,8 +91,9 @@ final class KomprimierenSteuerung {
         guard !quellen.isEmpty else { vorschau = nil; zaehlt = false; return }
         zaehlt = true
         let pfade = quellen.map(\.path), ziel = zielBasis?.path, windows = fuerWindows, teil = teilBytes, mitPw = mitPasswort, name = archivName
-        // Länger als eine Minute alte Zahlen nicht weiterverwenden (für die Platzprüfung).
-        let bekannt = zaehlung.flatMap { $0.fuerWindows == windows && Date().timeIntervalSince($0.wann) < 60 ? $0.ergebnis : nil }
+        // Länger als eine Minute alte Zahlen nicht weiterverwenden (für die Platzprüfung). Ändert sich nur der Name, zählt
+        // das Alter nicht: Sonst würde auf dem NAS bei jedem Buchstaben neu gezählt.
+        let bekannt = zaehlung.flatMap { $0.fuerWindows == windows && (nurName || Date().timeIntervalSince($0.wann) < 60) ? $0.ergebnis : nil }
         if bekannt == nil { vorschau = nil; gezaehlt = 0 }
         vorschauAufgabe = Task { [weak self] in
             // Beim Tippen des Namens nicht bei jedem Buchstaben den Zielordner lesen.

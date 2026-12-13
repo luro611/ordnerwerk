@@ -155,7 +155,9 @@ struct UmbenennenView: View {
                     .labelsHidden().fixedSize()
                     .onChange(of: r.art) { alt, art in
                         // „Nummer ändern“ beginnt mit „Stellen wie bisher“ (0).
-                        if art == .nummerAendern { r.stellen = 0 } else if alt == .nummerAendern, r.stellen == 0 { r.stellen = 3 }
+                        if art == .nummerAendern { r.stellen = 0 }
+                            else if art == .nameUndNummer { r.stellen = r.alteNummer == true ? 0 : 3 }
+                            else if alt == .nummerAendern || alt == .nameUndNummer, r.stellen == 0 { r.stellen = 3 }
                     }
                     felder($r)
                     Spacer(minLength: 0)
@@ -200,7 +202,7 @@ struct UmbenennenView: View {
     @ViewBuilder private func felder(_ r: Binding<Umbenennen.Regel>) -> some View {
         switch r.wrappedValue.art {
         case .nameUndNummer:
-            TextField("ren.f.newName", text: r.durch).luroFeld().frame(minWidth: 140, maxWidth: 320)
+            TextField("ren.f.newName", text: Binding(get: { r.wrappedValue.neuerNameText ?? "" }, set: { r.wrappedValue.neuerNameText = $0 })).luroFeld().frame(minWidth: 140, maxWidth: 320)
         case .neuerName:
             EmptyView()
         case .nummerAendern:

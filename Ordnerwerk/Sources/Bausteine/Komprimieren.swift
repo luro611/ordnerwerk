@@ -128,9 +128,12 @@ enum Komprimieren {
         return n
     }
 
-    /// Kein Ordnertrenner, nicht versteckt, und mit „ 999.zip“ noch kurz genug.
-    static func nameGueltig(_ n: String) -> Bool {
-        !n.contains("/") && !n.contains("\0") && !n.hasPrefix(".") && n.utf8.count <= 240
+    /// Kein Ordnertrenner (auch nicht „:“, das der Finder als „/“ zeigt), nicht versteckt, keine Steuerzeichen und so kurz,
+    /// dass auch „Name 999.zip (geteilt) 999“ noch passt. „Für Windows“ sperrt zusätzlich die dort verbotenen Zeichen.
+    static func nameGueltig(_ n: String, fuerWindows: Bool) -> Bool {
+        let verboten = fuerWindows ? "/:\\*?\"<>|" : "/:"
+        return !n.contains(where: { verboten.contains($0) }) && !n.unicodeScalars.contains(where: { $0.value < 32 })
+            && !n.hasPrefix(".") && n.utf8.count <= 220
     }
 
     /// `zielBasis` `nil` = am selben Ort, neben den gewählten Dateien.
@@ -140,7 +143,7 @@ enum Komprimieren {
         let zielBasis = gewaehltesZiel ?? gemeinsamerOrdner(quellen) ?? ""
         let z = gezaehlt ?? zaehlen(quellen, fuerWindows: fuerWindows)
         let eigener = bereinigterName(name)
-        let gueltig = nameGueltig(eigener)
+        let gueltig = nameGueltig(eigener, fuerWindows: fuerWindows)
         let zielName = freierZipName(eigener.isEmpty || !gueltig ? standardName(quellen) : eigener, in: zielBasis)
         let basisEcht = echterPfad(URL(fileURLWithPath: zielBasis))
         let inQuelle = quellen.contains { let q = echterPfad(URL(fileURLWithPath: $0)); return basisEcht == q || basisEcht.hasPrefix(q + "/") }
