@@ -183,6 +183,7 @@ enum CommanderKontextmenue {
             p.append(Punkt(titel: "cmd.ctx.papierkorb", befehl: .papierkorb, symbol: "trash", aktiv: schreiben))
         }
         p.append(.trenner)
+        p.append(Punkt(titel: "cmd.ctx.komprimieren", befehl: .komprimieren, symbol: "doc.zipper"))
         p.append(Punkt(titel: "cmd.ctx.finder", befehl: .imFinder, symbol: "folder"))
         p.append(Punkt(titel: "cmd.ctx.pfad", befehl: .pfadKopieren, symbol: "link"))
         if e.art == .datei && !e.istPaket { p.append(Punkt(titel: "cmd.ctx.pruefsummen", befehl: .pruefsummen, symbol: "number")) }

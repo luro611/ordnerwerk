@@ -232,7 +232,7 @@ import AppKit
     @Test func kontextmenueNennenDieErwartetenBefehle() {
         let p = CommanderKontextmenue.punkte(zeile: eintrag("a.txt"), imPapierkorb: false, hatAnderesPanel: true, nurLesen: false)
         let b = p.compactMap(\.befehl)
-        #expect(b == [.oeffnen, .ansehen, .betrachter, .kopieren, .verschieben, .umbenennen, .papierkorb, .imFinder, .pfadKopieren, .pruefsummen, .terminalHier, .info])
+        #expect(b == [.oeffnen, .ansehen, .betrachter, .kopieren, .verschieben, .umbenennen, .papierkorb, .komprimieren, .imFinder, .pfadKopieren, .pruefsummen, .terminalHier, .info])
         #expect(p.filter(\.aktiv).count == p.count)
         #expect(p.filter(\.istTrenner).count == 2)
         // Ordner: kein Ansehen (Quick Look), Info zeigt die Größe.
@@ -326,6 +326,39 @@ import AppKit
     }
     func setzeCursor(_ s: CommanderSteuerung, _ name: String) throws {
         s.links.cursor = try #require(s.links.zeile(fuerName: Commander.rohbytes(name)), "\(name) nicht in der Liste")
+    }
+
+    @Test func komprimierenGibtAuswahlWeiter() async throws {
+        let w = try SWelt(); try w.datei("src/notiz.txt", "x"); try w.datei("src/unter/y.txt", "y")
+        let s = steuerung(w, TestOeffner())
+        var erhalten: [[String]] = []
+        var frei = true
+        s.anKomprimieren = { urls in erhalten.append(urls.map(\.path)); return frei }
+        try await bereit(s, w)
+        // Ohne Markierung der Eintrag unter dem Cursor, mit Markierung die markierten; „..“ nie.
+        try setzeCursor(s, "unter")
+        #expect(s.kannKomprimieren)
+        s.fuehreAus(.komprimieren, in: .links)
+        s.links.markiereAlle()
+        s.komprimierenOeffnen()
+        s.links.keineMarkierung(); s.links.cursor = 0
+        #expect(!s.kannKomprimieren)
+        s.komprimierenOeffnen()
+        #expect(erhalten.count == 2 && erhalten[0] == [w.b.p("src/unter")])
+        #expect(Set(erhalten[1]) == [w.b.p("src/notiz.txt"), w.b.p("src/unter")])
+        #expect(s.hinweisText == nil)
+        frei = false; try setzeCursor(s, "unter"); s.komprimierenOeffnen()
+        #expect(s.hinweisText != nil)
+    }
+
+    @Test func komprimierenUebernimmtAuswahlFrisch() throws {
+        let t = try TempOrdner(); try t.ordner("fotos"); try t.ordner("ziel")
+        let k = KomprimierenSteuerung(speicher: .init(ordner: t.url.appendingPathComponent("p")),
+                                      sperreOrdner: t.url.appendingPathComponent("s"))
+        k.waehleZiel(t.url.appendingPathComponent("ziel")); k.archivName = "Alt"; k.passwort = "x"
+        #expect(!k.uebernehmen([]))
+        #expect(k.uebernehmen([t.url.appendingPathComponent("fotos")]))
+        #expect(k.zielBasis == nil && k.archivName.isEmpty && k.passwort.isEmpty && k.quellen.map(\.lastPathComponent) == ["fotos"])
     }
 
     @Test func normaleDateiOeffnetOhneRueckfrage() async throws {

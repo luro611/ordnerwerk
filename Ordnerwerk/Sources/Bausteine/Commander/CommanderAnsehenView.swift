@@ -11,10 +11,32 @@ struct CommanderFLeiste: View {
     var body: some View {
         HStack(spacing: 6) {
             ForEach(CommanderFTaste.allCases, id: \.self) { t in zelle(t) }
+            komprimierenZelle
         }
         .padding(.horizontal, 8).padding(.vertical, 6)
         .frame(height: 58)
         .background(Theme.surface)
+    }
+
+    /// Ohne F-Taste, deshalb mit Symbol: zur Seite „Komprimieren“ mit der Auswahl.
+    private var komprimierenZelle: some View {
+        let an = steuerung.kannKomprimieren
+        return Button { steuerung.fuehreAus(.komprimieren, in: steuerung.aktiv) } label: {
+            VStack(spacing: 2) {
+                Image(systemName: Baustein.komprimieren.symbol).font(.system(size: 13)).foregroundStyle(an ? Theme.accent : Theme.muted)
+                    .frame(height: 16)
+                Text("nav.komprimieren").font(.system(size: 13, weight: .medium)).foregroundStyle(an ? Theme.ink : Theme.muted)
+                    .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 2)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: Theme.radius).fill(an ? Color(nsColor: .controlColor) : Color.clear))
+            .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.radius))
+        }
+        .buttonStyle(.plain)
+        .disabled(!an)
+        .help(Text("cmd.menu.komprimieren"))
+        .accessibilityLabel(Text("cmd.menu.komprimieren"))
     }
 
     private func zelle(_ t: CommanderFTaste) -> some View {

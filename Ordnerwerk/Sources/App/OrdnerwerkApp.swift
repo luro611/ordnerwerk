@@ -63,6 +63,8 @@ struct OrdnerwerkApp: App {
                 Button("cmd.menu.suchen") { commander?.sucheOeffnen() }
                     .keyboardShortcut("f", modifiers: .command)
                     .disabled(commander == nil || commander?.blattOffen == true)
+                Button("cmd.menu.komprimieren") { commander?.komprimierenOeffnen() }
+                    .disabled(commander == nil)
                 Button("cmd.menu.finder") { commander?.imFinderZeigen() }
                     .disabled(commander == nil)
                 Button("cmd.menu.pfadkopieren") { commander?.pfadKopieren() }

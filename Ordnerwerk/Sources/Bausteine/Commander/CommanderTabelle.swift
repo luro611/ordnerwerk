@@ -30,6 +30,7 @@ enum CommanderBefehl: Equatable {
     case info                                       // Kontextmenü, ⌘I
     case betrachter                                 // ⌥⌘Y, Kontextmenü: eigenes Fenster, folgt dem Cursor
     case imFinder, pfadKopieren, terminalHier, pruefsummen                  // Kontextmenü
+    case komprimieren                               // Leiste unten, Kontextmenü, Menü: zur Seite „Komprimieren“
 }
 
 /// Die Panelliste: `NSTableView` mit eigenen, selbst gezeichneten Zeilen (Gate G1, 10.8/10.9).

@@ -78,6 +78,14 @@ final class KomprimierenSteuerung {
     }
 
     func waehleQuellen(_ u: [URL]) { berichteLeeren(); quellen = u }
+    /// Auswahl aus dem Commander: neue Quellen, Ziel „am selben Ort“, Name und Passwort leer. `false`, solange gepackt wird.
+    func uebernehmen(_ u: [URL]) -> Bool {
+        guard !arbeitet, !u.isEmpty else { return false }
+        zielZuruecksetzen(); passwort = ""; passwort2 = ""
+        waehleQuellen(u)
+        archivName = ""
+        return true
+    }
     func waehleZiel(_ u: URL) { zielBasis = u }
     /// Zurück auf „am selben Ort“.
     func zielZuruecksetzen() { zielBasis = nil }

@@ -146,6 +146,12 @@ final class CommanderSteuerung {
         defaults.set(zuletzt, forKey: Self.schluesselZuletzt)
     }
 
+    /// Übergibt Pfade an „Komprimieren“ und zeigt die Seite; `false`, solange dort noch gepackt wird.
+    @ObservationIgnored var anKomprimieren: ([URL]) -> Bool = { urls in
+        guard KomprimierenSteuerung.shared.uebernehmen(urls) else { return false }
+        NotificationCenter.default.post(name: .ordnerwerkZeige, object: Baustein.komprimieren.rawValue)
+        return true
+    }
     /// Öffnet das Betrachter-Fenster; setzt die Ansicht (sie kennt `openWindow`).
     @ObservationIgnored var betrachterFenster: (() -> Void)?
 
@@ -204,6 +210,7 @@ final class CommanderSteuerung {
         case .pfadKopieren: pfadKopieren(von: seite)
         case .pruefsummen: pruefsummenOeffnen(von: seite)
         case .terminalHier: terminalHierOeffnen(von: seite)
+        case .komprimieren: komprimierenOeffnen(von: seite)
         }
     }
 

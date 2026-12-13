@@ -161,6 +161,22 @@ extension CommanderSteuerung {
         if !p.isEmpty { oeffner.zeigeImFinder(p) }
     }
 
+    /// Gibt die markierten Einträge (sonst den unter dem Cursor) an die Seite „Komprimieren“ weiter und wechselt dorthin.
+    /// Gepackt wird erst dort, mit Vorschau und Rückfrage.
+    func komprimierenOeffnen(von seite: CommanderPanel.Seite? = nil) {
+        let p = pfadeFuerAktion(seite)
+        guard !p.isEmpty else { return }
+        if !anKomprimieren(p.map { URL(fileURLWithPath: $0) }) { hinweisText = tr("cmd.komprimieren.busy") }
+    }
+
+    /// Ist der Knopf „Komprimieren“ der Leiste unten bedienbar?
+    var kannKomprimieren: Bool {
+        let p = aktivesPanel
+        _ = p.cursorStand
+        if lauf.aktiv || anfrage != nil || oeffnenFrage != nil || info != nil { return false }
+        return p.zustand == .fertig && !pfadeFuerAktion(nil).isEmpty
+    }
+
     func pfadKopieren(von seite: CommanderPanel.Seite? = nil) {
         let p = pfadeFuerAktion(seite)
         if !p.isEmpty { oeffner.kopiere(text: p.joined(separator: "\n")) }

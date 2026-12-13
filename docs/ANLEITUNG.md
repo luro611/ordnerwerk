@@ -391,7 +391,11 @@ Befehle wirken auf die **markierten** Einträge des aktiven Panels, und wenn nic
 
 - **F3 (Ansehen, auch ⌘Y)** zeigt eine Datei in der **Schnellansicht** des Macs (wie Leertaste im Finder). Bei einem **Ordner** öffnet F3 das **Info-Blatt** und rechnet die **Ordnergröße** aus. Das kann bei großen Ordnern dauern; **Abbrechen** beendet die Rechnung und zeigt den Zwischenstand. Eingebundene Laufwerke im Ordner werden nicht mitgezählt, Links nicht verfolgt.
 - **F4 (Öffnen)** und **Enter** auf einer Datei öffnen sie mit dem Programm, das der Mac dafür vorsieht. **Programme** (`.app`, Installer, ausführbare Dateien) und **Skripte** (zum Beispiel `.sh`, `.py`, `.command`) öffnet der Commander **nur nach Rückfrage**. Der Standardknopf ist dort **Abbrechen**, und die Rückfrage reagiert erst nach einem Moment, damit ein schnelles „F4, Enter“ nie etwas startet.
-- **Rechtsklick** auf einen Eintrag öffnet das **Kontextmenü**: Öffnen, Ansehen, in das andere Panel kopieren oder verschieben, Umbenennen, In den Papierkorb, **Im Finder zeigen**, **Pfad kopieren**, **Terminal hier öffnen** (öffnet das Terminal im Ordner unter dem Cursor, sonst im Ordner des Panels), **Informationen**. Wer auf einen nicht markierten Eintrag klickt, hebt die übrige Markierung auf, damit das Menü genau auf das wirkt, was du angeklickt hast.
+- **Rechtsklick** auf einen Eintrag öffnet das **Kontextmenü**: Öffnen, Ansehen, in das andere Panel kopieren oder verschieben, Umbenennen, In den Papierkorb, **Komprimieren …**, **Im Finder zeigen**, **Pfad kopieren**, **Terminal hier öffnen** (öffnet das Terminal im Ordner unter dem Cursor, sonst im Ordner des Panels), **Informationen**. Wer auf einen nicht markierten Eintrag klickt, hebt die übrige Markierung auf, damit das Menü genau auf das wirkt, was du angeklickt hast.
+
+### Komprimieren aus dem Commander
+
+Markiere Ordner oder Dateien (oder stelle den Cursor darauf) und klicke unten auf **Komprimieren** (auch im Rechtsklick-Menü und unter **Commander → Markierte komprimieren …**). Die Seite **Komprimieren** (Abschnitt 9f) öffnet sich mit dieser Auswahl. Dort kannst du einen Namen angeben oder gleich auf **Am selben Ort packen …** klicken. Gepackt wird erst nach deiner Bestätigung.
 
 ### Kopieren und Verschieben (F5, F6)
 
