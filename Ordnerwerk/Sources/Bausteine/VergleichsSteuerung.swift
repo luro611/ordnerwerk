@@ -275,6 +275,7 @@ final class VergleichsSteuerung {
             stand = nil   // Ziel hat sich geändert: neu vergleichen
             if code == 25 { meldung = tr("err.maxdelete") }
             else if zielWeg { meldung = tr(String.LocalizationValue(laufAuftrag?.ssh != nil ? SSHDateien.meldungsSchluessel(code: code, protokoll: runner.protokoll) : "err.zielweg")) }
+            else if !abgebrochen, code == 23 || code == 24, runner.fehlerZeilen.contains(where: { $0.contains("Device not configured") || $0.contains("Input/output error") || $0.contains("Socket is not connected") }) { meldung = tr("err.quellweg") }
             else if code != 0 && !abgebrochen { meldung = tr("err.run") + " (rsync \(code))" }
             speichereVerlauf(art: art, code: code, abgebrochen: abgebrochen)
         }

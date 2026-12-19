@@ -38687,6 +38687,41 @@
         }
       }
     },
+    "err.quellweg": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Quelle war während des Laufs nicht mehr lesbar (Netzlaufwerk getrennt?). Verbinde das Laufwerk neu und starte den Lauf noch einmal; schon kopierte Dateien bleiben erhalten, es werden nur die fehlenden nachgeholt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The source could no longer be read during the run (network drive disconnected?). Reconnect the drive and run it again; files already copied are kept and only the missing ones are added."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La source n’était plus lisible pendant l’exécution (lecteur réseau déconnecté ?). Reconnectez le lecteur et relancez ; les fichiers déjà copiés sont conservés, seuls les manquants sont ajoutés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fuente dejó de poder leerse durante la ejecución (¿unidad de red desconectada?). Vuelve a conectar la unidad y ejecuta de nuevo; los archivos ya copiados se conservan y solo se añaden los que faltan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sorgente non era più leggibile durante l’esecuzione (unità di rete scollegata?). Ricollega l’unità e riesegui; i file già copiati restano e vengono aggiunti solo quelli mancanti."
+          }
+        }
+      }
+    },
     "err.zielweg": {
       "extractionState": "manual",
       "localizations": {
