@@ -14,6 +14,8 @@ enum ExifToolFehler: Error, Equatable, Sendable {
     case exifToolFehlt
     case startFehler(String)
     case zeitgrenze
+    /// Mehr Ausgabe als die Grenze erlaubt; der Prozess wurde beendet.
+    case ausgabeZuGross
     case unerwarteteAusgabe(String)
 }
 

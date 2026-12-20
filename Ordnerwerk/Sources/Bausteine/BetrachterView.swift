@@ -23,6 +23,8 @@ struct BetrachterView: View {
     let imFenster: Bool
     @State private var baum = BetrachterBaumModell()
     @State private var zoom = BetrachterZoom()
+    @State private var meta = MetadatenSteuerung()
+    @State private var metaSichtbar = false
 
     var body: some View {
         HSplitView {
@@ -52,8 +54,11 @@ struct BetrachterView: View {
             }
             .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
             .layoutPriority(1)
+            if metaSichtbar { MetadatenInspektor(steuerung: meta) }
         }
         .onAppear { modell.beginnen() }
+        .onChange(of: metaSichtbar) { _, an in meta.folge(an ? modell.aktuell : nil) }
+        .onChange(of: modell.aktuell) { _, neu in if metaSichtbar { meta.folge(neu) } }
         .dropDestination(for: URL.self) { urls, _ in modell.ablegen(urls) }
     }
 
@@ -74,6 +79,7 @@ struct BetrachterView: View {
             Button { modell.neuLesen(); baum.neuLesen(); BetrachterVorschauen.shared.leeren() } label: { Label("btr.neuladen", systemImage: "arrow.clockwise") }
                 .labelStyle(.iconOnly).help("btr.neuladen")
                 .keyboardShortcut("r", modifiers: .command)
+            metaKnopf
             vorn
         }
     }
@@ -103,6 +109,7 @@ struct BetrachterView: View {
                 Button { zoom.zoomen?(1.4) } label: { Label("btr.groesser", systemImage: "plus.magnifyingglass") }
                     .labelStyle(.iconOnly).help("btr.groesser")
             }
+            metaKnopf
             vorn
         }
     }
@@ -112,6 +119,13 @@ struct BetrachterView: View {
         guard let u = modell.aktuell else { return false }
         let art = Betrachter.art(u.lastPathComponent)
         return art == .bild || art == .pdf
+    }
+
+    /// Inspektor ein- und ausblenden (⌥⌘I). Nur ein Knopf je Leiste ist zugleich da, darum gibt es kein Doppel der Taste.
+    private var metaKnopf: some View {
+        Toggle(isOn: $metaSichtbar) { Label("meta.knopf", systemImage: "info.circle") }
+            .toggleStyle(.button).labelStyle(.iconOnly).help("meta.knopf.hilfe")
+            .keyboardShortcut("i", modifiers: [.command, .option])
     }
 
     @ViewBuilder private var vorn: some View {
