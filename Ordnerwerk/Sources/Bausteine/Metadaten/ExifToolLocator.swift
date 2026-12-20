@@ -74,7 +74,13 @@ enum ExifToolLocator {
         do { try p.run() } catch { return .failure(.startFehler(error.localizedDescription)) }
 
         let abgelaufen = Mutex(false)
-        let wache = DispatchWorkItem { abgelaufen.setzen(true); p.terminate() }
+        let wache = DispatchWorkItem {
+            abgelaufen.setzen(true)
+            p.terminate()
+            // Ignoriert der Prozess SIGTERM, hängt sonst das Lesen unten für immer: nach 2 s hart beenden.
+            let pid = p.processIdentifier
+            DispatchQueue.global().asyncAfter(deadline: .now() + 2) { if p.isRunning { kill(pid, SIGKILL) } }
+        }
         DispatchQueue.global().asyncAfter(deadline: .now() + zeitgrenze, execute: wache)
         var daten = Data()
         while let stueck = try? aus.fileHandleForReading.read(upToCount: 4096), !stueck.isEmpty {
@@ -99,12 +105,6 @@ enum ExifToolLocator {
         let teile = s.split(separator: ".", omittingEmptySubsequences: false)
         return (2...3).contains(teile.count) && teile.allSatisfy { !$0.isEmpty && $0.allSatisfy(\.isASCII) && $0.allSatisfy(\.isNumber) }
     }
-
-    /// Versionsnummer für das Info-Fenster.
-    static let mitgeliefertVersion: String = {
-        if case .success(let i) = pruefenSynchron() { return i.version }
-        return "?"
-    }()
 }
 
 /// Kleiner Schalter zwischen Threads (Zeitgrenze des Prozesses).

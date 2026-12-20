@@ -105,6 +105,9 @@ struct ContentView: View {
 
 /// Info-Fenster mit Siegel und Wortmarke.
 struct InfoView: View {
+    /// ExifTool-Version: wird im Hintergrund ermittelt (startet Perl), damit das Fenster nicht auf den Prozess wartet.
+    @State private var exifToolVersion = "…"
+
     var body: some View {
         VStack(spacing: 16) {
             Siegel(size: 280)
@@ -118,12 +121,15 @@ struct InfoView: View {
                 .multilineTextAlignment(.center)
             Text("about.7zip").font(.system(size: 11)).foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-            Text("about.exiftool \(ExifToolLocator.mitgeliefertVersion)").font(.system(size: 11)).foregroundStyle(Theme.muted)
+            Text("about.exiftool \(exifToolVersion)").font(.system(size: 11)).foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             Wortmarke(size: 24)
         }
         .padding(36)
         .frame(width: 420)
+        .task {
+            if case .success(let info) = await ExifToolLocator.pruefen() { exifToolVersion = info.version } else { exifToolVersion = "?" }
+        }
     }
 }
 

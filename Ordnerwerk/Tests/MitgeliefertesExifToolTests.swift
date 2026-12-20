@@ -43,7 +43,6 @@ import Foundation
         let info = try ExifToolLocator.pruefenSynchron().get()
         #expect(info.version == Self.erwarteteVersion)
         #expect(info.perlPfad == "/usr/bin/perl")
-        #expect(ExifToolLocator.mitgeliefertVersion == Self.erwarteteVersion)
     }
 
     @Test func fehlendesPerlWirdGemeldet() {
@@ -63,6 +62,24 @@ import Foundation
         defer { try? FileManager.default.removeItem(at: t) }
         let falsch = t.appendingPathComponent("perl")
         try "#!/bin/sh\nsleep 30\n".write(to: falsch, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: falsch.path)
+        let start = Date()
+        let r = ExifToolLocator.pruefenSynchron(perl: falsch.path, zeitgrenze: 1)
+        #expect(r == .failure(.zeitgrenze))
+        #expect(Date().timeIntervalSince(start) < 10)
+    }
+
+    @Test func fehlendesLibWirdGemeldet() {
+        let r = ExifToolLocator.pruefenSynchron(lib: "/nicht/da/lib")
+        #expect(r == .failure(.exifToolFehlt))
+    }
+
+    @Test func prozessDerSigtermIgnoriertWirdHartBeendet() throws {
+        let t = FileManager.default.temporaryDirectory.appendingPathComponent("ow-et-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: t, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: t) }
+        let falsch = t.appendingPathComponent("perl")
+        try "#!/bin/sh\ntrap '' TERM\nwhile :; do :; done\n".write(to: falsch, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: falsch.path)
         let start = Date()
         let r = ExifToolLocator.pruefenSynchron(perl: falsch.path, zeitgrenze: 1)
