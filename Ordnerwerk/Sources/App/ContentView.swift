@@ -118,6 +118,8 @@ struct InfoView: View {
                 .multilineTextAlignment(.center)
             Text("about.7zip").font(.system(size: 11)).foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            Text("about.exiftool \(ExifToolLocator.mitgeliefertVersion)").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             Wortmarke(size: 24)
         }
         .padding(36)

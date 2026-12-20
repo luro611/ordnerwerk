@@ -70,6 +70,9 @@ targets:
             cp -f "$SRCROOT/../Vendor/7zip/License.txt" "$RES/7zip-License.txt"
             /usr/bin/codesign --force --sign - "$RES/7zz"
           fi
+          # ExifTool (Metadaten): reines Perl, wird aus dem geprüften Archiv ausgepackt (Tools/build-exiftool.sh).
+          "$SRCROOT/../Tools/build-exiftool.sh" "$RES/exiftool"
+          cp -f "$SRCROOT/../Vendor/exiftool/LIZENZ.txt" "$RES/exiftool-LICENSE.txt"
           # Anleitung fürs Menü „Hilfe“: eine Quelle (docs/), keine zweite Kopie im Projekt.
           rm -rf "$RES/Anleitung"
           mkdir -p "$RES/Anleitung"

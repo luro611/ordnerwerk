@@ -36727,6 +36727,41 @@
         }
       }
     },
+    "about.exiftool %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enthält ExifTool %@ von Phil Harvey (Artistic License oder GPL, hier GPL; unverändert). Quelltext und Herkunft: exiftool.org. Läuft mit dem Perl des Macs. Lizenztext im Programmpaket."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Includes ExifTool %@ by Phil Harvey (Artistic License or GPL, GPL chosen here; unmodified). Source and origin: exiftool.org. Runs with the Perl that comes with macOS. License text is in the app package."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclut ExifTool %@ de Phil Harvey (Artistic License ou GPL, GPL choisie ici ; non modifié). Source et origine : exiftool.org. Fonctionne avec le Perl de macOS. Texte de la licence dans le paquet de l’app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluye ExifTool %@ de Phil Harvey (Artistic License o GPL, aquí GPL; sin modificar). Código fuente y origen: exiftool.org. Funciona con el Perl de macOS. El texto de la licencia está en el paquete de la app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include ExifTool %@ di Phil Harvey (Artistic License o GPL, qui GPL; non modificato). Sorgenti e origine: exiftool.org. Funziona con il Perl di macOS. Il testo della licenza è nel pacchetto dell’app."
+          }
+        }
+      }
+    },
     "job.modus": {
       "extractionState": "manual",
       "localizations": {

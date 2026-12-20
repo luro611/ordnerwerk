@@ -37,6 +37,7 @@
 		1F6F689FD1BD58141E179CB2 /* EinstellungenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A198E74BB1AD5B1BD28339A /* EinstellungenTests.swift */; };
 		20B7563247B5A7E0ED4BEF39 /* UpdateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20A88781F6706300A3ADD19B /* UpdateTests.swift */; };
 		2154CCC1E7DB1189745DEC39 /* Wiederherstellen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16CC04EBCFBB2860A819009B /* Wiederherstellen.swift */; };
+		2335B52651449F3846B33D1E /* exiftool-leer.config in Resources */ = {isa = PBXBuildFile; fileRef = 881DE9AD35D936248CFD225B /* exiftool-leer.config */; };
 		233D0582CA59ED62E03C5A35 /* Papierkorb.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FE0865C1684CCC403E682FD /* Papierkorb.swift */; };
 		2609C1C8D725F4A76CCB8736 /* CommanderAktionenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3ED70E40D413607EB0C647 /* CommanderAktionenView.swift */; };
 		297A9898626F8F38391A4A8A /* CommanderAnsehenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BB0289F07492BBD148467FB /* CommanderAnsehenTests.swift */; };
@@ -89,6 +90,7 @@
 		5FCFF54CFF3CE5E1552DD9FC /* LinksSteuerung.swift in Sources */ = {isa = PBXBuildFile; fileRef = 003E78E87380E9C93D3F4DAB /* LinksSteuerung.swift */; };
 		6082D42A28206C16317A7C8B /* Commander.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2AFBEAEE7B77DBC746F6E95 /* Commander.swift */; };
 		617CC0361B08B37422C2D084 /* TeilenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B570FC37EF9996CE841DEC9 /* TeilenTests.swift */; };
+		627D94EB677EAC9E69CC268D /* MitgeliefertesExifToolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25153C4A95FDDCA5D53866AF /* MitgeliefertesExifToolTests.swift */; };
 		6328DC4730B80C872D0113F8 /* InstrumentSerif-Italic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 93E0C150C5845E998188D7EE /* InstrumentSerif-Italic.otf */; };
 		64AD95D42C487A37086CE3BA /* PlatzbelegungView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5859B83CA0A0C2D120F7B91 /* PlatzbelegungView.swift */; };
 		64B9E14E377759B1BED277D6 /* Komprimieren.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49D8ACC4E34B3E57E641B23B /* Komprimieren.swift */; };
@@ -100,6 +102,7 @@
 		6C78F5260FFEF415C8105869 /* AlterLoeschlauf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E0E282B902588D58DC96539 /* AlterLoeschlauf.swift */; };
 		6CC491C342AC233B7F298E7C /* AufraeumenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DDC5D507FBCF48C36F715A4 /* AufraeumenTests.swift */; };
 		6D57B26764F760AD929E8DBC /* VergleichsmodiTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65F747FE914126BB7F5FB38E /* VergleichsmodiTests.swift */; };
+		7126E633E50E7D2887FB02BE /* ExifToolLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 597DB6C78060092CEE40777C /* ExifToolLocator.swift */; };
 		718FD1835C32C7F50FFDCA53 /* ZeitplanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0F4999B4DAFCA6D5A7F7EC3 /* ZeitplanTests.swift */; };
 		7200BCF4C5B15E1E0B819E8E /* Sprachwahl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1266C09A1D8755ACFB76773C /* Sprachwahl.swift */; };
 		7371142EDD3419B70F123B2C /* RechteSteuerung.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7785B8FD6D35FE415A5DA7 /* RechteSteuerung.swift */; };
@@ -266,6 +269,7 @@
 		20A88781F6706300A3ADD19B /* UpdateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateTests.swift; sourceTree = "<group>"; };
 		2160A497D2577990A881309D /* Ausnahmen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ausnahmen.swift; sourceTree = "<group>"; };
 		218A4F9697CA776A2F69C82A /* LinksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinksView.swift; sourceTree = "<group>"; };
+		25153C4A95FDDCA5D53866AF /* MitgeliefertesExifToolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MitgeliefertesExifToolTests.swift; sourceTree = "<group>"; };
 		2578E2D3318A0A84368DC199 /* BetrachterModell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BetrachterModell.swift; sourceTree = "<group>"; };
 		28650792068F0CEED50C308F /* SSHFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHFormView.swift; sourceTree = "<group>"; };
 		2C610C1A18A06F49B3EBF5A2 /* AppOrdnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppOrdnerTests.swift; sourceTree = "<group>"; };
@@ -309,6 +313,7 @@
 		55AC88BCB869D5EB044BDC5B /* AuswahlFolgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuswahlFolgeTests.swift; sourceTree = "<group>"; };
 		5880452D6B2EC8640070F8CF /* CommanderAnsehenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderAnsehenView.swift; sourceTree = "<group>"; };
 		5972D008025EAE5EECFAB23B /* CommanderSteuerungAktionen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderSteuerungAktionen.swift; sourceTree = "<group>"; };
+		597DB6C78060092CEE40777C /* ExifToolLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExifToolLocator.swift; sourceTree = "<group>"; };
 		5B493BCFB9FB1E872EF2A9D9 /* Dateisystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dateisystem.swift; sourceTree = "<group>"; };
 		5D4A092CF6DACC311E63C988 /* UmbenennenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UmbenennenTests.swift; sourceTree = "<group>"; };
 		5EB9569AE7FF68286E0C5986 /* EintragsListe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EintragsListe.swift; sourceTree = "<group>"; };
@@ -339,6 +344,7 @@
 		816E9C7494B2C847AE9D6480 /* Rechte.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rechte.swift; sourceTree = "<group>"; };
 		859B7B1CF3117A4839A8DC29 /* ZusammenfuehrenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZusammenfuehrenView.swift; sourceTree = "<group>"; };
 		8741C06FA42BF1F243FBCFEB /* UmbenennenMusterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UmbenennenMusterTests.swift; sourceTree = "<group>"; };
+		881DE9AD35D936248CFD225B /* exiftool-leer.config */ = {isa = PBXFileReference; path = "exiftool-leer.config"; sourceTree = "<group>"; };
 		89C987886192025BEC731BCD /* TempoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TempoTests.swift; sourceTree = "<group>"; };
 		8AE1A8700BE8C6B4513D2263 /* ZielWaechter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZielWaechter.swift; sourceTree = "<group>"; };
 		8BB4744392C0F00D55198F85 /* AufraeumenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AufraeumenView.swift; sourceTree = "<group>"; };
@@ -541,6 +547,7 @@
 			isa = PBXGroup;
 			children = (
 				95186DA668395FAB43144FA7 /* Assets.xcassets */,
+				881DE9AD35D936248CFD225B /* exiftool-leer.config */,
 				73031FEB6D7C30890D6E86DA /* Info.plist */,
 				FDBDCD54B533F001D28A12BA /* Localizable.xcstrings */,
 				ED84D095F73E5BC97DB41ADE /* Fonts */,
@@ -618,6 +625,7 @@
 				CA558BFCD52501844438D1FC /* ZusammenfuehrenSteuerung.swift */,
 				859B7B1CF3117A4839A8DC29 /* ZusammenfuehrenView.swift */,
 				39CC79DB4A97AFE9256D4ADB /* Commander */,
+				85EA6EF50A47F908EBD34566 /* Metadaten */,
 			);
 			path = Bausteine;
 			sourceTree = "<group>";
@@ -633,6 +641,14 @@
 				FF327CC6412A535DA11CD948 /* Updates */,
 			);
 			path = Sources;
+			sourceTree = "<group>";
+		};
+		85EA6EF50A47F908EBD34566 /* Metadaten */ = {
+			isa = PBXGroup;
+			children = (
+				597DB6C78060092CEE40777C /* ExifToolLocator.swift */,
+			);
+			path = Metadaten;
 			sourceTree = "<group>";
 		};
 		97985379C3A167FD2A6FB1F5 /* Rsync */ = {
@@ -694,6 +710,7 @@
 				78074B5E69853DD486785BAE /* KomprimierenTests.swift */,
 				DBB8705290DB09F7083CB2DA /* KopieAbschlussTests.swift */,
 				AC0F00BC22D2C27B494A5841 /* LinksTests.swift */,
+				25153C4A95FDDCA5D53866AF /* MitgeliefertesExifToolTests.swift */,
 				EA438A102A1895C4A9EB7268 /* MitgeliefertesRsyncTests.swift */,
 				D48A2666EDE9583F088F7BE4 /* NachholenTests.swift */,
 				1DB52C8FE281823BA3D72086 /* NeuerNameTests.swift */,
@@ -861,6 +878,7 @@
 				4ED5D4DD828928B4744E9882 /* InstrumentSerif-Regular.otf in Resources */,
 				BA02D929CD9E9103C8A6AFFE /* Localizable.xcstrings in Resources */,
 				5516481521111A30F89DD9FB /* OFL-InstrumentSerif.txt in Resources */,
+				2335B52651449F3846B33D1E /* exiftool-leer.config in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -884,7 +902,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nRES=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\nmkdir -p \"$RES\"\ncp -f \"$SRCROOT/../Vendor/rsync/rsync\" \"$RES/rsync\"\ncp -f \"$SRCROOT/../Vendor/rsync/COPYING\" \"$RES/rsync-COPYING.txt\"\ncp -f \"$SRCROOT/../Vendor/Sparkle/LICENSE\" \"$RES/Sparkle-LICENSE.txt\"\n/usr/bin/codesign --force --sign - \"$RES/rsync\"\n# 7-Zip (für ZIP mit Passwort), falls unter Vendor/7zip vorhanden.\nif [ -x \"$SRCROOT/../Vendor/7zip/7zz\" ]; then\n  cp -f \"$SRCROOT/../Vendor/7zip/7zz\" \"$RES/7zz\"\n  cp -f \"$SRCROOT/../Vendor/7zip/License.txt\" \"$RES/7zip-License.txt\"\n  /usr/bin/codesign --force --sign - \"$RES/7zz\"\nfi\n# Anleitung fürs Menü „Hilfe“: eine Quelle (docs/), keine zweite Kopie im Projekt.\nrm -rf \"$RES/Anleitung\"\nmkdir -p \"$RES/Anleitung\"\ncp -f \"$SRCROOT/../docs/ANLEITUNG.md\" \"$RES/Anleitung/\"\ncp -R \"$SRCROOT/../docs/bilder\" \"$RES/Anleitung/\"\n";
+			shellScript = "set -e\nRES=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\nmkdir -p \"$RES\"\ncp -f \"$SRCROOT/../Vendor/rsync/rsync\" \"$RES/rsync\"\ncp -f \"$SRCROOT/../Vendor/rsync/COPYING\" \"$RES/rsync-COPYING.txt\"\ncp -f \"$SRCROOT/../Vendor/Sparkle/LICENSE\" \"$RES/Sparkle-LICENSE.txt\"\n/usr/bin/codesign --force --sign - \"$RES/rsync\"\n# 7-Zip (für ZIP mit Passwort), falls unter Vendor/7zip vorhanden.\nif [ -x \"$SRCROOT/../Vendor/7zip/7zz\" ]; then\n  cp -f \"$SRCROOT/../Vendor/7zip/7zz\" \"$RES/7zz\"\n  cp -f \"$SRCROOT/../Vendor/7zip/License.txt\" \"$RES/7zip-License.txt\"\n  /usr/bin/codesign --force --sign - \"$RES/7zz\"\nfi\n# ExifTool (Metadaten): reines Perl, wird aus dem geprüften Archiv ausgepackt (Tools/build-exiftool.sh).\n\"$SRCROOT/../Tools/build-exiftool.sh\" \"$RES/exiftool\"\ncp -f \"$SRCROOT/../Vendor/exiftool/LIZENZ.txt\" \"$RES/exiftool-LICENSE.txt\"\n# Anleitung fürs Menü „Hilfe“: eine Quelle (docs/), keine zweite Kopie im Projekt.\nrm -rf \"$RES/Anleitung\"\nmkdir -p \"$RES/Anleitung\"\ncp -f \"$SRCROOT/../docs/ANLEITUNG.md\" \"$RES/Anleitung/\"\ncp -R \"$SRCROOT/../docs/bilder\" \"$RES/Anleitung/\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -931,6 +949,7 @@
 				761DE43CE5E0FAD79EF21108 /* KomprimierenTests.swift in Sources */,
 				E0BBF8584DCF69FA288BB4CB /* KopieAbschlussTests.swift in Sources */,
 				B04574CFC47FC0F79A779F2E /* LinksTests.swift in Sources */,
+				627D94EB677EAC9E69CC268D /* MitgeliefertesExifToolTests.swift in Sources */,
 				30D9904DFB6C3C53399091B1 /* MitgeliefertesRsyncTests.swift in Sources */,
 				67CF69E673259A0713C6424C /* NachholenTests.swift in Sources */,
 				C38BF9103F01CBE95D1DF5AD /* NeuerNameTests.swift in Sources */,
@@ -1029,6 +1048,7 @@
 				01498270529BF7BF514A93C3 /* DuplikateView.swift in Sources */,
 				A5C5767D5ACFE6B6CA2BFF27 /* EinstellungenView.swift in Sources */,
 				CCC82E255697E1818F4125BE /* EintragsListe.swift in Sources */,
+				7126E633E50E7D2887FB02BE /* ExifToolLocator.swift in Sources */,
 				7A3F7CE14D379277420F0DFF /* FolgeView.swift in Sources */,
 				57D17D7825AE4B13529DB50D /* Fortschritt.swift in Sources */,
 				A260EF8F539D8C8125B705EE /* GeplanterLauf.swift in Sources */,

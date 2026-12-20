@@ -1,0 +1,15 @@
+ExifTool von Phil Harvey (https://exiftool.org)
+
+Copyright 2003-2026, Phil Harvey
+
+This is free software; you can redistribute it and/or modify it under the
+same terms as Perl itself (either the Perl Artistic License or GPL).
+
+(Wortlaut aus der README der Distribution Image-ExifTool-13.69.)
+
+Ordnerwerk wählt die GPL (Version 3, wie Ordnerwerk selbst, siehe LICENSE im Projekt).
+ExifTool läuft als eigenes Programm (Perl-Skript); nichts davon ist in Ordnerwerk
+hineingelinkt, und die Dateien sind unverändert.
+
+Perl Artistic License: https://dev.perl.org/licenses/artistic.html
+GNU General Public License: https://www.gnu.org/licenses/gpl-3.0.html

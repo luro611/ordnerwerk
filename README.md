@@ -38,6 +38,8 @@ Die App bringt **rsync 3.5.2** mit (`Contents/Resources/rsync`, universell für 
 
 Für **ZIP mit Passwort** bringt die App außerdem **7-Zip 26.06** von Igor Pavlov mit (`Contents/Resources/7zz`, nur Apple Silicon; sie ruft es nur als eigenes Programm auf). 7-Zip steht unter der **GNU LGPL** (teils mit der unRAR-Einschränkung: Der RAR-Teil darf nicht zum Bau eines RAR-kompatiblen Packers verwendet werden, Teile unter BSD). Lizenztext, Herkunft und Prüfsumme liegen in [`Vendor/7zip/`](Vendor/7zip/QUELLE.md); der Lizenztext steckt auch im Programmpaket (`7zip-License.txt`). Quelle und Quelltext: <https://7-zip.org> und <https://github.com/ip7z/7zip>.
 
+Für die **Bild-Metadaten** (Lesen, später Bearbeiten) bringt die App **ExifTool 13.69** von Phil Harvey mit (`Contents/Resources/exiftool/`, unverändert, reines Perl; sie ruft es mit dem Perl des Macs als eigenes Programm auf). ExifTool steht unter „den Bedingungen von Perl“ (Artistic License oder GPL); Ordnerwerk wählt die **GPL**. Archiv, Prüfsumme, Lizenzhinweis und Quelltext-Angebot liegen in [`Vendor/exiftool/`](Vendor/exiftool/QUELLE.md); der Lizenzhinweis steckt auch im Programmpaket (`exiftool-LICENSE.txt`). Quelle: <https://exiftool.org>.
+
 Für Updates ist **Sparkle 2.10.1** enthalten (MIT-Lizenz), siehe [`Vendor/Sparkle/`](Vendor/Sparkle/QUELLE.md). Wie Updates funktionieren und veröffentlicht werden: [docs/UPDATES.md](docs/UPDATES.md).
 
 In den Einstellungen lässt sich ein anderer rsync-Pfad eintragen; ohne Eintrag nimmt die App das mitgelieferte, dann Homebrew-rsync (nur 3.x), zuletzt `/usr/bin/rsync`.
