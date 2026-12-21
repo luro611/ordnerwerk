@@ -9,6 +9,13 @@ struct EinstellungenView: View {
     private var neustartNoetig: Bool { auswahl != Sprachwahl.beimStart }
 
     var body: some View {
+        TabView {
+            allgemein.tabItem { Text("mvs.tab.allgemein") }
+            MetadatenVoreinstellungenView().tabItem { Text("mvs.tab.metadaten") }
+        }
+    }
+
+    private var allgemein: some View {
         Form {
             Section("einstellungen.sprache") {
                 Picker("einstellungen.sprache", selection: $auswahl) {

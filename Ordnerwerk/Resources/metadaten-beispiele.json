@@ -1,0 +1,27 @@
+{
+  "art": "ordnerwerk-metadaten-voreinstellungen",
+  "version": 1,
+  "persoenlicheAngaben": false,
+  "kameras": [
+    { "id": "beispiel-kamera-nikon-f2", "name": "Nikon F2", "hersteller": "NIKON CORPORATION", "modell": "NIKON F2", "bemerkung": "" }
+  ],
+  "objektive": [
+    { "id": "beispiel-objektiv-nikkor-50-14", "name": "Nikkor-S Auto 50 mm f/1,4", "hersteller": "Nikon", "modell": "Nikkor-S Auto 50mm f/1.4",
+      "brennweiteVon": 50, "brennweiteBis": 50, "blendeKleinste": 1.4, "blendeGroesste": 16, "bemerkung": "" },
+    { "id": "beispiel-objektiv-nikkor-105-25", "name": "Nikkor-P Auto 105 mm f/2,5", "hersteller": "Nikon", "modell": "Nikkor-P Auto 105mm f/2.5",
+      "brennweiteVon": 105, "brennweiteBis": 105, "blendeKleinste": 2.5, "blendeGroesste": 32, "bemerkung": "" }
+  ],
+  "filme": [
+    { "id": "beispiel-film-hp5", "name": "Ilford HP5 Plus 400", "hersteller": "Ilford", "iso": 400, "art": "s/w-Negativ", "format": "35 mm" },
+    { "id": "beispiel-film-trix", "name": "Kodak Tri-X 400", "hersteller": "Kodak", "iso": 400, "art": "s/w-Negativ", "format": "35 mm" }
+  ],
+  "entwicklungen": [
+    { "id": "beispiel-entwicklung-rodinal", "name": "Rodinal 1+50, 11 min, 20 °C" }
+  ],
+  "saetze": [
+    { "id": "beispiel-satz-f2-50-hp5", "name": "Nikon F2 · 50 mm · HP5",
+      "kamera": "beispiel-kamera-nikon-f2", "objektiv": "beispiel-objektiv-nikkor-50-14",
+      "film": "beispiel-film-hp5", "entwicklung": "beispiel-entwicklung-rodinal",
+      "felder": { "filmAlsStichwort": true, "entwicklungInBeschreibung": false } }
+  ]
+}
