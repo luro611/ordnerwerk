@@ -176,6 +176,7 @@ enum MetadatenSchreibText {
         for u in s.precomposedStringWithCanonicalMapping.unicodeScalars {
             switch u.value {
             case 0x0A, 0x0D, 0x2028, 0x2029: umbruch = true; aus.append(" ")
+            case 0x09: aus.append(" ")
             case 0x00...0x1F, 0x7F, 0x80...0x9F, 0x202A...0x202E, 0x2066...0x2069, 0x200E, 0x200F, 0x061C: continue
             default: aus.append(u)
             }

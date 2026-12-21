@@ -346,4 +346,59 @@ import Foundation
         try Data("x".utf8).write(to: d)
         #expect(MetadatenDateiMerkmale.lesen(d).imPaket)
     }
+
+    // MARK: Prüfung Block 4
+
+    @Test func lensInfoVergleichInAnzeigeform() {
+        var e = MetadatenEingabe()
+        var o = MetadatenObjektiv(name: "Zoom")
+        o.brennweiteVon = 24; o.brennweiteBis = 70; o.blendeKleinste = 2.8; o.blendeGroesste = 2.8
+        e.objektiv = .setzen(o)
+        // „24-70mm f/2.8“ ist schon so geschrieben (kein negatives „-70“, drei Zahlen statt vier): kein Eintrag für LensInfo
+        let p = plan(e, quelle(felder: ["EXIF:ExifIFD:LensInfo": "24-70mm f/2.8"]))
+        #expect(!p.dateien[0].aenderungen.contains { $0.tag == "ExifIFD:LensInfo" })
+        // andere Reihenfolge ist ein anderer Wert
+        let q = plan(e, quelle(felder: ["EXIF:ExifIFD:LensInfo": "70-24mm f/2.8"]))
+        #expect(q.dateien[0].aenderungen.contains { $0.tag == "ExifIFD:LensInfo" })
+    }
+
+    @Test func iimAuslassenGiltAuchFuerStichworte() {
+        var e = MetadatenEingabe()
+        e.stichworte = .setzen([String(repeating: "x", count: 70), "kurz"])
+        e.optionen.iimZuLangAuslassen = true
+        var p = plan(e, quelle())
+        var k = p.dateien[0].aenderungen.first { $0.tag == "IPTC:Keywords" }!
+        #expect(k.ausgelassen && k.warnungen.contains(.iimAusgelassen))
+        #expect(!zeilen(p).contains { $0.hasPrefix("-IPTC:Keywords") })
+        #expect(zeilen(p).contains("-XMP-dc:Subject+=kurz"))
+        e.optionen.iimZuLangAuslassen = false
+        p = plan(e, quelle())
+        k = p.dateien[0].aenderungen.first { $0.tag == "IPTC:Keywords" }!
+        #expect(!k.ausgelassen && k.warnungen.contains(.iimGekuerzt(von: 70, auf: 64)))
+    }
+
+    @Test func angeglichenNurInDenGeschriebenenContainern() {
+        var e = MetadatenEingabe()
+        e.titel = .setzen("Neu")
+        let felder = ["IPTC:IPTC:ObjectName": "A", "XMP:XMP-dc:Title": "B"]
+        // IIM und XMP werden geschrieben und weichen ab: angeglichen
+        var p = plan(e, quelle(felder: felder))
+        #expect(p.dateien[0].aenderungen.allSatisfy { $0.warnungen.contains(.angeglichen) })
+        // nur XMP: das IIM bleibt, wie es ist, nichts wird angeglichen
+        e.optionen.nurXMP = true
+        p = plan(e, quelle(felder: felder))
+        #expect(p.dateien[0].aenderungen.count == 1 && !p.dateien[0].aenderungen[0].warnungen.contains(.angeglichen))
+    }
+
+    @Test func datumInVerschiedenerGenauigkeitIstKeinWiderspruch() {
+        var e = MetadatenEingabe()
+        e.datum = .setzen(MetadatenDatumAngabe(jahr: 1990))
+        let p = plan(e, quelle(felder: ["EXIF:ExifIFD:DateTimeOriginal": "2020:05:01 10:00:00",
+                                         "XMP:XMP-photoshop:DateCreated": "2020:05:01 10:00:00+02:00"]))
+        #expect(p.dateien[0].aenderungen.allSatisfy { !$0.warnungen.contains(.angeglichen) })
+    }
+
+    @Test func tabulatorWirdLeerzeichen() {
+        #expect(MetadatenSchreibText.bereinigen("a\tb").text == "a b")
+    }
 }

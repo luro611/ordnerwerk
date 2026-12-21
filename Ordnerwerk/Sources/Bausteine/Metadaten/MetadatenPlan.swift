@@ -302,7 +302,7 @@ enum MetadatenPlaner {
         var aus: [MetadatenAenderung] = []
         for s in soll {
             for z in MetadatenAbbildung.ziele(fuer: s.feld, in: container) {
-                if let x = aenderung(z, s.wert, s.extra, a, e) { aus.append(x) }
+                if let x = aenderung(z, s.wert, s.extra, a, e, container: container) { aus.append(x) }
             }
         }
         return aus
@@ -375,7 +375,7 @@ enum MetadatenPlaner {
     // MARK: Ein Tag
 
     private static func aenderung(_ z: MetadatenTagZiel, _ wert: Soll, _ extra: [MetadatenWarnung], _ a: MetadatenAnsicht,
-                                  _ e: MetadatenEingabe) -> MetadatenAenderung? {
+                                  _ e: MetadatenEingabe, container: Set<MetadatenContainer>) -> MetadatenAenderung? {
         let feld = lesen(a, z)
         let alt: String? = feld.map { $0.werte.count > 1 ? $0.werte.joined(separator: ", ") : $0.wert }
         var warn = extra
@@ -415,13 +415,16 @@ enum MetadatenPlaner {
         case .liste(let l):
             guard var l else { neuText = nil; break }
             if let max = z.maxBytes {
-                var gekuerzt = false
+                var laengste = 0
                 l = eindeutig(l.map { s in
                     let k = MetadatenSchreibText.kuerzen(s, maxBytes: max)
-                    if k.gekuerzt { gekuerzt = true }
-                    return k.text
+                    if k.gekuerzt { laengste = Swift.max(laengste, s.utf8.count) }
+                    return e.optionen.iimZuLangAuslassen ? s : k.text
                 })
-                if gekuerzt { warn.append(.iimGekuerzt(von: max + 1, auf: max)) }
+                if laengste > 0 {
+                    if e.optionen.iimZuLangAuslassen { ausgelassen = true; warn.append(.iimAusgelassen) }
+                    else { warn.append(.iimGekuerzt(von: laengste, auf: max)) }
+                }
             }
             neuText = l.joined(separator: ", ")
             // Erst leeren, dann jeden Eintrag einzeln anhängen: die Liste wird vollständig gesetzt (Entwurf 17.2 M7).
@@ -431,14 +434,16 @@ enum MetadatenPlaner {
         // Gleich geblieben?
         if gleich(alt: feld, neu: neuText, art: z.art, liste: wert) { return nil }
         if neuText == nil { zeilen = ["-\(z.tag)="] }
-        if angeglichen(a, z, neuText) { warn.append(.angeglichen) }
+        if angeglichen(a, z, container) { warn.append(.angeglichen) }
         return MetadatenAenderung(feld: z.feld, container: z.container, tag: z.tag, alt: alt, neu: neuText, warnungen: warn, zeilen: ausgelassen ? [] : zeilen)
     }
 
-    /// Zeigen EXIF, IIM und XMP für dasselbe Feld verschiedene Werte (und ändert sich dieses Tag)?
-    private static func angeglichen(_ a: MetadatenAnsicht, _ z: MetadatenTagZiel, _ neu: String?) -> Bool {
-        let werte = MetadatenAbbildung.tabelle.filter { $0.feld == z.feld }.compactMap { lesen(a, $0) }
-            .map { $0.werte.map(MetadatenText.vergleichbar).sorted() }
+    /// Zeigen die Container, in die geschrieben wird, für dasselbe Feld verschiedene Werte? Dann werden sie angeglichen.
+    /// Container, die unberührt bleiben, zählen nicht; Aufnahmedaten werden auf Sekunden verglichen (EXIF, IIM und XMP
+    /// schreiben sie verschieden genau, das ist kein Widerspruch).
+    private static func angeglichen(_ a: MetadatenAnsicht, _ z: MetadatenTagZiel, _ container: Set<MetadatenContainer>) -> Bool {
+        let werte = MetadatenAbbildung.tabelle.filter { $0.feld == z.feld && container.contains($0.container) }.compactMap { lesen(a, $0) }
+            .map { f in f.werte.map { z.feld == "datum" ? MetadatenText.vergleichbar($0, logisch: "datum") : MetadatenText.vergleichbar($0) }.sorted() }
         return Set(werte.map { $0.joined(separator: "\u{1}") }).count > 1
     }
 
@@ -466,6 +471,17 @@ enum MetadatenPlaner {
         return r.matches(in: s, range: NSRange(s.startIndex..., in: s)).compactMap { Double(String(s[Range($0.range, in: s)!])) }
     }
 
+    /// `LensInfo` in vier Zahlen: ExifTool zeigt eine Festbrennweite als `50mm f/1.8` (zwei Zahlen), ein Zoom mit gleicher Blende
+    /// als `24-70mm f/2.8` (drei). Die Reihenfolge zählt.
+    static func objektivInfo(_ roh: [Double]) -> [Double] {
+        let n = roh.map { abs($0) }   // „24-70mm“ liefert 24 und −70
+        switch n.count {
+        case 2: return [n[0], n[0], n[1], n[1]]
+        case 3: return [n[0], n[1], n[2], n[2]]
+        default: return n
+        }
+    }
+
     private static func gleich(alt: MetadatenFeld?, neu: String?, art: MetadatenWertArt, liste: Soll) -> Bool {
         guard let alt else { return neu == nil }
         guard let neu else { return alt.wert.isEmpty }
@@ -475,7 +491,7 @@ enum MetadatenPlaner {
             guard let x = zahlen(alt.wert).first, let y = zahlen(neu).first else { return false }
             return abs(x - y) < 1e-6
         case .objektivInfo:
-            return Set(zahlen(alt.wert)) == Set(zahlen(neu))
+            return objektivInfo(zahlen(alt.wert)) == objektivInfo(zahlen(neu))
         case .liste:
             if case .liste(let l?) = liste {
                 return Set(alt.werte.map { $0.precomposedStringWithCanonicalMapping }) == Set(l.map { $0.precomposedStringWithCanonicalMapping })

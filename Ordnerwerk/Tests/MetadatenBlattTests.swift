@@ -26,8 +26,8 @@ import Foundation
         #expect(u[1] != m.aktuell && m.istGewaehlt(u[1]) && !m.istGewaehlt(u[3]))
         m.waehle(u[3], art: .umschalten)
         #expect(m.gewaehlteDateien.count == 4)
-        m.waehle(u[3], art: .umschalten)          // wieder abwählen: aktuell ist u[3], aber nicht mehr in der Auswahl
-        #expect(m.gewaehlteDateien == [u[3]])
+        m.waehle(u[3], art: .umschalten)          // wieder abwählen: die übrigen drei bleiben gewählt, gezeigt wird die letzte davon
+        #expect(m.gewaehlteDateien == Array(u[0...2]) && m.aktuell == u[2] && !m.istGewaehlt(u[3]))
         m.alleWaehlen()
         #expect(m.gewaehlteDateien.count == 4)
         m.waehle(u[1])
@@ -104,5 +104,30 @@ import Foundation
         #expect(s.zuViele)
         s.vorschauBerechnen()
         #expect(s.schritt == .eingabe && s.plan == nil)
+    }
+
+    @Test func alleWaehlenOhneGezeigteDatei() async throws {
+        let t = try MetadatenTestBilder.ordner(); defer { try? FileManager.default.removeItem(at: t) }
+        for n in ["a", "b", "c"] { try MetadatenTestBilder.jpeg(t.appendingPathComponent("\(n).jpg")) }
+        let m = BetrachterModell(vorgaben: vorgaben())
+        m.zeige(ordner: t)
+        await m.aufgabe?.value
+        #expect(m.aktuell == nil)
+        m.alleWaehlen()
+        #expect(m.gewaehlteDateien.count == 3 && m.dateien.allSatisfy { m.istGewaehlt($0.url) })
+    }
+
+    @Test func blaetternVerwirftDieMehrfachauswahl() async throws {
+        let t = try MetadatenTestBilder.ordner(); defer { try? FileManager.default.removeItem(at: t) }
+        for n in ["a", "b", "c", "d"] { try MetadatenTestBilder.jpeg(t.appendingPathComponent("\(n).jpg")) }
+        let m = BetrachterModell(vorgaben: vorgaben())
+        m.zeige(ordner: t)
+        await m.aufgabe?.value
+        let u = m.dateien.map(\.url)
+        m.waehle(u[0]); m.waehle(u[1], art: .bereich)
+        #expect(m.gewaehlteDateien.count == 2)
+        m.oeffneGross(u[1])
+        m.blaettern(1); m.blaettern(-1)       // zurück auf u[1]: die alte Auswahl {u[0], u[1]} darf nicht wiederkehren
+        #expect(m.gewaehlteDateien == [u[1]] && !m.istGewaehlt(u[0]))
     }
 }

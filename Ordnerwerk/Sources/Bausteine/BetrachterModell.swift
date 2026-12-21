@@ -190,12 +190,19 @@ final class BetrachterModell {
     /// Klick in der Übersicht.
     func waehle(_ url: URL, art: Auswahlart = .einzeln) {
         folgtCommander = false
+        let vorher = aktuell
         aktuell = url
         switch art {
         case .einzeln:
             auswahl = [url.path]; anker = url
         case .umschalten:
-            if auswahl.contains(url.path) { auswahl.remove(url.path) } else { auswahl.insert(url.path) }
+            // War nur die gezeigte Datei gewählt (Auswahl leer), gehört sie dazu.
+            if auswahl.isEmpty, let vorher { auswahl = [vorher.path] }
+            if auswahl.contains(url.path) {
+                auswahl.remove(url.path)
+                // Die gezeigte Datei muss zur Auswahl gehören, sonst gilt die Auswahl nicht mehr: dann die letzte gewählte zeigen.
+                if !auswahl.isEmpty, let rest = dateien.map(\.url).last(where: { auswahl.contains($0.path) }) { aktuell = rest }
+            } else { auswahl.insert(url.path) }
             anker = url
         case .bereich:
             let liste = dateien.map(\.url.path)
@@ -210,6 +217,9 @@ final class BetrachterModell {
 
     /// ⌘A: alle Dateien der Übersicht.
     func alleWaehlen() {
+        guard !dateien.isEmpty else { return }
+        // Ohne gezeigte Datei (oder mit einer aus einem anderen Ordner) gälte die Auswahl nicht: die erste zeigen.
+        if aktuell == nil || !dateien.contains(where: { $0.url.path == aktuell?.path }) { aktuell = dateien.first?.url; anker = aktuell }
         auswahl = Set(dateien.map(\.url.path))
         auswahlStand += 1
     }
@@ -224,6 +234,14 @@ final class BetrachterModell {
             return dateien.map(\.url).filter { auswahl.contains($0.path) }
         }
         return aktuell.map { [$0] } ?? []
+    }
+
+    /// Blättern und der Commander-Cursor wählen eine einzelne Datei; eine ältere Mehrfachauswahl gilt dann nicht mehr
+    /// (sonst käme sie zurück, sobald man wieder auf eine ihrer Dateien trifft).
+    private func setzeEinzeln(_ u: URL) {
+        aktuell = u
+        auswahl = [u.path]; anker = u
+        auswahlStand += 1
     }
 
     func oeffneGross(_ url: URL? = nil) {
@@ -246,7 +264,7 @@ final class BetrachterModell {
     var position: (nummer: Int, von: Int)? { Betrachter.position(in: blaetterListe, von: aktuell) }
 
     func blaettern(_ schritt: Int) {
-        if let u = Betrachter.nachbar(in: blaetterListe, von: aktuell, schritt: schritt) { aktuell = u }
+        if let u = Betrachter.nachbar(in: blaetterListe, von: aktuell, schritt: schritt) { setzeEinzeln(u) }
     }
 
     // MARK: Commander
@@ -271,7 +289,7 @@ final class BetrachterModell {
     /// Nimmt die Datei unter dem Cursor; steht der Cursor auf einem Ordner, bleibt die letzte Datei stehen.
     func uebernehmen() {
         guard folgtCommander, let u = commander?.schnellblickURL() else { return }
-        aktuell = u
+        setzeEinzeln(u)
         gross = true
         let eltern = u.deletingLastPathComponent()
         if ordner?.path != eltern.path { setzeOrdner(eltern) }

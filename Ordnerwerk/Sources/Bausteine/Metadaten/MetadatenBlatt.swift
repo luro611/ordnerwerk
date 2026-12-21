@@ -256,10 +256,17 @@ private struct StichwortZeile: View {
             }
         }
         .onAppear { if case .setzen(let l) = aktion { text = l.joined(separator: ", ") } }
+        // Kommt die Liste von außen (Satz übernommen, Menü wieder auf „Setzen“), zeigt das Feld sie auch; Tippen bleibt unberührt.
+        .onChange(of: aktion) { _, neu in
+            if case .setzen(let l) = neu, l != Self.liste(text) { text = l.joined(separator: ", ") }
+        }
     }
     private func übernehmen(_ t: String) {
         guard case .setzen = aktion else { return }
-        aktion = .setzen(t.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+        aktion = .setzen(Self.liste(t))
+    }
+    static func liste(_ t: String) -> [String] {
+        t.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 }
 
