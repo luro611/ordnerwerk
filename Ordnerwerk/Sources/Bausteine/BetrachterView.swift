@@ -25,6 +25,7 @@ struct BetrachterView: View {
     @State private var zoom = BetrachterZoom()
     @State private var meta = MetadatenSteuerung()
     @State private var metaSichtbar = false
+    @State private var blatt: BlattAuftrag?
 
     var body: some View {
         HSplitView {
@@ -37,7 +38,7 @@ struct BetrachterView: View {
                 Divider()
                 ZStack {
                     BetrachterRaster(modell: modell, listenStand: modell.listenStand, massStand: modell.massStand,
-                                     groesse: modell.groesse, aktuell: modell.aktuell, gross: modell.gross)
+                                     groesse: modell.groesse, aktuell: modell.aktuell, gross: modell.gross, auswahlStand: modell.auswahlStand)
                         .opacity(modell.gross ? 0 : 1)
                         .accessibilityHidden(modell.gross)
                         .overlay { if !modell.gross { leerHinweis } }
@@ -59,6 +60,9 @@ struct BetrachterView: View {
         .onAppear { modell.beginnen() }
         .onChange(of: metaSichtbar) { _, an in meta.folge(an ? modell.aktuell : nil) }
         .onChange(of: modell.aktuell) { _, neu in if metaSichtbar { meta.folge(neu) } }
+        .sheet(item: $blatt) { b in
+            MetadatenBlatt(steuerung: MetadatenBlattSteuerung(urls: b.urls)) { blatt = nil }
+        }
         .dropDestination(for: URL.self) { urls, _ in modell.ablegen(urls) }
     }
 
@@ -80,8 +84,19 @@ struct BetrachterView: View {
                 .labelStyle(.iconOnly).help("btr.neuladen")
                 .keyboardShortcut("r", modifiers: .command)
             metaKnopf
+            bearbeitenKnopf
             vorn
         }
+    }
+
+    struct BlattAuftrag: Identifiable { let id = UUID(); let urls: [URL] }
+
+    /// „Metadaten bearbeiten …“ für die Mehrfachauswahl, sonst für die gezeigte Datei.
+    private var bearbeitenKnopf: some View {
+        Button { blatt = BlattAuftrag(urls: modell.gewaehlteDateien) } label: { Label("mbl.knopf", systemImage: "square.and.pencil") }
+            .labelStyle(.iconOnly).help("mbl.knopf.hilfe")
+            .disabled(modell.gewaehlteDateien.isEmpty)
+            .keyboardShortcut("e", modifiers: [.command, .option])
     }
 
     private var grossLeiste: some View {
@@ -110,6 +125,7 @@ struct BetrachterView: View {
                     .labelStyle(.iconOnly).help("btr.groesser")
             }
             metaKnopf
+            bearbeitenKnopf
             vorn
         }
     }

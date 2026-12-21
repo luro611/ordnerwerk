@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 /// Reiter „Metadaten“ in den Einstellungen: Kameras, Objektive, Filme, Entwicklungen und Sätze verwalten,
 /// Beispiele laden, Export und Import.
 struct MetadatenVoreinstellungenView: View {
-    @State private var st = MetadatenVoreinstellungenSteuerung()
+    @State private var st = MetadatenVoreinstellungenSteuerung.gemeinsam
     @State private var bereich = Bereich.kameras
     @State private var auswahl: String?
     @State private var importVorschau: ImportZustand?

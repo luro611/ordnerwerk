@@ -32,6 +32,10 @@ final class BetrachterModell {
 
     /// Die gewählte (und in der Großansicht gezeigte) Datei.
     private(set) var aktuell: URL?
+    /// Mehrfachauswahl in der Übersicht (⌘-Klick, ⇧-Klick, ⌘A); gilt nur, solange `aktuell` dazugehört.
+    private(set) var auswahl: Set<String> = []
+    private(set) var auswahlStand = 0
+    @ObservationIgnored private var anker: URL?
     private(set) var gross = false
     var immerVorn = false
 
@@ -122,6 +126,7 @@ final class BetrachterModell {
         lauf += 1
         dateien = []; abgeschnitten = false; fehler = false
         verhaeltnisse = [:]
+        auswahl = []; anker = nil
         listenStand += 1
         guard let ordner else { liest = false; return }
         liest = true
@@ -183,9 +188,42 @@ final class BetrachterModell {
     // MARK: Auswahl, Großansicht, Blättern
 
     /// Klick in der Übersicht.
-    func waehle(_ url: URL) {
+    func waehle(_ url: URL, art: Auswahlart = .einzeln) {
         folgtCommander = false
         aktuell = url
+        switch art {
+        case .einzeln:
+            auswahl = [url.path]; anker = url
+        case .umschalten:
+            if auswahl.contains(url.path) { auswahl.remove(url.path) } else { auswahl.insert(url.path) }
+            anker = url
+        case .bereich:
+            let liste = dateien.map(\.url.path)
+            if let a = anker.flatMap({ p in liste.firstIndex(of: p.path) }), let b = liste.firstIndex(of: url.path) {
+                auswahl = Set(liste[min(a, b)...max(a, b)])
+            } else { auswahl = [url.path]; anker = url }
+        }
+        auswahlStand += 1
+    }
+
+    enum Auswahlart { case einzeln, umschalten, bereich }
+
+    /// ⌘A: alle Dateien der Übersicht.
+    func alleWaehlen() {
+        auswahl = Set(dateien.map(\.url.path))
+        auswahlStand += 1
+    }
+
+    func istGewaehlt(_ url: URL) -> Bool {
+        auswahl.count > 1 && auswahl.contains(aktuell?.path ?? "") ? auswahl.contains(url.path) : url.path == aktuell?.path
+    }
+
+    /// Die Dateien, auf die sich „Metadaten bearbeiten“ bezieht: die Mehrfachauswahl, sonst die gezeigte Datei.
+    var gewaehlteDateien: [URL] {
+        if auswahl.count > 1, auswahl.contains(aktuell?.path ?? "") {
+            return dateien.map(\.url).filter { auswahl.contains($0.path) }
+        }
+        return aktuell.map { [$0] } ?? []
     }
 
     func oeffneGross(_ url: URL? = nil) {

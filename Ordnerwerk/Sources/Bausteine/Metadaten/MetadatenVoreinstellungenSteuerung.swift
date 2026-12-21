@@ -4,6 +4,9 @@ import SwiftUI
 /// Hält die Voreinstellungen im Speicher, schreibt jede Änderung sofort und führt Beispiele und Importe zusammen.
 @MainActor @Observable
 final class MetadatenVoreinstellungenSteuerung {
+    /// Eine gemeinsame Instanz für Einstellungen und Blatt, damit sich zwei Ansichten nicht gegenseitig überschreiben.
+    static let gemeinsam = MetadatenVoreinstellungenSteuerung()
+
     var daten = MetadatenVoreinstellungen()
     /// Meldung zum Laden/Speichern (Schlüssel für die Oberfläche), `nil` wenn alles in Ordnung ist.
     var meldung: Meldung?

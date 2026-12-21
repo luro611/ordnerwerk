@@ -78,6 +78,7 @@ struct BetrachterRaster: NSViewRepresentable {
     let groesse: Double
     let aktuell: URL?
     let gross: Bool
+    var auswahlStand = 0
 
     func makeCoordinator() -> Koordinator { Koordinator(modell) }
 
@@ -99,7 +100,7 @@ struct BetrachterRaster: NSViewRepresentable {
     }
 
     func updateNSView(_ scroll: NSScrollView, context: Context) {
-        context.coordinator.aktualisiere(listenStand: listenStand, massStand: massStand, groesse: groesse, aktuell: aktuell, gross: gross)
+        context.coordinator.aktualisiere(listenStand: listenStand, massStand: massStand, groesse: groesse, aktuell: aktuell, gross: gross, auswahlStand: auswahlStand)
     }
 
     @MainActor
@@ -112,13 +113,14 @@ struct BetrachterRaster: NSViewRepresentable {
         private var groesse = 0.0
         private var aktuell: URL?
         private var warGross = false
+        private var auswahlMerk = -1
         private(set) var dateien: [Betrachter.Datei] = []
 
         init(_ modell: BetrachterModell) { self.modell = modell }
 
         var spaltenBreite: CGFloat { CGFloat(modell.groesse) }
 
-        func aktualisiere(listenStand: Int, massStand: Int, groesse: Double, aktuell: URL?, gross: Bool) {
+        func aktualisiere(listenStand: Int, massStand: Int, groesse: Double, aktuell: URL?, gross: Bool, auswahlStand: Int) {
             guard let liste else { return }
             if listenStand != stand {
                 let neu = modell.dateien
@@ -137,8 +139,9 @@ struct BetrachterRaster: NSViewRepresentable {
             }
             let geaendert = aktuell != self.aktuell
             self.aktuell = aktuell
-            if geaendert {
-                for k in liste.visibleItems() { if let k = k as? Kachel { k.gewaehlt = k.url?.path == aktuell?.path } }
+            if geaendert || auswahlStand != auswahlMerk {
+                auswahlMerk = auswahlStand
+                for k in liste.visibleItems() { if let k = k as? Kachel { k.gewaehlt = k.url.map(modell.istGewaehlt) ?? false } }
             }
             // Zurück aus der Großansicht: zur zuletzt gezeigten Datei und Tasten wieder hierher.
             // In der Großansicht darf die unsichtbare Übersicht keine Tasten bekommen.
@@ -180,16 +183,21 @@ struct BetrachterRaster: NSViewRepresentable {
             k.zeige(d, stufe: BetrachterVorschauen.stufe(max(r.width, r.height)), faktor: c.window?.backingScaleFactor ?? 2) { [weak self] v in
                 self?.modell.merke(verhaeltnis: v, fuer: d.url)
             }
-            k.gewaehlt = d.url.path == aktuell?.path
+            k.gewaehlt = modell.istGewaehlt(d.url)
             return k
         }
 
         // MARK: Maus und Tasten
 
-        func klick(_ i: Int, doppelt: Bool) {
+        func klick(_ i: Int, doppelt: Bool, mod: NSEvent.ModifierFlags = []) {
             guard i < dateien.count else { return }
-            if doppelt { modell.oeffneGross(dateien[i].url) } else { modell.waehle(dateien[i].url) }
+            if doppelt { modell.oeffneGross(dateien[i].url); return }
+            if mod.contains(.shift) { modell.waehle(dateien[i].url, art: .bereich) }
+            else if mod.contains(.command) { modell.waehle(dateien[i].url, art: .umschalten) }
+            else { modell.waehle(dateien[i].url) }
         }
+
+        func alleWaehlen() { modell.alleWaehlen() }
 
         func taste(_ code: UInt16) -> Bool {
             guard !modell.gross, !dateien.isEmpty else { return false }
@@ -221,10 +229,13 @@ final class RasterAnsicht: NSCollectionView {
     override func mouseDown(with e: NSEvent) {
         window?.makeFirstResponder(self)
         let p = convert(e.locationInWindow, from: nil)
-        if let ort = indexPathForItem(at: p) { koordinator?.klick(ort.item, doppelt: e.clickCount >= 2) }
+        if let ort = indexPathForItem(at: p) { koordinator?.klick(ort.item, doppelt: e.clickCount >= 2, mod: e.modifierFlags) }
     }
 
     override func keyDown(with e: NSEvent) {
+        if e.modifierFlags.intersection([.command, .control, .option, .shift]) == .command, e.charactersIgnoringModifiers == "a" {
+            koordinator?.alleWaehlen(); return
+        }
         if e.modifierFlags.intersection([.command, .control, .option]).isEmpty, koordinator?.taste(e.keyCode) == true { return }
         super.keyDown(with: e)
     }
