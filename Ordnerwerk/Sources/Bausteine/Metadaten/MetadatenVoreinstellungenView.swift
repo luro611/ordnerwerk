@@ -272,6 +272,8 @@ private struct SatzFelder: View {
             .focused($stichwortFokus)
             .onSubmit(uebernehmen)
             .onChange(of: stichwortFokus) { _, an in if !an { uebernehmen() } }
+            // Auch beim Tippen übernehmen: Beim Schließen des Fensters oder Wechsel der Auswahl geht nichts verloren.
+            .onChange(of: stichworte) { _, _ in uebernehmen() }
             .onAppear(perform: ladeStichworte)
             .onChange(of: satz.id) { _, _ in ladeStichworte() }
         Picker("mvs.feld.stichwortModus", selection: Binding(get: { satz.felder.stichwortModus ?? .hinzufuegen },

@@ -253,6 +253,8 @@ enum MetadatenVoreinstellungenSpeicher {
         }
     }
 
+    private struct NurVersion: Decodable { var version: Int }
+
     struct Ergebnis: Sendable {
         var daten = MetadatenVoreinstellungen()
         /// Dateien, die nicht gelesen werden konnten. Sie wurden zur Seite gelegt (`….defekt`), nicht überschrieben.
@@ -271,8 +273,12 @@ enum MetadatenVoreinstellungenSpeicher {
                 let attr = try FileManager.default.attributesOfItem(atPath: url.path)
                 if let g = attr[.size] as? Int, g > maxDateiBytes { throw CocoaError(.fileReadTooLarge) }
                 let daten = try Data(contentsOf: url)
+                // Erst nur die Version lesen: Eine neuere Datei darf auch dann nie zur Seite gelegt werden,
+                // wenn ihr Aufbau für diese Version nicht mehr lesbar ist.
+                if let v = try? JSONDecoder().decode(NurVersion.self, from: daten), v.version > version {
+                    e.zuNeu.append(name); return []
+                }
                 let d = try JSONDecoder().decode(Datei<T>.self, from: daten)
-                if d.version > version { e.zuNeu.append(name); return [] }
                 return d.eintraege
             } catch {
                 e.defekt.append(name)
@@ -456,10 +462,15 @@ enum MetadatenAustausch {
                     } else if entscheidungen["\(bereich.rawValue):\(e.id)"] == .alsKopie {
                         zeilen.append(Zeile(bereich: bereich, eintragID: e.id, name: e.name, lage: .abweichend, vorhandenID: vorh.id))
                         var kopie = e
-                        kopie.id = UUID().uuidString
                         kopie.name = e.name + " (Import)"
-                        zielListe.append(kopie)
-                        karte[e.id] = kopie.id
+                        // Wiederholter Import: Die Kopie von beim letzten Mal wird wiederverwendet, keine zweite angelegt.
+                        if let bekannt = zielListe.first(where: { normalisiert($0.name) == normalisiert(kopie.name) && gleichInhalt(kopie, $0) }) {
+                            karte[e.id] = bekannt.id
+                        } else {
+                            kopie.id = UUID().uuidString
+                            zielListe.append(kopie)
+                            karte[e.id] = kopie.id
+                        }
                     } else {
                         zeilen.append(Zeile(bereich: bereich, eintragID: e.id, name: e.name, lage: .abweichend, vorhandenID: vorh.id))
                         karte[e.id] = vorh.id

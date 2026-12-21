@@ -31,7 +31,11 @@ final class MetadatenVoreinstellungenSteuerung {
     /// Schreibt den Stand. Aus einer neueren Programmversion gelesene Dateien werden nie überschrieben.
     func sichern() {
         guard darfSpeichern else { return }
-        if !MetadatenVoreinstellungenSpeicher.speichern(daten, ordner: ordner) { meldung = .speichernFehlt }
+        if MetadatenVoreinstellungenSpeicher.speichern(daten, ordner: ordner) {
+            if meldung == .speichernFehlt { meldung = nil }
+        } else {
+            meldung = .speichernFehlt
+        }
     }
 
     func aendern(_ block: (inout MetadatenVoreinstellungen) -> Void) {

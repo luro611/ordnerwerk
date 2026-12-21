@@ -69,6 +69,15 @@ import Foundation
         #expect(try String(contentsOf: o.appendingPathComponent("kameras.json"), encoding: .utf8) == text)
     }
 
+    @Test func neuereDateiMitUnlesbarerFormBleibtUnangetastet() throws {
+        let o = try ordner(); defer { try? FileManager.default.removeItem(at: o) }
+        let text = #"{"version":2,"eintraege":"jetzt ganz anders"}"#
+        try Data(text.utf8).write(to: o.appendingPathComponent("kameras.json"))
+        let e = MetadatenVoreinstellungenSpeicher.laden(ordner: o)
+        #expect(e.zuNeu == ["kameras.json"] && e.defekt.isEmpty && !e.darfSpeichern)
+        #expect(try String(contentsOf: o.appendingPathComponent("kameras.json"), encoding: .utf8) == text)
+    }
+
     @Test func unbekannterStichwortModusIstNichtAngegeben() throws {
         let json = #"{"id":"s","name":"x","felder":{"stichwortModus":"irgendwas","filmAlsStichwort":false}}"#
         let s = try JSONDecoder().decode(MetadatenSatz.self, from: Data(json.utf8))
@@ -194,6 +203,24 @@ import Foundation
         #expect(einmal == zweimal)
     }
 
+    @Test func alsKopieBeiWiederholtemImportLegtKeineZweiteKopieAn() {
+        var i = beispiel()
+        i.kameras[0].hersteller = "ANDERS"
+        let e = ["kamera:k1": MetadatenAustausch.Entscheidung.alsKopie]
+        let einmal = MetadatenAustausch.zusammenfuehren(importiert: i, in: beispiel(), entscheidungen: e)
+        let zweimal = MetadatenAustausch.zusammenfuehren(importiert: i, in: einmal, entscheidungen: e)
+        #expect(einmal.kameras.count == 2 && zweimal == einmal)
+    }
+
+    @Test func namenMitUmlautenNFCUndNFDGeltenAlsGleich() {
+        var v = MetadatenVoreinstellungen()
+        v.filme = [MetadatenFilm(id: "a", name: "Agfa Pan\u{00FC}")]
+        var i = MetadatenVoreinstellungen()
+        i.filme = [MetadatenFilm(id: "b", name: "agfa pan\u{0075}\u{0308}")]
+        let z = MetadatenAustausch.zusammenfuehren(importiert: i, in: v)
+        #expect(z.filme.count == 1)
+    }
+
     // MARK: Beispiele (mitgelieferte Datei)
 
     @Test func mitgelieferteBeispieleSindLesbarUndOhneNamen() throws {
@@ -241,5 +268,13 @@ import Foundation
         #expect(st.beispieleLaden(b) == 1)
         #expect(st.beispieleLaden(b) == 0)
         #expect(st.daten.kameras.count == 1)
+    }
+
+    @Test func speicherFehlerMeldungVerschwindetNachErfolg() throws {
+        let o = try ordner(); defer { try? FileManager.default.removeItem(at: o) }
+        let st = MetadatenVoreinstellungenSteuerung(ordner: o)
+        st.meldung = .speichernFehlt
+        st.aendern { $0.kameras.append(MetadatenKamera(id: "k", name: "Test")) }
+        #expect(st.meldung == nil)
     }
 }
