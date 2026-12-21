@@ -204,6 +204,74 @@ enum MetadatenTestBilder {
         #expect(roh["EXIF:IFD0:Orientation"]?.id == "274")
     }
 
+
+    // MARK: Prüfung Block 2 (Opus, 21.12.2026)
+
+    @Test func zahlenBehaltenIhreSchreibweise() throws {
+        // ExifTool schreibt `1.10` und `1e3` ohne Anführungszeichen ins JSON; die Anzeige darf daraus nicht `1.1` und `1000` machen.
+        let t = try MetadatenTestBilder.ordner(); defer { try? FileManager.default.removeItem(at: t) }
+        let u = try MetadatenTestBilder.jpeg(t.appendingPathComponent("z.jpg"), ["-IFD0:Model=1.10", "-XMP-dc:Title=1e3"])
+        let a = try MetadatenTestBilder.lesen(u)
+        #expect(a.feld("EXIF:IFD0:Model")?.wert == "1.10")
+        #expect(a.feld("XMP:XMP-dc:Title")?.wert == "1e3")
+        let json = Data(#"[{"a": 1.10, "b": "x 1.5 \"2\" \\", "c": [1, -2e3, "q"], "d": true, "e": {"f": 0.50}}]"#.utf8)
+        let o = try #require(JSONSerialization.jsonObject(with: MetadatenLesen.zahlenAlsText(json)) as? [[String: Any]])
+        #expect(o[0]["a"] as? String == "1.10")
+        #expect(o[0]["b"] as? String == "x 1.5 \"2\" \\")
+        #expect(MetadatenLesen.werteListe(o[0]["c"]!) == ["1", "-2e3", "q"])
+        #expect(MetadatenLesen.werteListe(o[0]["d"]!) == ["True"])
+        #expect(MetadatenLesen.werteListe(o[0]["e"]!) == [#"{"f":"0.50"}"#])
+    }
+
+    @Test func gleichnamigeFelderAusAndererQuelleSindKeinDoppelUndZaehlenBeiUnstimmigkeiten() throws {
+        // ExifTool zählt `Copy1` je Tagname über alle Gruppen: `XMP-tiff:Make` kommt als `XMP:XMP-tiff:Copy1:Make` an.
+        let t = try MetadatenTestBilder.ordner(); defer { try? FileManager.default.removeItem(at: t) }
+        let u = try MetadatenTestBilder.jpeg(t.appendingPathComponent("g.jpg"), [
+            "-EXIF:Make=Kamera A", "-XMP-tiff:Make=Kamera B", "-IPTC:CodedCharacterSet=UTF8", "-IPTC:City=Ort A", "-XMP-photoshop:City=Ort B",
+            "-EXIF:DateTimeOriginal=2024:05:01 10:00:00", "-XMP-exif:DateTimeOriginal=2024:05:01 10:00:00.45+02:00"])
+        let a = try MetadatenTestBilder.lesen(u)
+        let xmpMake = try #require(a.felder.first { $0.name == "Make" && $0.quelle == .xmp })
+        #expect(xmpMake.kopie == nil && !xmpMake.merker.contains(.duplicate))
+        #expect(xmpMake.logisch == "make")
+        // Datum nur durch Zeitzone und Sekundenbruchteile verschieden: kein Widerspruch.
+        #expect(a.unstimmigkeiten.map(\.logisch) == ["make", "city"])
+        let u2 = try MetadatenTestBilder.jpeg(t.appendingPathComponent("h.jpg"), [
+            "-EXIF:DateTimeOriginal=2024:05:01 10:00:00", "-XMP-exif:DateTimeOriginal=2024:05:02 10:00:00"])
+        #expect(try MetadatenTestBilder.lesen(u2).unstimmigkeiten.map(\.logisch) == ["datum"])
+    }
+
+    @Test func unbekannteTagsSindMarkiert() throws {
+        let t = try MetadatenTestBilder.ordner(); defer { try? FileManager.default.removeItem(at: t) }
+        // TIFF mit einem Tag 0xC999, den ExifTool nicht kennt (`-u` nennt ihn `Exif_0xc999`).
+        var d = Data([0x49, 0x49, 0x2A, 0x00, 8, 0, 0, 0, 1, 0, 0x99, 0xC9, 2, 0, 4, 0, 0, 0])
+        d.append(contentsOf: Array("abc".utf8) + [0, 0, 0, 0, 0])
+        let u = t.appendingPathComponent("u.tif"); try d.write(to: u)
+        let f = try #require(try MetadatenTestBilder.lesen(u).felder.first { $0.name == "Exif_0xc999" })
+        #expect(f.merker.contains(.unknown))
+        #expect(f.wert == "abc")
+        #expect(MetadatenKatalog.istUnbekannt(name: "Canon_0x00a0") && !MetadatenKatalog.istUnbekannt(name: "Make"))
+    }
+
+    @Test func nurGPSVersionVerratKeinenOrt() throws {
+        let t = try MetadatenTestBilder.ordner(); defer { try? FileManager.default.removeItem(at: t) }
+        let u = try MetadatenTestBilder.jpeg(t.appendingPathComponent("v.jpg"), ["-GPSVersionID=2.3.0.0"])
+        let a = try MetadatenTestBilder.lesen(u)
+        #expect(a.feld("EXIF:GPS:GPSVersionID") != nil)
+        #expect(!a.hatGPS)
+        #expect(a.feld("EXIF:GPS:GPSVersionID")?.datenschutz.isEmpty == true)
+    }
+
+    @Test func abbruchEndetZwischenDenStapeln() async throws {
+        let t = try MetadatenTestBilder.ordner(); defer { try? FileManager.default.removeItem(at: t) }
+        let urls = try (0..<3).map { try MetadatenTestBilder.jpeg(t.appendingPathComponent("\($0).jpg"), ["-Make=M\($0)"]) }
+        let aufgabe = Task { await MetadatenLeser.lesen(urls, stapel: 1) }
+        aufgabe.cancel()
+        let r = try #require(try await aufgabe.value.get())
+        #expect(r.count == 3)
+        // Der dritte Stapel beginnt frühestens nach zwei ExifTool-Läufen; der Abbruch kam davor.
+        #expect(r[2].felder.isEmpty && r[2].problem == nil)
+    }
+
     @Test func stapelBegrenztDieDateizahlJeLauf() {
         #expect(MetadatenLeser.stapelGroesse == 200)
     }
@@ -248,6 +316,38 @@ enum MetadatenTestBilder {
         #expect(String(decoding: a.stdout, as: UTF8.self) == "aus\n")
         #expect(a.stderr == "fehler\n")
         #expect(a.status == 3)
+    }
+
+
+    /// Fremdes Perl, das seine Prozessnummer ablegt; danach darf es nicht mehr leben (kein Rest nach Zeitgrenze oder Ausgabegrenze).
+    private func laeuftNoch(_ t: URL) throws -> Bool {
+        let pid = try #require(Int32(String(contentsOf: t.appendingPathComponent("pid"), encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)))
+        return kill(pid, 0) == 0 || errno != ESRCH
+    }
+
+    @Test func nachZeitgrenzeIstDerProzessWeg() throws {
+        for inhalt in ["echo $$ > \"$(dirname \"$0\")/pid\"; exec sleep 30",
+                       "echo $$ > \"$(dirname \"$0\")/pid\"; trap '' TERM; while true; do sleep 1; done"] {
+            let (t, p) = try falschesPerl(inhalt); defer { try? FileManager.default.removeItem(at: t) }
+            #expect(ExifToolProzess.lauf(["-ver"], perl: p.path, zeitgrenze: 1) == .failure(.zeitgrenze))
+            #expect(try !laeuftNoch(t))
+        }
+    }
+
+    @Test func nachAusgabegrenzeIstDerProzessWeg() throws {
+        let (t, p) = try falschesPerl("echo $$ > \"$(dirname \"$0\")/pid\"; exec yes aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"); defer { try? FileManager.default.removeItem(at: t) }
+        #expect(ExifToolProzess.lauf(["-ver"], perl: p.path, zeitgrenze: 20, ausgabeGrenze: 100_000) == .failure(.ausgabeZuGross))
+        #expect(try !laeuftNoch(t))
+    }
+
+    @Test func benutzerKonfigurationWirdNieGelesen() throws {
+        // `~/.ExifTool_config` mit `die` würde jeden Lauf scheitern lassen, wenn `-config <leer>` nicht zuerst käme.
+        let h = try MetadatenTestBilder.ordner(); defer { try? FileManager.default.removeItem(at: h) }
+        try "die \"KONFIG GELADEN\\n\"; 1;\n".write(to: h.appendingPathComponent(".ExifTool_config"), atomically: true, encoding: .utf8)
+        let a = try ExifToolProzess.lauf(["-ver"], home: h.path).get()
+        #expect(a.stderr.isEmpty)
+        #expect(String(decoding: a.stdout, as: UTF8.self).hasPrefix("13."))
+        #expect(ExifToolLocator.grundArgumente(skript: "s", lib: "l", konfig: "k").prefix(5) == ["-I", "l", "s", "-config", "k"])
     }
 
     @Test func perlFehltWirdGemeldet() {

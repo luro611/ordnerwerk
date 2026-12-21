@@ -11,10 +11,17 @@ struct MetadatenInspektor: View {
         VStack(spacing: 0) {
             kopf
             Divider()
-            inhalt
+            inhalt.opacity(veraltet ? 0.35 : 1).allowsHitTesting(!veraltet)
         }
         .frame(minWidth: 260, idealWidth: 320, maxWidth: 520, maxHeight: .infinity)
         .background(.background)
+    }
+
+    /// Beim Blättern liegt kurz noch die Ansicht der vorigen Datei vor: Sie wird abgeblendet, damit Felder nie unter dem Namen einer
+    /// anderen Datei stehen (Kopf, GPS-Hinweis und Kamera erscheinen erst, wenn die neue Datei gelesen ist).
+    private var veraltet: Bool {
+        guard steuerung.zustand == .laedt, let a = steuerung.ansicht else { return false }
+        return a.pfad != steuerung.url?.path
     }
 
     // MARK: Kopf
@@ -29,7 +36,7 @@ struct MetadatenInspektor: View {
             if let u = steuerung.url {
                 Text(verbatim: u.lastPathComponent).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
             }
-            if let a = steuerung.ansicht, a.problem == nil { info(a) }
+            if let a = steuerung.ansicht, a.problem == nil, !veraltet { info(a) }
         }
         .padding(12)
     }

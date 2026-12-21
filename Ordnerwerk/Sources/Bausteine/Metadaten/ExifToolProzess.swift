@@ -23,7 +23,9 @@ enum ExifToolProzess {
         lib: String? = ExifToolLocator.libPfad,
         konfig: String? = ExifToolLocator.konfigPfad,
         zeitgrenze: TimeInterval = zeitgrenzeLokal,
-        ausgabeGrenze: Int = ExifToolProzess.ausgabeGrenze
+        ausgabeGrenze: Int = ExifToolProzess.ausgabeGrenze,
+        /// Nur für Tests: anderes `HOME` (prüft, dass `~/.ExifTool_config` nie gelesen wird).
+        home: String? = nil
     ) -> Result<ExifToolAusgabe, ExifToolFehler> {
         let fm = FileManager.default
         guard fm.isExecutableFile(atPath: perl) else { return .failure(.perlFehlt) }
@@ -35,7 +37,9 @@ enum ExifToolProzess {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: perl)
         p.arguments = ExifToolLocator.grundArgumente(skript: skript, lib: lib, konfig: konfig) + exifArgumente
-        p.environment = ExifToolLocator.umgebung()
+        var umgebung = ExifToolLocator.umgebung()
+        if let home { umgebung["HOME"] = home }
+        p.environment = umgebung
         p.standardInput = FileHandle.nullDevice
         let aus = Pipe(), fehler = Pipe()
         p.standardOutput = aus
@@ -68,7 +72,8 @@ enum ExifToolProzess {
         lesen(aus, grenze: ausgabeGrenze, uebergross: true) { zustand.anhaengenAus($0) }
         lesen(fehler, grenze: fehlerGrenze, uebergross: false) { zustand.anhaengenFehler($0) }
 
-        let wache = DispatchWorkItem { zustand.zeitUeberschritten(); beenden() }
+        // Läuft der Prozess beim Ablauf schon nicht mehr (Ende und Wache fallen zusammen), ist das Ergebnis gültig.
+        let wache = DispatchWorkItem { if p.isRunning { zustand.zeitUeberschritten(); beenden() } }
         DispatchQueue.global().asyncAfter(deadline: .now() + zeitgrenze, execute: wache)
         p.waitUntilExit()
         gruppe.wait()

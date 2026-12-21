@@ -67,6 +67,17 @@ enum MetadatenText {
     static func vergleichbar(_ s: String) -> String {
         s.precomposedStringWithCanonicalMapping.trimmingCharacters(in: .whitespacesAndNewlines)
     }
+
+    /// Wie `vergleichbar`; Aufnahmedaten werden auf Sekunden verglichen, in einheitlicher Schreibweise: EXIF kennt weder Zeitzone noch
+    /// Sekundenbruchteile, XMP schreibt sie dazu (`2024:05:01 10:00:00.45+02:00`), das ist kein Widerspruch.
+    static func vergleichbar(_ s: String, logisch: String) -> String {
+        let n = vergleichbar(s)
+        guard logisch == "datum",
+              let r = n.range(of: #"^\d{4}[:-]\d{2}[:-]\d{2}[ T]\d{2}:\d{2}:\d{2}"#, options: .regularExpression) else { return n }
+        var t = Array(n[r])
+        t[4] = ":"; t[7] = ":"; t[10] = " "
+        return String(t)
+    }
 }
 
 /// Einordnung der Felder: Quelle, Datenschutz, gemeinsame Schlüssel, technische Felder.
@@ -106,7 +117,7 @@ enum MetadatenKatalog {
 
     static func datenschutz(gruppe1: String, name: String) -> Set<MetadatenDatenschutz> {
         var s = Set<MetadatenDatenschutz>()
-        if gruppe1 == "GPS" || name.hasPrefix("GPS") || name == "Sub-location" || name == "City" || name == "Location" {
+        if istGPSName(gruppe1: gruppe1, name: name) || name == "Sub-location" || name == "City" || name == "Location" {
             s.insert(.location)
         }
         if name.contains("SerialNumber") || name == "ImageUniqueID" { s.insert(.deviceID) }
@@ -117,7 +128,18 @@ enum MetadatenKatalog {
     }
 
     /// Nur die GPS-Daten zählen für den Hinweis „GPS und Seriennummern vorhanden“.
-    static func istGPS(_ f: MetadatenFeld) -> Bool { f.gruppe1 == "GPS" || f.name.hasPrefix("GPS") }
+    static func istGPS(_ f: MetadatenFeld) -> Bool { istGPSName(gruppe1: f.gruppe1, name: f.name) }
+
+    /// GPS-Felder, die keinen Ort verraten (Kameras schreiben oft nur `GPSVersionID` ohne Empfang): kein Hinweis „Ort vorhanden“.
+    private static let gpsOhneOrt: Set<String> = ["GPSVersionID", "GPSStatus", "GPSMeasureMode", "GPSMapDatum", "GPSDOP", "GPSSatellites"]
+    static func istGPSName(gruppe1: String, name: String) -> Bool {
+        (gruppe1 == "GPS" || name.hasPrefix("GPS")) && !gpsOhneOrt.contains(name)
+    }
+
+    /// ExifTool nennt unbekannte Tags `<Tabelle>_0x<Nummer>` (`Exif_0xc999`, `Canon_0x00a0`); `-u` liefert sie. Dazu Tags namens „Unknown…“.
+    static func istUnbekannt(name: String) -> Bool {
+        name.hasPrefix("Unknown") || name.range(of: "_0x[0-9A-Fa-f]{2,}$", options: .regularExpression) != nil
+    }
 
     static func technisch(gruppe0: String, name: String) -> Bool {
         if ["ExifTool", "JFIF", "ICC_Profile", "MPF", "Photoshop", "Adobe", "APP14", "APP5", "JPEG"].contains(gruppe0) { return true }
