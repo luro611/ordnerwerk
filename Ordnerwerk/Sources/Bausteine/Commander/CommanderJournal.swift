@@ -71,7 +71,7 @@ extension Commander {
             if fd < 0 { throw JournalFehler.schreiben(errno) }
             if let letzte = daten.last, letzte != 0x0a {
                 let ende = daten.lastIndex(of: 0x0a).map { daten.distance(from: daten.startIndex, to: $0) + 1 } ?? 0
-                if ftruncate(fd, off_t(ende)) != 0 { let e = errno; close(fd); throw JournalFehler.schreiben(e) }
+                if ftruncate(fd, off_t(ende)) != 0 { throw JournalFehler.schreiben(errno) }
             }
         }
         deinit { close(fd) }

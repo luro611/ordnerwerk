@@ -93,6 +93,9 @@ enum MetadatenWiederanlauf {
         var originalLiegtUnter: Commander.Pfad?
         /// Unter dem Arbeitsnamen liegt **nicht** das Original, sondern eine andere reguläre Datei (die eines Dritten): nur „Zurücktauschen“ wird angeboten.
         var unterWIstFremd = false
+        /// Ziel ersetzt oder weg, das Original liegt aber an seinem richtigen Platz in der Sicherung: keine harte Sperre,
+        /// „Abschließen“ nur nach ausdrücklicher Bestätigung (die Karte nennt den Ort).
+        var gesichert: Commander.Pfad?
         /// Block 5e: Einordnung eines **offenen Rückgängig** (Tabelle 10.4); `nil`, wenn kein Rückgängig-Schritt offen ist.
         var rueck: RueckStatus?
         /// Rückgängig: heutiger Ort des Ziels, unsere geschriebene Fassung (unter dem Namen der Sicherung bzw. im Papierkorb).
@@ -132,9 +135,10 @@ enum MetadatenWiederanlauf {
         /// Fremde Dateien im Arbeitsordner (weder Rest noch Original): „Abschließen“ nur nach ausdrücklicher Bestätigung.
         var fremdeDateien: [Commander.Pfad] { dateien.flatMap(\.fremde) }
         /// „Abschließen“ (= `ende`) ohne weitere Bestätigung.
-        var kannAbschliessen: Bool { !harteSperre && fremdeDateien.isEmpty }
-        /// „Abschließen“ ist nur wegen fremder Dateien gesperrt und geht nach ausdrücklicher Bestätigung (mit Hinweis, wo sie liegen).
-        var kannMitBestaetigungAbschliessen: Bool { !harteSperre && !fremdeDateien.isEmpty }
+        var kannAbschliessen: Bool { !harteSperre && !brauchtBestaetigung }
+        private var brauchtBestaetigung: Bool { !fremdeDateien.isEmpty || dateien.contains { $0.gesichert != nil } }
+        /// „Abschließen“ ist nur wegen fremder Dateien oder eines gesicherten Originals gesperrt und geht nach ausdrücklicher Bestätigung (mit Hinweis, wo sie liegen).
+        var kannMitBestaetigungAbschliessen: Bool { !harteSperre && brauchtBestaetigung }
         var offene: [Datei] { dateien.filter(\.offen) }
     }
 
@@ -387,6 +391,21 @@ enum MetadatenWiederanlauf {
             return d
         }
 
+        /// Ziel ersetzt oder weg, nachdem der Austausch begonnen haben kann: sagen, wo das Original liegt (Entwurf 9.3).
+        /// Unter dem Arbeitsnamen sperrt es „Abschließen“ und lässt sich in die Sicherung verschieben; in der Sicherung genügt eine Bestätigung.
+        func dritte(_ d: Datei) -> Datei {
+            var d = d
+            if letzte != "arbeit" && letzte != "sicherung" {
+                if let a = originalInA {
+                    d.originalLiegtUnter = a
+                    if let s = sOrt, (try? fs.kennung(s)) == nil { d.angebote = [.originalInSicherung(nr: nr)] }
+                } else { d.gesichert = sicherungOrt }
+            }
+            d.reste = reste(mitW: true, mitSicherungskopie: false)
+            if !d.reste.isEmpty { d.angebote.append(.resteInPapierkorb(nr: nr)) }
+            return abschluss(d)
+        }
+
         if tauFertig {
             d.status = .fertig
             d.reste = reste(mitW: false, mitSicherungskopie: false)
@@ -440,11 +459,7 @@ enum MetadatenWiederanlauf {
             // Dritte Kennung oder Ziel fehlt: kein Raten, nur die sicheren Reste (W-Inode ≠ O).
             d.status = .unklar
             d.hinweis = zk == nil ? .zielFehlt : .dritteKennung
-            // Der Austausch kann begonnen haben: sagen, wo das Original liegt, und nicht abschließen lassen (Entwurf 9.3).
-            if letzte != "arbeit" && letzte != "sicherung" { d.originalLiegtUnter = originalInA ?? sicherungOrt }
-            d.reste = reste(mitW: true, mitSicherungskopie: false)
-            if !d.reste.isEmpty { d.angebote = [.resteInPapierkorb(nr: nr)] }
-            return abschluss(d)
+            return dritte(d)
         case "tausch.rueck":
             if zielIstO {
                 d.status = .zurueckgetauscht
@@ -464,11 +479,7 @@ enum MetadatenWiederanlauf {
             }
             d.status = .unklar
             d.hinweis = zk == nil ? .zielFehlt : .dritteKennung
-            // Der Austausch kann begonnen haben: sagen, wo das Original liegt, und nicht abschließen lassen (Entwurf 9.3).
-            if letzte != "arbeit" && letzte != "sicherung" { d.originalLiegtUnter = originalInA ?? sicherungOrt }
-            d.reste = reste(mitW: true, mitSicherungskopie: false)
-            if !d.reste.isEmpty { d.angebote = [.resteInPapierkorb(nr: nr)] }
-            return abschluss(d)
+            return dritte(d)
         default:
             return abschluss(d)
         }

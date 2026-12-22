@@ -445,10 +445,9 @@ struct MetadatenWiederanlaufTests {
         let d = try datei(w)
         #expect(d.status == .unklar && d.hinweis == .dritteKennung, "\(d.status) \(d.hinweis)")
         #expect(d.reste.isEmpty, "Inode O ist nie ein Rest: \(d.reste.map(\.pfad.text))")
-        #expect(d.angebote.isEmpty, "\(d.angebote)")
+        #expect(d.angebote == [.originalInSicherung(nr: 1)], "nur der sichere Ausweg aus der Sperre: \(d.angebote)")
         #expect(throws: (any Error).self) { try schritt(w, .resteInPapierkorb(nr: 1)) }
         #expect(throws: (any Error).self) { try schritt(w, .zurueckTauschen(nr: 1)) }
-        #expect(throws: (any Error).self) { try schritt(w, .originalInSicherung(nr: 1)) }
         #expect(w.inhalt(unterW.text) == w.original, "das Original liegt unangetastet unter dem Arbeitsnamen")
         #expect(imPapierkorb(w).isEmpty)
     }

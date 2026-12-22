@@ -1,0 +1,41 @@
+# Handtests Bild-Metadaten (vor dem Freischalten)
+
+**Immer nur mit Kopien testen, nie mit Originalen.**
+
+## Was du bereitlegst
+
+1. 3 bis 5 echte Scans (mindestens ein JPEG und ein TIFF, gern ein sehr großer).
+2. Eine echte Lightroom-`.xmp` zusammen mit ihrem RAW-Foto.
+3. Einen USB-Stick (HFS+ oder exFAT).
+4. Den NAS-Ordner (SMB) und den Nextcloud-Ordner, dort jeweils einen neuen Testordner.
+
+Mach dir auf dem Mac einen Ordner `Metadaten-Test`. Lege die Kopien hinein und behalte daneben einen zweiten Ordner `Vergleich` mit denselben Dateien, die du nicht anfasst.
+
+## Testversion
+
+Die veröffentlichte App schreibt nicht. Für die Tests baut Claude eine eigene Testversion mit eingeschaltetem Schreiben (wird nicht committet und nicht veröffentlicht). Bietet sie ein Update an: ablehnen.
+
+## So läuft jeder Test
+
+Ordnerwerk → Betrachter → Testordner öffnen → Bilder markieren → **Metadaten bearbeiten** (⌥⌘E) → etwas eintragen → Vorschau → **Schreiben** → im Fenster „Metadaten schreiben?“ nochmals **Schreiben** → Bericht.
+
+**Wichtig:** „Rückgängig …“ gibt es nur im Bericht. Erst prüfen, dann den Bericht schließen.
+
+## Die Tests
+
+| Nr. | Test | So gehst du vor | Bestanden, wenn |
+|---|---|---|---|
+| 1 | Schreiben | Scans lokal: Titel, Datum, Kamera, Stichwort eintragen | Bericht „geändert“; Werte in Vorschau (⌘I) sichtbar; Bild sieht gleich aus wie in `Vergleich` |
+| 2 | Rückgängig | Nach Test 1 im Bericht „Rückgängig …“ → „Rückgängig“ | Die alten Werte sind wieder da |
+| 3 | Lightroom | RAW samt `.xmp` ändern, dann in Lightroom „Metadaten aus Datei lesen“ | Neue Werte sind da, deine Bearbeitungen (Regler, Bewertung, Stichwörter) auch; RAW unverändert |
+| 4 | Beenden mitten im Lauf | Viele Kopien (z. B. 100) schreiben, währenddessen ⌘Q | Die App fragt oder wartet; keine Datei fehlt oder ist kaputt. Nach Neustart ggf. ein Befund |
+| 5 | Hart beenden | Wie Test 4, aber Ordnerwerk über ⌥⌘Esc „Sofort beenden“ | Nach Neustart zeigt die App den Befund; jedes Foto ist da (neu oder alt) |
+| 6 | NAS (SMB) | Tests 1 und 2 im NAS-Testordner | wie oben |
+| 7 | Nextcloud | Test 1 im Nextcloud-Testordner, Abgleich abwarten, dann Test 2 | Keine Konfliktdateien; auf dem Server liegt der richtige Stand |
+| 8 | USB-Stick | Tests 1 und 2 auf dem Stick | wie oben |
+
+Zu Test 7: Neben den Fotos entsteht `.ordnerwerk-sicherung` mit den Originalen. Sie belegt auch auf dem Server Platz.
+
+Wenn etwas nicht stimmt: nichts löschen, Bericht abfotografieren, mir sagen. Das Original liegt in `.ordnerwerk-sicherung` neben dem Foto (im Finder ⇧⌘. drücken, um den Ordner zu sehen).
+
+Die Release-Version wird durch die Testversion mitgeprüft (sie wird als Release gebaut). Freigeschaltet wird erst, wenn alle Tests bestanden sind, als eigener Commit.

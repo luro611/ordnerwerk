@@ -151,8 +151,8 @@ struct MetadatenGegenpruefungTests {
         #expect(!w.journalInhalt.zeilen.contains { $0.t == "fehler" }, "der Wiederanlauf sieht die Datei noch")
         let b = try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol)
         let d = try #require(b.offene.first)
-        #expect(d.originalLiegtUnter != nil, "\(d.status) \(String(describing: d.hinweis))")
-        #expect(!b.kannAbschliessen)
+        #expect(d.gesichert != nil && d.originalLiegtUnter == nil, "\(d.status) \(String(describing: d.hinweis))")
+        #expect(!b.kannAbschliessen && b.kannMitBestaetigungAbschliessen)
     }
 
     // MARK: Wiederanlauf
@@ -183,7 +183,17 @@ struct MetadatenGegenpruefungTests {
         let b = try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol)
         let d = try #require(b.offene.first)
         #expect(d.originalLiegtUnter != nil, "\(d.status) \(String(describing: d.hinweis))")
-        #expect(!b.kannAbschliessen)
+        #expect(d.angebote.contains(.originalInSicherung(nr: 1)), "\(d.angebote)")
+        #expect(!b.kannAbschliessen && !b.kannMitBestaetigungAbschliessen)
+        // In die Sicherung verschoben: keine harte Sperre mehr, Abschließen nach Bestätigung.
+        try WA.Werkzeug(fs: w.ds, volumes: w.vol).originalInSicherung(b, nr: 1)
+        let n = try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol)
+        let e = try #require(n.offene.first)
+        #expect(e.originalLiegtUnter == nil, "\(e.status)")
+        #expect(w.inhalt(try #require(e.gesichert).text) == w.original)
+        #expect(!n.kannAbschliessen && n.kannMitBestaetigungAbschliessen)
+        try WA.Werkzeug(fs: w.ds, volumes: w.vol).abschliessen(n, fremdeBestaetigt: true)
+        #expect(w.inhalt(w.bildPfad) == "VON EINEM ANDEREN PROGRAMM ERSETZT")
     }
 
     @Test("Eine halbe letzte Journalzeile wird vor dem Anhängen abgeschnitten")
