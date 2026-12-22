@@ -57164,6 +57164,146 @@
           }
         }
       }
+    },
+    "mwa.unlesbar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Protokoll dieses Laufs ist beschädigt und lässt sich nicht lesen. Was der Lauf getan hat, ist unbekannt; sehen Sie im Bildordner nach den Ordnern „.ordnerwerk-tmp“ und „.ordnerwerk-sicherung“. Sie können den Befund abschließen; das Protokoll wird nicht gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The log of this run is damaged and cannot be read. What the run did is unknown; look in the image folder for the folders “.ordnerwerk-tmp” and “.ordnerwerk-sicherung”. You can close this report; the log is not deleted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le journal de cette exécution est endommagé et illisible. Ce que l’exécution a fait est inconnu ; cherchez dans le dossier des images les dossiers « .ordnerwerk-tmp » et « .ordnerwerk-sicherung ». Vous pouvez clôturer ce constat ; le journal n’est pas supprimé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El registro de esta ejecución está dañado y no se puede leer. Se desconoce lo que hizo la ejecución; busca en la carpeta de imágenes las carpetas «.ordnerwerk-tmp» y «.ordnerwerk-sicherung». Puedes cerrar este informe; el registro no se elimina."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il registro di questa esecuzione è danneggiato e non si può leggere. Non si sa che cosa abbia fatto l’esecuzione; cerca nella cartella delle immagini le cartelle «.ordnerwerk-tmp» e «.ordnerwerk-sicherung». Puoi chiudere questo rapporto; il registro non viene eliminato."
+          }
+        }
+      }
+    },
+    "mwa.h.originalWo %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier nachsehen:\n%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look here:\n%@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À vérifier ici :\n%@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca aquí:\n%@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlla qui:\n%@"
+          }
+        }
+      }
+    },
+    "mwa.fremde %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Arbeitsordner liegt eine Datei, die weder Rest noch Original ist (vielleicht eine neuere Fassung von Ihnen oder einer anderen App):\n%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The work folder contains a file that is neither a leftover nor the original (perhaps a newer version from you or another app):\n%@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dossier de travail contient un fichier qui n’est ni un reste ni l’original (peut-être une version plus récente de vous ou d’une autre app) :\n%@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carpeta de trabajo contiene un archivo que no es un resto ni el original (quizá una versión más reciente tuya o de otra app):\n%@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cartella di lavoro contiene un file che non è un residuo né l’originale (forse una versione più recente tua o di un’altra app):\n%@"
+          }
+        }
+      }
+    },
+    "mwa.abschliessenFremde": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trotzdem abschließen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close anyway …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clôturer quand même …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar de todos modos …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi comunque …"
+          }
+        }
+      }
     }
   }
 }

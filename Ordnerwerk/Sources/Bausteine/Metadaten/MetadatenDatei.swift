@@ -340,6 +340,9 @@ final class MetadatenDatei {
 
     // MARK: Schritt 3: Vorher lesen
 
+    /// Typen, die die Pipeline schreibt (Entwurf 4 Schritt 3).
+    static let erlaubteTypen: Set<String> = ["JPEG", "TIFF", "PNG", "XMP"]
+
     private var hashen: Bool { ctx.gruendlich && !neu }
 
     private func vorherLesen() throws {
@@ -349,8 +352,11 @@ final class MetadatenDatei {
         case .success(let l): vorher = l
         }
         let typ = vorher?.ansicht.felder.first { $0.gruppe0 == "File" && $0.name == "FileType" }?.wert ?? ""
-        let erwartet = datei.erwarteterTyp.isEmpty ? typ : datei.erwarteterTyp
-        if typ != erwartet || typ.isEmpty { var x = Fehler("typ.vorher"); x.meldung = typ; throw x }
+        // Opus 5b/5c: harte Positivliste; ein leerer erwarteter Typ ist ein Fehler (nie „was gelesen wurde, wird erwartet“).
+        let erwartet = datei.erwarteterTyp
+        if erwartet.isEmpty || !Self.erlaubteTypen.contains(erwartet) || typ != erwartet {
+            var x = Fehler("typ.vorher"); x.meldung = typ; throw x
+        }
     }
 
     // MARK: Schritte 4 und 5: ExifTool schreibt in W, Prüfung durch Lesen
@@ -377,9 +383,8 @@ final class MetadatenDatei {
         case .success(let l): n = l
         }
         let endgroesse = lstatRoh(w).map { Int64($0.st_size) } ?? 0
-        let typ = vorher.ansicht.felder.first { $0.gruppe0 == "File" && $0.name == "FileType" }?.wert ?? ""
         var e = MetadatenPruefung.Eingabe(vorher: vorher.ansicht, nachher: n.ansicht, aenderungen: datei.aenderungen,
-                                          erwarteterTyp: datei.erwarteterTyp.isEmpty ? typ : datei.erwarteterTyp)
+                                          erwarteterTyp: datei.erwarteterTyp)
         e.neueBegleitdatei = neu
         e.groesseVorher = wK?.groesse ?? 0
         e.groesseNachher = endgroesse
@@ -432,6 +437,10 @@ final class MetadatenDatei {
         } else if neu {
             // Neue Begleitdatei: Rechte des Bildes (der Besitzer des Bildes ist nicht zwingend der Benutzer, dann nur zählen).
             try zaehle { try fs.rechteUebernehmen(von: bild, auf: w) }
+            // Opus 5b/5c (Entscheidung): Modus des Bildes, aber mindestens `0600` für den Besitzer; ein `0444`-Bild vererbt keinen Schreibschutz.
+            if let st = lstatRoh(w), st.st_mode & 0o600 != 0o600 {
+                try zaehle { try fs.modusSetzen(w, modus: UInt16(st.st_mode & 0o777) | 0o600); return nil }
+            }
         }
         // 6.4: Identität des Ergebnisses, dann Daten auf Platte
         if datei.netz { wHash = Self.teilHash(w) ?? "" }
@@ -492,18 +501,18 @@ final class MetadatenDatei {
         // Kopie-Betriebsart: Sicherungskopie neben der Datei, vollständig und dem Original gleichend, **vor** der Absicht zum Austausch.
         let tmp = sdir.anhaengen(Commander.neuerZwischenname())
         sTmp = tmp
+        // Opus 5b/5c: Die Absicht (fest) steht **vor** der Kopie, damit der Wiederanlauf auch eine halbe S-tmp kennt (ohne Kennung: der Name steht fest).
+        var j = zeile("absicht", "sicherung")
+        j.pfade = ["sicherungTmp": tmp, "sicherung": s]
+        try fest(j)
         sTmpVorhanden = true
-        let k = try ds("sicherung.kopieren") {
+        _ = try ds("sicherung.kopieren") {
             try fs.zwischendateiKopieren(von: z, erwartet: i.kennung, nach: tmp, elternZiel: sdirK, abbruch: ctx.abbruch, bytes: { _ in })
         }
         try zaehle { try fs.rechteUebernehmen(von: z, auf: tmp) }
         try zaehle { try fs.zeitenSetzen(tmp, zugriffNs: i.zugriffNs, aenderungNs: i.kennung.mtimeNs); return nil }
         try zaehle { try fs.erstelldatumSetzen(tmp, ns: i.erstelldatumNs); return nil }
         try ds("sync.sicherung") { try fs.sync(tmp, voll: true) }
-        var j = zeile("absicht", "sicherung")
-        j.pfade = ["sicherungTmp": tmp, "sicherung": s]
-        j.stats = ["sicherungTmp": k]
-        try fest(j)
         try ds("sicherung.umbenennen") { try fs.umbenennen(von: tmp, nach: s, modus: exklusiv(), elternVon: sdirK, elternNach: sdirK) }
         sTmpVorhanden = false
         sVorhanden = true
@@ -542,6 +551,8 @@ final class MetadatenDatei {
                 if hatACL { var x = Fehler("acl.setzen"); x.errno = e; throw x }
                 info.attributeNichtGesetzt += 1
             }
+            // Opus 5b/5c: ACL und Flags sind jetzt gesetzt; die Daten gehen vor `absicht tausch` noch einmal voll auf Platte.
+            try ds("sync.arbeitskopie") { try fs.sync(w, voll: true) }
         }
     }
 
@@ -607,7 +618,12 @@ final class MetadatenDatei {
         zustand = .z4
         // Prüfen: Zielname hat W, der Name W hat das Original, unverändert seit Schritt 8
         let kz = try? fs.kennung(z), kw = try? fs.kennung(w)
-        guard istW(kz), let kw, kw.artWert == .datei, kw.inode == o.inode else { throw stopp("tausch.unerwartet") }
+        guard istW(kz), let kw, kw.artWert == .datei else { throw stopp("tausch.unerwartet") }
+        if kw.inode != o.inode {
+            // Opus 5b/5c: Ein Dritter hat das Ziel zwischen Schritt 8 und dem Swap ersetzt: unter W liegt jetzt dessen (neuere) Datei.
+            // Zurücktauschen, sobald der Zielname W trägt und der Name W eine reguläre Datei ungleich W ist; nichts geht verloren.
+            try zurueckkehren("tausch.geaendert", uebersprungen: .hatSichGeaendert)
+        }
         if kw.groesse != o.groesse || kw.mtimeNs != o.mtimeNs {
             // Geändert im Mikrosekundenfenster: zurücktauschen (nur wenn der Zielname noch auf W zeigt)
             try zurueckkehren("tausch.geaendert", uebersprungen: .hatSichGeaendert)
@@ -636,6 +652,10 @@ final class MetadatenDatei {
             if Self.errnoVon(e1) == EEXIST {
                 let neuerOrdner = sdirRoot.anhaengen(ctx.lauf + "-2")
                 do {
+                    // Opus 5b/5c: Der Ausweichort steht im Journal, **bevor** das Original dorthin geht (der Wiederanlauf findet es so in jedem Modus).
+                    var aw = zeile("absicht", "sicherung.ausweich")
+                    aw.pfade = ["sicherung": neuerOrdner.anhaengen(z.name), "ordner": neuerOrdner]
+                    try fest(aw)
                     if (try? fs.kennung(neuerOrdner)) == nil { try fs.ordnerAnlegen(neuerOrdner, modus: 0o700, eltern: nil) }
                     ordnerK = try? fs.kennung(neuerOrdner)
                     ziel = neuerOrdner.anhaengen(z.name)
@@ -653,12 +673,19 @@ final class MetadatenDatei {
         }
     }
 
-    /// Z4: Rück-Swap. Nur wenn der Zielname noch auf W zeigt **und** der Name W noch das Original ist; sonst stoppt der Lauf.
+    /// Hat der Rück-Swap gewirkt? Unsere Datei liegt wieder unter dem Namen W und der Zielname trägt etwas anderes (Original oder Fremddatei).
+    private func rueckSwapGeschehen() -> Bool {
+        let kz = try? fs.kennung(z), kw = try? fs.kennung(w)
+        guard let kz, kz.artWert == .datei else { return false }
+        return !istW(kz) && istW(kw)
+    }
+
+    /// Z4: Rück-Swap. Nur wenn der Zielname noch auf W zeigt **und** der Name W eine reguläre Datei ungleich W ist (das Original oder, wenn ein
+    /// Dritter das Ziel vor dem Swap ersetzt hat, dessen Datei; Opus 5b/5c); sonst stoppt der Lauf.
     /// Gelingt es, steht unsere Datei wieder unter dem Namen W (Zustand `Z1`) und das Verwerfen ist erlaubt; es wird als `Fehler` gemeldet.
     private func zurueckkehren(_ code: String, errno: Int32? = nil, uebersprungen: MetadatenUebersprungen? = nil) throws {
-        guard let o = ident?.kennung else { throw stopp("tausch.rueckNichtMoeglich") }
         let kz = try? fs.kennung(z), kw = try? fs.kennung(w)
-        guard istW(kz), let kw, kw.inode == o.inode else { throw stopp("tausch.rueckNichtMoeglich") }
+        guard istW(kz), let kw, kw.artWert == .datei, !istW(kw) else { throw stopp("tausch.rueckNichtMoeglich") }
         var j = zeile("absicht", "tausch.rueck")
         j.pfade = ["ziel": z, "arbeit": w]
         j.grund = code
@@ -667,9 +694,9 @@ final class MetadatenDatei {
         catch let x as Commander.SimulierterAbsturz { throw x }
         catch {
             // Vielleicht trotzdem geschehen?
-            if !istOriginal(try? fs.kennung(z)) { throw stopp("tausch.rueckScheitert") }
+            if !rueckSwapGeschehen() { throw stopp("tausch.rueckScheitert") }
         }
-        guard istOriginal(try? fs.kennung(z)) else { throw stopp("tausch.rueckUnerwartet") }
+        guard rueckSwapGeschehen() else { throw stopp("tausch.rueckUnerwartet") }
         var f = zeile("fertig", "tausch.rueck")
         f.stat = try? fs.kennung(z)
         try? ctx.journal.lose(f)
@@ -686,20 +713,25 @@ final class MetadatenDatei {
         do { try fs.umbenennen(von: w, nach: z, modus: .einfach, elternVon: aK, elternNach: pK) }
         catch let x as Commander.SimulierterAbsturz { throw x }
         catch let e {
-            let k = try? fs.kennung(z)
-            if istOriginal(k), !istW(k) {
-                var x = Fehler("tausch.fehlgeschlagen"); x.errno = Self.errnoVon(e); throw x
+            // Opus 5b/5c: Erfolg des `rename` zeigt das **Verschwinden des Namens W**, nicht Größe und mtime (ohne dauerhafte IDs gleich möglich).
+            switch wNameBelegt() {
+            case false?: return                  // W ist weg: der Austausch ist trotz des Fehlers geschehen
+            case true?: var x = Fehler("tausch.fehlgeschlagen"); x.errno = Self.errnoVon(e); throw x
+            case nil: throw stopp("tausch.unklar")
             }
-            guard istW(k) else { throw stopp("tausch.unklar") }
         }
+    }
+
+    /// Gibt es den Namen W noch? `nil`, wenn das nicht zu lesen ist.
+    private func wNameBelegt() -> Bool? {
+        do { return try fs.kennung(w) != nil } catch { return nil }
     }
 
     private func neuAustausch() throws {
         do { try fs.umbenennen(von: w, nach: z, modus: exklusiv(), elternVon: aK, elternNach: pK) }
         catch let x as Commander.SimulierterAbsturz { throw x }
         catch let e {
-            let k = try? fs.kennung(z)
-            if istW(k) { return }
+            if wNameBelegt() == false, (try? fs.kennung(z)) != nil { return }   // W ist weg, das Ziel da: geschehen
             var x = Fehler("tausch.fehlgeschlagen"); x.errno = Self.errnoVon(e)
             if x.errno == EEXIST { x.code = "begleitdatei.entstanden"; x.uebersprungen = .begleitdateiVorhanden }
             throw x
@@ -735,8 +767,8 @@ final class MetadatenDatei {
         switch zustand {
         case .z0, .z1, .z2: return true
         case .z3:
+            if betriebsart != .swap { return wNameBelegt() == true }     // ersetzen/neu: W ist noch da, das `rename` ist nicht geschehen
             let k = try? fs.kennung(z)
-            if neu { return !istW(k) }
             return istOriginal(k) && !istW(k)
         case .z4, .z5, .z6: return false
         }

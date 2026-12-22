@@ -77,9 +77,18 @@ protocol CommanderDateisystem: Sendable {
     func aclEntfernen(_ p: Commander.Pfad) throws
     /// `rmdir` eines **leeren** Ordners (`unlinkat(AT_REMOVEDIR)`, Inode wie erwartet). Wirft `ENOTEMPTY`, wenn etwas darin liegt.
     func leerenOrdnerEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws
+    /// `fchmod` auf einen festen Modus (`& 0o777`), ohne Link zu folgen. Metadaten, Entwurf 4 Schritt 6.1: die neue Begleitdatei bekommt mindestens `0600`.
+    func modusSetzen(_ p: Commander.Pfad, modus: UInt16) throws
 }
 
 extension CommanderDateisystem {
+    func modusSetzen(_ p: Commander.Pfad, modus: UInt16) throws {
+        let fd = p.mitC { open($0, O_RDONLY | O_NOFOLLOW | O_CLOEXEC) }
+        if fd < 0 { throw Commander.DateiFehler.sys(errno) }
+        defer { close(fd) }
+        if fchmod(fd, mode_t(modus & 0o777)) != 0 { throw Commander.DateiFehler.sys(errno) }
+    }
+
     /// Sichere Vorgabe: ohne eigene Umsetzung wird nie endgültig gelöscht.
     func endgueltigEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung, baum: [Commander.Pfad: Commander.Kennung]) throws { throw Commander.DateiFehler.sys(EPERM) }
 }

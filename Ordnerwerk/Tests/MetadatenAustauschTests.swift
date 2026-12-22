@@ -132,14 +132,31 @@ struct MetadatenAustauschTests {
         #expect(!w.journalInhalt.zeilen.contains { $0.t == "fertig" && $0.s == "tausch" })
     }
 
-    @Test("Verwerfen nach dem Swap ist verboten")
+    @Test("Verwerfen nach dem Swap ist verboten: nichts verändert (Dateien, Inodes, Papierkorb, Journal)")
     func verwerfenNachSwapVerboten() throws {
+        // Echter Zustand Z4: der Lauf bricht ab, als das Original aus A in die Sicherung soll (erster `umbenennen` nach dem Swap).
+        let basis = try PWelt(.swapKlon)
+        try basis.lauf()
+        let iUmb = try #require(basis.ds.namen.firstIndex(of: "umbenennen")) + 1
         let w = try PWelt(.swapKlon)
+        w.ds.absturzVor = iUmb
         let d = try w.planDatei()
         let p = w.pipeline(d)
-        _ = try p.ausfuehren()
-        #expect(throws: (any Error).self) { try p.testVerwerfen(als: .z4) }
+        do { _ = try p.ausfuehren(); Issue.record("kein Absturz") } catch is Commander.SimulierterAbsturz {}
+        #expect(p.zustand == .z4)
+        let vorher = w.schnappschuss()
+        let zeilen = w.journalInhalt.zeilen.count
+        w.ds.zuruecksetzen()
+        for z in [MetadatenZustand.z4, .z5, .z6] {
+            #expect(throws: (any Error).self) { try p.testVerwerfen(als: z) }
+            #expect(w.schnappschuss() == vorher, "\(z): nichts darf sich ändern")
+        }
+        #expect(w.journalInhalt.zeilen.count == zeilen, "kein `fehler` im Journal")
+        #expect(w.ds.namen.isEmpty, "kein verändernder Aufruf: \(w.ds.namen)")
+        let trash = (try? FileManager.default.contentsOfDirectory(atPath: w.b.p("trash"))) ?? []
+        #expect(trash.isEmpty, "Papierkorb leer")
         #expect(w.inhalt(w.zielPfad) == w.neueFassung)
+        #expect(w.alleDateien().contains { $0.inhalt == w.original && $0.pfad.contains("/.ordnerwerk-tmp/") }, "das Original liegt noch in A")
     }
 
     // MARK: Veränderung während des Laufs
@@ -169,23 +186,42 @@ struct MetadatenAustauschTests {
 
     // MARK: Abbruch
 
-    @Test("Abbruch an jeder Stelle bis 9.1: Original byte-gleich, keine Reste")
+    @Test("Abbruch an jeder Stelle bis 9.1: wirkt wirklich, Original byte-gleich (Inode, ctime, xattr), keine Reste; danach kein Abbruch mehr")
     func abbruchBis91() throws {
         for m in PWelt.Modus.allCases {
+            // Grenze: Zahl der Dateisystem-Schritte beim letzten Abfragen vor `absicht tausch` (Messlauf).
             let basis = try PWelt(m)
-            try basis.lauf()
+            let grenze = Zaehler()
+            let bd = try basis.planDatei()
+            let bds = basis.ds
+            _ = try basis.pipeline(bd, abbruch: {
+                if !basis.journalInhalt.zeilen.contains(where: { $0.s == "tausch" }) { grenze.setzeMax(bds.anzahlSchritte) }
+                return false
+            }).ausfuehren()
             let n = basis.ds.anzahlSchritte
+            #expect(grenze.wert > 2 && grenze.wert < n, "\(m): Grenze \(grenze.wert) von \(n)")
             for i in 0...n {
                 let w = try PWelt(m)
-                let zaehler = Zaehler()
-                w.ds.hookVor["__"] = {}
+                let pfad = w.bildPfad
+                _ = setxattr(pfad, "com.ordnerwerk.test", "x", 1, 0, 0)
+                let vorher = w.stat(pfad)
                 let d = try w.planDatei()
                 let ds = w.ds
-                let r = try w.pipeline(d, abbruch: { zaehler.erhoehen(); return ds.anzahlSchritte >= i && i < n && !w.journalInhalt.zeilen.contains { $0.s == "tausch" } }).ausfuehren()
-                #expect(w.invariante().isEmpty, "\(m) \(i): \(r)")
-                if case .abgebrochen = r {
-                    if m != .neu { #expect(w.inhalt(w.zielPfad) == w.original, "\(m) \(i)") }
-                    #expect(!w.gibtEs(w.ordner + "/.ordnerwerk-tmp"), "\(m) \(i): Arbeitsordner")
+                let r = try w.pipeline(d, abbruch: { ds.anzahlSchritte >= i && !w.journalInhalt.zeilen.contains { $0.s == "tausch" } }).ausfuehren()
+                let tag = "\(m) \(i): \(r)"
+                #expect(w.invariante().isEmpty, "\(tag)")
+                if i <= grenze.wert {
+                    #expect(r == .abgebrochen, "\(tag): muss abbrechen")
+                    #expect(!w.gibtEs(w.ordner + "/.ordnerwerk-tmp"), "\(tag): Arbeitsordner")
+                    #expect(!w.gibtEs(w.ordner + "/.ordnerwerk-sicherung"), "\(tag): Sicherungsordner")
+                    #expect(w.inhalt(w.bildPfad) == w.original, "\(tag)")
+                    let nachher = w.stat(pfad)
+                    #expect(nachher?.st_ino == vorher?.st_ino, "\(tag): Inode")
+                    #expect(nachher?.st_ctimespec.tv_nsec == vorher?.st_ctimespec.tv_nsec && nachher?.st_ctimespec.tv_sec == vorher?.st_ctimespec.tv_sec, "\(tag): ctime")
+                    var puffer = [CChar](repeating: 0, count: 8)
+                    #expect(getxattr(pfad, "com.ordnerwerk.test", &puffer, 8, 0, 0) == 1, "\(tag): xattr")
+                } else {
+                    #expect(r.istGeaendert, "\(tag): ab 9.1 kein Abbruch mehr")
                 }
             }
         }
@@ -195,4 +231,6 @@ struct MetadatenAustauschTests {
 final class Zaehler: @unchecked Sendable {
     private let l = NSLock(); private var n = 0
     func erhoehen() { l.lock(); n += 1; l.unlock() }
+    func setzeMax(_ x: Int) { l.lock(); n = max(n, x); l.unlock() }
+    var wert: Int { l.lock(); defer { l.unlock() }; return n }
 }

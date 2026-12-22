@@ -140,13 +140,23 @@ struct MetadatenWiederanlaufBlatt: View {
             VStack(alignment: .leading, spacing: 8) {
                 let wann = b.start.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? "–"
                 Text(verbatim: tr("mwa.vom \(wann)")).font(.headline)
-                if b.beschaedigt { Text("mwa.beschaedigt").font(.callout).foregroundStyle(.orange) }
-                if b.offene.isEmpty { Text("mwa.nichts").font(.callout).foregroundStyle(.secondary) }
+                if b.unlesbar { Text("mwa.unlesbar").font(.callout).foregroundStyle(.orange) }
+                else if b.beschaedigt { Text("mwa.beschaedigt").font(.callout).foregroundStyle(.orange) }
+                if b.offene.isEmpty, !b.unlesbar { Text("mwa.nichts").font(.callout).foregroundStyle(.secondary) }
                 ForEach(b.dateien.filter(\.offen), id: \.nr) { d in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: d.ziel.text).font(.system(.callout, design: .monospaced)).lineLimit(1).truncationMode(.middle)
                         Text(verbatim: MetadatenWiederanlaufTexte.status(d.status)).font(.callout)
                         if let h = MetadatenWiederanlaufTexte.hinweis(d.hinweis) { Text(verbatim: h).font(.callout).foregroundStyle(.secondary) }
+                        if d.hinweis == .originalNichtGefunden {
+                            // Opus 5b/5c: sagen, wo Lutz suchen soll (Sicherungsordner und Arbeitsordner laut Protokoll).
+                            let orte = [d.sicherungSoll?.eltern, d.arbeitsordner].compactMap { $0?.text }.joined(separator: "\n")
+                            if !orte.isEmpty { Text(verbatim: tr("mwa.h.originalWo \(orte)")).font(.callout).foregroundStyle(.secondary).textSelection(.enabled) }
+                        }
+                        if !d.fremde.isEmpty {
+                            Text(verbatim: tr("mwa.fremde \(d.fremde.map(\.text).joined(separator: "\n"))")).font(.callout)
+                                .foregroundStyle(.orange).textSelection(.enabled)
+                        }
                         if let u = d.originalLiegtUnter {
                             Text(verbatim: tr("mwa.originalUnter \(u.text)")).font(.callout).foregroundStyle(.orange)
                         }
@@ -159,8 +169,14 @@ struct MetadatenWiederanlaufBlatt: View {
                             Button(t) { frage = Frage(url: b.url, schritt: .aktion(a), titel: t) }.disabled(steuerung.arbeitet)
                         }
                     }
-                    Button("mwa.abschliessen") { frage = Frage(url: b.url, schritt: .abschliessen, titel: tr("mwa.abschliessen")) }
-                        .disabled(steuerung.arbeitet || !b.kannAbschliessen)
+                    if b.kannMitBestaetigungAbschliessen {
+                        // Fremde Dateien im Arbeitsordner: nur nach ausdrücklicher Bestätigung (die Karte nennt, wo sie liegen).
+                        Button("mwa.abschliessenFremde") { frage = Frage(url: b.url, schritt: .abschliessenMitFremden, titel: tr("mwa.abschliessenFremde")) }
+                            .disabled(steuerung.arbeitet)
+                    } else {
+                        Button("mwa.abschliessen") { frage = Frage(url: b.url, schritt: .abschliessen, titel: tr("mwa.abschliessen")) }
+                            .disabled(steuerung.arbeitet || !b.kannAbschliessen)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

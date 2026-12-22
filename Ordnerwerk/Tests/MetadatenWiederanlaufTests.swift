@@ -126,29 +126,6 @@ struct MetadatenWiederanlaufTests {
         }
     }
 
-    @Test("killPunkt: Absturz vor `absicht s=sicherung` (S-tmp ohne Journaleintrag) wird gefunden")
-    func sicherungVorAbsicht() throws {
-        // Der Schritt davor ist der `syncVoll` der Sicherungskopie: danach folgt im Code `absicht s=sicherung`.
-        let basis = try PWelt(.ersetzenKopie)
-        _ = try basis.lauf()
-        let namen = basis.ds.namen
-        let iUmb = try #require(namen.firstIndex(of: "umbenennen"))
-        // letzter syncVoll vor dem ersten Umbenennen = Sicherungskopie
-        let iSync = try #require(namen[..<iUmb].lastIndex(of: "syncVoll"))
-        let w = try PWelt(.ersetzenKopie)
-        w.ds.absturzNach = iSync + 1
-        let d = try w.planDatei()
-        do { _ = try w.pipeline(d).ausfuehren() } catch is Commander.SimulierterAbsturz {}
-        #expect(!journalHat(w, "absicht", "sicherung"), "Absicht steht noch nicht")
-        w.ds.zuruecksetzen()
-        let e = try datei(w)
-        #expect(e.status == .nichtBegonnen)
-        #expect(e.reste.count == 2, "W und die unprotokollierte S-tmp: \(e.reste.map(\.pfad.text))")
-        try schritt(w, .resteInPapierkorb(nr: 1))
-        #expect(imPapierkorb(w).filter { $0 == w.original }.count == 1)
-        #expect(w.inhalt(w.zielPfad) == w.original)
-    }
-
     @Test("WiederanlaufTabelle: Ziel mit dritter Kennung (arbeit): unklar, nur Reste")
     func arbeitDritteKennung() throws {
         let w = try stopp(.swapKlon, bei: "zwischendateiKopieren")

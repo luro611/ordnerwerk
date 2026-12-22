@@ -202,10 +202,17 @@ final class PWelt: @unchecked Sendable {
             if !(inhalt(bildPfad) == original) { fehler.append("Bild verändert") }
             return fehler
         }
-        if !alleDateien().contains(where: { $0.inhalt == original }) { fehler.append("Original fehlt") }
+        // Das Original muss **außerhalb des Papierkorbs** liegen (Ziel, Arbeitsordner oder Sicherung): im Papierkorb gilt es als verloren (Opus 5b/5c).
+        let trash = b.p("trash") + "/"
+        if !alleDateien().contains(where: { $0.inhalt == original && !$0.pfad.hasPrefix(trash) }) { fehler.append("Original fehlt (außerhalb des Papierkorbs)") }
         guard let z = inhalt(zielPfad) else { return fehler + ["Ziel fehlt"] }
         if z != original && z != neueFassung { fehler.append("Ziel unvollständig: \(z)") }
         return fehler
+    }
+
+    /// Inhalte und Inodes aller Dateien (ohne Journal), sortiert: zum Vergleichen vorher/nachher („nichts verändert“).
+    func schnappschuss() -> [String] {
+        alleDateien().map { "\($0.pfad)|\($0.inhalt)|\(stat($0.pfad).map { UInt64($0.st_ino) } ?? 0)" }.sorted()
     }
 
     var journalInhalt: Commander.JournalInhalt { (try? Commander.Journal.lesen(url: journalURL)) ?? Commander.JournalInhalt() }

@@ -17,6 +17,8 @@ final class TestDS: CommanderDateisystem, @unchecked Sendable {
     var fehlerAn: [Int: Error] = [:]
     /// Fehler für alle Aufrufe mit diesem Namen.
     var fehlerBei: [String: Error] = [:]
+    /// Fehler **nach** dem ausgeführten Aufruf mit diesem Namen (die Wirkung ist geschehen, der Aufrufer sieht trotzdem einen Fehler).
+    var fehlerNachAusfuehrung: [String: Error] = [:]
     /// Hooks: laufen vor bzw. nach dem Aufruf mit diesem Namen (z. B. Quelle während der Kopie ändern).
     var hookNach: [String: @Sendable () -> Void] = [:]
     var hookVor: [String: @Sendable () -> Void] = [:]
@@ -44,6 +46,7 @@ final class TestDS: CommanderDateisystem, @unchecked Sendable {
         hookVor[name]?()
         let r = try f()
         hookNach[name]?()
+        if let e = fehlerNachAusfuehrung[name] { throw e }
         if absturzNach == n { throw Commander.SimulierterAbsturz(punkt: 2 * n) }
         return r
     }
@@ -124,8 +127,11 @@ final class TestDS: CommanderDateisystem, @unchecked Sendable {
     func tauschen(a: Commander.Pfad, b: Commander.Pfad, elternA: Commander.Kennung?, elternB: Commander.Kennung?) throws {
         try schritt("tauschen") { try echt.tauschen(a: a, b: b, elternA: elternA, elternB: elternB) }
     }
+    /// Ersetzt das Ergebnis der Attribut-Übertragung mit Zeiten-Schalter (Schritt 8b), nachdem sie wirklich lief.
+    var attributeOhneZeitenErgebnis: Int32?
     func attributeUebertragen(von q: Commander.Pfad, auf z: Commander.Pfad, zeiten: Bool) throws -> Int32 {
-        try schritt("attributeOhneZeiten") { try echt.attributeUebertragen(von: q, auf: z, zeiten: zeiten) }
+        let e = try schritt("attributeOhneZeiten") { try echt.attributeUebertragen(von: q, auf: z, zeiten: zeiten) }
+        return attributeOhneZeitenErgebnis ?? e
     }
     func erstelldatumSetzen(_ p: Commander.Pfad, ns: Int64) throws {
         try schritt("erstelldatum") { try echt.erstelldatumSetzen(p, ns: ns) }
@@ -139,6 +145,7 @@ final class TestDS: CommanderDateisystem, @unchecked Sendable {
     func dateiAnlegen(_ p: Commander.Pfad, inhalt: Data, eltern: Commander.Kennung?) throws -> Commander.Kennung {
         try schritt("dateiAnlegen") { try echt.dateiAnlegen(p, inhalt: inhalt, eltern: eltern) }
     }
+    func modusSetzen(_ p: Commander.Pfad, modus: UInt16) throws { try schritt("modusSetzen") { try echt.modusSetzen(p, modus: modus) } }
     func aclEntfernen(_ p: Commander.Pfad) throws { try schritt("aclEntfernen") { try echt.aclEntfernen(p) } }
     func leerenOrdnerEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws {
         try schritt("ordnerEntfernen") { try echt.leerenOrdnerEntfernen(p, erwartet: erwartet) }

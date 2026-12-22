@@ -68,6 +68,11 @@ enum MetadatenWiederanlauf {
         /// Wohin das Original aus A kommt (Sicherungspfad laut Journal, heutiger Ort).
         var sicherungSoll: Commander.Pfad?
         var angebote: [Aktion] = []
+        /// Opus 5b/5c: Dateien im Arbeitsordner, die weder Rest noch Original sind (z. B. eine Datei, die ein Dritter an den Namen W gelegt hat).
+        /// Nur gefüllt bei „unklar“. Sie sperren „Abschließen“, bis der Nutzer es ausdrücklich bestätigt.
+        var fremde: [Commander.Pfad] = []
+        /// Arbeitsordner laut Journal (heutiger Ort); dient dem Aufräumen leerer Ordner und dem Hinweis, wo zu suchen ist.
+        var arbeitsordner: Commander.Pfad?
         /// Noch nicht aufgelöst (blockiert einen neuen Lauf auf dieselbe Datei, bis der Befund angesehen wurde).
         var offen: Bool { status != .fertig }
     }
@@ -79,12 +84,21 @@ enum MetadatenWiederanlauf {
         var beschaedigt = false
         var abgeschnitten = false
         var hoechsteNr = 0
+        /// Das Journal ließ sich nicht lesen (Opus 5b/5c): nichts ist eingeordnet, der Nutzer kann es nur ansehen und abschließen.
+        var unlesbar = false
         /// Alle Angebote über alle Dateien.
         var angebote: [Aktion] { dateien.flatMap(\.angebote) }
-        /// „Abschließen“ (= `ende`) ist erst erlaubt, wenn kein Original mehr unter dem Arbeitsnamen liegt und kein Laufwerk fehlt.
-        var kannAbschliessen: Bool {
-            !dateien.contains { ($0.status == .getauscht && $0.originalLiegtUnter != nil) || $0.status == .nichtAngeschlossen }
+        /// Gründe, die „Abschließen“ **ganz** sperren: ein Original unter dem Arbeitsnamen, ein fehlendes Laufwerk oder der Zustand
+        /// „getauscht“ (erst „Eintrag nachtragen“, sonst kennt Rückgängig den Austausch nicht).
+        private var harteSperre: Bool {
+            dateien.contains { $0.status == .getauscht || $0.originalLiegtUnter != nil || $0.status == .nichtAngeschlossen }
         }
+        /// Fremde Dateien im Arbeitsordner (weder Rest noch Original): „Abschließen“ nur nach ausdrücklicher Bestätigung.
+        var fremdeDateien: [Commander.Pfad] { dateien.flatMap(\.fremde) }
+        /// „Abschließen“ (= `ende`) ohne weitere Bestätigung.
+        var kannAbschliessen: Bool { !harteSperre && fremdeDateien.isEmpty }
+        /// „Abschließen“ ist nur wegen fremder Dateien gesperrt und geht nach ausdrücklicher Bestätigung (mit Hinweis, wo sie liegen).
+        var kannMitBestaetigungAbschliessen: Bool { !harteSperre && !fremdeDateien.isEmpty }
         var offene: [Datei] { dateien.filter(\.offen) }
     }
 
@@ -107,11 +121,26 @@ enum MetadatenWiederanlauf {
 
     // MARK: Journal lesen (ohne Dateisystem)
 
-    /// Je Nr die Zeilen (in Reihenfolge).
+    /// Je Nr die Zeilen (in Reihenfolge), und zwar **ab der letzten `absicht arbeit`** der Nr (Opus 5b/5c): Der Lauf wiederholt eine Datei nach
+    /// `swapUnbrauchbar` mit derselben Nr; der erste Versuch (`fehler`) darf einen Absturz im zweiten nicht verdecken. Einfacher als eine neue
+    /// Nr (die Nr ist der Index im Plan und kommt auch im Bericht und später im Rückgängig vor).
     private static func jeNr(_ j: Commander.JournalInhalt) -> [Int: [Commander.JournalZeile]] {
         var m: [Int: [Commander.JournalZeile]] = [:]
-        for z in j.zeilen { if let n = z.nr { m[n, default: []].append(z) } }
+        for z in j.zeilen {
+            guard let n = z.nr else { continue }
+            if z.t == "absicht" && z.s == "arbeit" { m[n] = [] }
+            m[n, default: []].append(z)
+        }
         return m
+    }
+
+    /// Alle Journale ohne `ende`; `nil` als Inhalt heißt: nicht lesbar (Opus 5b/5c: wird nicht mehr übergangen).
+    private static func offeneJournale(in ordner: URL) -> [(url: URL, inhalt: Commander.JournalInhalt?)] {
+        let urls = (try? FileManager.default.contentsOfDirectory(at: ordner, includingPropertiesForKeys: nil)) ?? []
+        return urls.filter { $0.pathExtension == "jsonl" }.sorted { $0.lastPathComponent < $1.lastPathComponent }.compactMap { u in
+            guard let j = try? Commander.Journal.lesen(url: u) else { return (u, nil) }
+            return j.hatEnde ? nil : (u, j)
+        }
     }
 
     /// Ziele der noch unaufgelösten Dateien eines Journals (ohne Dateisystem; für die Start-Prüfung, Entwurf 4 Schritt 0).
@@ -130,10 +159,10 @@ enum MetadatenWiederanlauf {
     /// laufendes Journal nie als unterbrochen erscheint.
     static func konflikte(mit ziele: [Commander.Pfad], journalOrdner: URL) -> [URL] {
         let wanted = Set(ziele)
-        return Commander.Journal.offene(in: journalOrdner).filter { u in
-            guard let j = try? Commander.Journal.lesen(url: u) else { return true }   // nicht lesbar: lieber verweigern
+        return offeneJournale(in: journalOrdner).filter { e in
+            guard let j = e.inhalt else { return true }   // nicht lesbar: lieber verweigern (die Oberfläche zeigt es als „beschädigt“)
             return !unaufgeloesteZiele(j).isDisjoint(with: wanted)
-        }
+        }.map(\.url)
     }
 
     // MARK: Einordnung
@@ -154,7 +183,12 @@ enum MetadatenWiederanlauf {
 
     /// Alle Journale ohne `ende` im Ordner, eingeordnet.
     static func offeneLaeufe(in ordner: URL, fs: CommanderDateisystem, volumes: VolumeAuskunft) -> [Befund] {
-        Commander.Journal.offene(in: ordner).compactMap { try? analysiere($0, fs: fs, volumes: volumes) }
+        offeneJournale(in: ordner).map { e in
+            if e.inhalt != nil, let b = try? analysiere(e.url, fs: fs, volumes: volumes) { return b }
+            var b = Befund(url: e.url)
+            b.unlesbar = true; b.beschaedigt = true
+            return b
+        }
     }
 
     /// Die Tabelle 9.3 als Code. `nil`, wenn die Datei im Journal nicht (mehr) offen ist (`fehler`) oder keine `absicht arbeit` hat.
@@ -164,6 +198,7 @@ enum MetadatenWiederanlauf {
         let tau = z.last(where: { $0.t == "absicht" && $0.s == "tausch" })
         let tauFertig = z.contains { $0.t == "fertig" && $0.s == "tausch" }
         let sich = z.last(where: { $0.t == "absicht" && $0.s == "sicherung" })
+        let ausweich = z.last(where: { $0.t == "absicht" && $0.s == "sicherung.ausweich" })?.pfade?["sicherung"]
         let wFertig = z.last(where: { $0.t == "fertig" && $0.s == "arbeit" })
         let modus = tau?.extra?["modus"] ?? arb.extra?["modus"] ?? "ersetzen"
         let neu = modus == "neu"
@@ -210,6 +245,7 @@ enum MetadatenWiederanlauf {
         switch zielBefund { case .gleich(let k), .anders(let k): zk = k; default: zk = nil }
 
         let wOrt = ort(wJ), aOrt = ort(aJ), sOrt = ort(sJ)
+        d.arbeitsordner = aOrt
         let zielIstO = !neu && gleichesObjekt(zk, o, dauerhaft: dauerhaft)
         let passtW = gleichesObjekt(zk, wRef, dauerhaft: dauerhaft)
         let zielIstW = passtW && !zielIstO
@@ -224,8 +260,10 @@ enum MetadatenWiederanlauf {
         if modus != "neu" {
             var kandidaten: [Commander.Pfad] = []
             if let sOrt { kandidaten.append(sOrt) }
-            if modus == "swap", let sOrt {
-                // Wiederholter Versuch bei EEXIST legt `<Lauf>-2` an (Entwurf 9.2 Fall 1).
+            // Der Ausweichort `<Lauf>-2` (Entwurf 9.2 Fall 1) steht seit Opus 5b/5c im Journal, vor dem Verschieben; in jedem Modus.
+            if let a = ausweich.flatMap({ ort($0) }) { kandidaten.append(a) }
+            else if modus == "swap", let sOrt {
+                // Ältere Journale ohne die Zeile: Name erraten.
                 let lauf = nameText(sOrt.eltern)
                 kandidaten.append(sOrt.eltern.eltern.anhaengen(lauf + "-2").anhaengen(zielJ.name))
             }
@@ -233,8 +271,7 @@ enum MetadatenWiederanlauf {
                 guard let k = try? fs.kennung(p), k.artWert == .datei else { continue }
                 if modus == "swap" { if gleichesObjekt(k, o, dauerhaft: dauerhaft) { sicherungOrt = p; break } }
                 else {
-                    // Sicherungskopie (Kopie-Betriebsart): die Kopie, die `absicht sicherung` kennt (oder jedenfalls vorhanden und nicht O).
-                    if let t = sich?.stats?["sicherungTmp"], !gleichesObjekt(k, t, dauerhaft: dauerhaft) { continue }
+                    // Sicherungskopie (Kopie-Betriebsart): die Kopie, die `absicht sicherung` benennt (vorhanden und nicht O).
                     if gleichesObjekt(k, o, dauerhaft: dauerhaft) && dauerhaft { continue }
                     sicherungOrt = p; break
                 }
@@ -263,39 +300,44 @@ enum MetadatenWiederanlauf {
             }
             if mitSicherungskopie, modus == "ersetzen" {
                 if let t = sich?.pfade?["sicherungTmp"].flatMap({ ort($0) }), Commander.istZwischenname(t.name) {
-                    if let x = rest(t, inode: sich?.stats?["sicherungTmp"]?.inode, zwischenname: true) { r.append(x) }
+                    // Die Absicht steht vor der Kopie (Opus 5b/5c) und trägt nur den Pfad; auch eine halbe S-tmp ist ein Rest.
+                    if let x = rest(t, inode: nil, zwischenname: true) { r.append(x) }
                 }
                 if let s = sOrt, sich != nil, sOrt.map({ nameText($0.eltern.eltern) == ".ordnerwerk-sicherung" }) == true,
                    let k = try? fs.kennung(s), k.artWert == .datei, k.nlink == 1, !Commander.istZwischenname(s.name) {
-                    let t = sich?.stats?["sicherungTmp"]
-                    if gleichesObjekt(k, t, dauerhaft: dauerhaft), !(o != nil && gleichesObjekt(k, o, dauerhaft: dauerhaft)) {
-                        r.append(Rest(pfad: s, kennung: k))
-                    }
-                }
-                // Die Sicherungskopie wurde angelegt, aber `absicht sicherung` fehlt noch (Absturz davor, Entwurf 4 Schritt 7): kein Journaleintrag
-                // kennt sie. Sie liegt als Zwischenname im Sicherungsordner dieses Laufs und ist so groß wie das Original.
-                if sich == nil, letzte == "arbeit", let s = sOrt, let o,
-                   let eintraege = try? fs.eintraege(in: s.eltern) {
-                    for e in eintraege where Commander.istZwischenname(e.name) && e.kennung.artWert == .datei && e.kennung.nlink == 1 && e.kennung.groesse == o.groesse {
-                        r.append(Rest(pfad: s.eltern.anhaengen(e.name), kennung: e.kennung))
-                    }
+                    // S entstand aus S-tmp dieses Laufs (gleicher Ordner, `RENAME_EXCL`); nie die Inode O.
+                    if !(o != nil && gleichesObjekt(k, o, dauerhaft: dauerhaft)) { r.append(Rest(pfad: s, kennung: k)) }
                 }
             }
             return r
+        }
+
+        /// Bei „unklar“: Dateien im Arbeitsordner, die weder Rest noch Original sind (sperren „Abschließen“ bis zur Bestätigung).
+        func abschluss(_ d: Datei) -> Datei {
+            var d = d
+            guard d.status == .unklar, let aOrt, nameText(aOrt) == ".ordnerwerk-tmp", let eintraege = try? fs.eintraege(in: aOrt) else { return d }
+            let bekannt = Set(d.reste.map(\.pfad))
+            d.fremde = eintraege.compactMap { e in
+                let pf = aOrt.anhaengen(e.name)
+                if bekannt.contains(pf) { return nil }
+                if let o, gleichesObjekt(e.kennung, o, dauerhaft: dauerhaft) { return nil }   // das Original ist schon gemeldet
+                return pf
+            }
+            return d
         }
 
         if tauFertig {
             d.status = .fertig
             d.reste = reste(mitW: false, mitSicherungskopie: false)
             if !d.reste.isEmpty { d.angebote = [.resteInPapierkorb(nr: nr)] }
-            return d
+            return abschluss(d)
         }
 
         if mehrdeutig {
             d.status = .unklar; d.hinweis = .mehrdeutig
             d.reste = reste(mitW: false, mitSicherungskopie: false)
             if !d.reste.isEmpty { d.angebote = [.resteInPapierkorb(nr: nr)] }
-            return d
+            return abschluss(d)
         }
 
         switch letzte {
@@ -321,26 +363,26 @@ enum MetadatenWiederanlauf {
                     if !d.reste.isEmpty { angebote.append(.resteInPapierkorb(nr: nr)) }
                 }
                 d.angebote = angebote
-                return d
+                return abschluss(d)
             }
             if zielIstO || (neu && zk == nil) {
                 d.status = letzte == "tausch" ? .nichtGetauscht : .nichtBegonnen
                 d.reste = reste(mitW: true, mitSicherungskopie: true)
                 d.angebote = d.reste.isEmpty ? [.eintragNachtragen(nr: nr)] : [.resteInPapierkorb(nr: nr)]
-                return d
+                return abschluss(d)
             }
             // Dritte Kennung oder Ziel fehlt: kein Raten, nur die sicheren Reste (W-Inode ≠ O).
             d.status = .unklar
             d.hinweis = zk == nil ? .zielFehlt : .dritteKennung
             d.reste = reste(mitW: true, mitSicherungskopie: false)
             if !d.reste.isEmpty { d.angebote = [.resteInPapierkorb(nr: nr)] }
-            return d
+            return abschluss(d)
         case "tausch.rueck":
             if zielIstO {
                 d.status = .zurueckgetauscht
                 d.reste = reste(mitW: true, mitSicherungskopie: false)
                 d.angebote = d.reste.isEmpty ? [.eintragNachtragen(nr: nr)] : [.resteInPapierkorb(nr: nr)]
-                return d
+                return abschluss(d)
             }
             if zielIstW {
                 // Rück-Swap nicht erfolgt: wie getauscht.
@@ -349,15 +391,15 @@ enum MetadatenWiederanlauf {
                 if originalInA != nil { d.angebote = [.originalInSicherung(nr: nr), .zurueckTauschen(nr: nr)] }
                 else if sicherungOrt != nil { d.angebote = [.eintragNachtragen(nr: nr)] }
                 else { d.status = .unklar; d.hinweis = .originalNichtGefunden }
-                return d
+                return abschluss(d)
             }
             d.status = .unklar
             d.hinweis = zk == nil ? .zielFehlt : .dritteKennung
             d.reste = reste(mitW: true, mitSicherungskopie: false)
             if !d.reste.isEmpty { d.angebote = [.resteInPapierkorb(nr: nr)] }
-            return d
+            return abschluss(d)
         default:
-            return d
+            return abschluss(d)
         }
     }
 
@@ -413,24 +455,29 @@ enum MetadatenWiederanlauf {
                 catch { fehlend = true }   // z. B. Volume ohne Papierkorb: bleibt liegen, wird gemeldet
             }
             // Leere Hilfsordner (nur wenn wirklich leer; nie etwas anderes entfernen).
-            if !fehlend, d.reste.isEmpty == false { try? leereOrdnerAufraeumen(d) }
+            if !fehlend { leereOrdnerAufraeumen(d) }
             try w.abschliessen()
             if fehlend { throw Fehler.nichtMoeglich("papierkorb") }
             return n
         }
 
-        private func leereOrdnerAufraeumen(_ d: Datei) throws {
-            for r in d.reste {
-                var p = r.pfad.eltern
-                for _ in 0..<2 {
-                    let n = String(decoding: p.name, as: UTF8.self)
-                    if n == ".ordnerwerk-tmp" || n == ".ordnerwerk-sicherung" || p.eltern.name == Commander.rohbytes(".ordnerwerk-sicherung") {
-                        if let k = try? fs.kennung(p), k.istOrdner, let e = try? fs.eintraege(in: p), e.isEmpty {
-                            try? fs.leerenOrdnerEntfernen(p, erwartet: k)
-                        }
-                    }
-                    p = p.eltern
-                }
+        /// Leere Hilfsordner entfernen (nur wenn wirklich leer; nie etwas anderes): `.ordnerwerk-tmp`, `<Lauf>` und `.ordnerwerk-sicherung`.
+        /// Auch ohne Reste (Opus 5b/5c): nach „nicht begonnen“ ohne Reste oder nach „Eintrag nachtragen“ blieben sie sonst liegen.
+        private func leereOrdnerAufraeumen(_ d: Datei) {
+            var kandidaten: [Commander.Pfad] = []
+            if let a = d.arbeitsordner, String(decoding: a.name, as: UTF8.self) == ".ordnerwerk-tmp" { kandidaten.append(a) }
+            var lauf: [Commander.Pfad] = d.reste.map(\.pfad.eltern)
+            if let s = d.sicherungSoll { lauf.append(s.eltern) }
+            if let s = d.sicherungOrt { lauf.append(s.eltern) }
+            for l in lauf where l.eltern.name == Commander.rohbytes(".ordnerwerk-sicherung") {
+                if !kandidaten.contains(l) { kandidaten.append(l) }
+                if !kandidaten.contains(l.eltern) { kandidaten.append(l.eltern) }
+            }
+            for p in kandidaten {
+                let n = String(decoding: p.name, as: UTF8.self)
+                guard n == ".ordnerwerk-tmp" || n == ".ordnerwerk-sicherung" || p.eltern.name == Commander.rohbytes(".ordnerwerk-sicherung"),
+                      let k = try? fs.kennung(p), k.istOrdner, let e = try? fs.eintraege(in: p), e.isEmpty else { continue }
+                try? fs.leerenOrdnerEntfernen(p, erwartet: k)
             }
         }
 
@@ -465,6 +512,7 @@ enum MetadatenWiederanlauf {
             var f = zeile("fertig", nr: nr, "wiederanlauf.sicherung")
             f.pfade = ["sicherung": nach]
             try w.lose(f)
+            leereOrdnerAufraeumen(d)
             try w.abschliessen()
         }
 
@@ -509,16 +557,38 @@ enum MetadatenWiederanlauf {
                 x.grund = d.status == .zurueckgetauscht ? "wiederanlauf.zurueckgetauscht" : "wiederanlauf.verworfen"
                 try w.lose(x)
             }
+            leereOrdnerAufraeumen(d)
             try w.abschliessen()
         }
 
         /// Schließt ein unterbrochenes Journal ab, nachdem der Nutzer den Befund gesehen hat. Danach gilt es nicht mehr als offen.
-        func abschliessen(_ b: Befund) throws {
-            guard b.kannAbschliessen else { throw Fehler.nichtMoeglich("ein Original liegt noch unter dem Arbeitsnamen oder ein Laufwerk fehlt") }
+        /// `fremdeBestaetigt`: Der Nutzer hat gesehen, wo fremde Dateien im Arbeitsordner liegen (`Befund.fremdeDateien`), und schließt trotzdem ab.
+        func abschliessen(_ b: Befund, fremdeBestaetigt: Bool = false) throws {
+            if b.unlesbar { try unlesbarAbschliessen(b); return }
+            guard b.kannAbschliessen || (fremdeBestaetigt && b.kannMitBestaetigungAbschliessen) else {
+                throw Fehler.nichtMoeglich(b.kannMitBestaetigungAbschliessen
+                    ? "im Arbeitsordner liegen Dateien, die weder Rest noch Original sind; erst ausdrücklich bestätigen"
+                    : "ein Original liegt noch unter dem Arbeitsnamen, die Datei ist getauscht (erst „Eintrag nachtragen“) oder ein Laufwerk fehlt")
+            }
             let w = try schreiber(b.url)
             var z = Commander.JournalZeile(t: "ende")
             z.ergebnis = "unterbrochen"
+            if b.kannMitBestaetigungAbschliessen { z.grund = "fremdeDateien" }
             try w.fest(z)
+        }
+
+        /// Ein Journal, das sich nicht lesen lässt: `ende` anhängen (wenn schreibbar); lässt es sich danach immer noch nicht lesen, wird es
+        /// **umbenannt** (`.jsonl.unlesbar`, nie gelöscht), damit es nicht bei jedem Start wieder erscheint.
+        private func unlesbarAbschliessen(_ b: Befund) throws {
+            if let w = try? schreiber(b.url) {
+                var z = Commander.JournalZeile(t: "ende"); z.ergebnis = "unterbrochen"; z.grund = "unlesbar"
+                try? w.fest(z)
+            }
+            if (try? Commander.Journal.lesen(url: b.url)) == nil {
+                let neu = b.url.deletingPathExtension().appendingPathExtension("jsonl.unlesbar")
+                do { try FileManager.default.moveItem(at: b.url, to: neu) }
+                catch { throw Fehler.nichtMoeglich("das Protokoll lässt sich weder lesen noch umbenennen") }
+            }
         }
     }
 
@@ -527,6 +597,8 @@ enum MetadatenWiederanlauf {
     enum Schritt: Equatable, Sendable, Hashable {
         case aktion(Aktion)
         case abschliessen
+        /// Abschließen trotz fremder Dateien im Arbeitsordner (nur nach ausdrücklicher Bestätigung).
+        case abschliessenMitFremden
     }
 
     /// Führt **einen** Schritt aus. Ordnet vorher **neu** ein (der Zustand kann sich seit der Anzeige geändert haben) und nimmt die
@@ -537,11 +609,21 @@ enum MetadatenWiederanlauf {
         let sperre: CommanderSperre
         do { sperre = try CommanderSperre.nehmen(in: sperreOrdner) } catch { throw Fehler.nichtMoeglich("läuft schon eine Aktion") }
         defer { sperre.freigeben() }
-        let befund = try analysiere(url, fs: fs, volumes: volumes)
+        let befund: Befund
+        do { befund = try analysiere(url, fs: fs, volumes: volumes) }
+        catch {
+            // Ein unlesbares Journal lässt sich nur abschließen (Opus 5b/5c).
+            guard schritt == .abschliessen else { throw error }
+            var b = Befund(url: url); b.unlesbar = true; b.beschaedigt = true
+            befund = b
+        }
         let w = Werkzeug(fs: fs, volumes: volumes, senke: senke)
         switch schritt {
         case .abschliessen:
             try w.abschliessen(befund)
+            return nil
+        case .abschliessenMitFremden:
+            try w.abschliessen(befund, fremdeBestaetigt: true)
             return nil
         case .aktion(let a):
             switch a {
