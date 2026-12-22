@@ -13,11 +13,13 @@ Mach dir auf dem Mac einen Ordner `Metadaten-Test`. Lege die Kopien hinein und b
 
 ## Testversion
 
-Die veröffentlichte App schreibt nicht. Für die Tests baut Claude eine eigene Testversion mit eingeschaltetem Schreiben (wird nicht committet und nicht veröffentlicht). Bietet sie ein Update an: ablehnen.
+Die veröffentlichte App schreibt nicht. Zum Testen gibt es `dist/Ordnerwerk Test.app` (Schreiben eingeschaltet, nicht im Repository, nicht veröffentlichen). Beende vorher die normale App.
+
+Die Testversion hat eigene Einstellungen und Protokolle (`Ordnerwerk-Test`), legt keine Zeitpläne an und sucht keine Updates. Fragt macOS nach Zugriff auf Ordner: erlauben.
 
 ## So läuft jeder Test
 
-Ordnerwerk → Betrachter → Testordner öffnen → Bilder markieren → **Metadaten bearbeiten** (⌥⌘E) → etwas eintragen → Vorschau → **Schreiben** → im Fenster „Metadaten schreiben?“ nochmals **Schreiben** → Bericht.
+Ordnerwerk Test → Betrachter → Testordner öffnen → Bilder markieren → **Metadaten bearbeiten** (⌥⌘E) → etwas eintragen → Vorschau → **Schreiben** → im Fenster „Metadaten schreiben?“ nochmals **Schreiben** → Bericht.
 
 **Wichtig:** „Rückgängig …“ gibt es nur im Bericht. Erst prüfen, dann den Bericht schließen.
 
