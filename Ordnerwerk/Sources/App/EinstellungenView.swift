@@ -12,6 +12,7 @@ struct EinstellungenView: View {
         TabView {
             allgemein.tabItem { Text("mvs.tab.allgemein") }
             MetadatenVoreinstellungenView().tabItem { Text("mvs.tab.metadaten") }
+            MetadatenSchreibEinstellungenView().tabItem { Text("mse.tab") }
         }
     }
 

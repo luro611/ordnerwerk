@@ -90,9 +90,14 @@ final class MetadatenLauf: @unchecked Sendable {
         plan.dateien.filter(\.wirdGeaendert).map { $0.zielRoh ?? $0.pfadRoh ?? Commander.Pfad($0.pfad) }
     }
 
-    private var freigegeben: Bool {
+    private var freigegeben: Bool { Self.istFreigegeben(plan: plan, optionen: optionen) }
+
+    /// Darf dieser Plan mit diesen Optionen schreiben? Dieselbe Entscheidung wie in `start` (die Oberfläche fragt vorher, damit sie
+    /// ehrlich „noch nicht freigeschaltet“ sagen kann; die Sperre selbst bleibt in `start`).
+    static func istFreigegeben(plan: MetadatenPlan, optionen: Optionen) -> Bool {
         if MetadatenSchalter.schreibenFreigegeben { return true }
         #if DEBUG
+        let ziele = plan.dateien.filter(\.wirdGeaendert).map { $0.zielRoh ?? $0.pfadRoh ?? Commander.Pfad($0.pfad) }
         return MetadatenSchalter.testFreigabeGilt(praefix: optionen.testFreigabeOrdner, ziele: ziele)
         #else
         return false

@@ -14,7 +14,11 @@ final class MetadatenBlattSteuerung {
     private(set) var satzHinweis: [MetadatenSatzAufloesung.Bereich] = []
     @ObservationIgnored private var aufgabe: Task<Void, Never>?
 
-    init(urls: [URL]) { self.urls = Array(urls) }
+    init(urls: [URL], einstellungen: MetadatenSchreibEinstellungen = .shared) {
+        self.urls = Array(urls)
+        // Einstellungen → Metadaten: „Immer nur Begleitdatei“ belegt die Option im Blatt vor (änderbar).
+        eingabe.optionen.nurBegleitdatei = einstellungen.immerNurBegleitdatei
+    }
 
     var fehler: [MetadatenEingabeFehler] { eingabe.pruefen() }
     /// „Vorschau“ bleibt gesperrt, bis alle Felder gültig sind und mindestens eines geändert wird.

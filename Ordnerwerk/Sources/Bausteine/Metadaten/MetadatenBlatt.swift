@@ -1,14 +1,26 @@
 import SwiftUI
 
 /// Das Blatt „Metadaten bearbeiten“ (Entwurf Abschnitt 7): Formular mit drei Zuständen je Feld, danach die Vorschau.
-/// In diesem Stand wird nichts geschrieben.
+/// Das Schreiben beginnt erst nach der Bestätigung (`MetadatenSchreibPhasen`) und nur, wenn `MetadatenSchalter` es erlaubt.
 struct MetadatenBlatt: View {
     @State var steuerung: MetadatenBlattSteuerung
     @State private var vorrat = MetadatenVoreinstellungenSteuerung.gemeinsam
     @State private var satz: String?
+    /// Nach „Schreiben …“: Bestätigung, Fortschritt, Bericht (Block 5f). Ersetzt die Vorschau im Blatt.
+    @State private var schreib: MetadatenSchreibSteuerung?
     let schliessen: () -> Void
 
     var body: some View {
+        Group {
+            if let schreib {
+                MetadatenSchreibPhasen(steuerung: schreib, zurueck: { self.schreib = nil }, fertig: { schliessen() })
+                    .interactiveDismissDisabled(schreib.phase == .laeuft)
+            } else { blattInhalt }
+        }
+        .frame(minWidth: 620, idealWidth: 680, minHeight: 520, idealHeight: 640)
+    }
+
+    private var blattInhalt: some View {
         VStack(spacing: 0) {
             kopf
             Divider()
@@ -20,7 +32,6 @@ struct MetadatenBlatt: View {
             Divider()
             fuss
         }
-        .frame(minWidth: 620, idealWidth: 680, minHeight: 520, idealHeight: 640)
     }
 
     // MARK: Kopf und Fuß
@@ -50,8 +61,9 @@ struct MetadatenBlatt: View {
                     .knopf(true).keyboardShortcut(.defaultAction).disabled(!steuerung.vorschauMoeglich || steuerung.zuViele)
             case .vorschau:
                 Button("mbl.zurueck") { steuerung.zurueck() }.knopf()
-                // Das Schreiben kommt erst in einem späteren Schritt; hier gibt es nur die Vorschau.
-                Button("mbl.schreiben") {}.knopf().disabled(true).help("mbl.schreiben.folgt")
+                // Erst nach der Vorschau, nie vorher: das Bestätigungsblatt (Entwurf 11 Nr. 2) kommt mit dem Plan dieser Vorschau.
+                Button("mbl.schreiben") { if let p = steuerung.plan { schreib = MetadatenSchreibSteuerung(plan: p) } }
+                    .knopf().disabled((steuerung.plan?.zuAendern ?? 0) == 0)
             }
         }
         .padding(12)
@@ -328,7 +340,7 @@ struct MetadatenVorschauListe: View {
             List(dateien) { d in
                 DisclosureGroup {
                     if let g = d.uebersprungen {
-                        Text(uebersprungText(g)).foregroundStyle(.orange)
+                        Text(verbatim: MetadatenUebersprungenTexte.text(g)).foregroundStyle(.orange)
                     }
                     ForEach(d.warnungen, id: \.self) { w in Label(warnText(w), systemImage: "exclamationmark.triangle").foregroundStyle(.orange).font(.caption) }
                     ForEach(d.aenderungen) { a in AenderungZeile(a: a) }
@@ -343,37 +355,6 @@ struct MetadatenVorschauListe: View {
                     }
                 }
             }
-        }
-    }
-
-    private func uebersprungText(_ g: MetadatenUebersprungen) -> LocalizedStringKey {
-        switch g {
-        case .nichtLesbar(let t): "mbl.skip.nichtLesbar \(t)"
-        case .nichtGefunden: "mbl.skip.nichtGefunden"
-        case .keineDatei: "mbl.skip.keineDatei"
-        case .verknuepfung: "mbl.skip.verknuepfung"
-        case .mehrfachVerlinkt: "mbl.skip.mehrfach"
-        case .paket: "mbl.skip.paket"
-        case .nurLesen(let t): "mbl.skip.nurLesen \(t)"
-        case .endungPasstNicht: "mbl.skip.endung"
-        case .iimZeichensatz: "mbl.skip.zeichensatz"
-        case .geschuetzterOrt: "mbl.skip.geschuetzterOrt"
-        case .schutzflag: "mbl.skip.schutzflag"
-        case .schreibgeschuetzt: "mbl.skip.schreibgeschuetzt"
-        case .ordnerNichtBeschreibbar: "mbl.skip.ordnerNichtBeschreibbar"
-        case .laufwerkNichtUnterstuetzt(let t): "mbl.skip.laufwerk \(t)"
-        case .nurInICloud: "mbl.skip.nurInICloud"
-        case .fremderBesitzer: "mbl.skip.fremderBesitzer"
-        case .begleitdateiVorhanden: "mbl.skip.begleitVorhanden"
-        case .begleitdateiMehrdeutig: "mbl.skip.begleitMehrdeutig"
-        case .begleitdateiKeinXMP: "mbl.skip.begleitKeinXMP"
-        case .begleitdateiDoppelt: "mbl.skip.begleitDoppelt"
-        case .dateiDoppelt: "mbl.skip.dateiDoppelt"
-        case .aclVerbietet: "mbl.skip.acl"
-        case .hatSichGeaendert: "mbl.skip.geaendert"
-        case .bigTIFF: "mbl.skip.bigtiff"
-        case .namenZuLang: "mbl.skip.namenZuLang"
-        case .zuWenigPlatz: "mbl.skip.platz"
         }
     }
 }
