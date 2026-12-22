@@ -20,6 +20,13 @@ import Foundation
 
     private func zeilen(_ p: MetadatenPlan, _ i: Int = 0) -> [String] { p.dateien[i].argumentZeilen }
 
+    /// Einträge einer Liste: eine Zeile `-TAG=a<U+001F>b` (Block 5, Entwurf 6.2); `nil`, wenn es die Zeile nicht gibt.
+    private func eintraege(_ z: [String], _ tag: String) -> [String]? {
+        guard let l = z.first(where: { $0.hasPrefix(tag + "=") }) else { return nil }
+        let r = String(l.dropFirst(tag.count + 1))
+        return r.isEmpty ? [] : r.components(separatedBy: "\u{1F}")
+    }
+
     // MARK: Eingabe
 
     @Test func grenzenDerZahlenUndDesDatums() {
@@ -119,7 +126,7 @@ import Foundation
         let w = p.dateien[0].aenderungen
         #expect(w.first { $0.tag == "ExifIFD:DateTimeOriginal" }?.warnungen.contains(.nurJahr) == true)
         #expect(w.first { $0.tag == "XMP-photoshop:DateCreated" }?.warnungen.contains(.nurJahr) == false)
-        #expect(z.contains("-IPTC:Keywords+=1978") && z.contains("-XMP-dc:Subject+=1978"))
+        #expect(eintraege(z, "-IPTC:Keywords") == ["1978"] && eintraege(z, "-XMP-dc:Subject") == ["1978"])
     }
 
     @Test func volleresDatumUndMonat() {
@@ -138,25 +145,22 @@ import Foundation
         e.stichworte = .setzen(["Rodinal 1+50", "-minus", "@at", "=eq", "Köln"])
         let p = plan(e, quelle(felder: ["XMP:XMP-dc:Subject": ["Köln", "Alt"], "IPTC:IPTC:Keywords": ["Alt", "Nur IIM"]]))
         let z = zeilen(p)
-        #expect(z.contains("-XMP-dc:Subject="))
-        let xmp = z.filter { $0.hasPrefix("-XMP-dc:Subject+=") }.map { String($0.dropFirst("-XMP-dc:Subject+=".count)) }
-        #expect(xmp == ["Köln", "Alt", "Nur IIM", "Rodinal 1+50", "-minus", "@at", "=eq"])
-        // Reihenfolge: erst leeren, dann anhängen.
-        let i0 = z.firstIndex(of: "-XMP-dc:Subject=")!, i1 = z.firstIndex { $0.hasPrefix("-XMP-dc:Subject+=") }!
-        #expect(i0 < i1)
+        // Eine Zeile je Liste, Einträge durch U+001F getrennt, davor `-sep` (Block 5: `-TAG=` plus `+=` ersetzt nichts).
+        #expect(eintraege(z, "-XMP-dc:Subject") == ["Köln", "Alt", "Nur IIM", "Rodinal 1+50", "-minus", "@at", "=eq"])
+        #expect(!z.contains { $0.contains("+=") && $0.hasPrefix("-XMP-dc:Subject") })
+        #expect(Array(z.prefix(2)) == ["-sep", "\u{1F}"])
     }
 
     @Test func stichworteErsetzenUndEntfernen() {
         var e = MetadatenEingabe()
         e.stichworte = .setzen(["Neu"]); e.stichwortModus = .ersetzen
         let q = quelle(felder: ["XMP:XMP-dc:Subject": ["A", "B"]])
-        let ers = zeilen(plan(e, q)).filter { $0.hasPrefix("-XMP-dc:Subject+=") }
-        #expect(ers == ["-XMP-dc:Subject+=Neu"])
+        #expect(eintraege(zeilen(plan(e, q)), "-XMP-dc:Subject") == ["Neu"])
         e.stichwortModus = .entfernen; e.stichworte = .setzen(["A"])
-        let ent = zeilen(plan(e, q)).filter { $0.hasPrefix("-XMP-dc:Subject+=") }
-        #expect(ent == ["-XMP-dc:Subject+=B"])
+        #expect(eintraege(zeilen(plan(e, q)), "-XMP-dc:Subject") == ["B"])
         e.stichworte = .leeren
-        #expect(zeilen(plan(e, q)).contains("-XMP-dc:Subject="))
+        let leer = zeilen(plan(e, q))
+        #expect(leer.contains("-XMP-dc:Subject=") && !leer.contains("-sep"))
     }
 
     @Test func filmUndEntwicklungAlsStichwortHierarchieUndBeschreibung() {
@@ -168,9 +172,8 @@ import Foundation
         e.brennweite = .setzen(50)
         let z = zeilen(plan(e, quelle()))
         #expect(z.contains("-ExifIFD:ISO=400") && z.contains("-XMP-exif:ISO=400"))
-        #expect(z.contains("-XMP-dc:Subject+=Ilford HP5 Plus 400") && z.contains("-IPTC:Keywords+=Rodinal 1+50"))
-        #expect(z.contains("-XMP-lr:HierarchicalSubject+=Film|Ilford HP5 Plus 400"))
-        #expect(z.contains("-XMP-lr:HierarchicalSubject+=Entwicklung|Rodinal 1+50") && z.contains("-XMP-lr:HierarchicalSubject+=Kamera|Nikon F2"))
+        #expect(eintraege(z, "-XMP-dc:Subject")?.contains("Ilford HP5 Plus 400") == true && eintraege(z, "-IPTC:Keywords")?.contains("Rodinal 1+50") == true)
+        #expect(eintraege(z, "-XMP-lr:HierarchicalSubject") == ["Film|Ilford HP5 Plus 400", "Entwicklung|Rodinal 1+50", "Kamera|Nikon F2"])
         #expect(z.contains("-XMP-dc:Description=Film: Ilford HP5 Plus 400 · Entwicklung: Rodinal 1+50"))
         #expect(z.contains("-ExifIFD:FocalLengthIn35mmFormat=50"))
         #expect(!z.contains { $0.hasPrefix("-IPTC:HierarchicalSubject") })
@@ -287,10 +290,13 @@ import Foundation
         #expect(a.allSatisfy { $0.warnungen.contains(.angeglichen) })
     }
 
-    @Test func begleitdateiVorhandenWarnt() {
+    /// Bis 5d: Ziel mit vorhandener Begleitdatei ⇒ übersprungen (Entwurf 7 Nr. 14, M-7).
+    @Test func begleitdateiVorhandenWirdUebersprungen() {
         var e = MetadatenEingabe(); e.titel = .setzen("T")
         let d = plan(e, quelle("/t/e.dng", typ: "DNG", merkmale: { $0.begleitdateiVorhanden = true })).dateien[0]
-        #expect(d.warnungen.contains(.begleitdateiVorhanden))
+        #expect(d.uebersprungen == .begleitdateiVorhanden && !d.wirdGeaendert)
+        // Eine Bilddatei als Ziel (JPEG) stört die vorhandene Begleitdatei nicht.
+        #expect(plan(e, quelle("/t/e.jpg", merkmale: { $0.begleitdateiVorhanden = true })).dateien[0].uebersprungen == nil)
     }
 
     // MARK: Plan und Bestätigung
@@ -370,7 +376,7 @@ import Foundation
         var k = p.dateien[0].aenderungen.first { $0.tag == "IPTC:Keywords" }!
         #expect(k.ausgelassen && k.warnungen.contains(.iimAusgelassen))
         #expect(!zeilen(p).contains { $0.hasPrefix("-IPTC:Keywords") })
-        #expect(zeilen(p).contains("-XMP-dc:Subject+=kurz"))
+        #expect(eintraege(zeilen(p), "-XMP-dc:Subject")?.contains("kurz") == true)
         e.optionen.iimZuLangAuslassen = false
         p = plan(e, quelle())
         k = p.dateien[0].aenderungen.first { $0.tag == "IPTC:Keywords" }!

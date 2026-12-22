@@ -25,6 +25,10 @@ struct VolumeFaehigkeiten: Sendable, Equatable {
     var volumeUUID: String?
     var grossKleinUnterscheidend: Bool
     var normalisierung: Normalisierung
+    /// `VOL_CAP_INT_RENAME_SWAP`: `renameatx_np(RENAME_SWAP)` geht (APFS; nicht HFS+, exFAT, SMB). Block 5.
+    var renameSwap = false
+    /// `VOL_CAP_INT_CLONE`: `clonefile` geht. Block 5.
+    var klonen = false
 
     /// Konservative Vorgabe, wenn nichts bekannt ist (verweigern statt raten).
     static func unbekannt(mountpunkt: String = "/") -> VolumeFaehigkeiten {
@@ -77,6 +81,7 @@ struct SystemVolumeAuskunft: VolumeAuskunft {
 
         let werte = try? URL(fileURLWithPath: pfad).resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey, .volumeUUIDStringKey])
         let caps = Self.volumeCaps(mount)
+        let erweitert = Self.volumeCapsErweitert(mount)
         // Groß-/Kleinschreibung: `VOL_CAP_FMT_CASE_SENSITIVE`, sonst die URL-Eigenschaft.
         let cs = caps?.caseSensitive ?? werte?.volumeSupportsCaseSensitiveNames ?? false
 
@@ -90,7 +95,24 @@ struct SystemVolumeAuskunft: VolumeAuskunft {
         return VolumeFaehigkeiten(mountpunkt: mount, dateisystem: typ, geraet: geraet, nurLesen: nurLesen, lokal: lokal,
                                   papierkorb: papierkorb, renameExcl: caps?.renameExcl ?? false,
                                   dauerhafteIDs: caps?.dauerhafteIDs ?? false, volumeUUID: werte?.volumeUUIDString,
-                                  grossKleinUnterscheidend: cs, normalisierung: norm)
+                                  grossKleinUnterscheidend: cs, normalisierung: norm,
+                                  renameSwap: erweitert?.renameSwap ?? false, klonen: erweitert?.klonen ?? false)
+    }
+
+    /// `ATTR_VOL_CAPABILITIES`: Swap und Klon (Block 5). Neben `volumeCaps`, dessen Rückgabe unverändert bleibt.
+    /// Ein Bit zählt nur, wenn es auch als „gültig“ gemeldet wird. Fehler = `nil`.
+    static func volumeCapsErweitert(_ mountpunkt: String) -> (renameSwap: Bool, klonen: Bool)? {
+        var al = attrlist()
+        al.bitmapcount = u_short(ATTR_BIT_MAP_COUNT)
+        al.volattr = attrgroup_t(ATTR_VOL_INFO) | attrgroup_t(ATTR_VOL_CAPABILITIES)
+        var puffer = [UInt32](repeating: 0, count: 10)
+        let ok = puffer.withUnsafeMutableBytes { getattrlist(mountpunkt, &al, $0.baseAddress, $0.count, 0) } == 0
+        guard ok else { return nil }
+        func bit(_ maske: UInt32) -> Bool {
+            let g = Int(VOL_CAPABILITIES_INTERFACES)
+            return puffer[1 + 4 + g] & maske != 0 && puffer[1 + g] & maske != 0
+        }
+        return (bit(UInt32(VOL_CAP_INT_RENAME_SWAP)), bit(UInt32(VOL_CAP_INT_CLONE)))
     }
 
     /// `ATTR_VOL_CAPABILITIES`: gültige und gesetzte Bits für `RENAME_EXCL`, dauerhafte Objekt-IDs und Groß-/Kleinschreibung.

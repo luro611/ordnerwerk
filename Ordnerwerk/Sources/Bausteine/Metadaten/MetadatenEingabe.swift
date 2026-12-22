@@ -169,6 +169,9 @@ extension MetadatenEingabe {
 
 /// Regeln für Text, der geschrieben wird (Entwurf 6.1, 17.2 M8).
 enum MetadatenSchreibText {
+    /// Trenner der Listeneinträge in einer Zeile (`-sep`). Steuerzeichen: `bereinigen` entfernt es aus jedem Wert.
+    static let listenTrenner = "\u{1F}"
+
     /// NFC, Steuerzeichen und Zeilenumbrüche weg (Umbruch wird zum Leerzeichen, `umbruch` meldet das), Ränder gekürzt.
     static func bereinigen(_ s: String) -> (text: String, umbruch: Bool) {
         var aus = String.UnicodeScalarView()

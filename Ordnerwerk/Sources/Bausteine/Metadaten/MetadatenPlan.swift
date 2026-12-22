@@ -1,5 +1,6 @@
 import Foundation
 import Darwin
+import CryptoKit
 
 /// Merkmale einer Datei, die über „darf geschrieben werden“ entscheiden (Entwurf 4, 17.1 H5). Gelesen mit `lstat`, nie über Verknüpfungen.
 struct MetadatenDateiMerkmale: Sendable, Equatable {
@@ -14,11 +15,41 @@ struct MetadatenDateiMerkmale: Sendable, Equatable {
     var volumeLokal = true
     var begleitdateiVorhanden = false
 
+    // Block 5 (Entwurf 7): Merkmale für die Vorabprüfungen. Die Vorgaben sind „alles in Ordnung“, damit Plan-Tests ohne Datei auskommen.
+    /// Pfad als Rohbytes (NFD-Namen auf SMB und HFS+); der Schreiblauf benutzt nie den `String`.
+    var pfadRoh: Commander.Pfad?
+    var identitaet: MetadatenIdentitaet?
+    var flags: UInt32 = 0
+    var modus: UInt16 = 0o644
+    /// `st_uid` gleich dem aktuellen Benutzer (Volumes ohne `st_uid`: immer wahr).
+    var gehoertBenutzer = true
+    /// `access(W_OK)` **und** Schreibbit: ein schreibgeschütztes Bild wird nicht ersetzt (Austausch gelingt trotzdem, Entwurf M4-c).
+    var dateiSchreibbar = true
+    var ordnerSchreibbar = true
+    var elternFlags: UInt32 = 0
+    var dateisystem = "apfs"
+    var volumeNurLesen = false
+    var volumeSchluessel = ""
+    /// Ein `deny`-ACL-Eintrag auf `delete`, `write`, `writesecurity`, `add_file` oder `delete_child` an Datei oder Ordner.
+    var aclVerbietet = false
+    /// Schutzliste des Commanders (Stufe A, B, C, Papierkorb).
+    var geschuetzterOrt = false
+
     init(pfad: String) { self.pfad = pfad }
 
+    /// Dateisysteme ohne POSIX-Besitzer und -Modi: dort entfallen Besitzerprüfung und `0700` (Entwurf 4 Schritt 2.2, 7 Nr. 13).
+    static let ohnePosixRechte: Set<String> = ["smbfs", "exfat", "msdos"]
+
     /// Liest die Merkmale. Verändert nichts.
-    static func lesen(_ url: URL) -> MetadatenDateiMerkmale {
+    static func lesen(_ url: URL) -> MetadatenDateiMerkmale { lesen(url, umgebung: .system()) }
+
+    static func lesen(_ url: URL, umgebung: CommanderSchutz.Umgebung) -> MetadatenDateiMerkmale {
         var m = MetadatenDateiMerkmale(pfad: url.path)
+        let roh: [UInt8] = url.withUnsafeFileSystemRepresentation { p in
+            guard let p else { return [] }
+            return (0..<strlen(p)).map { UInt8(bitPattern: p[$0]) }
+        }
+        m.pfadRoh = roh.isEmpty ? Commander.Pfad(url.path) : Commander.Pfad(bytes: roh)
         var st = stat()
         guard lstat(url.path, &st) == 0 else { m.vorhanden = false; return m }
         let art = st.st_mode & S_IFMT
@@ -37,8 +68,38 @@ struct MetadatenDateiMerkmale: Sendable, Equatable {
             if n.path == eltern.path { break }
             eltern = n
         }
-        m.begleitdateiVorhanden = FileManager.default.fileExists(atPath: begleitdatei(url).path)
+        m.begleitdateiVorhanden = begleitdateiGibtEs(url)
+
+        m.flags = st.st_flags
+        m.modus = UInt16(truncatingIfNeeded: st.st_mode)
+        var fs = statfs()
+        if statfs(url.path, &fs) == 0 {
+            m.dateisystem = withUnsafePointer(to: fs.f_fstypename) { $0.withMemoryRebound(to: CChar.self, capacity: Int(MFSTYPENAMELEN)) { String(cString: $0) } }
+            m.volumeNurLesen = fs.f_flags & UInt32(MNT_RDONLY) != 0
+        }
+        m.gehoertBenutzer = ohnePosixRechte.contains(m.dateisystem) || st.st_uid == geteuid()
+        m.dateiSchreibbar = access(url.path, W_OK) == 0 && st.st_mode & 0o200 != 0
+        let elternUrl = url.deletingLastPathComponent()
+        m.ordnerSchreibbar = access(elternUrl.path, W_OK | X_OK) == 0
+        var es = stat()
+        if lstat(elternUrl.path, &es) == 0 { m.elternFlags = es.st_flags }
+        let pfad = m.pfadRoh ?? Commander.Pfad(url.path)
+        m.aclVerbietet = MetadatenACL.verbietetAustausch(pfad) || MetadatenACL.verbietetAustausch(pfad.eltern)
+        let e = CommanderSchutz.einstufenEintrag(url.path, umgebung: umgebung)
+        m.geschuetzterOrt = e.unantastbar || e.systembereich || e.imPapierkorb || e.warnung
+        let uuid = MetadatenIdentitaet.volumeUUID(von: pfad)
+        m.volumeSchluessel = uuid ?? "dev\(st.st_dev)"
+        m.identitaet = MetadatenIdentitaet.lesen(pfad, volumeUUID: uuid)
         return m
+    }
+
+    /// Gibt es zur Datei schon eine Begleitdatei? Alle drei Namensformen (`Name.xmp`, `Name.<Endung>.xmp`, `Name.XMP`), jede mit `lstat`
+    /// (auf Volumes mit Groß-/Kleinschreibung sind es verschiedene Dateien; auf anderen fallen sie zusammen). Entwurf 7 Nr. 14.
+    static func begleitdateiGibtEs(_ url: URL) -> Bool {
+        let ohne = url.deletingPathExtension()
+        let kandidaten = [ohne.appendingPathExtension("xmp"), ohne.appendingPathExtension("XMP"),
+                          url.appendingPathExtension("xmp"), url.appendingPathExtension("XMP")]
+        return kandidaten.contains { var s = stat(); return lstat($0.path, &s) == 0 }
     }
 
     /// `Name.xmp` neben der Datei (ohne die Endung der Datei).
@@ -71,6 +132,22 @@ enum MetadatenUebersprungen: Sendable, Equatable {
     case nurLesen(String)
     case endungPasstNicht
     case iimZeichensatz
+    // Block 5, Vorabprüfungen (Entwurf 7). Jede wird vor dem Lauf frisch wiederholt.
+    case geschuetzterOrt
+    case schutzflag
+    case schreibgeschuetzt
+    case ordnerNichtBeschreibbar
+    case laufwerkNichtUnterstuetzt(String)
+    case nurInICloud
+    case fremderBesitzer
+    case begleitdateiVorhanden
+    case begleitdateiDoppelt
+    case dateiDoppelt
+    case aclVerbietet
+    case hatSichGeaendert
+    case bigTIFF
+    case namenZuLang
+    case zuWenigPlatz
 }
 
 /// Eine Änderung: ein Tag in einer Datei, alt → neu, mit den Befehlszeilen für ExifTool (Block 5).
@@ -85,6 +162,8 @@ struct MetadatenAenderung: Sendable, Equatable, Identifiable {
     let warnungen: [MetadatenWarnung]
     /// Je eine Zeile je ExifTool-Argument für die Argumentdatei (UTF-8, NFC). Leer, wenn das Feld ausgelassen wird.
     let zeilen: [String]
+    /// Bei Listen die einzelnen Einträge in der Reihenfolge, wie sie geschrieben werden (die Zeile verbindet sie mit U+001F).
+    var eintraege: [String]? = nil
     var ausgelassen: Bool { zeilen.isEmpty }
 }
 
@@ -96,12 +175,26 @@ struct MetadatenPlanDatei: Sendable, Equatable, Identifiable {
     var id: String { pfad }
     let pfad: String
     let ziel: Ziel?
-    let uebersprungen: MetadatenUebersprungen?
+    var uebersprungen: MetadatenUebersprungen?
     let aenderungen: [MetadatenAenderung]
     let warnungen: [MetadatenWarnung]
     let groesse: Int64
     let netz: Bool
+    /// Block 5: Pfad der Datei als Rohbytes (nie über `String` umgebaut) und Pfad des Ziels (bei Begleitdatei `Name.xmp`).
+    var pfadRoh: Commander.Pfad? = nil
+    var zielRoh: Commander.Pfad? = nil
+    /// Identität zum Zeitpunkt des Plans (Vorabprüfung Nr. 2 vor dem Lauf).
+    var identitaet: MetadatenIdentitaet? = nil
+    var dateisystem = "apfs"
+    var volumeSchluessel = ""
 
+    /// Alle Begleitdateien sind in 5a neue Dateien (eine vorhandene wird übersprungen, Vorabprüfung Nr. 14).
+    var neueBegleitdatei: Bool { if case .begleitdatei = ziel { return true } else { return false } }
+    /// Spitzenbedarf an Platz auf dem Volume des Ziels (Entwurf 8.1): Klon 2×, Kopie 3×, Begleitdatei 1 MiB.
+    var spitzenBedarf: Int64 {
+        guard wirdGeaendert else { return 0 }
+        return neueBegleitdatei ? 1_048_576 : groesse * (dateisystem == "apfs" ? 2 : 3)
+    }
     /// Wird die Datei verändert (geschrieben)?
     var wirdGeaendert: Bool { uebersprungen == nil && aenderungen.contains { !$0.ausgelassen } }
     var unveraendert: Bool { uebersprungen == nil && !aenderungen.contains { !$0.ausgelassen } }
@@ -110,6 +203,8 @@ struct MetadatenPlanDatei: Sendable, Equatable, Identifiable {
     var argumentZeilen: [String] {
         guard wirdGeaendert else { return [] }
         var z: [String] = []
+        // Listen: ein Argument je Liste, Einträge durch U+001F getrennt (Entwurf 6.2; `-TAG=` und `+=` ersetzen im selben Lauf nichts).
+        if aenderungen.contains(where: { !$0.ausgelassen && ($0.eintraege?.isEmpty == false) }) { z += ["-sep", MetadatenSchreibText.listenTrenner] }
         if aenderungen.contains(where: { $0.container == .iptc && !$0.ausgelassen }) { z.append("-IPTC:CodedCharacterSet=UTF8") }
         for a in aenderungen { z += a.zeilen }
         return z
@@ -133,19 +228,64 @@ struct MetadatenPlan: Sendable, Equatable {
     var aenderungenAnzahl: Int { dateien.reduce(0) { $0 + $1.aenderungen.filter { !$0.ausgelassen }.count } }
     /// Größe der Dateien, die in der Datei selbst geschrieben werden (nicht Begleitdateien).
     var groesseInDatei: Int64 { dateien.filter { $0.wirdGeaendert && $0.ziel == .datei }.reduce(0) { $0 + $1.groesse } }
-    /// Zwischendatei und Sicherung: grob zweimal die Größe (Entwurf 17.2 M2).
-    var zusatzPlatz: Int64 { groesseInDatei * 2 }
+    /// Zwischendatei und Sicherung: auf APFS (Klon) 2× die Größe, sonst 3× (Entwurf 8.1). Begleitdateien zählen in `platzJeVolume`.
+    var zusatzPlatz: Int64 {
+        dateien.filter { $0.wirdGeaendert && $0.ziel == .datei }.reduce(0) { $0 + $1.groesse * ($1.dateisystem == "apfs" ? 2 : 3) }
+    }
+    /// Die Sicherung belegt nach dem Lauf den vollen Platz der Dateien (auf APFS teilt die neue Datei keine Blöcke mehr, Entwurf 8.1).
+    var sicherungBelegt: Int64 { groesseInDatei }
+    /// Höchster Spitzenbedarf je Volume (nacheinander gearbeitet, also das Maximum einer Datei, nicht die Summe) plus die dauerhafte Sicherung.
+    var platzJeVolume: [String: Int64] {
+        var spitze: [String: Int64] = [:], dauer: [String: Int64] = [:]
+        for d in dateien where d.wirdGeaendert {
+            spitze[d.volumeSchluessel] = max(spitze[d.volumeSchluessel] ?? 0, d.spitzenBedarf)
+            if d.ziel == .datei { dauer[d.volumeSchluessel, default: 0] += d.groesse }
+        }
+        var aus: [String: Int64] = [:]
+        for k in Set(spitze.keys).union(dauer.keys) { aus[k] = (spitze[k] ?? 0) + (dauer[k] ?? 0) }
+        return aus
+    }
     var hatNetz: Bool { dateien.contains { $0.wirdGeaendert && $0.netz } }
     var hatWarnungen: Bool {
         dateien.contains { $0.wirdGeaendert && (!$0.warnungen.isEmpty || $0.aenderungen.contains { !$0.warnungen.isEmpty }) }
     }
 
     /// Wie bei `Zusammenfuehren`: Die Ausführung bekommt nur ein Bestätigungsobjekt, das entsteht, wenn die angezeigte Anzahl
-    /// zur Vorschau passt und nichts Fehlerhaftes vorliegt. (Das Schreiben selbst kommt in Block 5.)
-    struct Bestaetigung: Sendable { fileprivate init() {} }
+    /// zur Vorschau passt und nichts Fehlerhaftes vorliegt. Es trägt den Hash des Plans (Entwurf 11 Nr. 1): Die Ausführung rechnet ihn
+    /// neu und verweigert bei Abweichung. Der Initialisierer ist nur hier sichtbar; Einlösen (einmalig) kommt mit dem Lauf in 5b.
+    struct Bestaetigung: Sendable, Equatable {
+        let planHash: String
+        let zuAendern: Int
+        fileprivate init(planHash: String, zuAendern: Int) { self.planHash = planHash; self.zuAendern = zuAendern }
+    }
     func bestaetigen(angezeigteAnzahl: Int) -> Bestaetigung? {
         guard fehler == nil, zuAendern > 0, angezeigteAnzahl == zuAendern else { return nil }
-        return Bestaetigung()
+        return Bestaetigung(planHash: planHash, zuAendern: zuAendern)
+    }
+    /// Gehört das Token zu genau diesem Plan (Hash neu gerechnet)?
+    func passt(_ b: Bestaetigung) -> Bool { fehler == nil && b.zuAendern == zuAendern && b.planHash == planHash }
+
+    /// SHA-256 über je Datei Pfad (Rohbytes), Identität, Argumentzeilen, Betriebsart und Ziel, dazu die Optionen.
+    var planHash: String {
+        var h = SHA256()
+        func fuettere(_ d: Data) {
+            var n = UInt64(d.count).bigEndian
+            withUnsafeBytes(of: &n) { h.update(bufferPointer: $0) }
+            h.update(data: d)
+        }
+        func fuettere(_ s: String) { fuettere(Data(s.utf8)) }
+        let json = JSONEncoder(); json.outputFormatting = [.sortedKeys]
+        fuettere(String(describing: eingabe.optionen))
+        for d in dateien {
+            fuettere(Data((d.pfadRoh ?? Commander.Pfad(d.pfad)).bytes))
+            fuettere(Data((d.zielRoh ?? d.pfadRoh ?? Commander.Pfad(d.pfad)).bytes))
+            fuettere(d.neueBegleitdatei ? "neu" : "aendern")
+            fuettere(d.wirdGeaendert ? "schreiben" : "nein")
+            if let i = d.identitaet, let j = try? json.encode(i) { fuettere(j) } else { fuettere("-") }
+            for z in d.argumentZeilen { fuettere(z) }
+            fuettere("|")
+        }
+        return h.finalize().map { String(format: "%02x", $0) }.joined()
     }
 }
 
@@ -162,15 +302,57 @@ enum MetadatenPlaner {
         if quellen.isEmpty { return MetadatenPlan(eingabe: eingabe, dateien: [], fehler: .nichtsGewaehlt) }
         if quellen.count > MetadatenPlan.obergrenze { return MetadatenPlan(eingabe: eingabe, dateien: [], fehler: .zuViele(quellen.count)) }
         if !eingabe.pruefen(aktuellesJahr: aktuellesJahr).isEmpty { return MetadatenPlan(eingabe: eingabe, dateien: [], fehler: .eingabeFehlerhaft) }
-        return MetadatenPlan(eingabe: eingabe, dateien: quellen.map { datei(eingabe, $0) }, fehler: nil)
+        return MetadatenPlan(eingabe: eingabe, dateien: doppelteZiele(quellen.map { datei(eingabe, $0) }), fehler: nil)
+    }
+
+    /// Zwei Dateien mit demselben Ziel (z. B. `IMG_1.NEF` und `IMG_1.JPG`, beide „nur Begleitdatei“ ⇒ beide `IMG_1.xmp`) oder dieselbe
+    /// Datei zweimal (gleiche `(dev, ino)`): die zweite wird übersprungen (Entwurf 7 Nr. 10).
+    static func doppelteZiele(_ liste: [MetadatenPlanDatei]) -> [MetadatenPlanDatei] {
+        var ziele = Set<String>(), inodes = Set<String>()
+        var aus = liste
+        for i in aus.indices where aus[i].wirdGeaendert {
+            let d = aus[i]
+            if let k = d.identitaet?.kennung {
+                let schluessel = "\(d.volumeSchluessel):\(k.geraet):\(k.inode)"
+                if !inodes.insert(schluessel).inserted { aus[i].uebersprungen = .dateiDoppelt; continue }
+            }
+            let ziel = d.zielRoh?.text ?? d.pfad
+            // Konservativ wie `Commander.namensSchluessel`: NFC und ohne Groß-/Kleinschreibung.
+            let schluessel = d.volumeSchluessel + "|" + ziel.precomposedStringWithCanonicalMapping.lowercased()
+            if !ziele.insert(schluessel).inserted { aus[i].uebersprungen = d.neueBegleitdatei ? .begleitdateiDoppelt : .dateiDoppelt }
+        }
+        return aus
+    }
+
+    /// `Name.xmp` als Rohbytes (Endung der Datei ersetzt, wie `deletingPathExtension` + `xmp`).
+    static func begleitPfad(_ p: Commander.Pfad) -> Commander.Pfad {
+        let name = p.name
+        let stamm: [UInt8]
+        if let i = name.lastIndex(of: 0x2e), i > 0 { stamm = Array(name[..<i]) } else { stamm = name }
+        return p.eltern.anhaengen(stamm + Commander.rohbytes(".xmp"))
     }
 
     // MARK: Eine Datei
 
     private static func dateiErgebnis(_ q: Quelle, ziel: MetadatenPlanDatei.Ziel? = nil, grund: MetadatenUebersprungen? = nil,
                                       aenderungen: [MetadatenAenderung] = [], warnungen: [MetadatenWarnung] = []) -> MetadatenPlanDatei {
-        MetadatenPlanDatei(pfad: q.merkmale.pfad, ziel: ziel, uebersprungen: grund, aenderungen: aenderungen, warnungen: warnungen,
-                           groesse: q.merkmale.groesse, netz: !q.merkmale.volumeLokal)
+        let roh = q.merkmale.pfadRoh ?? Commander.Pfad(q.merkmale.pfad)
+        var d = MetadatenPlanDatei(pfad: q.merkmale.pfad, ziel: ziel, uebersprungen: grund, aenderungen: aenderungen, warnungen: warnungen,
+                                   groesse: q.merkmale.groesse, netz: !q.merkmale.volumeLokal)
+        d.pfadRoh = roh
+        if case .begleitdatei? = ziel { d.zielRoh = begleitPfad(roh) } else { d.zielRoh = roh }
+        d.identitaet = q.merkmale.identitaet
+        d.dateisystem = q.merkmale.dateisystem
+        d.volumeSchluessel = q.merkmale.volumeSchluessel
+        return d
+    }
+
+    /// Wohin würde geschrieben (vor dem Lesen des Dateityps): RAW und „nur Begleitdatei“ gehen in `Name.xmp`.
+    private static func zielVorab(_ e: MetadatenEingabe, _ q: Quelle) -> MetadatenPlanDatei.Ziel? {
+        let typ = q.ansicht.felder.first { $0.gruppe0 == "File" && $0.name == "FileType" }?.wert ?? ""
+        let art = MetadatenAbbildung.art(fileType: typ)
+        let url = URL(fileURLWithPath: q.merkmale.pfad)
+        return (art == .raw || e.optionen.nurBegleitdatei) ? .begleitdatei(MetadatenDateiMerkmale.begleitdatei(url).path) : .datei
     }
 
     private static func datei(_ e: MetadatenEingabe, _ q: Quelle) -> MetadatenPlanDatei {
@@ -180,6 +362,9 @@ enum MetadatenPlaner {
         if !m.istReguelaer { return dateiErgebnis(q, grund: .keineDatei) }
         if m.linkAnzahl > 1 { return dateiErgebnis(q, grund: .mehrfachVerlinkt) }
         if m.imPaket { return dateiErgebnis(q, grund: .paket) }
+        // Vorabprüfungen 6, 7, 3, 4, 13, 5, 15 (Entwurf 7); der Lauf wiederholt sie frisch. Für eine neue Begleitdatei bleibt das Bild unberührt.
+        let begleitFuerPruefung: Bool = { if case .begleitdatei? = zielVorab(e, q) { return true } else { return false } }()
+        if let g = MetadatenVorabpruefung.pruefen(m, begleitZiel: begleitFuerPruefung) { return dateiErgebnis(q, grund: g) }
         if let p = q.ansicht.problem {
             switch p {
             case .exifTool(let t): return dateiErgebnis(q, grund: .nichtLesbar(t))
@@ -189,7 +374,9 @@ enum MetadatenPlaner {
         let typ = q.ansicht.felder.first { $0.gruppe0 == "File" && $0.name == "FileType" }?.wert ?? ""
         let art = MetadatenAbbildung.art(fileType: typ)
         let url = URL(fileURLWithPath: m.pfad)
-        if art == .nurLesen { return dateiErgebnis(q, grund: .nurLesen(typ.isEmpty ? "?" : typ)) }
+        if art == .nurLesen {
+            return dateiErgebnis(q, grund: typ.uppercased() == "BTF" ? .bigTIFF : .nurLesen(typ.isEmpty ? "?" : typ))
+        }
         guard MetadatenAbbildung.endungPasst(url.pathExtension, zu: art) else { return dateiErgebnis(q, grund: .endungPasstNicht) }
 
         // Wohin, und in welche Container?
@@ -204,7 +391,9 @@ enum MetadatenPlaner {
         if container.contains(.iptc), iimRaten {
             if e.optionen.iimAltUmkodieren { dateiWarnungen.append(.iimUmkodieren) } else { return dateiErgebnis(q, ziel: ziel, grund: .iimZeichensatz) }
         }
-        if begleit, m.begleitdateiVorhanden { dateiWarnungen.append(.begleitdateiVorhanden) }
+        // Bis 5d (Plan liest die vorhandene Begleitdatei) wird ein Ziel mit vorhandener Begleitdatei übersprungen (Entwurf 7 Nr. 14).
+        if begleit, m.begleitdateiVorhanden { return dateiErgebnis(q, ziel: ziel, grund: .begleitdateiVorhanden) }
+        if begleit, (begleitPfad(m.pfadRoh ?? Commander.Pfad(m.pfad)).name.count > 255) { return dateiErgebnis(q, ziel: ziel, grund: .namenZuLang) }
 
         let aend = aenderungen(e, q.ansicht, container: container)
         return dateiErgebnis(q, ziel: ziel, aenderungen: aend, warnungen: dateiWarnungen)
@@ -213,7 +402,7 @@ enum MetadatenPlaner {
     // MARK: Felder
 
     /// Sollwerte je logisches Feld; `nil` = Feld nicht berührt, `.some(nil)` = leeren.
-    private enum Soll { case text(String?), liste([String]?), zahl(Double?), info([Double]?), datum(MetadatenDatumAngabe?) }
+    enum Soll { case text(String?), liste([String]?), zahl(Double?), info([Double]?), datum(MetadatenDatumAngabe?) }
 
     private static func aenderungen(_ e: MetadatenEingabe, _ a: MetadatenAnsicht, container: Set<MetadatenContainer>) -> [MetadatenAenderung] {
         var soll: [(feld: String, wert: Soll, extra: [MetadatenWarnung])] = []
@@ -332,7 +521,7 @@ enum MetadatenPlaner {
     }
 
     private static func stichwortListe(_ e: MetadatenEingabe, _ a: MetadatenAnsicht) -> ([String]?, [MetadatenWarnung]) {
-        let vorher = eindeutig(bestehend(a, "stichworte", container: [.xmp, .iptc]))
+        let vorher = eindeutig(getrimmt(bestehend(a, "stichworte", container: [.xmp, .iptc])))
         var neue = (e.stichworte.wert ?? []).map { MetadatenSchreibText.bereinigen($0).text }.filter { !$0.isEmpty }
         var besondere: [String] = []
         if e.filmAlsStichwort, let f = e.film.wert { besondere.append(MetadatenSchreibText.bereinigen(f.name).text) }
@@ -361,7 +550,13 @@ enum MetadatenPlaner {
         if let en = e.entwicklung.wert { neu.append("Entwicklung|" + MetadatenSchreibText.bereinigen(en.name).text) }
         if let k = e.kamera.wert { neu.append("Kamera|" + MetadatenSchreibText.bereinigen(k.name).text) }
         if neu.isEmpty { return nil }
-        return eindeutig(bestehend(a, "hierarchie", container: [.xmp]) + neu)
+        return eindeutig(getrimmt(bestehend(a, "hierarchie", container: [.xmp])) + neu)
+    }
+
+    /// ExifTool entfernt Leerzeichen am Rand eines Werts aus der Argumentdatei (gemessen); der Plan trimmt deshalb selbst, damit
+    /// Vorschau, Schreiben und Prüfung denselben Wert meinen (Entwurf 6.1, N-1). Auch Einträge, die schon in der Datei stehen.
+    private static func getrimmt(_ l: [String]) -> [String] {
+        l.map { MetadatenSchreibText.bereinigen($0).text }.filter { !$0.isEmpty }
     }
 
     private static func eindeutig(_ l: [String]) -> [String] {
@@ -381,6 +576,7 @@ enum MetadatenPlaner {
         var warn = extra
         var neuText: String?
         var zeilen: [String] = []
+        var eintraege: [String]?
         var ausgelassen = false
 
         func zeile(_ w: String) -> String { "-\(z.tag)=\(w)" }
@@ -427,15 +623,18 @@ enum MetadatenPlaner {
                 }
             }
             neuText = l.joined(separator: ", ")
-            // Erst leeren, dann jeden Eintrag einzeln anhängen: die Liste wird vollständig gesetzt (Entwurf 17.2 M7).
-            zeilen = ["-\(z.tag)="] + l.map { "-\(z.tag)+=\($0)" }
+            // Ein Argument je Liste, Einträge durch U+001F getrennt (mit `-sep`): ersetzt die ganze Liste. Die frühere Form
+            // `-TAG=` gefolgt von `-TAG+=…` ersetzt im selben Lauf nichts (Entwurf 6.2, gemessen).
+            zeilen = ["-\(z.tag)=" + l.joined(separator: MetadatenSchreibText.listenTrenner)]
+            eintraege = l
             if l.isEmpty { neuText = nil }
         }
         // Gleich geblieben?
         if gleich(alt: feld, neu: neuText, art: z.art, liste: wert) { return nil }
         if neuText == nil { zeilen = ["-\(z.tag)="] }
         if angeglichen(a, z, container) { warn.append(.angeglichen) }
-        return MetadatenAenderung(feld: z.feld, container: z.container, tag: z.tag, alt: alt, neu: neuText, warnungen: warn, zeilen: ausgelassen ? [] : zeilen)
+        return MetadatenAenderung(feld: z.feld, container: z.container, tag: z.tag, alt: alt, neu: neuText, warnungen: warn, zeilen: ausgelassen ? [] : zeilen,
+                                eintraege: ausgelassen ? nil : eintraege)
     }
 
     /// Zeigen die Container, in die geschrieben wird, für dasselbe Feld verschiedene Werte? Dann werden sie angeglichen.
@@ -482,7 +681,7 @@ enum MetadatenPlaner {
         }
     }
 
-    private static func gleich(alt: MetadatenFeld?, neu: String?, art: MetadatenWertArt, liste: Soll) -> Bool {
+    static func gleich(alt: MetadatenFeld?, neu: String?, art: MetadatenWertArt, liste: Soll) -> Bool {
         guard let alt else { return neu == nil }
         guard let neu else { return alt.wert.isEmpty }
         switch art {

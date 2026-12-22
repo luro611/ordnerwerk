@@ -31,6 +31,8 @@ extension Commander {
         var planHash: String?
         var quellwurzel: Pfad?
         var zielwurzel: Pfad?
+        /// Zusätzliche Schlüssel-Wert-Paare (Block 5, Bild-Metadaten: ctime, Hash, Modus). Ältere Leser überspringen das Feld.
+        var extra: [String: String]?
 
         init(t: String) { self.t = t }
     }

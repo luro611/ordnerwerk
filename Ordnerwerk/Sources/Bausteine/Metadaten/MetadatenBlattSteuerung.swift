@@ -39,7 +39,10 @@ final class MetadatenBlattSteuerung {
         aufgabe?.cancel()
         aufgabe = Task { [weak self] in
             let ergebnis = await MetadatenLeser.lesen(liste)
-            let merkmale = await Task.detached(priority: .userInitiated) { liste.map(MetadatenDateiMerkmale.lesen) }.value
+            let merkmale = await Task.detached(priority: .userInitiated) { () -> [MetadatenDateiMerkmale] in
+                let umgebung = CommanderSchutz.Umgebung.system()
+                return liste.map { MetadatenDateiMerkmale.lesen($0, umgebung: umgebung) }
+            }.value
             guard !Task.isCancelled, let self else { return }
             switch ergebnis {
             case .failure(let f):

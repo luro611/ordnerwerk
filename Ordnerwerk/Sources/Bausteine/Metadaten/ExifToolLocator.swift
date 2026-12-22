@@ -14,6 +14,8 @@ enum ExifToolFehler: Error, Equatable, Sendable {
     case exifToolFehlt
     case startFehler(String)
     case zeitgrenze
+    /// Der Aufrufer hat über den `abbruch`-Rückruf beendet (Block 5).
+    case abgebrochen
     /// Mehr Ausgabe als die Grenze erlaubt; der Prozess wurde beendet.
     case ausgabeZuGross
     case unerwarteteAusgabe(String)

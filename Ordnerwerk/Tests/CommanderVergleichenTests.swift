@@ -251,6 +251,11 @@ final class ZaehlDS: CommanderDateisystem, @unchecked Sendable {
     func zwischendateiEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws { try innen.zwischendateiEntfernen(p, erwartet: erwartet) }
     func papierkorb(_ p: Commander.Pfad) throws -> Commander.Pfad { try innen.papierkorb(p) }
     func sync(_ p: Commander.Pfad, voll: Bool) throws { try innen.sync(p, voll: voll) }
+    func tauschen(a: Commander.Pfad, b: Commander.Pfad, elternA: Commander.Kennung?, elternB: Commander.Kennung?) throws { try innen.tauschen(a: a, b: b, elternA: elternA, elternB: elternB) }
+    func attributeUebertragen(von q: Commander.Pfad, auf z: Commander.Pfad, zeiten: Bool) throws -> Int32 { try innen.attributeUebertragen(von: q, auf: z, zeiten: zeiten) }
+    func erstelldatumSetzen(_ p: Commander.Pfad, ns: Int64) throws { try innen.erstelldatumSetzen(p, ns: ns) }
+    func zeitenSetzen(_ p: Commander.Pfad, zugriffNs: Int64, aenderungNs: Int64) throws { try innen.zeitenSetzen(p, zugriffNs: zugriffNs, aenderungNs: aenderungNs) }
+    func rechteUebernehmen(von q: Commander.Pfad, auf z: Commander.Pfad) throws -> Int32 { try innen.rechteUebernehmen(von: q, auf: z) }
 }
 
 /// Gibt Einträgen mit bestimmten Namen das Flag „nur in iCloud“ (in `eintraege`), ohne sie wirklich so anzulegen.
@@ -288,4 +293,9 @@ final class FlagDS: CommanderDateisystem, @unchecked Sendable {
     func zwischendateiEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws { try innen.zwischendateiEntfernen(p, erwartet: erwartet) }
     func papierkorb(_ p: Commander.Pfad) throws -> Commander.Pfad { try innen.papierkorb(p) }
     func sync(_ p: Commander.Pfad, voll: Bool) throws { try innen.sync(p, voll: voll) }
+    func tauschen(a: Commander.Pfad, b: Commander.Pfad, elternA: Commander.Kennung?, elternB: Commander.Kennung?) throws { try innen.tauschen(a: a, b: b, elternA: elternA, elternB: elternB) }
+    func attributeUebertragen(von q: Commander.Pfad, auf z: Commander.Pfad, zeiten: Bool) throws -> Int32 { try innen.attributeUebertragen(von: q, auf: z, zeiten: zeiten) }
+    func erstelldatumSetzen(_ p: Commander.Pfad, ns: Int64) throws { try innen.erstelldatumSetzen(p, ns: ns) }
+    func zeitenSetzen(_ p: Commander.Pfad, zugriffNs: Int64, aenderungNs: Int64) throws { try innen.zeitenSetzen(p, zugriffNs: zugriffNs, aenderungNs: aenderungNs) }
+    func rechteUebernehmen(von q: Commander.Pfad, auf z: Commander.Pfad) throws -> Int32 { try innen.rechteUebernehmen(von: q, auf: z) }
 }

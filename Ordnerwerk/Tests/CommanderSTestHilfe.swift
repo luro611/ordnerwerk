@@ -119,6 +119,23 @@ final class TestDS: CommanderDateisystem, @unchecked Sendable {
     func sync(_ p: Commander.Pfad, voll: Bool) throws {
         try schritt(voll ? "syncVoll" : "sync") { try echt.sync(p, voll: voll) }
     }
+
+    // Block 5 (Metadaten schreiben): jeder verändernde Aufruf ist ein Kill-Punkt.
+    func tauschen(a: Commander.Pfad, b: Commander.Pfad, elternA: Commander.Kennung?, elternB: Commander.Kennung?) throws {
+        try schritt("tauschen") { try echt.tauschen(a: a, b: b, elternA: elternA, elternB: elternB) }
+    }
+    func attributeUebertragen(von q: Commander.Pfad, auf z: Commander.Pfad, zeiten: Bool) throws -> Int32 {
+        try schritt("attributeOhneZeiten") { try echt.attributeUebertragen(von: q, auf: z, zeiten: zeiten) }
+    }
+    func erstelldatumSetzen(_ p: Commander.Pfad, ns: Int64) throws {
+        try schritt("erstelldatum") { try echt.erstelldatumSetzen(p, ns: ns) }
+    }
+    func zeitenSetzen(_ p: Commander.Pfad, zugriffNs: Int64, aenderungNs: Int64) throws {
+        try schritt("zeiten") { try echt.zeitenSetzen(p, zugriffNs: zugriffNs, aenderungNs: aenderungNs) }
+    }
+    func rechteUebernehmen(von q: Commander.Pfad, auf z: Commander.Pfad) throws -> Int32 {
+        try schritt("rechte") { try echt.rechteUebernehmen(von: q, auf: z) }
+    }
 }
 
 /// Volume-Auskunft für die S-Tests: ein oder mehrere Volumes, längster Einhängepunkt gewinnt.

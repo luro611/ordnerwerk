@@ -352,6 +352,21 @@ struct MetadatenVorschauListe: View {
         case .nurLesen(let t): "mbl.skip.nurLesen \(t)"
         case .endungPasstNicht: "mbl.skip.endung"
         case .iimZeichensatz: "mbl.skip.zeichensatz"
+        case .geschuetzterOrt: "mbl.skip.geschuetzterOrt"
+        case .schutzflag: "mbl.skip.schutzflag"
+        case .schreibgeschuetzt: "mbl.skip.schreibgeschuetzt"
+        case .ordnerNichtBeschreibbar: "mbl.skip.ordnerNichtBeschreibbar"
+        case .laufwerkNichtUnterstuetzt(let t): "mbl.skip.laufwerk \(t)"
+        case .nurInICloud: "mbl.skip.nurInICloud"
+        case .fremderBesitzer: "mbl.skip.fremderBesitzer"
+        case .begleitdateiVorhanden: "mbl.skip.begleitVorhanden"
+        case .begleitdateiDoppelt: "mbl.skip.begleitDoppelt"
+        case .dateiDoppelt: "mbl.skip.dateiDoppelt"
+        case .aclVerbietet: "mbl.skip.acl"
+        case .hatSichGeaendert: "mbl.skip.geaendert"
+        case .bigTIFF: "mbl.skip.bigtiff"
+        case .namenZuLang: "mbl.skip.namenZuLang"
+        case .zuWenigPlatz: "mbl.skip.platz"
         }
     }
 }

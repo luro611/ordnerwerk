@@ -54,6 +54,21 @@ protocol CommanderDateisystem: Sendable {
     func papierkorb(_ p: Commander.Pfad) throws -> Commander.Pfad
     /// `fsync` bzw. `fcntl(F_FULLFSYNC)` (bei `voll`) auf eine Datei oder einen Ordner (O1: Dauerhaftigkeit vor dem Papierkorb).
     func sync(_ p: Commander.Pfad, voll: Bool) throws
+
+    // MARK: Block 5 (Bild-Metadaten schreiben). Pflicht ohne Standardimplementierung: jeder Wrapper muss delegieren.
+    /// `renameatx_np(RENAME_SWAP)` relativ zu Ordner-Deskriptoren: beide Namen tauschen atomar die Dateien (nur APFS).
+    func tauschen(a: Commander.Pfad, b: Commander.Pfad, elternA: Commander.Kennung?, elternB: Commander.Kennung?) throws
+    /// Wie `attributeUebertragen(von:auf:)`, aber **ohne Änderungsdatum**, wenn `zeiten` falsch ist: dann nur ACL und die Flags
+    /// `UF_HIDDEN` und `UF_NODUMP`. Mit `zeiten` gleich dem Bestand. Gibt `errno` zurück, 0 = gut.
+    func attributeUebertragen(von q: Commander.Pfad, auf z: Commander.Pfad, zeiten: Bool) throws -> Int32
+    /// `setattrlist(ATTR_CMN_CRTIME)` (Erstelldatum), Nanosekunden seit 1970.
+    func erstelldatumSetzen(_ p: Commander.Pfad, ns: Int64) throws
+    /// `utimensat`: Zugriffs- und Änderungszeit (Nanosekunden seit 1970).
+    func zeitenSetzen(_ p: Commander.Pfad, zugriffNs: Int64, aenderungNs: Int64) throws
+    /// Modus (`& 0o777`) und Gruppe der Quelle auf das Ziel (`fchmod`, `fchown`). Der Besitzer wird nur **geprüft**: gehört das
+    /// Ziel nicht dem Besitzer der Quelle und ist er nicht der aktuelle Benutzer, wirft es `EPERM`. `fchmod`-Fehler werfen.
+    /// Rückgabe: `errno` des Gruppen-Wechsels (0 = gut oder unnötig).
+    func rechteUebernehmen(von q: Commander.Pfad, auf z: Commander.Pfad) throws -> Int32
 }
 
 extension CommanderDateisystem {
@@ -459,5 +474,62 @@ struct SystemDateisystem: CommanderDateisystem {
             if errno != ENOTSUP && errno != ENOTTY && errno != EINVAL { throw sys() }
         }
         if fsync(fd) != 0 && errno != EINVAL && errno != ENOTSUP { throw sys() }
+    }
+    // MARK: Block 5
+
+    func tauschen(a: Commander.Pfad, b: Commander.Pfad, elternA: Commander.Kennung?, elternB: Commander.Kennung?) throws {
+        let fa = try oeffneEltern(a, erwartet: elternA)
+        defer { close(fa) }
+        let fb = try oeffneEltern(b, erwartet: elternB)
+        defer { close(fb) }
+        if renameatx_np(fa, nameC(a), fb, nameC(b), UInt32(RENAME_SWAP)) != 0 { throw sys() }
+    }
+
+    func attributeUebertragen(von q: Commander.Pfad, auf z: Commander.Pfad, zeiten: Bool) throws -> Int32 {
+        if zeiten { return try attributeUebertragen(von: q, auf: z) }
+        var fehler: Int32 = 0
+        let r = q.mitC { qc in z.mitC { zc in copyfile(qc, zc, nil, copyfile_flags_t(COPYFILE_ACL | COPYFILE_NOFOLLOW)) } }
+        if r != 0 { fehler = errno }
+        var s = stat()
+        if q.mitC({ lstat($0, &s) }) == 0 {
+            let erlaubt = UInt32(UF_HIDDEN | UF_NODUMP)
+            var t = stat()
+            if z.mitC({ lstat($0, &t) }) == 0 {
+                let neu = (t.st_flags & ~erlaubt) | (s.st_flags & erlaubt)
+                if neu != t.st_flags, z.mitC({ lchflags($0, neu) }) != 0, fehler == 0 { fehler = errno }
+            }
+        }
+        return fehler
+    }
+
+    func erstelldatumSetzen(_ p: Commander.Pfad, ns: Int64) throws {
+        var al = attrlist()
+        al.bitmapcount = u_short(ATTR_BIT_MAP_COUNT)
+        al.commonattr = attrgroup_t(ATTR_CMN_CRTIME)
+        var t = timespec(tv_sec: Int(ns / 1_000_000_000), tv_nsec: Int(ns % 1_000_000_000))
+        if p.mitC({ setattrlist($0, &al, &t, MemoryLayout<timespec>.size, UInt32(FSOPT_NOFOLLOW)) }) != 0 { throw sys() }
+    }
+
+    func zeitenSetzen(_ p: Commander.Pfad, zugriffNs: Int64, aenderungNs: Int64) throws {
+        let zeiten = [timespec(tv_sec: Int(zugriffNs / 1_000_000_000), tv_nsec: Int(zugriffNs % 1_000_000_000)),
+                      timespec(tv_sec: Int(aenderungNs / 1_000_000_000), tv_nsec: Int(aenderungNs % 1_000_000_000))]
+        if p.mitC({ utimensat(AT_FDCWD, $0, zeiten, AT_SYMLINK_NOFOLLOW) }) != 0 { throw sys() }
+    }
+
+    func rechteUebernehmen(von q: Commander.Pfad, auf z: Commander.Pfad) throws -> Int32 {
+        var qs = stat()
+        if q.mitC({ lstat($0, &qs) }) != 0 { throw sys() }
+        let fd = z.mitC { open($0, O_RDONLY | O_NOFOLLOW | O_CLOEXEC) }
+        if fd < 0 { throw sys() }
+        defer { close(fd) }
+        var zs = stat()
+        if fstat(fd, &zs) != 0 { throw sys() }
+        // Der Besitzer ist nicht änderbar (die App läuft nie als root): er muss schon stimmen.
+        if zs.st_uid != qs.st_uid && qs.st_uid != geteuid() { throw sys(EPERM) }
+        if fchmod(fd, mode_t(qs.st_mode & 0o777)) != 0 { throw sys() }
+        if qs.st_gid != zs.st_gid {
+            if fchown(fd, uid_t.max, qs.st_gid) != 0 { return errno }
+        }
+        return 0
     }
 }
