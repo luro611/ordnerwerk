@@ -620,3 +620,16 @@ Alle Korrekturen stehen im Text oben; diese Tabelle dient dem Nachprüfen. Runde
 | Opus 5b/5c: Tests der Pipeline | mittel | 12 | Invariante (Original außerhalb des Papierkorbs), Injektionen (zweites Verschieben, Fehler nach Ausführung, `<Lauf>-2`, ACL in 8b, Gruppe), `abbruchBis91` erzwingt Abbruch |
 | Opus 5b/5c: niedrig 7 bis 12 | niedrig | 4 Schritt 3 und 8b, 9.1, 9.3, 6.1 | Sync nach 8b, Typ-Positivliste, `sicherung.ausweich` im Journal, unlesbare Journale, leere Ordner und Suchort, Begleitdatei mindestens `0600` |
 | Listen (Auftrag Lutz Nr. 3) | – | 1 (M3-a), 6.2 | Ursache der abweichenden früheren Aussage gemessen und benannt |
+
+### 18.1 Gesamtprüfung Block 5 (22.12.2026, Sonnet) und ihre Behebung
+
+| Befund | Risiko | Behebung | Test |
+|---|---|---|---|
+| 1 ⌘Q-Register hängt, wenn das Blatt während Rückgängig schließt | mittel | `register.ende()` über das erfasste Register unabhängig von `self` (Schreiben und Rückgängig); `interactiveDismissDisabled` auch bei `rueck == .laeuft` | `registerNachGeschlossenemBlatt` |
+| 2 `try?` verschluckt simulierte Abstürze | mittel | alle verändernden `try?` (Wiederanlauf, Rückgängig, Datei, Lauf) über `weich` (`SimulierterAbsturz` geht durch, andere Fehler wie bisher konservativ) | `schreibenKeinVerschlucken`, `wiederanlaufKeinVerschlucken` (Absturz an jedem Dateisystemaufruf; Journalaufrufe sind kein Kill-Punkt des Test-Dateisystems) |
+| 3 Sicherungssuche ohne dauerhafte IDs | niedrig | ohne dauerhafte IDs nur im Sicherungsordner mit gleichem Namen; Arbeits- und Bildordner zählen nicht | `sicherungOhneIDsNurSicherungsordner` |
+| 4 Gruppe scheitert, Gruppen-/Welt-Bits ≠ 0 | niedrig | **Verwerfen** (Fehler statt Zählen): Das Ergebnis wäre sonst für eine andere Gruppe geöffnet; Modus wird vorher auf den Besitzerteil gekürzt, damit auch ein zählender Aufrufer nie weiter öffnet. Ohne solche Bits ändert die Gruppe nichts | `gruppenFehler` |
+| 5 Lauf-Optionen nicht im `planHash` | niedrig | Optionen beim Aufbau des Blatts eingefroren (`laufOptionen`); spätere Änderungen der Einstellungen wirken erst auf ein neues Blatt | `optionenEingefroren` |
+| 9 Neue Begleitdatei, andere Namensform entstanden | niedrig | vor dem Austausch alle Namensformen prüfen; sonst überspringen (`begleitdateiVorhanden`) | `andereNamensform` |
+
+**Gesamtprüfung Block 5, Befunde 6–8 bewusst belassen:** (6) `MetadatenWiederanlauf.fuehreAus` und `MetadatenSicherungen.inPapierkorb` hängen nicht am Schalter: Wiederherstellung muss immer möglich bleiben, und in Release kann kein Journal entstehen. (7) Der NSEvent-Monitor im Bestätigungsblatt verschluckt Enter und Leertaste app-weit, solange das Blatt offen ist; Mausklicks in den ersten 400 ms sind wie beim Commander (10.9) nicht gesperrt. (8) Schlägt `journal.fest(ende)` fehl, bleibt das Journal offen und erscheint als unterbrochen: konservativ.

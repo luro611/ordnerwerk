@@ -14,7 +14,7 @@ struct MetadatenBlatt: View {
         Group {
             if let schreib {
                 MetadatenSchreibPhasen(steuerung: schreib, zurueck: { self.schreib = nil }, fertig: { schliessen() })
-                    .interactiveDismissDisabled(schreib.phase == .laeuft)
+                    .interactiveDismissDisabled(schreib.phase == .laeuft || schreib.rueck == .laeuft)
             } else { blattInhalt }
         }
         .frame(minWidth: 620, idealWidth: 680, minHeight: 520, idealHeight: 640)

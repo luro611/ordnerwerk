@@ -69,6 +69,9 @@ final class MetadatenSchreibSteuerung {
     @ObservationIgnored private let anbindung: MetadatenLaufAnbindung
     @ObservationIgnored private let einstellungen: MetadatenSchreibEinstellungen
     @ObservationIgnored private let basisOptionen: MetadatenLauf.Optionen
+    /// Beim Aufbau des Blatts eingefroren (Gesamtprüfung Block 5, Befund 5): Was das Bestätigungsblatt zeigt, gilt; spätere Änderungen
+    /// der Einstellungen wirken erst auf ein neues Blatt.
+    @ObservationIgnored private let laufOptionen: MetadatenLauf.Optionen
     @ObservationIgnored private let register: CommanderLaufRegister
     @ObservationIgnored private var aufgabe: Task<Void, Never>?
     /// Dateien in der Reihenfolge der Plan-Indizes, die geschrieben werden (für „n von N“).
@@ -78,7 +81,8 @@ final class MetadatenSchreibSteuerung {
          basisOptionen: MetadatenLauf.Optionen = MetadatenLauf.Optionen(), register: CommanderLaufRegister = .shared) {
         self.plan = plan
         self.anbindung = anbindung; self.einstellungen = einstellungen; self.basisOptionen = basisOptionen; self.register = register
-        summe = MetadatenBestaetigungsSumme(plan: plan, aenderungsdatumBeibehalten: einstellungen.aenderungsdatumBeibehalten)
+        laufOptionen = einstellungen.optionen(fuer: plan, basis: basisOptionen)
+        summe = MetadatenBestaetigungsSumme(plan: plan, aenderungsdatumBeibehalten: laufOptionen.aenderungsdatumBeibehalten)
         var o: [Int: Int] = [:], n = 0
         for (i, d) in plan.dateien.enumerated() where d.wirdGeaendert { n += 1; o[i] = n }
         ordinal = o
@@ -97,7 +101,7 @@ final class MetadatenSchreibSteuerung {
     /// „Schreiben“. Ohne Freigabe geschieht **nichts** außer dem ehrlichen Hinweis; das Token bleibt gültig.
     func schreiben() {
         guard phase == .bestaetigung, let t = token else { return }
-        let optionen = einstellungen.optionen(fuer: plan, basis: basisOptionen)
+        let optionen = laufOptionen
         guard anbindung.freigegeben(plan, optionen) else { hinweis = .nichtFreigeschaltet; return }
         // Läuft schon etwas anderes (Commander, Spiegeln …), meldet sich dieser Lauf nicht beim Register an (⌘Q-Rückfrage bliebe sonst falsch).
         guard register.stand == nil else { hinweis = .laeuftSchon; return }
@@ -121,6 +125,8 @@ final class MetadatenSchreibSteuerung {
                     })
                 }
             }.value
+            // Gesamtprüfung Block 5, Befund 1: Das Register wird über das erfasste `register` frei, auch wenn die Steuerung schon weg ist.
+            register.ende()
             self?.beendet(r)
         }
     }
@@ -139,7 +145,6 @@ final class MetadatenSchreibSteuerung {
     }
 
     private func beendet(_ r: Result<Result<MetadatenBericht, MetadatenLauf.StartFehler>, Error>) {
-        register.ende()
         zeichen = nil
         switch r {
         case .success(.success(let b)):
@@ -228,8 +233,8 @@ final class MetadatenSchreibSteuerung {
             let r = await Task.detached(priority: .userInitiated) { () -> Result<Result<MetadatenRueckgaengig.Bericht, MetadatenRueckgaengig.StartFehler>, Error> in
                 Result { try a.rueckAusfuehren(url, auftraege, { z.gesetzt }) }
             }.value
+            register.ende()   // unabhängig von `self` (Befund 1): das Blatt kann während des Rückgängig geschlossen worden sein
             guard let self else { return }
-            register.ende()
             self.zeichen = nil
             switch r {
             case .success(.success(let b)): self.rueck = .bericht(b); self.rueckAbgeschlossen = true

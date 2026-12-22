@@ -538,9 +538,23 @@ struct SystemDateisystem: CommanderDateisystem {
         if zs.st_uid != qs.st_uid && qs.st_uid != geteuid() { throw sys(EPERM) }
         if fchmod(fd, mode_t(qs.st_mode & 0o777)) != 0 { throw sys() }
         if qs.st_gid != zs.st_gid {
-            if fchown(fd, uid_t.max, qs.st_gid) != 0 { return errno }
+            if fchown(fd, uid_t.max, qs.st_gid) != 0 {
+                let e = errno
+                if let f = Self.gruppeFehlgeschlagen(fd: fd, modus: mode_t(qs.st_mode & 0o777), errno: e) { throw f }
+                return e
+            }
         }
         return 0
+    }
+
+    /// Entwurf 6.3 „nie weiter öffnen“ (Gesamtprüfung Block 5, Befund 4): Scheitert das Übernehmen der Gruppe, gelten die Gruppen- und Welt-Bits des
+    /// Originals für eine **andere** Gruppe. Hat das Original solche Bits, wird die Datei **verworfen** (Fehler `EPERM`, der Aufrufer wirft die
+    /// Arbeitskopie weg) statt mit anderem Modus weiterzuleben; vorsichtshalber wird der Modus vorher auf den Besitzerteil gekürzt, damit sie auch bei
+    /// einem Aufrufer, der Fehler nur zählt, nie weiter offen ist. Ohne Gruppen-/Welt-Bits ändert die Gruppe nichts: Rückgabe `nil`.
+    static func gruppeFehlgeschlagen(fd: Int32, modus: mode_t, errno e: Int32) -> Error? {
+        guard modus & 0o077 != 0 else { return nil }
+        _ = fchmod(fd, modus & 0o700)
+        return Commander.DateiFehler.sys(e == 0 ? EPERM : e)
     }
 
     func dateiAnlegen(_ p: Commander.Pfad, inhalt: Data, eltern: Commander.Kennung?) throws -> Commander.Kennung {

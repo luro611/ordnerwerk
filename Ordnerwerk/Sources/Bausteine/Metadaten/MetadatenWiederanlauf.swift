@@ -509,7 +509,7 @@ enum MetadatenWiederanlauf {
                 catch { fehlend = true }   // z. B. Volume ohne Papierkorb: bleibt liegen, wird gemeldet
             }
             // Leere Hilfsordner (nur wenn wirklich leer; nie etwas anderes entfernen).
-            if !fehlend { leereOrdnerAufraeumen(d) }
+            if !fehlend { try leereOrdnerAufraeumen(d) }
             try w.abschliessen()
             if fehlend { throw Fehler.nichtMoeglich("papierkorb") }
             return n
@@ -517,7 +517,7 @@ enum MetadatenWiederanlauf {
 
         /// Leere Hilfsordner entfernen (nur wenn wirklich leer; nie etwas anderes): `.ordnerwerk-tmp`, `<Lauf>` und `.ordnerwerk-sicherung`.
         /// Auch ohne Reste (Opus 5b/5c): nach „nicht begonnen“ ohne Reste oder nach „Eintrag nachtragen“ blieben sie sonst liegen.
-        func leereOrdnerAufraeumen(_ d: Datei) {
+        func leereOrdnerAufraeumen(_ d: Datei) throws {
             var kandidaten: [Commander.Pfad] = []
             if let a = d.arbeitsordner, String(decoding: a.name, as: UTF8.self) == ".ordnerwerk-tmp" { kandidaten.append(a) }
             var lauf: [Commander.Pfad] = d.reste.map(\.pfad.eltern)
@@ -531,7 +531,7 @@ enum MetadatenWiederanlauf {
                 let n = String(decoding: p.name, as: UTF8.self)
                 guard n == ".ordnerwerk-tmp" || n == ".ordnerwerk-sicherung" || p.eltern.name == Commander.rohbytes(".ordnerwerk-sicherung"),
                       let k = try? fs.kennung(p), k.istOrdner, let e = try? fs.eintraege(in: p), e.isEmpty else { continue }
-                try? fs.leerenOrdnerEntfernen(p, erwartet: k)
+                try MetadatenRueckgaengig.weich { try fs.leerenOrdnerEntfernen(p, erwartet: k) }
             }
         }
 
@@ -561,12 +561,12 @@ enum MetadatenWiederanlauf {
             try w.fest(a)
             let v = volumes.faehigkeiten(fuer: nach.eltern.text)
             try fs.umbenennen(von: von, nach: nach, modus: CommanderPapierkorb.modus(v), elternVon: aK, elternNach: sK)
-            try? fs.sync(nach.eltern, voll: true)
-            try? fs.sync(von.eltern, voll: true)
+            try MetadatenRueckgaengig.weich { try fs.sync(nach.eltern, voll: true) }
+            try MetadatenRueckgaengig.weich { try fs.sync(von.eltern, voll: true) }
             var f = zeile("fertig", nr: nr, "wiederanlauf.sicherung")
             f.pfade = ["sicherung": nach]
             try w.lose(f)
-            leereOrdnerAufraeumen(d)
+            try leereOrdnerAufraeumen(d)
             try w.abschliessen()
         }
 
@@ -583,7 +583,7 @@ enum MetadatenWiederanlauf {
             a.grund = "wiederanlauf"
             try w.fest(a)
             try fs.tauschen(a: wOrt, b: d.ziel, elternA: aK, elternB: pK)
-            try? fs.sync(d.ziel.eltern, voll: true)
+            try MetadatenRueckgaengig.weich { try fs.sync(d.ziel.eltern, voll: true) }
             var f = zeile("fertig", nr: nr, "tausch.rueck")
             if let k = try fs.kennung(d.ziel) { f.stat = mitVolume(k, d.ziel) }
             try w.lose(f)
@@ -611,7 +611,7 @@ enum MetadatenWiederanlauf {
                 x.grund = d.status == .zurueckgetauscht ? "wiederanlauf.zurueckgetauscht" : "wiederanlauf.verworfen"
                 try w.lose(x)
             }
-            leereOrdnerAufraeumen(d)
+            try leereOrdnerAufraeumen(d)
             try w.abschliessen()
         }
 
@@ -636,7 +636,7 @@ enum MetadatenWiederanlauf {
         private func unlesbarAbschliessen(_ b: Befund) throws {
             if let w = try? schreiber(b.url) {
                 var z = Commander.JournalZeile(t: "ende"); z.ergebnis = "unterbrochen"; z.grund = "unlesbar"
-                try? w.fest(z)
+                try MetadatenRueckgaengig.weich { try w.fest(z) }
             }
             if (try? Commander.Journal.lesen(url: b.url)) == nil {
                 let neu = b.url.deletingPathExtension().appendingPathExtension("jsonl.unlesbar")

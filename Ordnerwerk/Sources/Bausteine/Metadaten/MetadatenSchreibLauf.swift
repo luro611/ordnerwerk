@@ -207,9 +207,9 @@ final class MetadatenLauf: @unchecked Sendable {
             ende.grund = bericht.notbremse
             ende.extra = ["geaendert": String(bericht.geaendert), "fehlgeschlagen": String(bericht.fehlgeschlagen),
                           "offen": String(bericht.offen), "uebersprungen": String(bericht.uebersprungen)]
-            try? journal.fest(ende)
+            try MetadatenRueckgaengig.weich { try journal.fest(ende) }
         }
-        try? journal.abschliessen()
+        try MetadatenRueckgaengig.weich { try journal.abschliessen() }
         return .success(bericht)
     }
 

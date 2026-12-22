@@ -44,7 +44,7 @@ extension MetadatenWiederanlauf.Werkzeug {
         let d = try angeboten(b, .rueckNachtragen(nr: nr))
         let w = try schreiber(b.url)
         try schliessen(b, nr: nr, ergebnis: "ok", w: w, stat: zielKennungMitVolume(d))
-        leereOrdnerAufraeumen(d)
+        try leereOrdnerAufraeumen(d)
     }
 
     /// Nichts Bleibendes geschehen (Zeile 2): den Schritt schließen; Rückgängig kann wiederholt werden.
@@ -76,7 +76,7 @@ extension MetadatenWiederanlauf.Werkzeug {
         try inDenPapierkorb(r, nr: nr, w: w)
         try MetadatenRueckgaengig.weich { try fs.sync(r.pfad.eltern, voll: true) }
         try schliessen(b, nr: nr, ergebnis: "ok", w: w, stat: zielKennungMitVolume(d))
-        leereOrdnerAufraeumen(d)
+        try leereOrdnerAufraeumen(d)
     }
 
     /// Zeile 4: W′ liegt neben dem Ziel, Rückgängig nicht begonnen ⇒ W′ in den Papierkorb, Schritt schließen.

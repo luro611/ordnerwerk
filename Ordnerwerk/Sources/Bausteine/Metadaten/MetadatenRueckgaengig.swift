@@ -301,7 +301,9 @@ enum MetadatenRueckgaengig {
                 for e in inhalt where e.kennung.artWert == .datei && (inodeZaehlt ? true : e.name == name) { kandidaten.append(dir.anhaengen(e.name)) }
             }
         }
-        for dir in [p.anhaengen(".ordnerwerk-tmp"), p] {
+        // Gesamtprüfung Block 5, Befund 3: Ohne dauerhafte IDs (SMB) zählt nur der Sicherungsordner mit **gleichem Namen**; eine fremde Datei
+        // mit gleicher Art, Größe und Zeit im Arbeits- oder Bildordner ist keine Sicherung.
+        for dir in (inodeZaehlt ? [p.anhaengen(".ordnerwerk-tmp"), p] : []) {
             guard let inhalt = try? fs.eintraege(in: dir) else { continue }
             for e in inhalt where e.kennung.artWert == .datei && (dir == p ? e.name != zielOrt.name : true) { kandidaten.append(dir.anhaengen(e.name)) }
         }
@@ -422,7 +424,7 @@ enum MetadatenRueckgaengig {
             case .offen: bericht.offen += 1
             }
         }
-        try? journal.abschliessen()
+        try MetadatenRueckgaengig.weich { try journal.abschliessen() }
         return .success(bericht)
     }
 
@@ -525,7 +527,7 @@ enum MetadatenRueckgaengig {
                 try CommanderPapierkorb.zurueckholen(von: von, nach: soll, erwartet: k, fs: fs, volumes: volumes)
             } catch let x as Commander.SimulierterAbsturz { throw x }
             catch {
-                try? fertig("rueck.holen", ergebnis: "nichtBegonnen", grund: "holen.fehlgeschlagen")
+                try MetadatenRueckgaengig.weich { try fertig("rueck.holen", ergebnis: "nichtBegonnen", grund: "holen.fehlgeschlagen") }
                 throw Fehler(code: "sicherung.holen", errno: MetadatenRueckgaengig.errnoVon(error))
             }
             let neu = try ds("sicherung.lesen") { try fs.kennung(soll) } ?? k
@@ -573,7 +575,7 @@ enum MetadatenRueckgaengig {
             catch let f as Fehler { throw f }
             catch {
                 // Nichts geschehen (oder Ergebnis unklar): Zustand lesen, nie raten.
-                if zielKennung() != nil { try? fertig("rueck.weglegen", ergebnis: "nichtBegonnen", grund: "papierkorb"); throw Fehler(code: "papierkorb", errno: MetadatenRueckgaengig.errnoVon(error)) }
+                if zielKennung() != nil { try MetadatenRueckgaengig.weich { try fertig("rueck.weglegen", ergebnis: "nichtBegonnen", grund: "papierkorb") }; throw Fehler(code: "papierkorb", errno: MetadatenRueckgaengig.errnoVon(error)) }
                 throw Fehler(code: "papierkorb.unklar", errno: nil, stoppt: true, hinweis: "Datei \(ziel.text)")
             }
             return .zurueckgenommen(info)
@@ -603,7 +605,7 @@ enum MetadatenRueckgaengig {
                 if gleichesObjekt(k, sJetzt, dauerhaft: a.dauerhaft) && !gleichesObjekt(k, unsere, dauerhaft: a.dauerhaft) {
                     // trotz des Fehlers geschehen: weiter wie nach Erfolg
                 } else if gleichesObjekt(k, unsere, dauerhaft: a.dauerhaft) {
-                    try? fertig("tausch.zurueck", ergebnis: "nichtBegonnen", grund: "tausch.fehlgeschlagen")
+                    try MetadatenRueckgaengig.weich { try fertig("tausch.zurueck", ergebnis: "nichtBegonnen", grund: "tausch.fehlgeschlagen") }
                     throw Fehler(code: "tausch.zurueck", errno: MetadatenRueckgaengig.errnoVon(error))
                 } else {
                     throw Fehler(code: "tausch.unklar", errno: nil, stoppt: true, hinweis: "Datei \(ziel.text)")
@@ -646,7 +648,7 @@ enum MetadatenRueckgaengig {
 
             // (1) W′ neben dem Ziel, aus der Sicherung. Die Absicht steht vor der Kopie (der Name steht fest).
             try absicht("rueck.neben", pfade: ["neben": neben, "sicherung": s, "ziel": ziel], stats: ["ziel": unsere, "sicherung": sk], extra: ["weg": "kopie"])
-            func wegraeumen() { weglegenWeich(neben) }
+            func wegraeumen() throws { try weglegenWeich(neben) }
             let nebenK: Commander.Kennung
             do {
                 _ = try ds("rueck.kopieren") {
@@ -671,16 +673,16 @@ enum MetadatenRueckgaengig {
                 try fertig("rueck.neben", ergebnis: "teil", stat: nk)
             } catch let x as Commander.SimulierterAbsturz { throw x }
             catch let f as Fehler {
-                wegraeumen()
-                try? fertig("rueck.neben", ergebnis: "nichtBegonnen", grund: f.code)
+                try wegraeumen()
+                try MetadatenRueckgaengig.weich { try fertig("rueck.neben", ergebnis: "nichtBegonnen", grund: f.code) }
                 throw f
             }
 
             // H3: das Ziel noch einmal gegen das Journal prüfen (jemand hat währenddessen etwas geändert ⇒ nichts anfassen)
             let zielK: Commander.Kennung
             do { zielK = try zielNochUnsere() } catch let f as Fehler {
-                wegraeumen()
-                try? fertig("rueck.neben", ergebnis: "nichtBegonnen", grund: f.code)
+                try wegraeumen()
+                try MetadatenRueckgaengig.weich { try fertig("rueck.neben", ergebnis: "nichtBegonnen", grund: f.code) }
                 return .uebersprungen(.geaendertSeitdem)
             }
 
@@ -692,9 +694,9 @@ enum MetadatenRueckgaengig {
             catch {
                 if zielKennung() != nil {
                     // nichts geschehen: W′ aufräumen, Rückgängig kann wiederholt werden
-                    wegraeumen()
-                    try? fertig("rueck.weglegen", ergebnis: "nichtBegonnen", grund: "papierkorb")
-                    try? fertig("rueck.neben", ergebnis: "nichtBegonnen", grund: "papierkorb")
+                    try wegraeumen()
+                    try MetadatenRueckgaengig.weich { try fertig("rueck.weglegen", ergebnis: "nichtBegonnen", grund: "papierkorb") }
+                    try MetadatenRueckgaengig.weich { try fertig("rueck.neben", ergebnis: "nichtBegonnen", grund: "papierkorb") }
                     throw Fehler(code: "papierkorb", errno: MetadatenRueckgaengig.errnoVon(error))
                 }
                 throw Fehler(code: "papierkorb.unklar", errno: nil, stoppt: true, hinweis: "Datei \(ziel.text), Kopie \(neben.text)")
@@ -726,9 +728,9 @@ enum MetadatenRueckgaengig {
         }
 
         /// Eine unfertige Kopie W′ (unsere eigene Zwischendatei) in den Papierkorb; nie `unlink`.
-        private func weglegenWeich(_ pf: Commander.Pfad) {
+        private func weglegenWeich(_ pf: Commander.Pfad) throws {
             guard let k = try? fs.kennung(pf), k.artWert == .datei else { return }
-            _ = try? CommanderPapierkorb.weglegen(pf, erwartet: k, fs: fs, volumes: volumes)
+            try MetadatenRueckgaengig.weich { _ = try CommanderPapierkorb.weglegen(pf, erwartet: k, fs: fs, volumes: volumes) }
         }
     }
 

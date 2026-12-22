@@ -558,6 +558,11 @@ final class MetadatenDatei {
         if neu, try ds("ziel.lesen", { try fs.kennung(z) }) != nil {
             var x = Fehler("begleitdatei.entstanden"); x.uebersprungen = .begleitdateiVorhanden; throw x
         }
+        // Gesamtprüfung Block 5, Befund 9: auch eine inzwischen entstandene **andere Namensform** (`Name.xmp`, `Name.<Endung>.xmp`, `.XMP`)
+        // zählt; sonst gäbe es zwei Begleitdateien (mehrdeutig). Dann wird übersprungen, nichts geschrieben.
+        if neu, ctx.merkmale(bild, ctx.umgebung).begleitdateiVorhanden {
+            var x = Fehler("begleitdatei.entstanden"); x.uebersprungen = .begleitdateiVorhanden; throw x
+        }
         // 8b: ACL erst jetzt, unmittelbar vor 9.1 (eine „deny delete“-ACL macht W sonst unlöschbar)
         if !neu, !ohnePosix {
             let hatACL = MetadatenACL.hatEintraege(z)
@@ -717,7 +722,7 @@ final class MetadatenDatei {
         guard rueckSwapGeschehen() else { throw stopp("tausch.rueckUnerwartet") }
         var f = zeile("fertig", "tausch.rueck")
         f.stat = try? fs.kennung(z)
-        try? ctx.journal.lose(f)
+        try weich { try ctx.journal.lose(f) }
         zustand = .z1        // unsere Datei liegt unter W, das Original wieder am Zielnamen
         var x = Fehler(code); x.errno = errno; x.uebersprungen = uebersprungen
         throw x
@@ -822,7 +827,7 @@ final class MetadatenDatei {
         // Original unberührt? (Der Bericht prüft das.)
         var f = zeile("fehler")
         f.grund = code
-        try? ctx.journal.lose(f)
+        try weich { try ctx.journal.lose(f) }
     }
 
     #if DEBUG

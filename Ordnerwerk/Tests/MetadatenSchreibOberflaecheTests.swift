@@ -458,6 +458,43 @@ struct MetadatenSchreibOberflaecheTests {
         try FileManager.default.removeItem(at: urls[0])
         #expect(MetadatenSicherungen.suchen(journalOrdner: jo, fs: w.ds, volumes: w.vol).eintraege.isEmpty)
     }
+
+    // MARK: Gesamtprüfung Block 5
+
+    @Test("Befund 1: Wird die Steuerung während des Rückgängig freigegeben (Blatt geschlossen), wird das Register trotzdem frei")
+    func registerNachGeschlossenemBlatt() async throws {
+        let w = try PWelt(.swapKlon)
+        let register = CommanderLaufRegister()
+        var s: MetadatenSchreibSteuerung? = try steuerung(w, register: register).0
+        s?.schreiben(); await s?.warten()
+        s?.rueckgaengigVorschau(); await s?.warten()
+        s?.rueckgaengigAusfuehren()
+        s = nil   // Blatt geschlossen, bevor das Rückgängig fertig ist
+        for _ in 0..<100 where register.stand != nil { try await Task.sleep(nanoseconds: 50_000_000) }
+        #expect(register.stand == nil, "das Register bleibt nicht hängen")
+        register.beginne(abbruch: Abbruchzeichen(), gesamt: 1)   // eine andere Aktion kann starten
+        #expect(register.stand != nil)
+        register.ende()
+    }
+
+    @Test("Befund 5: Die Lauf-Optionen sind beim Aufbau des Blatts eingefroren; spätere Änderungen der Einstellungen wirken nicht")
+    func optionenEingefroren() async throws {
+        let w = try PWelt(.swapKlon)
+        let plan = w.planMehrere([w.bildPfad])
+        var basis = MetadatenLauf.Optionen(); basis.umgebung = w.umgebung
+        let e = einstellungen()
+        e.aenderungsdatumBeibehalten = false
+        e.pruefstufeLokal = .schnell
+        var a = try anbindung(w)
+        let gesehen = Box<[Bool]>([])
+        let orig = a.freigegeben
+        a.freigegeben = { p, o in gesehen.wert = [o.aenderungsdatumBeibehalten, o.gruendlich]; return orig(p, o) }
+        let s = MetadatenSchreibSteuerung(plan: plan, anbindung: a, einstellungen: e, basisOptionen: basis, register: CommanderLaufRegister())
+        e.aenderungsdatumBeibehalten = true     // nach dem Bestätigungsblatt geändert
+        e.pruefstufeLokal = .gruendlich
+        s.schreiben(); await s.warten()
+        #expect(gesehen.wert == [false, false], "Optionen wie beim Blattaufbau: \(gesehen.wert)")
+    }
 }
 
 /// Ein Wert, der aus mehreren Threads gesetzt wird (nur Tests).
