@@ -650,4 +650,6 @@ Alle Korrekturen stehen im Text oben; diese Tabelle dient dem Nachprüfen. Runde
 | „Rückgängig“ nach Abbruch/Teilfehler verschwunden | mittel | bleibt angeboten |
 | Bericht fragte je Datei das Laufwerk im Haupt-Thread ab | mittel | nur beim Klick, im Hintergrund |
 
+**Aus dem ersten Handversuch (22.12.2026):** Dateien mit IPTC-Prüfsumme (`Photoshop:IPTCDigest`) scheiterten beim Schreiben von IPTC-Feldern an der neuen Warnung „IPTCDigest is not current“. War die Prüfsumme vorher passend, wird sie jetzt nachgeführt; eine veraltete bleibt.
+
 **Offen (braucht Entscheidung oder Messung):** SMB ohne Laufwerks-UUID ist nach neuem Einhängen „nicht eindeutig“ (nur die Orte werden jetzt genannt); hierarchische Schlagwörter (`lr:hierarchicalSubject`) bleiben beim Entfernen stehen; „nur Begleitdatei“ bei einem JPEG nimmt die `.xmp` des RAW-Partners; darktable-Begleitdateien (leere Listen) nicht gemessen.

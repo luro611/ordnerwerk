@@ -255,4 +255,23 @@ struct MetadatenGegenpruefungTests {
         #expect(d.fremde.map(\.text) == [s], "\(d.fremde)")
         #expect(!d.angebote.contains(.rueckDateiInPapierkorb(nr: 1)), "\(d.angebote)")
     }
+
+    // MARK: IPTC-Prüfsumme (gefunden beim ersten Handtest)
+
+    @Test("Schreiben: Eine passende IPTC-Prüfsumme wird nachgeführt, eine veraltete bleibt")
+    func iptcPruefsumme() throws {
+        for veraltet in [false, true] {
+            let t = try MetadatenTestBilder.ordner()
+            defer { try? FileManager.default.removeItem(at: t) }
+            let u = try MetadatenTestBilder.jpeg(t.appendingPathComponent("a.jpg"),
+                                                 ["-IPTC:City=Alt", veraltet ? "-Photoshop:IPTCDigest=00112233445566778899aabbccddeeff" : "-Photoshop:IPTCDigest=new"])
+            let w = try PWelt(.swapKlon, daten: Data(contentsOf: u))
+            w.echt = ExifToolWerkzeug()
+            let d = try w.planDateiEcht { $0.titel = .setzen("Haus") }
+            let r = try w.pipeline(d, gruendlich: true).ausfuehren()
+            #expect(r.istGeaendert, "veraltet=\(veraltet): \(r)")
+            let a = try MetadatenTestBilder.lesen(URL(fileURLWithPath: w.zielPfad))
+            #expect(MetadatenSchreibAufruf.digestAktuell(a) == !veraltet)
+        }
+    }
 }

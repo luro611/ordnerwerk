@@ -382,6 +382,7 @@ final class MetadatenDatei {
         var auftrag = MetadatenSchreibAufruf.Auftrag(arbeitsordner: a.text, arbeitsname: wName, datei: datei,
                                                       originalInode: neu ? nil : ident?.kennung.inode)
         auftrag.umkodieren = datei.warnungen.contains(.iimUmkodieren)
+        auftrag.digestNachfuehren = vorher.map { MetadatenSchreibAufruf.digestAktuell($0.ansicht) } ?? false
         auftrag.groesse = datei.groesse
         auftrag.netz = datei.netz
         let r = try ctx.werkzeug.schreiben(auftrag, abbruch: ctx.abbruch)

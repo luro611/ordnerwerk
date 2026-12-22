@@ -105,6 +105,15 @@ enum MetadatenSchreibAufruf {
         return a.allSatisfy { $0.unicodeScalars.allSatisfy(\.isASCII) && !$0.contains("/") }
     }
 
+    /// Hat die Datei eine IPTC-Prüfsumme (`Photoshop:IPTCDigest`), die zum IPTC-Block passt? Dann muss ein Schreiben in IPTC sie
+    /// nachführen, sonst meldet ExifTool „IPTCDigest is not current“ (Kontrolle schlägt fehl, andere Programme halten XMP für veraltet).
+    /// War sie schon veraltet, bleibt sie, wie sie ist: Das Nachführen erklärte XMP und IPTC sonst für abgeglichen.
+    static func digestAktuell(_ a: MetadatenAnsicht) -> Bool {
+        func wert(_ name: String) -> String? { a.felder.first { $0.name == name }?.wert }
+        guard let gespeichert = wert("IPTCDigest") else { return false }
+        return gespeichert == wert("CurrentIPTCDigest")
+    }
+
     // MARK: Argumentdatei (6.1, 6.3)
 
     /// `-TAG=` mit Gruppe und Name (Tag-Namen sind ASCII mit Bindestrich und Unterstrich).
@@ -113,9 +122,13 @@ enum MetadatenSchreibAufruf {
     /// Baut die Argumentdatei aus den Zeilen des Plans. UTF-8, NFC, ein Argument je Zeile, keine Zeile beginnt mit `#`, keine leere Zeile.
     /// Mit `umkodieren` (6.3) kommt vor dem Zeichensatz-Tag der Block `-charset iptc=latin1 -tagsFromFile <Quelle> -IPTC:all`.
     /// Jede Zeile muss eine bekannte Option oder eine Tag-Zuweisung sein; sonst wird verweigert (kein Wert kann so eine Option einschleusen).
-    static func argumentdatei(_ d: MetadatenPlanDatei, umkodieren: Bool, quelleName: String?) -> Result<Data, Fehler> {
+    /// Mit `digestNachfuehren` wird nach einer IPTC-Änderung die IPTC-Prüfsumme im Photoshop-Block neu berechnet (siehe `digestAktuell`).
+    static func argumentdatei(_ d: MetadatenPlanDatei, umkodieren: Bool, quelleName: String?, digestNachfuehren: Bool = false) -> Result<Data, Fehler> {
         var zeilen = d.argumentZeilen
         guard !zeilen.isEmpty else { return .failure(.verweigert("argumente.leer")) }
+        if digestNachfuehren, d.aenderungen.contains(where: { $0.container == .iptc && !$0.ausgelassen }) {
+            zeilen.append("-Photoshop:IPTCDigest=new")
+        }
         let zeichensatz = "-IPTC:CodedCharacterSet=UTF8"
         if umkodieren {
             guard let q = quelleName, istArbeitsname(String(q.dropLast(".quelle".count))), q.hasSuffix(".quelle") else {
@@ -178,6 +191,7 @@ enum MetadatenSchreibAufruf {
         /// Inode des Originals (Laufzeitschutz); `nil` nur in Tests ohne Original.
         var originalInode: UInt64?
         var umkodieren = false
+        var digestNachfuehren = false
         var groesse: Int64 = 0
         var netz = false
     }
@@ -207,7 +221,7 @@ enum MetadatenSchreibAufruf {
 
         let quelle = w + ".quelle"
         let datei: Data
-        switch argumentdatei(a.datei, umkodieren: a.umkodieren, quelleName: a.umkodieren ? quelle : nil) {
+        switch argumentdatei(a.datei, umkodieren: a.umkodieren, quelleName: a.umkodieren ? quelle : nil, digestNachfuehren: a.digestNachfuehren) {
         case .failure(let f): return .failure(f)
         case .success(let d): datei = d
         }
