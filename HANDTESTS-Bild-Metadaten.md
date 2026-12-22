@@ -63,3 +63,15 @@ Noch offen: Lightroom (3), ⌘Q im Lauf (4), NAS (6), Nextcloud (7), echter USB-
 Gefunden und behoben: Bei Dateien mit IPTC-Prüfsumme brach das Schreiben mit „Abweichung“ ab (Original blieb unverändert).
 
 Kleine Schönheitsfehler: „1 Dateien“; nach dem Aufräumen der Reste steht im Befund noch „es liegen nur Arbeitsreste da“.
+
+### Zweiter Durchgang (22.12.2026, abends, erfundene Bilder)
+
+| Test | Ergebnis |
+|---|---|
+| 4: ⌘Q während eines Laufs (TIFF mit rund 1 GB, Befehl „beenden“ aus dem Menü) | bestanden: Die App blieb offen und schrieb zu Ende, Ergebnis und Sicherung vollständig |
+| 6: NAS (SMB), Schreiben | bestanden (JPEG) |
+| 6: NAS (SMB), Rückgängig | **nicht möglich:** Die Freigabe hat keinen Papierkorb, die App überschreibt dann nichts. Das Original liegt in `.ordnerwerk-sicherung` und lässt sich von Hand zurückkopieren. So ist es gebaut; offen ist, ob es so bleiben soll |
+| 7: Nextcloud, Schreiben und Rückgängig | bestanden: keine Konfliktdateien, danach bytegleich (Stand auf dem Server nicht geprüft) |
+| 3: Lightroom | nur automatisch geprüft (Bewertung, Entwicklung und Stichwörter bleiben in der `.xmp`); das Einlesen in Lightroom steht aus |
+
+Noch offen: Lightroom (3) mit echtem RAW, echter USB-Stick (8), echte Scans, mehrere Bilder in einem Lauf auf dem NAS.
