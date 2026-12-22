@@ -46,3 +46,20 @@ Zusätzlich bei Test 6 (NAS):
 Wenn etwas nicht stimmt: nichts löschen, Bericht abfotografieren, mir sagen. Das Original liegt in `.ordnerwerk-sicherung` neben dem Foto (im Finder ⇧⌘. drücken, um den Ordner zu sehen).
 
 Die Release-Version wird durch die Testversion mitgeprüft (sie wird als Release gebaut). Freigeschaltet wird erst, wenn alle Tests bestanden sind, als eigener Commit.
+
+## Schon vorab geprüft (22.12.2026, mit erfundenen Bildern)
+
+Claude hat das mit der Testversion durchgespielt. Deine Tests mit echten Dateien bleiben nötig.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Titel in ein JPEG schreiben, dann Rückgängig (Mac) | bestanden, Original danach bytegleich |
+| Dasselbe mit JPEG auf exFAT | bestanden (Hinweis „schwächere Prüfung“ beim Rückgängig) |
+| Dasselbe mit TIFF auf HFS+ | bestanden, Original danach bytegleich |
+| Hart beendet, während die Arbeitskopie eines großen TIFF entstand | Original bytegleich; nach Neustart Befund, Reste in den Papierkorb, keine Meldung mehr beim nächsten Start |
+
+Noch offen: Lightroom (3), ⌘Q im Lauf (4), NAS (6), Nextcloud (7), echter USB-Stick (8), echte Scans.
+
+Gefunden und behoben: Bei Dateien mit IPTC-Prüfsumme brach das Schreiben mit „Abweichung“ ab (Original blieb unverändert).
+
+Kleine Schönheitsfehler: „1 Dateien“; nach dem Aufräumen der Reste steht im Befund noch „es liegen nur Arbeitsreste da“.
