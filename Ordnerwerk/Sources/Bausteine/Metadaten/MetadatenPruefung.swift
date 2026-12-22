@@ -182,8 +182,16 @@ enum MetadatenPruefung {
         switch ExifToolProzess.lauf(a, zeitgrenze: zeitgrenze, arbeitsordner: ordner, abbruch: abbruch) {
         case .failure(let f): return .failure(f)
         case .success(let aus):
-            guard let l = MetadatenLesen.ansichten(aus: aus.stdout)?.first else {
+            guard var l = MetadatenLesen.ansichten(aus: aus.stdout)?.first else {
                 return .failure(.unerwarteteAusgabe(String(aus.stderr.prefix(200))))
+            }
+            if l.ansicht.warnungen.contains(where: MetadatenLesen.istKuerzungsWarnung) {
+                a.insert("-m", at: 0)
+                guard case .success(let v) = ExifToolProzess.lauf(a, zeitgrenze: zeitgrenze, arbeitsordner: ordner, abbruch: abbruch),
+                      let voll = MetadatenLesen.ansichten(aus: v.stdout)?.first else {
+                    return .failure(.unerwarteteAusgabe("Lange Liste ließ sich nicht vollständig lesen"))
+                }
+                l.ansicht = MetadatenLesen.zusammen(gekuerzt: l.ansicht, voll: voll.ansicht)
             }
             return .success(Lesung(ansicht: l.ansicht, bildHash: hash(aus: l.ansicht)))
         }

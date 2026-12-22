@@ -217,7 +217,8 @@ enum Rechte {
         private var decoder: JSONDecoder { let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601; return d }
         func speichern(_ p: Protokoll) throws {
             try FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
-            try encoder.encode(p).write(to: datei(p.id), options: [.atomic, .completeFileProtection])
+            // Ohne `.completeFileProtection`: damit scheitert das Schreiben bei gesperrtem Bildschirm (Lauf mit gesperrtem Mac, Tests).
+            try encoder.encode(p).write(to: datei(p.id), options: [.atomic])
         }
         /// Neueste zuerst.
         func alle() -> [Protokoll] {

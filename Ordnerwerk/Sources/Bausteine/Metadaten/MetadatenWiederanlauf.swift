@@ -197,11 +197,20 @@ enum MetadatenWiederanlauf {
 
     /// Offene Journale (ohne `ende`), die eines der Ziele betreffen. Nur Lesen. Wird mit gehaltener Aktionssperre aufgerufen, damit ein
     /// laufendes Journal nie als unterbrochen erscheint.
-    static func konflikte(mit ziele: [Commander.Pfad], journalOrdner: URL) -> [URL] {
+    static func konflikte(mit ziele: [Commander.Pfad], journalOrdner: URL, volumes: VolumeAuskunft? = nil) -> [URL] {
         let wanted = Set(ziele)
         return offeneJournale(in: journalOrdner).filter { e in
             guard let j = e.inhalt else { return true }   // nicht lesbar: lieber verweigern (die Oberfläche zeigt es als „beschädigt“)
-            return !unaufgeloesteZiele(j).isDisjoint(with: wanted)
+            var offen = unaufgeloesteZiele(j)
+            // Dasselbe Laufwerk kann unter anderem Namen eingehängt sein (`/Volumes/FOTOS 1`): auch den heutigen Ort vergleichen.
+            if let volumes {
+                for z in j.zeilen where z.t == "absicht" && z.s == "arbeit" {
+                    guard let p = z.pfade?["ziel"], offen.contains(p), let k = z.stats?["ziel"],
+                          case .ort(let o) = CommanderIdentitaet.aufloesen(p, kennung: k, volumes: volumes) else { continue }
+                    offen.insert(o.pfad)
+                }
+            }
+            return !offen.isDisjoint(with: wanted)
         }.map(\.url)
     }
 
@@ -272,9 +281,10 @@ enum MetadatenWiederanlauf {
         } else { zielBefund = .unklar; zielOrt = zielJ }
         switch zielBefund {
         case .nichtAngeschlossen: d.status = .nichtAngeschlossen; return d
-        case .unklar: d.status = .unklar; d.hinweis = .laufwerkUnklar; return d
+        case .unklar: d.status = .unklar; d.hinweis = .laufwerkUnklar; d.sicherungSoll = sJ; d.arbeitsordner = aJ; return d
         default: break
         }
+        d.ziel = zielOrt      // heutiger Ort (Laufwerk unter anderem Namen eingehängt)
         var dauerhaft = volumes.faehigkeiten(fuer: zielOrt.eltern.text).dauerhafteIDs
         if !ohneVolumeKennung, case .ort(let ort) = CommanderIdentitaet.aufloesen(zielJ, kennung: refK, volumes: volumes) { dauerhaft = ort.dauerhafteIDs }
         func ort(_ p: Commander.Pfad?) -> Commander.Pfad? {
@@ -291,6 +301,9 @@ enum MetadatenWiederanlauf {
         let zielIstO = !neu && gleichesObjekt(zk, o, dauerhaft: dauerhaft)
         let passtW = gleichesObjekt(zk, wRef, dauerhaft: dauerhaft)
         let zielIstW = passtW && !zielIstO
+        // Nach dem Absturz **in der Datei selbst** bearbeitet (gleiche Inode, andere Größe oder Zeit): nie zurücktauschen, sonst gälte die
+        // Bearbeitung als „Rest“.
+        let zielVeraendert = dauerhaft && zielIstW && (zk?.groesse != wRef?.groesse || zk?.mtimeNs != wRef?.mtimeNs)
         // Volume ohne dauerhafte IDs, Ziel und W unter denselben Merkmalen: kein Raten.
         let mehrdeutig = zielIstO && passtW
         d.sicherungSoll = sOrt
@@ -397,11 +410,11 @@ enum MetadatenWiederanlauf {
                 var angebote: [Aktion] = []
                 switch modus {
                 case "swap":
-                    if originalInA != nil { angebote = [.originalInSicherung(nr: nr), .zurueckTauschen(nr: nr)] }
+                    if originalInA != nil { angebote = [.originalInSicherung(nr: nr)] + (zielVeraendert ? [] : [.zurueckTauschen(nr: nr)]) }
                     else if fremdUnterW, let wOrt {
                         // Das Original liegt hier nicht (ein Dritter hat vor dem Swap ersetzt): nur Zurücktauschen, nie „in die Sicherung“.
                         d.originalLiegtUnter = wOrt; d.unterWIstFremd = true
-                        angebote = [.zurueckTauschen(nr: nr)]
+                        angebote = zielVeraendert ? [] : [.zurueckTauschen(nr: nr)]
                     }
                     else if sicherungOrt != nil { angebote = [.eintragNachtragen(nr: nr)] }
                     else { d.status = .unklar; d.hinweis = .originalNichtGefunden }
@@ -427,6 +440,8 @@ enum MetadatenWiederanlauf {
             // Dritte Kennung oder Ziel fehlt: kein Raten, nur die sicheren Reste (W-Inode ≠ O).
             d.status = .unklar
             d.hinweis = zk == nil ? .zielFehlt : .dritteKennung
+            // Der Austausch kann begonnen haben: sagen, wo das Original liegt, und nicht abschließen lassen (Entwurf 9.3).
+            if letzte != "arbeit" && letzte != "sicherung" { d.originalLiegtUnter = originalInA ?? sicherungOrt }
             d.reste = reste(mitW: true, mitSicherungskopie: false)
             if !d.reste.isEmpty { d.angebote = [.resteInPapierkorb(nr: nr)] }
             return abschluss(d)
@@ -441,14 +456,16 @@ enum MetadatenWiederanlauf {
                 // Rück-Swap nicht erfolgt: wie getauscht.
                 d.status = .getauscht
                 d.originalLiegtUnter = originalInA
-                if originalInA != nil { d.angebote = [.originalInSicherung(nr: nr), .zurueckTauschen(nr: nr)] }
-                else if fremdUnterW, let wOrt { d.originalLiegtUnter = wOrt; d.unterWIstFremd = true; d.angebote = [.zurueckTauschen(nr: nr)] }
+                if originalInA != nil { d.angebote = [.originalInSicherung(nr: nr)] + (zielVeraendert ? [] : [.zurueckTauschen(nr: nr)]) }
+                else if fremdUnterW, let wOrt { d.originalLiegtUnter = wOrt; d.unterWIstFremd = true; d.angebote = zielVeraendert ? [] : [.zurueckTauschen(nr: nr)] }
                 else if sicherungOrt != nil { d.angebote = [.eintragNachtragen(nr: nr)] }
                 else { d.status = .unklar; d.hinweis = .originalNichtGefunden }
                 return abschluss(d)
             }
             d.status = .unklar
             d.hinweis = zk == nil ? .zielFehlt : .dritteKennung
+            // Der Austausch kann begonnen haben: sagen, wo das Original liegt, und nicht abschließen lassen (Entwurf 9.3).
+            if letzte != "arbeit" && letzte != "sicherung" { d.originalLiegtUnter = originalInA ?? sicherungOrt }
             d.reste = reste(mitW: true, mitSicherungskopie: false)
             if !d.reste.isEmpty { d.angebote = [.resteInPapierkorb(nr: nr)] }
             return abschluss(d)

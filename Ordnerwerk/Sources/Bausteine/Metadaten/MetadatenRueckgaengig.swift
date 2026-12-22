@@ -612,9 +612,19 @@ enum MetadatenRueckgaengig {
                 }
             }
             // Prüfen: Das Original am Zielnamen, unsere Datei unter dem Namen der Sicherung.
-            guard gleichesObjekt(zielKennung(), sJetzt, dauerhaft: a.dauerhaft),
-                  gleichesObjekt(try? fs.kennung(s), unsere, dauerhaft: a.dauerhaft) else {
-                throw Fehler(code: "tausch.unerwartet", errno: nil, stoppt: true, hinweis: "Datei \(ziel.text), Sicherung \(s.text)")
+            let unklar = Fehler(code: "tausch.unerwartet", errno: nil, stoppt: true, hinweis: "Datei \(ziel.text), Sicherung \(s.text)")
+            guard gleichesObjekt(zielKennung(), sJetzt, dauerhaft: a.dauerhaft), let kS = (try? fs.kennung(s)) ?? nil, kS.artWert == .datei
+            else { throw unklar }
+            // Unter S muss unsere **unveränderte** Datei liegen. Hat ein anderes Programm sie während der Prüfung ersetzt oder in ihr geschrieben,
+            // zurücktauschen (wie beim Schreiben): seine Änderung bleibt am Namen.
+            if !gleichesObjekt(kS, unsere, dauerhaft: a.dauerhaft) || kS.groesse != unsere.groesse || kS.mtimeNs != unsere.mtimeNs {
+                do { try fs.tauschen(a: s, b: ziel, elternA: sdirK, elternB: pK) }
+                catch let x as Commander.SimulierterAbsturz { throw x }
+                catch {}
+                guard gleichesObjekt(zielKennung(), kS, dauerhaft: a.dauerhaft), gleichesObjekt(try? fs.kennung(s), sJetzt, dauerhaft: a.dauerhaft)
+                else { throw unklar }
+                try MetadatenRueckgaengig.weich { try fertig("tausch.zurueck", ergebnis: "nichtBegonnen", grund: "geaendert") }
+                return .uebersprungen(.geaendertSeitdem)
             }
             try MetadatenRueckgaengig.weich { try fs.sync(p, voll: true) }
             try MetadatenRueckgaengig.weich { try fs.sync(s.eltern, voll: true) }
@@ -701,11 +711,17 @@ enum MetadatenRueckgaengig {
                 }
                 throw Fehler(code: "papierkorb.unklar", errno: nil, stoppt: true, hinweis: "Datei \(ziel.text), Kopie \(neben.text)")
             }
-            try fertig("rueck.weglegen", ergebnis: "teil", papierkorb: weg.ort)
             info.dateiImPapierkorb = weg.ort
 
-            // (3) W′ auf den Zielnamen, nie überschreibend
-            try absicht("rueck.einsetzen", pfade: ["neben": neben, "ziel": ziel])
+            // (3) W′ auf den Zielnamen, nie überschreibend. Die Absicht steht **vor** dem Abschluss von (2): solange der Zielname leer ist, ist
+            // im Protokoll immer ein Schritt offen, sonst sähe der Wiederanlauf den Lauf nicht.
+            do {
+                try absicht("rueck.einsetzen", pfade: ["neben": neben, "ziel": ziel])
+                try fertig("rueck.weglegen", ergebnis: "teil", papierkorb: weg.ort)
+            } catch let f as Fehler {
+                throw Fehler(code: f.code, errno: f.errno, stoppt: true,
+                             hinweis: "Ihre geschriebene Fassung liegt im Papierkorb, die Originalfassung als \(neben.text)")
+            }
             do {
                 try fs.umbenennen(von: neben, nach: ziel, modus: CommanderPapierkorb.modus(a.v), elternVon: pK, elternNach: pK)
             } catch let x as Commander.SimulierterAbsturz { throw x }
@@ -769,8 +785,12 @@ enum MetadatenRueckgaengig {
         let sJ = z.last(where: { $0.t == "zurueckAbsicht" && $0.s == "tausch.zurueck" })?.pfade?["sicherung"]
         let sOrt = ortVon(sJ)
         var unsereUnterS = false
-        if let sOrt, let k = (try? fs.kennung(sOrt)) ?? nil, gleichesObjekt(k, unsere, dauerhaft: dauerhaft) {
-            unsereUnterS = true; d.rueckDatei = WA.Rest(pfad: sOrt, kennung: k)
+        if let sOrt, let k = (try? fs.kennung(sOrt)) ?? nil, k.artWert == .datei, !gleichesObjekt(k, r.o, dauerhaft: dauerhaft) {
+            if gleichesObjekt(k, unsere, dauerhaft: dauerhaft) && k.groesse == unsere?.groesse && k.mtimeNs == unsere?.mtimeNs {
+                unsereUnterS = true; d.rueckDatei = WA.Rest(pfad: sOrt, kennung: k)
+            } else {
+                d.fremde = [sOrt]      // eine neuere oder bearbeitete Datei: nennen, nie als „unsere“ in den Papierkorb
+            }
         }
         var imPapierkorb = false
         if let unsere {

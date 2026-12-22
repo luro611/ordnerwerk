@@ -157,7 +157,7 @@ struct MetadatenBerichtBlatt: View {
             Divider()
             HStack {
                 if steuerung.rueckgaengigMoeglich { Button("mbs.r.rueckgaengig") { steuerung.rueckgaengigVorschau() }.knopf() }
-                if !sicherungen(b).isEmpty { Button("mbs.r.finder") { zeigen(b) }.knopf() }
+                if !sicherungsPfade(b).isEmpty { Button("mbs.r.finder") { zeigen(b) }.knopf() }
                 Spacer()
                 Button("mbs.r.fertig") { fertig() }.keyboardShortcut(.defaultAction).knopf(true)
             }
@@ -208,15 +208,20 @@ struct MetadatenBerichtBlatt: View {
         switch a { case .geaendert: .primary; case .unveraendert: .secondary; case .uebersprungen, .offen: .orange; case .fehlgeschlagen: .red }
     }
 
-    private func sicherungen(_ b: MetadatenBericht) -> [URL] {
-        b.eintraege.compactMap { e -> URL? in
+    /// Nur aus dem Bericht, ohne Dateisystem (auf einem getrennten NAS würde jede Abfrage das Fenster einfrieren).
+    private func sicherungsPfade(_ b: MetadatenBericht) -> [String] {
+        b.eintraege.compactMap { e -> String? in
             guard case .geaendert(let i) = e.ausgang, let s = i.sicherung else { return nil }
-            return FileManager.default.fileExists(atPath: s.text) ? URL(fileURLWithPath: s.text) : nil
+            return s.text
         }
     }
 
     private func zeigen(_ b: MetadatenBericht) {
-        NSWorkspace.shared.activateFileViewerSelecting(sicherungen(b))
+        let pfade = sicherungsPfade(b)
+        Task {
+            let da = await Task.detached(priority: .userInitiated) { pfade.filter { FileManager.default.fileExists(atPath: $0) } }.value
+            NSWorkspace.shared.activateFileViewerSelecting(da.map { URL(fileURLWithPath: $0) })
+        }
     }
 }
 

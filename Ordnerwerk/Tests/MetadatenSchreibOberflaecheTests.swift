@@ -477,6 +477,23 @@ struct MetadatenSchreibOberflaecheTests {
         register.ende()
     }
 
+    @Test("Nach einem abgebrochenen oder teilweisen Rückgängig bleibt „Rückgängig“ verfügbar")
+    func rueckgaengigNachTeilerfolg() async throws {
+        let w = try PWelt(.swapKlon)
+        let plan = w.planMehrere([w.bildPfad])
+        var basis = MetadatenLauf.Optionen(); basis.umgebung = w.umgebung
+        let e = einstellungen(); e.pruefstufeLokal = .schnell
+        var a = try anbindung(w)
+        let echt = a.rueckAusfuehren
+        a.rueckAusfuehren = { url, auftraege, _ in try echt(url, auftraege, { true }) }   // sofort abgebrochen
+        let s = MetadatenSchreibSteuerung(plan: plan, anbindung: a, einstellungen: e, basisOptionen: basis, register: CommanderLaufRegister())
+        s.schreiben(); await s.warten()
+        s.rueckgaengigVorschau(); await s.warten()
+        s.rueckgaengigAusfuehren(); await s.warten()
+        s.rueckgaengigVerwerfen()
+        #expect(s.rueckgaengigMoeglich)
+    }
+
     @Test("Befund 5: Die Lauf-Optionen sind beim Aufbau des Blatts eingefroren; spätere Änderungen der Einstellungen wirken nicht")
     func optionenEingefroren() async throws {
         let w = try PWelt(.swapKlon)

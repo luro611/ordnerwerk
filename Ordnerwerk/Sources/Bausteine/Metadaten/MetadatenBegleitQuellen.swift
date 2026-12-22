@@ -16,11 +16,13 @@ enum MetadatenBegleitQuellen {
             guard let u = MetadatenDateiMerkmale.begleitdateiTreffer(URL(fileURLWithPath: q.merkmale.pfad)).first else { continue }
             urls.append(u); zuordnung.append(i)
         }
+        // Die Identität wird **vor** dem Lesen festgehalten: ändert ein anderes Programm (Lightroom) die Datei währenddessen, gilt der alte Stand
+        // und die Vorabprüfung überspringt sie, statt eine veraltete Liste zurückzuschreiben.
+        let merkmale = urls.map { MetadatenDateiMerkmale.lesen($0, umgebung: umgebung) }
         guard !urls.isEmpty, case .success(let ansichten) = lesen(urls), ansichten.count == urls.count else { return quellen }
         var aus = quellen
         for (k, i) in zuordnung.enumerated() {
-            let m = MetadatenDateiMerkmale.lesen(urls[k], umgebung: umgebung)
-            aus[i].begleit = [.init(ansicht: ansichten[k], merkmale: m)]
+            aus[i].begleit = [.init(ansicht: ansichten[k], merkmale: merkmale[k])]
         }
         return aus
     }

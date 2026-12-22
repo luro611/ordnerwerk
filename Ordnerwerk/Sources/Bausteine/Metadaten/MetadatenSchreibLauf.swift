@@ -126,7 +126,7 @@ final class MetadatenLauf: @unchecked Sendable {
 
         // Offene Journale früherer Läufe zu denselben Dateien: kein neuer Lauf, bis der Befund angesehen wurde (Schritt 0).
         // Unter der Aktionssperre gelesen, damit kein laufendes Journal als unterbrochen gilt.
-        if !MetadatenWiederanlauf.konflikte(mit: ziele, journalOrdner: optionen.journalOrdner).isEmpty { return .failure(.unterbrochenerLauf) }
+        if !MetadatenWiederanlauf.konflikte(mit: ziele, journalOrdner: optionen.journalOrdner, volumes: volumes).isEmpty { return .failure(.unterbrochenerLauf) }
 
         guard werkzeug.bereit() else { return .failure(.exifToolFehlt) }
 

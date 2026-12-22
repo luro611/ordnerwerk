@@ -633,3 +633,21 @@ Alle Korrekturen stehen im Text oben; diese Tabelle dient dem Nachprüfen. Runde
 | 9 Neue Begleitdatei, andere Namensform entstanden | niedrig | vor dem Austausch alle Namensformen prüfen; sonst überspringen (`begleitdateiVorhanden`) | `andereNamensform` |
 
 **Gesamtprüfung Block 5, Befunde 6–8 bewusst belassen:** (6) `MetadatenWiederanlauf.fuehreAus` und `MetadatenSicherungen.inPapierkorb` hängen nicht am Schalter: Wiederherstellung muss immer möglich bleiben, und in Release kann kein Journal entstehen. (7) Der NSEvent-Monitor im Bestätigungsblatt verschluckt Enter und Leertaste app-weit, solange das Blatt offen ist; Mausklicks in den ersten 400 ms sind wie beim Commander (10.9) nicht gesperrt. (8) Schlägt `journal.fest(ende)` fehl, bleibt das Journal offen und erscheint als unterbrochen: konservativ.
+
+### 18.2 Gegenprüfung Block 5 (22.12.2026, Opus-Unteragenten) und ihre Behebung
+
+| Befund | Risiko | Behebung |
+|---|---|---|
+| Gruppenfehler verwarf auch `0644`-Dateien (Lauf stoppte nach drei) | mittel | verworfen nur, wenn Gruppen- und Welt-Rechte sich unterscheiden (ersetzt die Regel aus 18.1 Zeile 4) |
+| Listen über 1000 Einträge (Lightroom-Masken): Datei scheiterte; gelesen wurde nur bis 1000 | mittel | genau diese Schreibwarnung erlaubt; bei Kürzung wird mit `-m` neu gelesen (Plan und Prüfung) |
+| Identität erst nach dem Lesen: veralteter Stand konnte zurückgeschrieben werden | mittel | Identität vor dem Lesen (Bild und Begleitdatei) |
+| Ersetzen ohne Swap: Original überschrieben ohne Prüfung der Sicherungskopie | hoch (SMB, HFS+, exFAT) | Kopie muss unmittelbar vorher da, dieselbe und gleich groß sein; Ziel noch das Original; Sicherungsordner vorher synchronisiert |
+| SMB: gescheitertes `rename` kann das Ziel entfernt haben, W wurde gelöscht | hoch (SMB) | ist das Ziel nicht mehr das Original: Lauf stoppt, nichts wird verworfen |
+| Wiederanlauf nannte das Original nicht und ließ abschließen | mittel | nach begonnenem Austausch wird der Ort genannt und „Abschließen“ gesperrt; bearbeitete Datei wird nie „zurückgetauscht“; heutiger Ort bei umbenanntem Laufwerk (auch Start-Prüfung) |
+| Halbe Journalzeile machte alle folgenden unlesbar | mittel | vor dem Anhängen abgeschnitten |
+| Rückgängig (Swap) legte eine während der Prüfung geänderte Datei weg | mittel | zurücktauschen, „seitdem geändert“; Wiederanlauf nennt fremde Datei unter dem Sicherungsnamen |
+| Rückgängig (Kopie): kurz leerer Zielname ohne offenen Journalschritt | mittel | Absicht „einsetzen“ vor dem Abschluss von „weglegen“ |
+| „Rückgängig“ nach Abbruch/Teilfehler verschwunden | mittel | bleibt angeboten |
+| Bericht fragte je Datei das Laufwerk im Haupt-Thread ab | mittel | nur beim Klick, im Hintergrund |
+
+**Offen (braucht Entscheidung oder Messung):** SMB ohne Laufwerks-UUID ist nach neuem Einhängen „nicht eindeutig“ (nur die Orte werden jetzt genannt); hierarchische Schlagwörter (`lr:hierarchicalSubject`) bleiben beim Entfernen stehen; „nur Begleitdatei“ bei einem JPEG nimmt die `.xmp` des RAW-Partners; darktable-Begleitdateien (leere Listen) nicht gemessen.

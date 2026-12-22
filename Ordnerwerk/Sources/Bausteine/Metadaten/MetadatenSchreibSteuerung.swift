@@ -237,7 +237,10 @@ final class MetadatenSchreibSteuerung {
             guard let self else { return }
             self.zeichen = nil
             switch r {
-            case .success(.success(let b)): self.rueck = .bericht(b); self.rueckAbgeschlossen = true
+            case .success(.success(let b)):
+                self.rueck = .bericht(b)
+                // Nach Abbruch oder Teilfehler bleibt „Rückgängig“ verfügbar (schon Zurückgenommenes erkennt der Lauf).
+                self.rueckAbgeschlossen = b.offen == 0 && b.fehlgeschlagen == 0 && b.uebersprungen == 0 && b.gestoppt == nil
             case .success(.failure(.gesperrt)): self.rueck = .aus; self.rueckHinweis = .nichtFreigeschaltet
             case .success(.failure(.laeuftSchon)): self.rueck = .aus; self.rueckHinweis = .laeuftSchon
             case .success(.failure): self.rueck = .aus; self.rueckHinweis = .journalNichtSchreibbar

@@ -154,8 +154,9 @@ import Darwin
         #expect(m.count <= 300)
     }
 
-    @Test func positivlisteIstLeerUndSchalterAus() {
-        #expect(MetadatenSchreibAufruf.positivliste.isEmpty)
+    @Test func positivlisteEnthaeltNurDieGemesseneWarnungUndSchalterAus() {
+        #expect(MetadatenSchreibAufruf.positivliste.count == 1)
+        #expect(MetadatenSchreibAufruf.positivliste.first?.pattern.contains("Excessive number of items") == true)
         #expect(MetadatenSchreibAufruf.vorbestehendeWarnungenZulassen == false)
     }
 

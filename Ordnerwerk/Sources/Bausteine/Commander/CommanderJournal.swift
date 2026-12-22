@@ -64,8 +64,15 @@ extension Commander {
         }
         /// Öffnet ein vorhandenes Journal zum Anhängen (Rückgängig, Wiederanlauf).
         init(vorhandene url: URL) throws {
+            // Eine halbe letzte Zeile (Absturz, Platte voll) wird abgeschnitten: sonst klebte die erste neue Zeile daran, und der Leser
+            // verwürfe sie und alles danach.
+            let daten = try Data(contentsOf: url)
             fd = open(url.path, O_WRONLY | O_APPEND | O_CLOEXEC)
             if fd < 0 { throw JournalFehler.schreiben(errno) }
+            if let letzte = daten.last, letzte != 0x0a {
+                let ende = daten.lastIndex(of: 0x0a).map { daten.distance(from: daten.startIndex, to: $0) + 1 } ?? 0
+                if ftruncate(fd, off_t(ende)) != 0 { let e = errno; close(fd); throw JournalFehler.schreiben(e) }
+            }
         }
         deinit { close(fd) }
         func anhaengen(_ daten: Data) throws {

@@ -43,10 +43,22 @@ struct MetadatenAnsicht: Equatable, Sendable {
 enum MetadatenLesen {
     /// Argumente nach `-config`: Felder mit Gruppen und Zählung der Kopien, Listen und Strukturen als JSON.
     /// `-a` doppelte Tags, `-u` unbekannte Tags, `-G0:1:4` Gruppen und `Copy1`, `-struct` Strukturen. Pfade immer nach `--`.
-    static func argumente(pfade: [String], roh: Bool) -> [String] {
+    static func argumente(pfade: [String], roh: Bool, vollstaendig: Bool = false) -> [String] {
         var a = ["-json", "-G0:1:4", "-a", "-u", "-struct"]
+        if vollstaendig { a.append("-m") }      // nur zum Lesen: lange Listen ganz (sonst bricht ExifTool nach 1000 Einträgen ab)
         if roh { a += ["-n", "-D"] }
         return a + ["--"] + pfade
+    }
+
+    /// Hat ExifTool eine Liste nach 1000 Einträgen abgeschnitten? Dann muss mit `vollstaendig` neu gelesen werden, sonst gingen beim
+    /// Zurückschreiben einer Liste oder bei der Prüfung Einträge unbemerkt verloren.
+    static func istKuerzungsWarnung(_ t: String) -> Bool { t.contains("Extracted only 1000") }
+
+    /// Die vollständig gelesene Ansicht mit den Warnungen des normalen Lesens (ohne die Kürzungswarnung).
+    static func zusammen(gekuerzt: MetadatenAnsicht, voll: MetadatenAnsicht) -> MetadatenAnsicht {
+        var v = voll
+        v.warnungen = gekuerzt.warnungen.filter { !istKuerzungsWarnung($0) }
+        return v
     }
 
     // MARK: Auswerten
@@ -285,6 +297,17 @@ enum MetadatenLeser {
                 var nachPfad: [String: MetadatenAnsicht] = [:]
                 for g in gelesen { nachPfad[g.quelle] = g.ansicht }
                 let meldung = aus.stderr.split(separator: "\n").first.map(String.init) ?? "ExifTool: keine Ausgabe"
+                let lang = pfade.filter { nachPfad[$0]?.warnungen.contains(where: MetadatenLesen.istKuerzungsWarnung) == true }
+                if !lang.isEmpty {
+                    guard case .success(let v) = ExifToolProzess.lauf(MetadatenLesen.argumente(pfade: lang, roh: false, vollstaendig: true),
+                                                                      zeitgrenze: netz ? ExifToolProzess.zeitgrenzeNetz : ExifToolProzess.zeitgrenzeLokal)
+                    else { return .failure(.unerwarteteAusgabe("Lange Liste ließ sich nicht vollständig lesen")) }
+                    let voll = Dictionary((MetadatenLesen.ansichten(aus: v.stdout) ?? []).map { ($0.quelle, $0.ansicht) }, uniquingKeysWith: { a, _ in a })
+                    for p in lang {
+                        guard let g = nachPfad[p], let x = voll[p] else { nachPfad[p] = nil; continue }
+                        nachPfad[p] = MetadatenLesen.zusammen(gekuerzt: g, voll: x)
+                    }
+                }
                 for i in teil {
                     if var a = nachPfad[urls[i].path] { a.pfad = urls[i].path; ergebnis[i] = a }
                     else { ergebnis[i].problem = .exifTool(MetadatenText.sichtbar(meldung)) }

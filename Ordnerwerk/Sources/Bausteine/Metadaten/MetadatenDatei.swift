@@ -112,6 +112,7 @@ final class MetadatenDatei {
     private var sTmp: Commander.Pfad?
     private var sTmpVorhanden = false
     private var sVorhanden = false
+    private var sKennung: Commander.Kennung?
     private var info = MetadatenAusgangInfo(betriebsart: .ersetzen)
     private var reste: [String] = []
     private var vorher: MetadatenPruefung.Lesung?
@@ -532,8 +533,11 @@ final class MetadatenDatei {
         try ds("sicherung.umbenennen") { try fs.umbenennen(von: tmp, nach: s, modus: exklusiv(), elternVon: sdirK, elternNach: sdirK) }
         sTmpVorhanden = false
         sVorhanden = true
+        // Der endgültige Name der Sicherung muss auf der Platte stehen, **bevor** das Original überschrieben wird (exFAT).
+        try ds("sync.sicherungsordner") { try fs.sync(sdir, voll: true) }
         var f = zeile("fertig", "sicherung")
         f.stat = try ds("sicherung.lesen") { try fs.kennung(s) }
+        sKennung = f.stat
         try lose(f)
         // Quarantäne wird bei der Kopie vom System umgeschrieben (M4-b); der Bericht sagt es einmal.
         let hat = z.mitC { getxattr($0, "com.apple.quarantine", nil, 0, 0, XATTR_NOFOLLOW) } >= 0
@@ -551,7 +555,7 @@ final class MetadatenDatei {
               let aNeu = try ds("ordner.lesen", { try fs.kennung(a) }), let ak = aK, aNeu.inode == ak.inode else {
             var x = Fehler("ordner.geaendert"); x.uebersprungen = .hatSichGeaendert; throw x
         }
-        if betriebsart != .neu, let sd = sdirK, let jetzt = try ds("ordner.lesen", { try fs.kennung(sdir) }), jetzt.inode != sd.inode {
+        if betriebsart != .neu, let sd = sdirK, try ds("ordner.lesen", { try fs.kennung(sdir) })?.inode != sd.inode {
             var x = Fehler("ordner.geaendert"); x.uebersprungen = .hatSichGeaendert; throw x
         }
         if !fs.schreibbar(p) { var x = Fehler("ordner.nichtBeschreibbar"); x.uebersprungen = .ordnerNichtBeschreibbar; throw x }
@@ -733,13 +737,22 @@ final class MetadatenDatei {
     }
 
     private func ersetzenAustausch() throws {
+        // Nie ohne Sicherung weiter (Schritt 7): unmittelbar vor dem überschreibenden `rename` muss die Sicherungskopie noch da sein, dieselbe
+        // und so groß wie das Original; und das Ziel muss noch das Original sein.
+        guard let sk = sKennung, let o = ident?.kennung, let sJetzt = try? fs.kennung(s), sJetzt.artWert == .datei,
+              sJetzt.gleich(wie: sk, inodeZaehlt: v.dauerhafteIDs), sJetzt.groesse == o.groesse else { throw Fehler("sicherung.nichtMoeglich") }
+        guard istOriginal(try? fs.kennung(z)) else { var x = Fehler("original.geaendert"); x.uebersprungen = .hatSichGeaendert; throw x }
         do { try fs.umbenennen(von: w, nach: z, modus: .einfach, elternVon: aK, elternNach: pK) }
         catch let x as Commander.SimulierterAbsturz { throw x }
         catch let e {
             // Opus 5b/5c: Erfolg des `rename` zeigt das **Verschwinden des Namens W**, nicht Größe und mtime (ohne dauerhafte IDs gleich möglich).
             switch wNameBelegt() {
             case false?: return                  // W ist weg: der Austausch ist trotz des Fehlers geschehen
-            case true?: var x = Fehler("tausch.fehlgeschlagen"); x.errno = Self.errnoVon(e); throw x
+            case true?:
+                // SMB ist nicht unteilbar: das Ziel kann schon entfernt sein, während W noch da ist. Dann **nichts** verwerfen, Lauf stoppen;
+                // W und die Sicherung bleiben, der Wiederanlauf nennt sie.
+                guard istOriginal(try? fs.kennung(z)) else { throw stopp("tausch.unklar") }
+                var x = Fehler("tausch.fehlgeschlagen"); x.errno = Self.errnoVon(e); throw x
             case nil: throw stopp("tausch.unklar")
             }
         }

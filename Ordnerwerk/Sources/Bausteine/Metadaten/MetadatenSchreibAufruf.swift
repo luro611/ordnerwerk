@@ -27,7 +27,11 @@ enum MetadatenSchreibAufruf {
 
     /// Positivliste harmloser Meldungen: **zunächst leer** (Entwurf 5.1). Muster auf die ganze Zeile. Einträge nur nach Messung an
     /// echten Dateien (Frage F7), mit je einem Test.
-    static let positivliste: [NSRegularExpression] = []
+    /// Gemessen (13.69): Listen über 1000 Einträge (z. B. Lightroom-Pinselmasken `crs:Dabs`) schreibt ExifTool vollständig und meldet nur diese
+    /// Warnung; die Prüfung liest solche Dateien mit `-m` vollständig nach (`MetadatenLesen.listeGekuerzt`).
+    static let positivliste: [NSRegularExpression] = [
+        try! NSRegularExpression(pattern: #"^Warning: \[[Mm]inor\] Excessive number of items for [A-Za-z0-9:_-]+\. Processing may be slow - .+$"#)
+    ]
 
     /// Schalter für vorbestehende Warnungen (Entwurf 5.1, M-2): aus, bis F7 an echten Scans gemessen ist. Dann ist **jede** Warnung ein Fehler.
     static let vorbestehendeWarnungenZulassen = false

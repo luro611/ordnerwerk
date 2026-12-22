@@ -547,12 +547,13 @@ struct SystemDateisystem: CommanderDateisystem {
         return 0
     }
 
-    /// Entwurf 6.3 „nie weiter öffnen“ (Gesamtprüfung Block 5, Befund 4): Scheitert das Übernehmen der Gruppe, gelten die Gruppen- und Welt-Bits des
-    /// Originals für eine **andere** Gruppe. Hat das Original solche Bits, wird die Datei **verworfen** (Fehler `EPERM`, der Aufrufer wirft die
-    /// Arbeitskopie weg) statt mit anderem Modus weiterzuleben; vorsichtshalber wird der Modus vorher auf den Besitzerteil gekürzt, damit sie auch bei
-    /// einem Aufrufer, der Fehler nur zählt, nie weiter offen ist. Ohne Gruppen-/Welt-Bits ändert die Gruppe nichts: Rückgabe `nil`.
+    /// Entwurf 6.3 „nie weiter öffnen“: Scheitert das Übernehmen der Gruppe und unterscheiden sich Gruppen- und Welt-Rechte des Originals
+    /// (z. B. `0640`, `0664`), gälten sie für eine **andere** Gruppe: Fehler `EPERM` (der Aufrufer wirft die Arbeitskopie weg), vorher Kürzung auf den
+    /// Besitzerteil, damit sie auch bei einem Aufrufer, der Fehler nur zählt, nie weiter offen ist. Sind beide gleich (`0600`, `0644`, `0755`),
+    /// ändert die Gruppe nichts: Rückgabe `nil`, der Aufrufer zählt nur das `errno`.
     static func gruppeFehlgeschlagen(fd: Int32, modus: mode_t, errno e: Int32) -> Error? {
-        guard modus & 0o077 != 0 else { return nil }
+        // Nur wenn Gruppen- und Welt-Bits sich unterscheiden, hängt der Zugriff davon ab, **welche** Gruppe die Datei hat.
+        guard (modus >> 3) & 7 != modus & 7 else { return nil }
         _ = fchmod(fd, modus & 0o700)
         return Commander.DateiFehler.sys(e == 0 ? EPERM : e)
     }

@@ -42,12 +42,8 @@ final class MetadatenBlattSteuerung {
         let e = eingabe, liste = urls
         aufgabe?.cancel()
         aufgabe = Task { [weak self] in
-            let ergebnis = await MetadatenLeser.lesen(liste)
             let nurBegleit = e.optionen.nurBegleitdatei
-            let merkmale = await Task.detached(priority: .userInitiated) { () -> [MetadatenDateiMerkmale] in
-                let umgebung = CommanderSchutz.Umgebung.system()
-                return liste.map { MetadatenDateiMerkmale.lesen($0, umgebung: umgebung) }
-            }.value
+            let (merkmale, ergebnis) = await MetadatenBlattSteuerung.identitaetDannLesen(liste, lesen: { await MetadatenLeser.lesen($0) })
             guard !Task.isCancelled, let self else { return }
             switch ergebnis {
             case .failure(let f):
@@ -65,6 +61,16 @@ final class MetadatenBlattSteuerung {
                 self.schritt = .vorschau
             }
         }
+    }
+
+    /// Erst die Identität, dann die Werte (Gegenprüfung): Eine Änderung während des Lesens fällt so bei der Vorabprüfung auf.
+    nonisolated static func identitaetDannLesen(_ liste: [URL], lesen: @Sendable ([URL]) async -> Result<[MetadatenAnsicht], ExifToolFehler>)
+        async -> ([MetadatenDateiMerkmale], Result<[MetadatenAnsicht], ExifToolFehler>) {
+        let merkmale = await Task.detached(priority: .userInitiated) { () -> [MetadatenDateiMerkmale] in
+            let umgebung = CommanderSchutz.Umgebung.system()
+            return liste.map { MetadatenDateiMerkmale.lesen($0, umgebung: umgebung) }
+        }.value
+        return (merkmale, await lesen(liste))
     }
 
     func zurueck() {
