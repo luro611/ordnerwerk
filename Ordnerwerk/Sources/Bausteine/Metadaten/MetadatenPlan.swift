@@ -187,6 +187,9 @@ struct MetadatenPlanDatei: Sendable, Equatable, Identifiable {
     var identitaet: MetadatenIdentitaet? = nil
     var dateisystem = "apfs"
     var volumeSchluessel = ""
+    /// Block 5b: der Dateityp, den die Arbeitskopie nach dem Schreiben haben muss (aus dem Plan, nicht aus „Vorher“, Entwurf 5.2 Nr. 5):
+    /// `JPEG`, `TIFF` oder `PNG`; bei einer Begleitdatei `XMP`.
+    var erwarteterTyp = ""
 
     /// Alle Begleitdateien sind in 5a neue Dateien (eine vorhandene wird übersprungen, Vorabprüfung Nr. 14).
     var neueBegleitdatei: Bool { if case .begleitdatei = ziel { return true } else { return false } }
@@ -344,6 +347,8 @@ enum MetadatenPlaner {
         d.identitaet = q.merkmale.identitaet
         d.dateisystem = q.merkmale.dateisystem
         d.volumeSchluessel = q.merkmale.volumeSchluessel
+        if case .begleitdatei? = ziel { d.erwarteterTyp = "XMP" }
+        else { d.erwarteterTyp = q.ansicht.felder.first { $0.gruppe0 == "File" && $0.name == "FileType" }?.wert ?? "" }
         return d
     }
 

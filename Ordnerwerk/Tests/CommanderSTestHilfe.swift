@@ -136,6 +136,13 @@ final class TestDS: CommanderDateisystem, @unchecked Sendable {
     func rechteUebernehmen(von q: Commander.Pfad, auf z: Commander.Pfad) throws -> Int32 {
         try schritt("rechte") { try echt.rechteUebernehmen(von: q, auf: z) }
     }
+    func dateiAnlegen(_ p: Commander.Pfad, inhalt: Data, eltern: Commander.Kennung?) throws -> Commander.Kennung {
+        try schritt("dateiAnlegen") { try echt.dateiAnlegen(p, inhalt: inhalt, eltern: eltern) }
+    }
+    func aclEntfernen(_ p: Commander.Pfad) throws { try schritt("aclEntfernen") { try echt.aclEntfernen(p) } }
+    func leerenOrdnerEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws {
+        try schritt("ordnerEntfernen") { try echt.leerenOrdnerEntfernen(p, erwartet: erwartet) }
+    }
 }
 
 /// Volume-Auskunft für die S-Tests: ein oder mehrere Volumes, längster Einhängepunkt gewinnt.

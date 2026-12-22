@@ -256,6 +256,9 @@ final class ZaehlDS: CommanderDateisystem, @unchecked Sendable {
     func erstelldatumSetzen(_ p: Commander.Pfad, ns: Int64) throws { try innen.erstelldatumSetzen(p, ns: ns) }
     func zeitenSetzen(_ p: Commander.Pfad, zugriffNs: Int64, aenderungNs: Int64) throws { try innen.zeitenSetzen(p, zugriffNs: zugriffNs, aenderungNs: aenderungNs) }
     func rechteUebernehmen(von q: Commander.Pfad, auf z: Commander.Pfad) throws -> Int32 { try innen.rechteUebernehmen(von: q, auf: z) }
+    func dateiAnlegen(_ p: Commander.Pfad, inhalt: Data, eltern: Commander.Kennung?) throws -> Commander.Kennung { try innen.dateiAnlegen(p, inhalt: inhalt, eltern: eltern) }
+    func aclEntfernen(_ p: Commander.Pfad) throws { try innen.aclEntfernen(p) }
+    func leerenOrdnerEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws { try innen.leerenOrdnerEntfernen(p, erwartet: erwartet) }
 }
 
 /// Gibt Einträgen mit bestimmten Namen das Flag „nur in iCloud“ (in `eintraege`), ohne sie wirklich so anzulegen.
@@ -298,4 +301,7 @@ final class FlagDS: CommanderDateisystem, @unchecked Sendable {
     func erstelldatumSetzen(_ p: Commander.Pfad, ns: Int64) throws { try innen.erstelldatumSetzen(p, ns: ns) }
     func zeitenSetzen(_ p: Commander.Pfad, zugriffNs: Int64, aenderungNs: Int64) throws { try innen.zeitenSetzen(p, zugriffNs: zugriffNs, aenderungNs: aenderungNs) }
     func rechteUebernehmen(von q: Commander.Pfad, auf z: Commander.Pfad) throws -> Int32 { try innen.rechteUebernehmen(von: q, auf: z) }
+    func dateiAnlegen(_ p: Commander.Pfad, inhalt: Data, eltern: Commander.Kennung?) throws -> Commander.Kennung { try innen.dateiAnlegen(p, inhalt: inhalt, eltern: eltern) }
+    func aclEntfernen(_ p: Commander.Pfad) throws { try innen.aclEntfernen(p) }
+    func leerenOrdnerEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws { try innen.leerenOrdnerEntfernen(p, erwartet: erwartet) }
 }

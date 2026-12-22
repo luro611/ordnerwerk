@@ -69,6 +69,14 @@ protocol CommanderDateisystem: Sendable {
     /// Ziel nicht dem Besitzer der Quelle und ist er nicht der aktuelle Benutzer, wirft es `EPERM`. `fchmod`-Fehler werfen.
     /// Rückgabe: `errno` des Gruppen-Wechsels (0 = gut oder unnötig).
     func rechteUebernehmen(von q: Commander.Pfad, auf z: Commander.Pfad) throws -> Int32
+    /// Legt eine **neue** Datei mit Inhalt an (`O_CREAT | O_EXCL | O_NOFOLLOW`, `0600`, `fsync`): die Arbeitskopie einer neuen Begleitdatei
+    /// (Entwurf 4 Schritt 2.3). Gibt die Kennung zurück.
+    func dateiAnlegen(_ p: Commander.Pfad, inhalt: Data, eltern: Commander.Kennung?) throws -> Commander.Kennung
+    /// `chmod -N`: entfernt die ACL eines Eintrags (ohne Link zu folgen). Vor jedem Entfernen einer Datei, die eine ACL bekam
+    /// (Entwurf 4 Schritt 8b: „deny delete“ macht sie sonst unlöschbar). „Gibt es nicht“ und „Volume kennt keine ACL“ sind kein Fehler.
+    func aclEntfernen(_ p: Commander.Pfad) throws
+    /// `rmdir` eines **leeren** Ordners (`unlinkat(AT_REMOVEDIR)`, Inode wie erwartet). Wirft `ENOTEMPTY`, wenn etwas darin liegt.
+    func leerenOrdnerEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws
 }
 
 extension CommanderDateisystem {
@@ -531,5 +539,53 @@ struct SystemDateisystem: CommanderDateisystem {
             if fchown(fd, uid_t.max, qs.st_gid) != 0 { return errno }
         }
         return 0
+    }
+
+    func dateiAnlegen(_ p: Commander.Pfad, inhalt: Data, eltern: Commander.Kennung?) throws -> Commander.Kennung {
+        let efd = try oeffneEltern(p, erwartet: eltern)
+        defer { close(efd) }
+        let fd = openat(efd, nameC(p), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
+        if fd < 0 { throw sys() }
+        defer { close(fd) }
+        do {
+            try inhalt.withUnsafeBytes { roh in
+                var rest = roh.count
+                var q = roh.baseAddress
+                while rest > 0 {
+                    let n = write(fd, q, rest)
+                    if n < 0 { if errno == EINTR { continue }; throw sys() }
+                    rest -= n; q = q.map { $0 + n }
+                }
+            }
+            if fsync(fd) != 0 { throw sys() }
+        } catch {
+            unlinkat(efd, nameC(p), 0)
+            throw error
+        }
+        var s = stat()
+        if fstat(fd, &s) != 0 { throw sys() }
+        return Commander.Kennung(stat: s)
+    }
+
+    func aclEntfernen(_ p: Commander.Pfad) throws {
+        guard let leer = acl_init(0) else { throw sys(ENOMEM) }
+        defer { acl_free(UnsafeMutableRawPointer(leer)) }
+        if p.mitC({ acl_set_link_np($0, ACL_TYPE_EXTENDED, leer) }) != 0 {
+            let e = errno
+            if e == ENOENT || e == ENOTSUP || e == EINVAL || e == EOPNOTSUPP { return }
+            throw sys(e)
+        }
+    }
+
+    func leerenOrdnerEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws {
+        let fd = try oeffneEltern(p, erwartet: nil)
+        defer { close(fd) }
+        var s = stat()
+        if fstatat(fd, nameC(p), &s, AT_SYMLINK_NOFOLLOW) != 0 { throw sys() }
+        let k = Commander.Kennung(stat: s)
+        guard k.istOrdner, k.inode == erwartet.inode, k.geraet == erwartet.geraet else {
+            throw Commander.DateiFehler.zwischendateiFremd("Ordner weicht ab")
+        }
+        if unlinkat(fd, nameC(p), AT_REMOVEDIR) != 0 { throw sys() }
     }
 }
