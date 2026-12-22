@@ -108,9 +108,12 @@ enum MetadatenSchreibAufruf {
     /// Hat die Datei eine IPTC-Prüfsumme (`Photoshop:IPTCDigest`), die zum IPTC-Block passt? Dann muss ein Schreiben in IPTC sie
     /// nachführen, sonst meldet ExifTool „IPTCDigest is not current“ (Kontrolle schlägt fehl, andere Programme halten XMP für veraltet).
     /// War sie schon veraltet, bleibt sie, wie sie ist: Das Nachführen erklärte XMP und IPTC sonst für abgeglichen.
+    /// Prüfsumme ohne IPTC-Block (Photoshop legt sie auch dann an, als MD5 von nichts oder als Nullen): Der ganze Block entsteht erst durch
+    /// uns, sie wird also mit geschrieben. Sonst scheiterte jede solche Datei an derselben Warnung.
     static func digestAktuell(_ a: MetadatenAnsicht) -> Bool {
         func wert(_ name: String) -> String? { a.felder.first { $0.name == name }?.wert }
         guard let gespeichert = wert("IPTCDigest") else { return false }
+        if !a.felder.contains(where: { $0.gruppe0 == "IPTC" }) { return true }
         return gespeichert == wert("CurrentIPTCDigest")
     }
 

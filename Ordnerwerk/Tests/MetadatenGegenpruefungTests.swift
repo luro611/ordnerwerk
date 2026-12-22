@@ -274,4 +274,63 @@ struct MetadatenGegenpruefungTests {
             #expect(MetadatenSchreibAufruf.digestAktuell(a) == !veraltet)
         }
     }
+
+    @Test("Schreiben: Prüfsumme vorhanden, aber noch kein IPTC (Photoshop-Scans): der erste IPTC-Block wird geschrieben, die Prüfsumme passt danach")
+    func iptcPruefsummeOhneIPTC() throws {
+        for art in [MBaum.Art.tiff, .jpeg] {
+            for summe in ["d41d8cd98f00b204e9800998ecf8427e", "00000000000000000000000000000000"] {
+                let m = try MBaum()
+                let u = try m.bild(art == .tiff ? "a.tif" : "a.jpg", art: art, tags: ["-Photoshop:IPTCDigest=\(summe)", "-XMP-dc:Creator=Test"])
+                let w = try PWelt(.swapKlon, name: u.lastPathComponent, daten: Data(contentsOf: u))
+                w.echt = ExifToolWerkzeug()
+                let d = try w.planDateiEcht { $0.titel = .setzen("Haus") }
+                let r = try w.pipeline(d, gruendlich: true).ausfuehren()
+                #expect(r.istGeaendert, "\(art) \(summe): \(r)")
+                let a = try m.lies(URL(fileURLWithPath: w.zielPfad))
+                #expect(a.feld("IPTC:ObjectName")?.wert == "Haus")
+                #expect(MetadatenSchreibAufruf.digestAktuell(a), "\(art) \(summe)")
+                #expect(a.warnungen.isEmpty, "\(a.warnungen)")
+            }
+        }
+    }
+
+    @Test("Schreiben (TIFF): passende Prüfsumme wird nachgeführt, auch wenn das letzte IPTC-Feld entfernt wird")
+    func iptcPruefsummeTIFF() throws {
+        for leeren in [false, true] {
+            let m = try MBaum()
+            let u = try m.bild("a.tif", art: .tiff, tags: ["-IPTC:ObjectName=Alt", "-XMP-dc:Title=Alt", "-Photoshop:IPTCDigest=new"])
+            let w = try PWelt(.swapKlon, name: "a.tif", daten: Data(contentsOf: u))
+            w.echt = ExifToolWerkzeug()
+            let d = try w.planDateiEcht { $0.titel = leeren ? .leeren : .setzen("Neu") }
+            let r = try w.pipeline(d, gruendlich: true).ausfuehren()
+            #expect(r.istGeaendert, "leeren=\(leeren): \(r)")
+            #expect(MetadatenSchreibAufruf.digestAktuell(try m.lies(URL(fileURLWithPath: w.zielPfad))), "leeren=\(leeren)")
+        }
+    }
+
+    // MARK: Rechte mit wirklich fremder Gruppe
+
+    @Test("Rechte übernehmen: Eine Gruppe, die sich nicht setzen lässt, öffnet die Datei nie weiter; 0644 wird übernommen")
+    func rechteFremdeGruppe() throws {
+        let b = try TestBaum()
+        // In `/private/tmp` angelegte Dateien erben die Gruppe `wheel`; ein normaler Benutzer kann sie anderswo nicht setzen.
+        let quelle = "/private/tmp/ordnerwerk-test-\(UUID().uuidString)"
+        guard FileManager.default.createFile(atPath: quelle, contents: Data("q".utf8)) else { return }
+        defer { unlink(quelle) }
+        let ziel = try b.datei("ziel.bin", "z")
+        var q = stat(), z = stat()
+        lstat(quelle, &q); lstat(ziel, &z)
+        guard q.st_gid != z.st_gid, chown(ziel, uid_t.max, q.st_gid) != 0 else { return }   // Voraussetzung fehlt (z. B. root)
+        let fs = SystemDateisystem()
+        for m: mode_t in [0o640, 0o664] {
+            chmod(quelle, m); chmod(ziel, 0o600)
+            #expect(throws: (any Error).self) { try fs.rechteUebernehmen(von: Commander.Pfad(quelle), auf: Commander.Pfad(ziel)) }
+            lstat(ziel, &z)
+            #expect(z.st_mode & 0o777 == 0o600, "\(String(m, radix: 8))")
+        }
+        chmod(quelle, 0o644); chmod(ziel, 0o600)
+        #expect(try fs.rechteUebernehmen(von: Commander.Pfad(quelle), auf: Commander.Pfad(ziel)) == EPERM)
+        lstat(ziel, &z)
+        #expect(z.st_mode & 0o777 == 0o644)
+    }
 }

@@ -650,6 +650,6 @@ Alle Korrekturen stehen im Text oben; diese Tabelle dient dem Nachprüfen. Runde
 | „Rückgängig“ nach Abbruch/Teilfehler verschwunden | mittel | bleibt angeboten |
 | Bericht fragte je Datei das Laufwerk im Haupt-Thread ab | mittel | nur beim Klick, im Hintergrund |
 
-**Aus dem ersten Handversuch (22.12.2026):** Dateien mit IPTC-Prüfsumme (`Photoshop:IPTCDigest`) scheiterten beim Schreiben von IPTC-Feldern an der neuen Warnung „IPTCDigest is not current“. War die Prüfsumme vorher passend, wird sie jetzt nachgeführt; eine veraltete bleibt.
+**Aus dem ersten Handversuch (22.12.2026):** Dateien mit IPTC-Prüfsumme (`Photoshop:IPTCDigest`) scheiterten beim Schreiben von IPTC-Feldern an der neuen Warnung „IPTCDigest is not current“. War die Prüfsumme vorher passend, wird sie jetzt nachgeführt; eine veraltete bleibt. Hat die Datei eine Prüfsumme, aber noch gar kein IPTC (häufig bei Photoshop), wird sie beim ersten IPTC-Block ebenfalls mitgeschrieben (Opus-Prüfung, Risiko mittel; vorher scheiterte jede solche Datei).
 
 **Offen (braucht Entscheidung oder Messung):** SMB ohne Laufwerks-UUID ist nach neuem Einhängen „nicht eindeutig“ (nur die Orte werden jetzt genannt); hierarchische Schlagwörter (`lr:hierarchicalSubject`) bleiben beim Entfernen stehen; „nur Begleitdatei“ bei einem JPEG nimmt die `.xmp` des RAW-Partners; darktable-Begleitdateien (leere Listen) nicht gemessen.
