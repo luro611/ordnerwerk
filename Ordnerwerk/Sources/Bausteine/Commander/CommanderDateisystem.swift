@@ -82,13 +82,6 @@ protocol CommanderDateisystem: Sendable {
 }
 
 extension CommanderDateisystem {
-    func modusSetzen(_ p: Commander.Pfad, modus: UInt16) throws {
-        let fd = p.mitC { open($0, O_RDONLY | O_NOFOLLOW | O_CLOEXEC) }
-        if fd < 0 { throw Commander.DateiFehler.sys(errno) }
-        defer { close(fd) }
-        if fchmod(fd, mode_t(modus & 0o777)) != 0 { throw Commander.DateiFehler.sys(errno) }
-    }
-
     /// Sichere Vorgabe: ohne eigene Umsetzung wird nie endgültig gelöscht.
     func endgueltigEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung, baum: [Commander.Pfad: Commander.Kennung]) throws { throw Commander.DateiFehler.sys(EPERM) }
 }
@@ -584,6 +577,16 @@ struct SystemDateisystem: CommanderDateisystem {
             if e == ENOENT || e == ENOTSUP || e == EINVAL || e == EOPNOTSUPP { return }
             throw sys(e)
         }
+    }
+
+    func modusSetzen(_ p: Commander.Pfad, modus: UInt16) throws {
+        // Relativ zum Ordner-Deskriptor (`openat`, `O_NOFOLLOW`), nie den Pfad neu auflösen (Opus 5d, niedrig).
+        let efd = try oeffneEltern(p, erwartet: nil)
+        defer { close(efd) }
+        let fd = openat(efd, nameC(p), O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+        if fd < 0 { throw sys() }
+        defer { close(fd) }
+        if fchmod(fd, mode_t(modus & 0o777)) != 0 { throw sys() }
     }
 
     func leerenOrdnerEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws {

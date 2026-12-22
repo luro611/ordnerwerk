@@ -603,9 +603,11 @@ final class MetadatenDatei {
 
         // 9.4: fertig
         var f = zeile("fertig", "tausch")
-        f.stat = try? fs.kennung(z)
+        f.stat = (try? fs.kennung(z)).map { kennungMitVolume($0) }
         if betriebsart != .neu { f.pfade = ["sicherung": s] }
         f.extra = ["modus": betriebsart.rawValue]
+        // Block 5e: ctime **nach** dem Swap (der Swap ändert sie bewusst): Rückgängig prüft damit „unsere Datei, seitdem unberührt“ (Entwurf 10.2, M-9).
+        if let st = lstatRoh(z) { f.extra?["ctime"] = String(MetadatenIdentitaet.ns(st.st_ctimespec)) }
         do { try lose(f) } catch { info.journalDefekt = true }
         zustand = .z6
         if betriebsart != .neu { info.sicherung = s }

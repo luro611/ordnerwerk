@@ -40,12 +40,39 @@ enum MetadatenWiederanlauf {
         case originalInSicherung(nr: Int)
         /// Z4: Rück-Swap (nur wenn der Zielname W ist und der Name W das Original).
         case zurueckTauschen(nr: Int)
+        // Block 5e, Tabelle 10.4 (Wiederanlauf mitten im Rückgängig)
+        /// Journal vervollständigen: das Rückgängig ist geschehen (`zurueckFertig ok`), nur das Protokoll fehlt.
+        case rueckNachtragen(nr: Int)
+        /// Nichts Bleibendes geschehen: den offenen Schritt als „nicht begonnen“ schließen (Rückgängig kann wiederholt werden).
+        case rueckSchliessen(nr: Int)
+        /// Swap-Weg: unsere geschriebene Fassung (noch unter dem Namen der Sicherung) in den Papierkorb.
+        case rueckDateiInPapierkorb(nr: Int)
+        /// Kopie-Weg: die Kopie W′ neben dem Ziel in den Papierkorb (Rückgängig nicht begonnen).
+        case rueckResteInPapierkorb(nr: Int)
+        /// Fenster zwischen (2) und (3): W′ auf den Zielnamen setzen (`RENAME_EXCL`).
+        case rueckEinsetzen(nr: Int)
+        /// Fenster: unsere Fassung aus dem Papierkorb an den Zielnamen zurückholen (überschreibt nie).
+        case rueckAusPapierkorbHolen(nr: Int)
 
         var nr: Int {
             switch self {
-            case .resteInPapierkorb(let n), .eintragNachtragen(let n), .originalInSicherung(let n), .zurueckTauschen(let n): n
+            case .resteInPapierkorb(let n), .eintragNachtragen(let n), .originalInSicherung(let n), .zurueckTauschen(let n),
+                 .rueckNachtragen(let n), .rueckSchliessen(let n), .rueckDateiInPapierkorb(let n), .rueckResteInPapierkorb(let n),
+                 .rueckEinsetzen(let n), .rueckAusPapierkorbHolen(let n): n
             }
         }
+    }
+
+    /// Einordnung eines unterbrochenen Rückgängig (Entwurf 10.4).
+    enum RueckStatus: String, Sendable, Equatable {
+        /// Das Original ist zurück (oder unsere Datei im Papierkorb); es fehlt nur das Protokoll bzw. das Wegräumen.
+        case zurueckgenommen
+        /// Nichts Bleibendes geschehen: Rückgängig kann wiederholt werden.
+        case nichtBegonnen
+        /// Zwischen „Ziel in den Papierkorb“ und „W′ einsetzen“: zwei getrennte Angebote, nie beides automatisch.
+        case fenster
+        /// Dritte Kennung am Zielnamen oder Ziel fehlt: nichts anbieten.
+        case unklar
     }
 
     struct Rest: Sendable, Equatable {
@@ -62,7 +89,16 @@ enum MetadatenWiederanlauf {
         var hinweis: Hinweis = .keiner
         var reste: [Rest] = []
         /// Z4: Hier liegt das Original (unter dem Arbeitsnamen in A), solange es noch nicht in der Sicherung ist.
+        /// Opus 5d (niedrig): auch die Datei eines Dritten, der das Ziel vor dem Swap ersetzt hat (`unterWIstFremd`); sie hält „Abschließen“ ebenso auf.
         var originalLiegtUnter: Commander.Pfad?
+        /// Unter dem Arbeitsnamen liegt **nicht** das Original, sondern eine andere reguläre Datei (die eines Dritten): nur „Zurücktauschen“ wird angeboten.
+        var unterWIstFremd = false
+        /// Block 5e: Einordnung eines **offenen Rückgängig** (Tabelle 10.4); `nil`, wenn kein Rückgängig-Schritt offen ist.
+        var rueck: RueckStatus?
+        /// Rückgängig: heutiger Ort des Ziels, unsere geschriebene Fassung (unter dem Namen der Sicherung bzw. im Papierkorb).
+        var rueckZiel: Commander.Pfad?
+        var rueckDatei: Rest?
+        var rueckPapierkorb: Rest?
         /// Hier liegt das Original bzw. die Sicherungskopie (Sicherung S).
         var sicherungOrt: Commander.Pfad?
         /// Wohin das Original aus A kommt (Sicherungspfad laut Journal, heutiger Ort).
@@ -74,7 +110,7 @@ enum MetadatenWiederanlauf {
         /// Arbeitsordner laut Journal (heutiger Ort); dient dem Aufräumen leerer Ordner und dem Hinweis, wo zu suchen ist.
         var arbeitsordner: Commander.Pfad?
         /// Noch nicht aufgelöst (blockiert einen neuen Lauf auf dieselbe Datei, bis der Befund angesehen wurde).
-        var offen: Bool { status != .fertig }
+        var offen: Bool { status != .fertig || rueck != nil }
     }
 
     struct Befund: Sendable {
@@ -91,7 +127,7 @@ enum MetadatenWiederanlauf {
         /// Gründe, die „Abschließen“ **ganz** sperren: ein Original unter dem Arbeitsnamen, ein fehlendes Laufwerk oder der Zustand
         /// „getauscht“ (erst „Eintrag nachtragen“, sonst kennt Rückgängig den Austausch nicht).
         private var harteSperre: Bool {
-            dateien.contains { $0.status == .getauscht || $0.originalLiegtUnter != nil || $0.status == .nichtAngeschlossen }
+            dateien.contains { $0.status == .getauscht || $0.originalLiegtUnter != nil || $0.status == .nichtAngeschlossen || $0.rueck == .fenster }
         }
         /// Fremde Dateien im Arbeitsordner (weder Rest noch Original): „Abschließen“ nur nach ausdrücklicher Bestätigung.
         var fremdeDateien: [Commander.Pfad] { dateien.flatMap(\.fremde) }
@@ -124,7 +160,7 @@ enum MetadatenWiederanlauf {
     /// Je Nr die Zeilen (in Reihenfolge), und zwar **ab der letzten `absicht arbeit`** der Nr (Opus 5b/5c): Der Lauf wiederholt eine Datei nach
     /// `swapUnbrauchbar` mit derselben Nr; der erste Versuch (`fehler`) darf einen Absturz im zweiten nicht verdecken. Einfacher als eine neue
     /// Nr (die Nr ist der Index im Plan und kommt auch im Bericht und später im Rückgängig vor).
-    private static func jeNr(_ j: Commander.JournalInhalt) -> [Int: [Commander.JournalZeile]] {
+    static func jeNr(_ j: Commander.JournalInhalt) -> [Int: [Commander.JournalZeile]] {
         var m: [Int: [Commander.JournalZeile]] = [:]
         for z in j.zeilen {
             guard let n = z.nr else { continue }
@@ -149,7 +185,11 @@ enum MetadatenWiederanlauf {
         for (_, z) in jeNr(j) {
             guard let arb = z.last(where: { $0.t == "absicht" && $0.s == "arbeit" }), let ziel = arb.pfade?["ziel"] else { continue }
             if z.contains(where: { $0.t == "fehler" }) { continue }
-            if z.contains(where: { $0.t == "fertig" && $0.s == "tausch" }) { continue }
+            if z.contains(where: { $0.t == "fertig" && $0.s == "tausch" }) {
+                // Block 5e: ein unterbrochenes Rückgängig hält die Datei ebenfalls offen (kein neuer Lauf, bis der Befund gesehen wurde).
+                if MetadatenRueckgaengig.Referenz(nr: 0, zeilen: z)?.offeneSchritte.isEmpty == false { r.insert(ziel) }
+                continue
+            }
             r.insert(ziel)
         }
         return r
@@ -195,6 +235,8 @@ enum MetadatenWiederanlauf {
     static func einordnen(nr: Int, zeilen z: [Commander.JournalZeile], fs: CommanderDateisystem, volumes: VolumeAuskunft) -> Datei? {
         guard let arb = z.last(where: { $0.t == "absicht" && $0.s == "arbeit" }), let zielJ = arb.pfade?["ziel"] else { return nil }
         if z.contains(where: { $0.t == "fehler" }) { return nil }
+        // Block 5e: ein offener Rückgängig-Schritt geht vor (Tabelle 10.4).
+        if let r = MetadatenRueckgaengig.einordnen(nr: nr, zeilen: z, fs: fs, volumes: volumes) { return r }
         let tau = z.last(where: { $0.t == "absicht" && $0.s == "tausch" })
         let tauFertig = z.contains { $0.t == "fertig" && $0.s == "tausch" }
         let sich = z.last(where: { $0.t == "absicht" && $0.s == "sicherung" })
@@ -255,7 +297,13 @@ enum MetadatenWiederanlauf {
 
         // Wo liegt das Original (Swap) bzw. die Sicherung?
         var originalInA: Commander.Pfad?
-        if modus == "swap", let wOrt, let k = try? fs.kennung(wOrt), gleichesObjekt(k, o, dauerhaft: dauerhaft) { originalInA = wOrt }
+        var fremdUnterW = false
+        if modus == "swap", let wOrt, let k = try? fs.kennung(wOrt), k.artWert == .datei {
+            if gleichesObjekt(k, o, dauerhaft: dauerhaft) { originalInA = wOrt }
+            // Opus 5d: Ein Dritter hat das Ziel vor dem Swap ersetzt; nach dem Swap liegt dessen Datei unter W (reguläre Datei ungleich W und O).
+            // Dasselbe prüft die Pipeline (9.2) vor dem Rück-Swap; nur der Zielname muss noch W sein (unten).
+            else if !gleichesObjekt(k, wRef, dauerhaft: dauerhaft) { fremdUnterW = true }
+        }
         var sicherungOrt: Commander.Pfad?
         if modus != "neu" {
             var kandidaten: [Commander.Pfad] = []
@@ -350,6 +398,11 @@ enum MetadatenWiederanlauf {
                 switch modus {
                 case "swap":
                     if originalInA != nil { angebote = [.originalInSicherung(nr: nr), .zurueckTauschen(nr: nr)] }
+                    else if fremdUnterW, let wOrt {
+                        // Das Original liegt hier nicht (ein Dritter hat vor dem Swap ersetzt): nur Zurücktauschen, nie „in die Sicherung“.
+                        d.originalLiegtUnter = wOrt; d.unterWIstFremd = true
+                        angebote = [.zurueckTauschen(nr: nr)]
+                    }
                     else if sicherungOrt != nil { angebote = [.eintragNachtragen(nr: nr)] }
                     else { d.status = .unklar; d.hinweis = .originalNichtGefunden }
                 case "ersetzen":
@@ -357,8 +410,8 @@ enum MetadatenWiederanlauf {
                     else { d.status = .unklar; d.hinweis = .originalNichtGefunden }
                 default: angebote = [.eintragNachtragen(nr: nr)]
                 }
-                // „A aufräumen erst danach“: solange das Original noch in A liegt, wird nichts weggelegt.
-                if originalInA == nil {
+                // „A aufräumen erst danach“: solange das Original (oder die Fremddatei) noch in A liegt, wird nichts weggelegt.
+                if originalInA == nil && !d.unterWIstFremd {
                     d.reste = reste(mitW: false, mitSicherungskopie: false)
                     if !d.reste.isEmpty { angebote.append(.resteInPapierkorb(nr: nr)) }
                 }
@@ -389,6 +442,7 @@ enum MetadatenWiederanlauf {
                 d.status = .getauscht
                 d.originalLiegtUnter = originalInA
                 if originalInA != nil { d.angebote = [.originalInSicherung(nr: nr), .zurueckTauschen(nr: nr)] }
+                else if fremdUnterW, let wOrt { d.originalLiegtUnter = wOrt; d.unterWIstFremd = true; d.angebote = [.zurueckTauschen(nr: nr)] }
                 else if sicherungOrt != nil { d.angebote = [.eintragNachtragen(nr: nr)] }
                 else { d.status = .unklar; d.hinweis = .originalNichtGefunden }
                 return abschluss(d)
@@ -414,22 +468,22 @@ enum MetadatenWiederanlauf {
             self.fs = fs; self.volumes = volumes; self.senke = senke
         }
 
-        private func schreiber(_ url: URL) throws -> Commander.JournalSchreiber {
+        func schreiber(_ url: URL) throws -> Commander.JournalSchreiber {
             Commander.JournalSchreiber(senke: try senke?(url) ?? Commander.DateiJournalSenke(vorhandene: url))
         }
 
-        private func mitVolume(_ k: Commander.Kennung, _ p: Commander.Pfad) -> Commander.Kennung {
+        func mitVolume(_ k: Commander.Kennung, _ p: Commander.Pfad) -> Commander.Kennung {
             var k = k
             let v = volumes.faehigkeiten(fuer: p.eltern.text)
             k.volumeUUID = v.volumeUUID; k.mountpunkt = v.mountpunkt
             return k
         }
 
-        private func zeile(_ t: String, nr: Int, _ s: String?) -> Commander.JournalZeile {
+        func zeile(_ t: String, nr: Int, _ s: String?) -> Commander.JournalZeile {
             var z = Commander.JournalZeile(t: t); z.nr = nr; z.s = s; return z
         }
 
-        private func datei(_ b: Befund, _ nr: Int) throws -> Datei {
+        func datei(_ b: Befund, _ nr: Int) throws -> Datei {
             guard let d = b.dateien.first(where: { $0.nr == nr }) else { throw Fehler.nichtMoeglich("keine offene Datei") }
             return d
         }
@@ -463,7 +517,7 @@ enum MetadatenWiederanlauf {
 
         /// Leere Hilfsordner entfernen (nur wenn wirklich leer; nie etwas anderes): `.ordnerwerk-tmp`, `<Lauf>` und `.ordnerwerk-sicherung`.
         /// Auch ohne Reste (Opus 5b/5c): nach „nicht begonnen“ ohne Reste oder nach „Eintrag nachtragen“ blieben sie sonst liegen.
-        private func leereOrdnerAufraeumen(_ d: Datei) {
+        func leereOrdnerAufraeumen(_ d: Datei) {
             var kandidaten: [Commander.Pfad] = []
             if let a = d.arbeitsordner, String(decoding: a.name, as: UTF8.self) == ".ordnerwerk-tmp" { kandidaten.append(a) }
             var lauf: [Commander.Pfad] = d.reste.map(\.pfad.eltern)
@@ -631,6 +685,12 @@ enum MetadatenWiederanlauf {
             case .eintragNachtragen(let nr): try w.eintragNachtragen(befund, nr: nr)
             case .originalInSicherung(let nr): try w.originalInSicherung(befund, nr: nr)
             case .zurueckTauschen(let nr): try w.zurueckTauschen(befund, nr: nr)
+            case .rueckNachtragen(let nr): try w.rueckNachtragen(befund, nr: nr)
+            case .rueckSchliessen(let nr): try w.rueckSchliessen(befund, nr: nr)
+            case .rueckDateiInPapierkorb(let nr): try w.rueckDateiInPapierkorb(befund, nr: nr)
+            case .rueckResteInPapierkorb(let nr): try w.rueckResteInPapierkorb(befund, nr: nr)
+            case .rueckEinsetzen(let nr): try w.rueckEinsetzen(befund, nr: nr)
+            case .rueckAusPapierkorbHolen(let nr): try w.rueckAusPapierkorbHolen(befund, nr: nr)
             }
             return try analysiere(url, fs: fs, volumes: volumes)
         }

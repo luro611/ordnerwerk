@@ -258,6 +258,7 @@ final class ZaehlDS: CommanderDateisystem, @unchecked Sendable {
     func rechteUebernehmen(von q: Commander.Pfad, auf z: Commander.Pfad) throws -> Int32 { try innen.rechteUebernehmen(von: q, auf: z) }
     func dateiAnlegen(_ p: Commander.Pfad, inhalt: Data, eltern: Commander.Kennung?) throws -> Commander.Kennung { try innen.dateiAnlegen(p, inhalt: inhalt, eltern: eltern) }
     func aclEntfernen(_ p: Commander.Pfad) throws { try innen.aclEntfernen(p) }
+    func modusSetzen(_ p: Commander.Pfad, modus: UInt16) throws { try innen.modusSetzen(p, modus: modus) }
     func leerenOrdnerEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws { try innen.leerenOrdnerEntfernen(p, erwartet: erwartet) }
 }
 
@@ -303,5 +304,6 @@ final class FlagDS: CommanderDateisystem, @unchecked Sendable {
     func rechteUebernehmen(von q: Commander.Pfad, auf z: Commander.Pfad) throws -> Int32 { try innen.rechteUebernehmen(von: q, auf: z) }
     func dateiAnlegen(_ p: Commander.Pfad, inhalt: Data, eltern: Commander.Kennung?) throws -> Commander.Kennung { try innen.dateiAnlegen(p, inhalt: inhalt, eltern: eltern) }
     func aclEntfernen(_ p: Commander.Pfad) throws { try innen.aclEntfernen(p) }
+    func modusSetzen(_ p: Commander.Pfad, modus: UInt16) throws { try innen.modusSetzen(p, modus: modus) }
     func leerenOrdnerEntfernen(_ p: Commander.Pfad, erwartet: Commander.Kennung) throws { try innen.leerenOrdnerEntfernen(p, erwartet: erwartet) }
 }

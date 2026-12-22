@@ -200,6 +200,9 @@ struct MetadatenAustauschTests {
             }).ausfuehren()
             let n = basis.ds.anzahlSchritte
             #expect(grenze.wert > 2 && grenze.wert < n, "\(m): Grenze \(grenze.wert) von \(n)")
+            // Vorab (c): Die Grenze liegt mindestens hinter den Schritten bis `vollenden` (gleich für alle Betriebsarten).
+            let vollIdx = (basis.ds.namen.firstIndex(of: "syncVoll") ?? -1) + 1
+            #expect(vollIdx > 0 && grenze.wert >= vollIdx, "\(m): Grenze \(grenze.wert) vor syncVoll (\(vollIdx))")
             for i in 0...n {
                 let w = try PWelt(m)
                 let pfad = w.bildPfad

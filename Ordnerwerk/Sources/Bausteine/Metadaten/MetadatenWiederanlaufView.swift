@@ -94,6 +94,21 @@ enum MetadatenWiederanlaufTexte {
         case .eintragNachtragen: tr("mwa.a.nachtragen")
         case .originalInSicherung: tr("mwa.a.sicherung")
         case .zurueckTauschen: tr("mwa.a.zurueck")
+        case .rueckNachtragen: tr("mwa.a.rueckNachtragen")
+        case .rueckSchliessen: tr("mwa.a.rueckSchliessen")
+        case .rueckDateiInPapierkorb: tr("mwa.a.rueckDatei")
+        case .rueckResteInPapierkorb: tr("mwa.a.rueckReste")
+        case .rueckEinsetzen: tr("mwa.a.rueckEinsetzen")
+        case .rueckAusPapierkorbHolen: tr("mwa.a.rueckHolen")
+        }
+    }
+
+    static func rueck(_ r: MetadatenWiederanlauf.RueckStatus) -> String {
+        switch r {
+        case .zurueckgenommen: tr("mwa.r.zurueckgenommen")
+        case .nichtBegonnen: tr("mwa.r.nichtBegonnen")
+        case .fenster: tr("mwa.r.fenster")
+        case .unklar: tr("mwa.r.unklar")
         }
     }
 }
@@ -146,7 +161,7 @@ struct MetadatenWiederanlaufBlatt: View {
                 ForEach(b.dateien.filter(\.offen), id: \.nr) { d in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: d.ziel.text).font(.system(.callout, design: .monospaced)).lineLimit(1).truncationMode(.middle)
-                        Text(verbatim: MetadatenWiederanlaufTexte.status(d.status)).font(.callout)
+                        Text(verbatim: d.rueck.map(MetadatenWiederanlaufTexte.rueck) ?? MetadatenWiederanlaufTexte.status(d.status)).font(.callout)
                         if let h = MetadatenWiederanlaufTexte.hinweis(d.hinweis) { Text(verbatim: h).font(.callout).foregroundStyle(.secondary) }
                         if d.hinweis == .originalNichtGefunden {
                             // Opus 5b/5c: sagen, wo Lutz suchen soll (Sicherungsordner und Arbeitsordner laut Protokoll).
