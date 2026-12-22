@@ -36,6 +36,11 @@ Ordnerwerk → Betrachter → Testordner öffnen → Bilder markieren → **Meta
 
 Zu Test 7: Neben den Fotos entsteht `.ordnerwerk-sicherung` mit den Originalen. Sie belegt auch auf dem Server Platz.
 
+Zusätzlich bei Test 6 (NAS):
+
+- Eine Datei, die für Gruppe und alle gleich lesbar ist (der Normalfall), muss geschrieben werden. Meldet der Bericht bei allen Dateien „fehlgeschlagen“ und hält nach drei Fehlern an: Bescheid geben.
+- Nach dem Schreiben darf neben jedem Foto höchstens **eine** Begleitdatei liegen (nicht `bild.xmp` und `bild.jpg.xmp` zugleich).
+
 Wenn etwas nicht stimmt: nichts löschen, Bericht abfotografieren, mir sagen. Das Original liegt in `.ordnerwerk-sicherung` neben dem Foto (im Finder ⇧⌘. drücken, um den Ordner zu sehen).
 
 Die Release-Version wird durch die Testversion mitgeprüft (sie wird als Release gebaut). Freigeschaltet wird erst, wenn alle Tests bestanden sind, als eigener Commit.

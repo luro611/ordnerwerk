@@ -536,15 +536,15 @@ struct SystemDateisystem: CommanderDateisystem {
         if fstat(fd, &zs) != 0 { throw sys() }
         // Der Besitzer ist nicht änderbar (die App läuft nie als root): er muss schon stimmen.
         if zs.st_uid != qs.st_uid && qs.st_uid != geteuid() { throw sys(EPERM) }
-        if fchmod(fd, mode_t(qs.st_mode & 0o777)) != 0 { throw sys() }
-        if qs.st_gid != zs.st_gid {
-            if fchown(fd, uid_t.max, qs.st_gid) != 0 {
-                let e = errno
-                if let f = Self.gruppeFehlgeschlagen(fd: fd, modus: mode_t(qs.st_mode & 0o777), errno: e) { throw f }
-                return e
-            }
+        let modus = mode_t(qs.st_mode & 0o777)
+        // Erst die Gruppe, dann die Rechte: Sonst gälten die Gruppen-Rechte kurz für eine andere Gruppe.
+        var gruppe: Int32 = 0
+        if qs.st_gid != zs.st_gid, fchown(fd, uid_t.max, qs.st_gid) != 0 {
+            gruppe = errno
+            if let f = Self.gruppeFehlgeschlagen(fd: fd, modus: modus, errno: gruppe) { throw f }
         }
-        return 0
+        if fchmod(fd, modus) != 0 { throw sys() }
+        return gruppe
     }
 
     /// Entwurf 6.3 „nie weiter öffnen“: Scheitert das Übernehmen der Gruppe und unterscheiden sich Gruppen- und Welt-Rechte des Originals
