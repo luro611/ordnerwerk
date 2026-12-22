@@ -537,7 +537,9 @@ Kein Schreiben in MakerNotes, GPS, Seriennummern; kein BigTIFF, HEIC, WebP, PSD,
 
 ---
 
-## 16. Offene Fragen an Lutz (jede mit Empfehlung; keine blockiert 5a)
+## 16. Fragen an Lutz (jede mit Empfehlung)
+
+**Entschieden von Lutz am 22.12.2026: alle Empfehlungen F1 bis F7 übernommen, Block 5 wird gebaut (Teilblöcke 5a bis 5f, Reihenfolge Abschnitt 15).** Zu F7: Die echten Scans stellt Lutz bereit, bevor 5a die Positivliste misst; bis dahin gilt „Schalter für vorbestehende Warnungen aus“, jede Warnung ist ein Fehler. Die Fragen folgen samt Empfehlung als Begründung.
 
 **F1. Mehrzeilige Werte (Beschreibung mit Zeilenumbruch).** Der Weg `-TAG<=Datei` funktioniert (gemessen). Soll er schon in 2.2.0 hinein, oder bleiben Umbrüche vorerst Leerzeichen (wie in Block 4, mit Warnung in der Vorschau)?
 *Empfehlung:* **bei Leerzeichen bleiben** und mehrzeilig als eigenen kleinen Block danach bauen; der Plan, die Längengrenzen und die Vorschau müssten dafür geändert werden, und wie Fotos und Lightroom Umbrüche in EXIF/IIM zeigen, ist nicht gemessen.
