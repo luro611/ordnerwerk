@@ -60,6 +60,8 @@ final class MetadatenLauf: @unchecked Sendable {
         case tokenUngueltig
         case tokenVerbraucht
         case laeuftSchon
+        /// Ein früherer Lauf ist unterbrochen und gehört zu denselben Dateien: erst den Befund ansehen (Entwurf 4 Schritt 0, 9.2).
+        case unterbrochenerLauf
         case exifToolFehlt
         case journalPlatz
         case journalNichtSchreibbar(Int32)
@@ -116,6 +118,10 @@ final class MetadatenLauf: @unchecked Sendable {
         defer { aktionsSperre.freigeben() }
         let aktivitaet = CommanderAktivitaet("Ordnerwerk Metadaten schreiben")
         defer { _ = aktivitaet }
+
+        // Offene Journale früherer Läufe zu denselben Dateien: kein neuer Lauf, bis der Befund angesehen wurde (Schritt 0).
+        // Unter der Aktionssperre gelesen, damit kein laufendes Journal als unterbrochen gilt.
+        if !MetadatenWiederanlauf.konflikte(mit: ziele, journalOrdner: optionen.journalOrdner).isEmpty { return .failure(.unterbrochenerLauf) }
 
         guard werkzeug.bereit() else { return .failure(.exifToolFehlt) }
 

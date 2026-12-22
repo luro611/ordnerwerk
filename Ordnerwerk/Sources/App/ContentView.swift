@@ -3,6 +3,8 @@ import SwiftUI
 struct ContentView: View {
     @Environment(AuftragsSpeicher.self) private var speicher
     @State private var auswahl: Baustein = .auftraege
+    /// Unterbrochene Metadaten-Läufe (Block 5c): nur ein Hinweis beim Start, nichts geschieht von selbst.
+    @State private var metadatenWiederanlauf = MetadatenWiederanlaufSteuerung()
 
     var body: some View {
         NavigationSplitView {
@@ -23,6 +25,8 @@ struct ContentView: View {
                 try? await Task.sleep(for: .seconds(900))
             }
         }
+        .task { metadatenWiederanlauf.suche() }
+        .sheet(isPresented: $metadatenWiederanlauf.blattOffen) { MetadatenWiederanlaufBlatt(steuerung: metadatenWiederanlauf) }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             UeberfaelligStatus.shared.aktualisieren(auftraege: speicher.auftraege)
         }
