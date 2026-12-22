@@ -129,7 +129,15 @@ final class MetadatenDatei {
         s = sdir.anhaengen(z.name)
     }
 
+    /// Betriebsart `neu`: die Begleitdatei gibt es noch nicht.
     private var neu: Bool { datei.neueBegleitdatei }
+    /// Block 5d: Betriebsart `aendern` auf einer **vorhandenen** `.xmp` (Arbeitskopie = Kopie der `.xmp`; Original ist die Begleitdatei,
+    /// das Bild bleibt unberührt). Ziel, Identität und Sicherung gehören der Begleitdatei.
+    private var begleitUpdate: Bool { datei.begleitVorhanden }
+    /// Ziel ist eine XMP-Datei (neu oder vorhanden): kein Bild-Hash, keine Bildmaße, jede Warnung ist ein Fehler (Entwurf N2-5).
+    private var xmp: Bool { datei.erwarteterTyp == "XMP" }
+    /// Die Datei, deren Merkmale vor dem Austausch frisch gelesen werden: bei einer vorhandenen Begleitdatei sie selbst, sonst das Bild.
+    private var pruefDatei: Commander.Pfad { begleitUpdate ? z : bild }
     private var ident: MetadatenIdentitaet? { datei.identitaet }
     private var ohnePosix: Bool { MetadatenDateiMerkmale.ohnePosixRechte.contains(v.dateisystem) }
     private var fs: CommanderDateisystem { ctx.fs }
@@ -264,8 +272,9 @@ final class MetadatenDatei {
     private func vorab() throws -> MetadatenDateiAusgang? {
         for pf in [bild, z] where Array(pf.text.utf8) != pf.bytes { return .uebersprungen(.nichtLesbar("pfad")) }
         if !neu && ident == nil { return .uebersprungen(.hatSichGeaendert) }
-        let m = ctx.merkmale(bild, ctx.umgebung)
+        let m = ctx.merkmale(pruefDatei, ctx.umgebung)
         if let g = MetadatenVorabpruefung.pruefen(frisch: m, gegen: datei) { return .uebersprungen(g) }
+        if let g = begleitMehrdeutig() { return .uebersprungen(g) }
         v = ctx.volumes.faehigkeiten(fuer: p.text)
         if v.nurLesen || !MetadatenVorabpruefung.erlaubteDateisysteme.contains(v.dateisystem) {
             return .uebersprungen(.laufwerkNichtUnterstuetzt(v.dateisystem))
@@ -277,6 +286,13 @@ final class MetadatenDatei {
         let bedarf: Int64 = neu ? 1_048_576 : datei.groesse * (v.klonen ? 2 : 3)
         if !MetadatenVorabpruefung.platzReicht(frei: fs.freierPlatz(bei: p), bedarf: bedarf) { return .uebersprungen(.zuWenigPlatz) }
         return nil
+    }
+
+    /// Bei einer vorhandenen Begleitdatei: ist inzwischen eine zweite Namensform entstanden (nicht mehr eindeutig)?
+    private func begleitMehrdeutig() -> MetadatenUebersprungen? {
+        guard begleitUpdate else { return nil }
+        let b = ctx.merkmale(bild, ctx.umgebung)
+        return b.begleitdateiAnzahl > 1 ? .begleitdateiMehrdeutig : nil
     }
 
     // MARK: Schritt 2: Arbeitsordner und Arbeitskopie
@@ -343,7 +359,7 @@ final class MetadatenDatei {
     /// Typen, die die Pipeline schreibt (Entwurf 4 Schritt 3).
     static let erlaubteTypen: Set<String> = ["JPEG", "TIFF", "PNG", "XMP"]
 
-    private var hashen: Bool { ctx.gruendlich && !neu }
+    private var hashen: Bool { ctx.gruendlich && !xmp }
 
     private func vorherLesen() throws {
         let r = try ctx.werkzeug.lesen(ordner: a.text, name: wName, mitHash: hashen, abbruch: ctx.abbruch)
@@ -527,8 +543,8 @@ final class MetadatenDatei {
     // MARK: Schritt 8 und 8b
 
     private func originalPruefen() throws {
-        let m = ctx.merkmale(bild, ctx.umgebung)
-        if let g = MetadatenVorabpruefung.pruefen(frisch: m, gegen: datei) {
+        let m = ctx.merkmale(pruefDatei, ctx.umgebung)
+        if let g = MetadatenVorabpruefung.pruefen(frisch: m, gegen: datei) ?? begleitMehrdeutig() {
             var x = Fehler("original.geaendert"); x.uebersprungen = g; throw x
         }
         guard let pNeu = try ds("ordner.lesen", { try fs.kennung(p) }), let pk = pK, pNeu.inode == pk.inode,

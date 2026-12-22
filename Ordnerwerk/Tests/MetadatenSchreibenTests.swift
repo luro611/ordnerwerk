@@ -626,12 +626,17 @@ import Darwin
         #expect(try grund(d) == .ordnerNichtBeschreibbar)
         #expect(try grund(d, nurBegleit: true) == .ordnerNichtBeschreibbar)
         chmod(ordner, 0o755)
-        // Begleitdatei vorhanden in allen drei Namensformen (begleitdateiVorhandenWirdUebersprungen)
+        // Begleitdatei vorhanden in allen drei Namensformen: seit 5d liest der Plan sie und aktualisiert **sie** (Entwurf 7 Nr. 14, F6).
         for (i, form) in ["x.xmp", "x.jpg.xmp", "x.XMP"].enumerated() {
             let j = try m.bild("x\(i).jpg", unterordner: "f\(i)")
             let neuName = "x\(i)" + form.dropFirst()
-            try Data("<x/>".utf8).write(to: URL(fileURLWithPath: m.baum.p("f\(i)/\(neuName)")))
-            #expect(try grund(j, nurBegleit: true) == .begleitdateiVorhanden, Comment(rawValue: form))
+            let sidecar = m.baum.p("f\(i)/\(neuName)")
+            try MetadatenSchreibAufruf.minimalXMPPaket.write(to: URL(fileURLWithPath: sidecar))
+            let d = try m.plan({ var e = MetadatenEingabe(); e.titel = .setzen("T"); e.optionen.nurBegleitdatei = true; return e }(), [j]).dateien[0]
+            #expect(d.uebersprungen == nil && d.begleitVorhanden && d.ziel != .datei, Comment(rawValue: form))
+            // Ziel ist die vorhandene Datei (gleiche Inode), nicht eine neue `Name.xmp`.
+            var sa = stat(), sb = stat()
+            #expect(lstat(sidecar, &sa) == 0 && lstat(d.zielRoh?.text ?? "", &sb) == 0 && sa.st_ino == sb.st_ino, Comment(rawValue: form))
             #expect(try grund(j) == nil, "Bilddatei als Ziel stört die Begleitdatei nicht")
         }
         // Weder Paket noch geschützter Ort in einem normalen Wegwerf-Ordner.

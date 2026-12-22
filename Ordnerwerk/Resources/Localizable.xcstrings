@@ -57304,6 +57304,111 @@
           }
         }
       }
+    },
+    "mbl.skip.begleitMehrdeutig": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es gibt mehrere Begleitdateien (z. B. Name.xmp und Name.NEF.xmp): nicht eindeutig, wird übersprungen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are several sidecar files (for example Name.xmp and Name.NEF.xmp): ambiguous, skipped."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il existe plusieurs fichiers annexes (par ex. Nom.xmp et Nom.NEF.xmp) : ambigu, ignoré."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay varios archivos auxiliares (por ejemplo Nombre.xmp y Nombre.NEF.xmp): ambiguo, se omite."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esistono più file sidecar (ad es. Nome.xmp e Nome.NEF.xmp): ambiguo, saltato."
+          }
+        }
+      }
+    },
+    "mbl.skip.begleitKeinXMP": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die vorhandene Begleitdatei ist keine gültige XMP-Datei: wird übersprungen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The existing sidecar file is not a valid XMP file: skipped."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier annexe existant n’est pas un fichier XMP valide : ignoré."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo auxiliar existente no es un XMP válido: se omite."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file sidecar esistente non è un file XMP valido: saltato."
+          }
+        }
+      }
+    },
+    "mbl.vorschau.fotosBegleit": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweis: Fotos (die Mac-App) ignoriert Begleitdateien (.xmp). Programme wie Lightroom lesen sie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note: Photos (the Mac app) ignores sidecar files (.xmp). Apps such as Lightroom read them."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remarque : Photos (l’app Mac) ignore les fichiers annexes (.xmp). Des apps comme Lightroom les lisent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso: Fotos (la app del Mac) ignora los archivos auxiliares (.xmp). Apps como Lightroom sí los leen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota: Foto (l’app del Mac) ignora i file sidecar (.xmp). App come Lightroom li leggono."
+          }
+        }
+      }
     }
   }
 }

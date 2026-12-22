@@ -76,6 +76,8 @@ final class MBaum {
         let ansichten = try MetadatenLeser.lesenSynchron(urls).get()
         var q: [MetadatenPlaner.Quelle] = []
         for (i, u) in urls.enumerated() { q.append(.init(ansicht: ansichten[i], merkmale: MetadatenDateiMerkmale.lesen(u, umgebung: umgebung))) }
+        // 5d (F6): vorhandene Begleitdateien lesen, wie es die Oberfläche tut.
+        q = MetadatenBegleitQuellen.ergaenzen(q, nurBegleitdatei: eingabe.optionen.nurBegleitdatei, umgebung: umgebung)
         return MetadatenPlaner.planen(eingabe, quellen: q)
     }
 

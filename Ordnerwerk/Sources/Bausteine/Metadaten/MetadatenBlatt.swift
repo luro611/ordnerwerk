@@ -319,6 +319,11 @@ struct MetadatenVorschauListe: View {
                 Toggle("mbl.vorschau.nurGeaenderte", isOn: $nurGeaenderte).toggleStyle(.checkbox)
             }
             .font(.callout).foregroundStyle(.secondary).padding(.horizontal, 12).padding(.vertical, 8)
+            if plan.hatBegleitdateien {
+                Label("mbl.vorschau.fotosBegleit", systemImage: "info.circle")
+                    .font(.callout).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.bottom, 8)
+            }
             Divider()
             List(dateien) { d in
                 DisclosureGroup {
@@ -360,6 +365,8 @@ struct MetadatenVorschauListe: View {
         case .nurInICloud: "mbl.skip.nurInICloud"
         case .fremderBesitzer: "mbl.skip.fremderBesitzer"
         case .begleitdateiVorhanden: "mbl.skip.begleitVorhanden"
+        case .begleitdateiMehrdeutig: "mbl.skip.begleitMehrdeutig"
+        case .begleitdateiKeinXMP: "mbl.skip.begleitKeinXMP"
         case .begleitdateiDoppelt: "mbl.skip.begleitDoppelt"
         case .dateiDoppelt: "mbl.skip.dateiDoppelt"
         case .aclVerbietet: "mbl.skip.acl"

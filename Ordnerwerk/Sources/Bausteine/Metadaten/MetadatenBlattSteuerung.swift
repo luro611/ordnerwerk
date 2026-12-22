@@ -39,6 +39,7 @@ final class MetadatenBlattSteuerung {
         aufgabe?.cancel()
         aufgabe = Task { [weak self] in
             let ergebnis = await MetadatenLeser.lesen(liste)
+            let nurBegleit = e.optionen.nurBegleitdatei
             let merkmale = await Task.detached(priority: .userInitiated) { () -> [MetadatenDateiMerkmale] in
                 let umgebung = CommanderSchutz.Umgebung.system()
                 return liste.map { MetadatenDateiMerkmale.lesen($0, umgebung: umgebung) }
@@ -51,7 +52,12 @@ final class MetadatenBlattSteuerung {
             case .success(let ansichten):
                 var quellen: [MetadatenPlaner.Quelle] = []
                 for (i, m) in merkmale.enumerated() where i < ansichten.count { quellen.append(.init(ansicht: ansichten[i], merkmale: m)) }
-                self.plan = MetadatenPlaner.planen(e, quellen: quellen)
+                // 5d (F6): vorhandene Begleitdateien lesen, der Plan rechnet „alt → neu“ und Listen aus ihnen.
+                let mitBegleit = await Task.detached(priority: .userInitiated) {
+                    MetadatenBegleitQuellen.ergaenzen(quellen, nurBegleitdatei: nurBegleit, umgebung: .system())
+                }.value
+                guard !Task.isCancelled else { return }
+                self.plan = MetadatenPlaner.planen(e, quellen: mitBegleit)
                 self.schritt = .vorschau
             }
         }

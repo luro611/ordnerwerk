@@ -52,9 +52,15 @@ final class FakeWerkzeug: MetadatenWerkzeug, @unchecked Sendable {
 final class PWelt: @unchecked Sendable {
     enum Modus: CaseIterable, CustomStringConvertible {
         case swapKlon, swapKopie, ersetzenKlon, ersetzenKopie, neu
-        var swap: Bool { self == .swapKlon || self == .swapKopie }
-        var klon: Bool { self == .swapKlon || self == .ersetzenKlon }
-        var description: String { switch self { case .swapKlon: "swapKlon"; case .swapKopie: "swapKopie"; case .ersetzenKlon: "ersetzenKlon"; case .ersetzenKopie: "ersetzenKopie"; case .neu: "neu" } }
+        /// Block 5d: Betriebsart `aendern` auf einer **vorhandenen** `.xmp` neben einer RAW-Datei (die Begleitdatei ist das Original,
+        /// das Bild bleibt unberührt). Nicht in `allCases`: die älteren Tests laufen über die fünf Betriebsarten des Bildes.
+        case xmpSwap, xmpErsetzen
+        static var allCases: [Modus] { [.swapKlon, .swapKopie, .ersetzenKlon, .ersetzenKopie, .neu] }
+        static var xmpModi: [Modus] { [.xmpSwap, .xmpErsetzen] }
+        var istXMP: Bool { self == .xmpSwap || self == .xmpErsetzen }
+        var swap: Bool { self == .swapKlon || self == .swapKopie || self == .xmpSwap }
+        var klon: Bool { self == .swapKlon || self == .ersetzenKlon || self == .xmpSwap }
+        var description: String { switch self { case .swapKlon: "swapKlon"; case .swapKopie: "swapKopie"; case .ersetzenKlon: "ersetzenKlon"; case .ersetzenKopie: "ersetzenKopie"; case .neu: "neu"; case .xmpSwap: "xmpSwap"; case .xmpErsetzen: "xmpErsetzen" } }
     }
 
     let modus: Modus
@@ -69,12 +75,14 @@ final class PWelt: @unchecked Sendable {
     let original: String
     let bildPfad: String
     let name: String
+    /// Inhalt des Bildes (bei den XMP-Betriebsarten ungleich `original`, das dort der Inhalt der Begleitdatei ist).
+    let bildInhalt: String
 
     /// Anderes Werkzeug (das echte ExifTool für die Mess-Tests).
     var echt: MetadatenWerkzeug?
 
     init(_ modus: Modus, name: String? = nil, inhalt: String? = nil, daten: Data? = nil, journalSenke: Commander.JournalSenke? = nil,
-         dateisystem: String = "apfs", papierkorb: Bool = true) throws {
+         dateisystem: String = "apfs", papierkorb: Bool = true, xmp: Data? = nil) throws {
         self.modus = modus
         b = try TestBaum()
         ordner = try b.ordner("bilder")
@@ -88,16 +96,26 @@ final class PWelt: @unchecked Sendable {
         vol = SimVolumes(volumes: [v])
         umgebung = CommanderSchutz.Umgebung(home: b.p("home"), datenordner: b.p("home/Library/Application Support/Ordnerwerk"), mountpunkte: [])
         original = inhalt ?? "ORIGINAL-\(UUID().uuidString)"
-        self.name = name ?? (modus == .neu ? "IMG_0001.nef" : "bild.jpg")
+        self.name = name ?? (modus == .neu || modus.istXMP ? "IMG_0001.nef" : "bild.jpg")
         if let daten {
             bildPfad = b.p("bilder/" + self.name)
             try daten.write(to: URL(fileURLWithPath: bildPfad))
+            bildInhalt = ""
+        } else if modus.istXMP {
+            bildInhalt = "RAW-\(UUID().uuidString)"
+            bildPfad = try b.datei("bilder/" + self.name, bildInhalt)
         } else {
+            bildInhalt = original
             bildPfad = try b.datei("bilder/" + self.name, original)
+        }
+        if modus.istXMP {
+            // Die vorhandene Begleitdatei neben dem Bild (Inhalt = `original`, bei den Mess-Tests ein echtes XMP-Paket).
+            let stamm = (self.name as NSString).deletingPathExtension
+            try (xmp ?? Data(original.utf8)).write(to: URL(fileURLWithPath: b.p("bilder/" + stamm + ".xmp")))
         }
         journalURL = URL(fileURLWithPath: b.p("journal/lauf.jsonl"))
         journal = Commander.JournalSchreiber(senke: try journalSenke ?? Commander.DateiJournalSenke(url: journalURL))
-        werkzeug.typ = modus == .neu ? "XMP" : "JPEG"
+        werkzeug.typ = modus == .neu || modus.istXMP ? "XMP" : "JPEG"
     }
 
     deinit { aufraeumen() }
@@ -110,7 +128,7 @@ final class PWelt: @unchecked Sendable {
 
     func acl_entfernen(_ p: String) { if let leer = acl_init(0) { acl_set_link_np(p, ACL_TYPE_EXTENDED, leer); acl_free(UnsafeMutableRawPointer(leer)) } }
 
-    var zielPfad: String { modus == .neu ? ordner + "/IMG_0001.xmp" : bildPfad }
+    var zielPfad: String { modus == .neu || modus.istXMP ? ordner + "/" + (name as NSString).deletingPathExtension + ".xmp" : bildPfad }
     var neueFassung: String { original + FakeWerkzeug.marke }
 
     /// Der Plan für das Bild (Titel und Stichworte, gleich für alle Betriebsarten).
@@ -119,8 +137,12 @@ final class PWelt: @unchecked Sendable {
         eingabe.titel = .setzen("Haus"); eingabe.stichworte = .setzen(["a", "b"])
         e?(&eingabe)
         let m = MetadatenDateiMerkmale.lesen(URL(fileURLWithPath: bildPfad), umgebung: umgebung)
-        let typ = modus == .neu ? "NEF" : "JPEG"
-        let q = MetadatenPlaner.Quelle(ansicht: MetadatenLesen.ansicht(pfad: bildPfad, objekt: ["File:File:FileType": typ]), merkmale: m)
+        let typ = modus == .neu || modus.istXMP ? "NEF" : "JPEG"
+        var q = MetadatenPlaner.Quelle(ansicht: MetadatenLesen.ansicht(pfad: bildPfad, objekt: ["File:File:FileType": typ]), merkmale: m)
+        if modus.istXMP {
+            let sm = MetadatenDateiMerkmale.lesen(URL(fileURLWithPath: zielPfad), umgebung: umgebung)
+            q.begleit = [.init(ansicht: MetadatenLesen.ansicht(pfad: zielPfad, objekt: ["File:File:FileType": "XMP"]), merkmale: sm)]
+        }
         let d = MetadatenPlaner.planen(eingabe, quellen: [q], aktuellesJahr: 2026).dateien[0]
         guard d.wirdGeaendert else { throw TestFehler("Plan ändert nichts: \(String(describing: d.uebersprungen))") }
         return d
@@ -149,6 +171,18 @@ final class PWelt: @unchecked Sendable {
         let ansicht = try MetadatenLeser.lesenSynchron([url]).get()[0]
         let m = MetadatenDateiMerkmale.lesen(url, umgebung: umgebung)
         let d = MetadatenPlaner.planen(eingabe, quellen: [.init(ansicht: ansicht, merkmale: m)], aktuellesJahr: 2026).dateien[0]
+        guard d.wirdGeaendert else { throw TestFehler("Plan ändert nichts: \(String(describing: d.uebersprungen))") }
+        return d
+    }
+
+    /// Plan für „nur Begleitdatei“ aus dem **echten** Lesen von Bild und vorhandener `.xmp` (Mess-Tests mit ExifTool, 5d).
+    func planDateiBegleitEcht(_ e: (inout MetadatenEingabe) -> Void) throws -> MetadatenPlanDatei {
+        var eingabe = MetadatenEingabe(); eingabe.optionen.nurBegleitdatei = true; e(&eingabe)
+        let url = URL(fileURLWithPath: bildPfad)
+        let ansicht = try MetadatenLeser.lesenSynchron([url]).get()[0]
+        let m = MetadatenDateiMerkmale.lesen(url, umgebung: umgebung)
+        let q = MetadatenBegleitQuellen.ergaenzen([.init(ansicht: ansicht, merkmale: m)], nurBegleitdatei: true, umgebung: umgebung)
+        let d = MetadatenPlaner.planen(eingabe, quellen: q, aktuellesJahr: 2026).dateien[0]
         guard d.wirdGeaendert else { throw TestFehler("Plan ändert nichts: \(String(describing: d.uebersprungen))") }
         return d
     }
@@ -202,6 +236,8 @@ final class PWelt: @unchecked Sendable {
             if !(inhalt(bildPfad) == original) { fehler.append("Bild verändert") }
             return fehler
         }
+        // 5d: Das Bild bleibt in jedem Zustand unberührt; das Original (die `.xmp`) bleibt wie bei den Bild-Betriebsarten erhalten.
+        if modus.istXMP, !bildInhalt.isEmpty, inhalt(bildPfad) != bildInhalt { fehler.append("Bild verändert") }
         // Das Original muss **außerhalb des Papierkorbs** liegen (Ziel, Arbeitsordner oder Sicherung): im Papierkorb gilt es als verloren (Opus 5b/5c).
         let trash = b.p("trash") + "/"
         if !alleDateien().contains(where: { $0.inhalt == original && !$0.pfad.hasPrefix(trash) }) { fehler.append("Original fehlt (außerhalb des Papierkorbs)") }

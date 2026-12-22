@@ -14,6 +14,9 @@ struct MetadatenDateiMerkmale: Sendable, Equatable {
     var imPaket = false
     var volumeLokal = true
     var begleitdateiVorhanden = false
+    /// Block 5d: Zahl der **verschiedenen** vorhandenen Begleitdateien (nach Inode; auf Volumes ohne Unterscheidung von Groß- und
+    /// Kleinschreibung sind `Name.xmp` und `Name.XMP` dieselbe Datei). Mehr als eine ist mehrdeutig (Entwurf 7 Nr. 14, F6).
+    var begleitdateiAnzahl = 0
 
     // Block 5 (Entwurf 7): Merkmale für die Vorabprüfungen. Die Vorgaben sind „alles in Ordnung“, damit Plan-Tests ohne Datei auskommen.
     /// Pfad als Rohbytes (NFD-Namen auf SMB und HFS+); der Schreiblauf benutzt nie den `String`.
@@ -68,7 +71,9 @@ struct MetadatenDateiMerkmale: Sendable, Equatable {
             if n.path == eltern.path { break }
             eltern = n
         }
-        m.begleitdateiVorhanden = begleitdateiGibtEs(url)
+        let treffer = begleitdateiTreffer(url)
+        m.begleitdateiAnzahl = treffer.count
+        m.begleitdateiVorhanden = !treffer.isEmpty
 
         m.flags = st.st_flags
         m.modus = UInt16(truncatingIfNeeded: st.st_mode)
@@ -93,13 +98,23 @@ struct MetadatenDateiMerkmale: Sendable, Equatable {
         return m
     }
 
-    /// Gibt es zur Datei schon eine Begleitdatei? Alle drei Namensformen (`Name.xmp`, `Name.<Endung>.xmp`, `Name.XMP`), jede mit `lstat`
-    /// (auf Volumes mit Groß-/Kleinschreibung sind es verschiedene Dateien; auf anderen fallen sie zusammen). Entwurf 7 Nr. 14.
-    static func begleitdateiGibtEs(_ url: URL) -> Bool {
+    /// Gibt es zur Datei schon eine Begleitdatei? Alle drei Namensformen (`Name.xmp`, `Name.<Endung>.xmp`, `Name.XMP`; dazu
+    /// `Name.<Endung>.XMP`), jede mit `lstat` (auf Volumes mit Groß-/Kleinschreibung sind es verschiedene Dateien; auf anderen fallen sie zusammen).
+    static func begleitdateiGibtEs(_ url: URL) -> Bool { !begleitdateiTreffer(url).isEmpty }
+
+    /// Die vorhandenen Begleitdateien, je **verschiedene Datei** (Gerät und Inode) einmal, in fester Reihenfolge der Namensformen.
+    /// Genau ein Treffer: die Begleitdatei, die der Plan liest und aktualisiert; mehr: mehrdeutig (Entwurf 7 Nr. 14, F6).
+    static func begleitdateiTreffer(_ url: URL) -> [URL] {
         let ohne = url.deletingPathExtension()
         let kandidaten = [ohne.appendingPathExtension("xmp"), ohne.appendingPathExtension("XMP"),
                           url.appendingPathExtension("xmp"), url.appendingPathExtension("XMP")]
-        return kandidaten.contains { var s = stat(); return lstat($0.path, &s) == 0 }
+        var gesehen = Set<String>(), aus: [URL] = []
+        for k in kandidaten {
+            var s = stat()
+            guard lstat(k.path, &s) == 0 else { continue }
+            if gesehen.insert("\(s.st_dev):\(s.st_ino)").inserted { aus.append(k) }
+        }
+        return aus
     }
 
     /// `Name.xmp` neben der Datei (ohne die Endung der Datei).
@@ -141,6 +156,10 @@ enum MetadatenUebersprungen: Sendable, Equatable {
     case nurInICloud
     case fremderBesitzer
     case begleitdateiVorhanden
+    /// Block 5d: mehr als eine vorhandene Begleitdatei (z. B. `Name.xmp` und `Name.NEF.xmp`): nicht klar, welche gemeint ist.
+    case begleitdateiMehrdeutig
+    /// Block 5d: die vorhandene Begleitdatei ist kein XMP (ExifTool liest einen anderen Typ).
+    case begleitdateiKeinXMP
     case begleitdateiDoppelt
     case dateiDoppelt
     case aclVerbietet
@@ -190,9 +209,14 @@ struct MetadatenPlanDatei: Sendable, Equatable, Identifiable {
     /// Block 5b: der Dateityp, den die Arbeitskopie nach dem Schreiben haben muss (aus dem Plan, nicht aus „Vorher“, Entwurf 5.2 Nr. 5):
     /// `JPEG`, `TIFF` oder `PNG`; bei einer Begleitdatei `XMP`.
     var erwarteterTyp = ""
+    /// Block 5d: Das Ziel ist eine **vorhandene** Begleitdatei (Betriebsart `aendern` auf der `.xmp`). `identitaet`, `groesse`, `netz`
+    /// und `zielRoh` gehören dann der Begleitdatei, `pfadRoh` bleibt das Bild.
+    var begleitVorhanden = false
 
-    /// Alle Begleitdateien sind in 5a neue Dateien (eine vorhandene wird übersprungen, Vorabprüfung Nr. 14).
-    var neueBegleitdatei: Bool { if case .begleitdatei = ziel { return true } else { return false } }
+    /// Das Ziel ist eine Begleitdatei (neu oder vorhanden).
+    var istBegleit: Bool { if case .begleitdatei = ziel { return true } else { return false } }
+    /// Das Ziel ist eine **neue** Begleitdatei (Betriebsart `neu`).
+    var neueBegleitdatei: Bool { istBegleit && !begleitVorhanden }
     /// Spitzenbedarf an Platz auf dem Volume des Ziels (Entwurf 8.1): Klon 2×, Kopie 3×, Begleitdatei 1 MiB.
     var spitzenBedarf: Int64 {
         guard wirdGeaendert else { return 0 }
@@ -242,12 +266,14 @@ struct MetadatenPlan: Sendable, Equatable {
         var spitze: [String: Int64] = [:], dauer: [String: Int64] = [:]
         for d in dateien where d.wirdGeaendert {
             spitze[d.volumeSchluessel] = max(spitze[d.volumeSchluessel] ?? 0, d.spitzenBedarf)
-            if d.ziel == .datei { dauer[d.volumeSchluessel, default: 0] += d.groesse }
+            if d.ziel == .datei || d.begleitVorhanden { dauer[d.volumeSchluessel, default: 0] += d.groesse }
         }
         var aus: [String: Int64] = [:]
         for k in Set(spitze.keys).union(dauer.keys) { aus[k] = (spitze[k] ?? 0) + (dauer[k] ?? 0) }
         return aus
     }
+    /// Wird mindestens eine Begleitdatei geschrieben? Dann steht in der Vorschau der Hinweis, dass Fotos Begleitdateien ignoriert.
+    var hatBegleitdateien: Bool { dateien.contains { $0.wirdGeaendert && $0.istBegleit } }
     var hatNetz: Bool { dateien.contains { $0.wirdGeaendert && $0.netz } }
     var hatWarnungen: Bool {
         dateien.contains { $0.wirdGeaendert && (!$0.warnungen.isEmpty || $0.aenderungen.contains { !$0.warnungen.isEmpty }) }
@@ -298,6 +324,15 @@ enum MetadatenPlaner {
     struct Quelle: Sendable {
         let ansicht: MetadatenAnsicht
         let merkmale: MetadatenDateiMerkmale
+        /// Block 5d (F6): die vorhandenen Begleitdateien (je verschiedene Datei eine), gelesen wie das Bild. Nur für RAW und „nur Begleitdatei“
+        /// nötig. Genau eine: der Plan liest sie für „alt → neu“ und für Listen und aktualisiert sie. Fehlt die Angabe trotz vorhandener
+        /// Begleitdatei (`merkmale.begleitdateiVorhanden`), bleibt es beim Überspringen (Entwurf 7 Nr. 14).
+        var begleit: [Begleit] = []
+
+        struct Begleit: Sendable {
+            let ansicht: MetadatenAnsicht
+            let merkmale: MetadatenDateiMerkmale
+        }
     }
 
     static func planen(_ eingabe: MetadatenEingabe, quellen: [Quelle],
@@ -317,12 +352,12 @@ enum MetadatenPlaner {
             let d = aus[i]
             if let k = d.identitaet?.kennung {
                 let schluessel = "\(d.volumeSchluessel):\(k.geraet):\(k.inode)"
-                if !inodes.insert(schluessel).inserted { aus[i].uebersprungen = .dateiDoppelt; continue }
+                if !inodes.insert(schluessel).inserted { aus[i].uebersprungen = d.istBegleit ? .begleitdateiDoppelt : .dateiDoppelt; continue }
             }
             let ziel = d.zielRoh?.text ?? d.pfad
             // Konservativ wie `Commander.namensSchluessel`: NFC und ohne Groß-/Kleinschreibung.
             let schluessel = d.volumeSchluessel + "|" + ziel.precomposedStringWithCanonicalMapping.lowercased()
-            if !ziele.insert(schluessel).inserted { aus[i].uebersprungen = d.neueBegleitdatei ? .begleitdateiDoppelt : .dateiDoppelt }
+            if !ziele.insert(schluessel).inserted { aus[i].uebersprungen = d.istBegleit ? .begleitdateiDoppelt : .dateiDoppelt }
         }
         return aus
     }
@@ -338,15 +373,21 @@ enum MetadatenPlaner {
     // MARK: Eine Datei
 
     private static func dateiErgebnis(_ q: Quelle, ziel: MetadatenPlanDatei.Ziel? = nil, grund: MetadatenUebersprungen? = nil,
-                                      aenderungen: [MetadatenAenderung] = [], warnungen: [MetadatenWarnung] = []) -> MetadatenPlanDatei {
+                                      aenderungen: [MetadatenAenderung] = [], warnungen: [MetadatenWarnung] = [],
+                                      begleit: Quelle.Begleit? = nil) -> MetadatenPlanDatei {
         let roh = q.merkmale.pfadRoh ?? Commander.Pfad(q.merkmale.pfad)
+        // Vorhandene Begleitdatei (5d): Größe, Netz, Ziel, Identität und Volume sind die der Begleitdatei; das Bild bleibt unberührt.
+        let m = begleit?.merkmale ?? q.merkmale
         var d = MetadatenPlanDatei(pfad: q.merkmale.pfad, ziel: ziel, uebersprungen: grund, aenderungen: aenderungen, warnungen: warnungen,
-                                   groesse: q.merkmale.groesse, netz: !q.merkmale.volumeLokal)
+                                   groesse: m.groesse, netz: !m.volumeLokal)
         d.pfadRoh = roh
-        if case .begleitdatei? = ziel { d.zielRoh = begleitPfad(roh) } else { d.zielRoh = roh }
-        d.identitaet = q.merkmale.identitaet
-        d.dateisystem = q.merkmale.dateisystem
-        d.volumeSchluessel = q.merkmale.volumeSchluessel
+        if let b = begleit {
+            d.begleitVorhanden = true
+            d.zielRoh = b.merkmale.pfadRoh ?? Commander.Pfad(b.merkmale.pfad)
+        } else if case .begleitdatei? = ziel { d.zielRoh = begleitPfad(roh) } else { d.zielRoh = roh }
+        d.identitaet = m.identitaet
+        d.dateisystem = m.dateisystem
+        d.volumeSchluessel = m.volumeSchluessel
         if case .begleitdatei? = ziel { d.erwarteterTyp = "XMP" }
         else { d.erwarteterTyp = q.ansicht.felder.first { $0.gruppe0 == "File" && $0.name == "FileType" }?.wert ?? "" }
         return d
@@ -396,12 +437,43 @@ enum MetadatenPlaner {
         if container.contains(.iptc), iimRaten {
             if e.optionen.iimAltUmkodieren { dateiWarnungen.append(.iimUmkodieren) } else { return dateiErgebnis(q, ziel: ziel, grund: .iimZeichensatz) }
         }
-        // Bis 5d (Plan liest die vorhandene Begleitdatei) wird ein Ziel mit vorhandener Begleitdatei übersprungen (Entwurf 7 Nr. 14).
-        if begleit, m.begleitdateiVorhanden { return dateiErgebnis(q, ziel: ziel, grund: .begleitdateiVorhanden) }
-        if begleit, (begleitPfad(m.pfadRoh ?? Commander.Pfad(m.pfad)).name.count > 255) { return dateiErgebnis(q, ziel: ziel, grund: .namenZuLang) }
+        // Vorhandene Begleitdatei (Entwurf 7 Nr. 14, F6): genau eine ⇒ der Plan liest **sie** (für „alt → neu“ und für Listen) und
+        // aktualisiert sie; mehrere verschiedene Namensformen ⇒ mehrdeutig, nichts wird angefasst.
+        if begleit {
+            let anzahl = max(m.begleitdateiAnzahl, m.begleitdateiVorhanden ? 1 : 0, q.begleit.count)
+            if anzahl > 1 { return dateiErgebnis(q, ziel: ziel, grund: .begleitdateiMehrdeutig) }
+            if anzahl == 1 {
+                // Ohne gelesene Begleitdatei kennt der Plan ihre Werte nicht: lieber überspringen als Stichworte aus dem RAW einzutragen.
+                guard let b = q.begleit.first else { return dateiErgebnis(q, ziel: ziel, grund: .begleitdateiVorhanden) }
+                if let g = begleitGrund(b) { return dateiErgebnis(q, ziel: .begleitdatei(b.merkmale.pfad), grund: g, begleit: b) }
+                let aend = aenderungen(e, b.ansicht, container: container)
+                return dateiErgebnis(q, ziel: .begleitdatei(b.merkmale.pfad), aenderungen: aend, warnungen: dateiWarnungen, begleit: b)
+            }
+            if begleitPfad(m.pfadRoh ?? Commander.Pfad(m.pfad)).name.count > 255 { return dateiErgebnis(q, ziel: ziel, grund: .namenZuLang) }
+        }
 
         let aend = aenderungen(e, q.ansicht, container: container)
         return dateiErgebnis(q, ziel: ziel, aenderungen: aend, warnungen: dateiWarnungen)
+    }
+
+    /// Darf diese vorhandene Begleitdatei aktualisiert werden? Die Prüfungen gelten für **sie** (nicht für das Bild): reguläre Datei,
+    /// ein Name, Schutzflags, Besitzer, Schreibschutz, ACL, Volume (Entwurf 7), und ExifTool muss sie als XMP lesen.
+    static func begleitGrund(_ b: Quelle.Begleit) -> MetadatenUebersprungen? {
+        let m = b.merkmale
+        if !m.vorhanden { return .nichtGefunden }
+        if m.istSymlink || m.istAlias { return .verknuepfung }
+        if !m.istReguelaer { return .keineDatei }
+        if m.linkAnzahl > 1 { return .mehrfachVerlinkt }
+        if let g = MetadatenVorabpruefung.pruefen(m, begleitZiel: false) { return g }
+        if let p = b.ansicht.problem {
+            switch p {
+            case .exifTool(let t): return .nichtLesbar(t)
+            default: return .nichtLesbar("")
+            }
+        }
+        let typ = b.ansicht.felder.first { $0.gruppe0 == "File" && $0.name == "FileType" }?.wert ?? ""
+        if typ != "XMP" { return .begleitdateiKeinXMP }
+        return nil
     }
 
     // MARK: Felder

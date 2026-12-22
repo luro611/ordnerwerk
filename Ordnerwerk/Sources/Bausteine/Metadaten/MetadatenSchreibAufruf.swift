@@ -232,7 +232,8 @@ enum MetadatenSchreibAufruf {
         case .failure(.abgebrochen): return .success(.fehlgeschlagen(code: "exiftool.abbruch", meldung: ""))
         case .failure(.zeitgrenze): return .success(.fehlgeschlagen(code: "exiftool.zeit", meldung: ""))
         case .failure(let f): return .failure(.prozess(f))
-        case .success(let aus): return .success(auswerten(aus))
+        // Bei XMP-Zielen (Begleitdateien) gibt es keinen Bild-Hash: dort zählt jede Warnung als Fehler, auch bei eingeschaltetem Schalter (N2-5).
+        case .success(let aus): return .success(auswerten(aus, zulassen: vorbestehendeWarnungenZulassen && a.datei.erwarteterTyp != "XMP"))
         }
     }
 

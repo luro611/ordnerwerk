@@ -290,13 +290,113 @@ import Foundation
         #expect(a.allSatisfy { $0.warnungen.contains(.angeglichen) })
     }
 
-    /// Bis 5d: Ziel mit vorhandener Begleitdatei ⇒ übersprungen (Entwurf 7 Nr. 14, M-7).
-    @Test func begleitdateiVorhandenWirdUebersprungen() {
+    /// Ohne gelesene Begleitdatei kennt der Plan ihre Werte nicht: ein Ziel mit vorhandener Begleitdatei wird übersprungen (Entwurf 7 Nr. 14).
+    @Test func begleitdateiOhneGeleseneWerteWirdUebersprungen() {
         var e = MetadatenEingabe(); e.titel = .setzen("T")
         let d = plan(e, quelle("/t/e.dng", typ: "DNG", merkmale: { $0.begleitdateiVorhanden = true })).dateien[0]
         #expect(d.uebersprungen == .begleitdateiVorhanden && !d.wirdGeaendert)
         // Eine Bilddatei als Ziel (JPEG) stört die vorhandene Begleitdatei nicht.
         #expect(plan(e, quelle("/t/e.jpg", merkmale: { $0.begleitdateiVorhanden = true })).dateien[0].uebersprungen == nil)
+    }
+
+    private func begleit(_ pfad: String = "/t/e.xmp", typ: String = "XMP", felder: [String: Any] = [:],
+                         merkmale: ((inout MetadatenDateiMerkmale) -> Void)? = nil) -> MetadatenPlaner.Quelle.Begleit {
+        var obj: [String: Any] = ["File:File:FileType": typ]
+        for (k, v) in felder { obj[k] = v }
+        var m = MetadatenDateiMerkmale(pfad: pfad); m.groesse = 700
+        merkmale?(&m)
+        return .init(ansicht: MetadatenLesen.ansicht(pfad: pfad, objekt: obj), merkmale: m)
+    }
+
+    private func mitBegleit(_ q: MetadatenPlaner.Quelle, _ b: [MetadatenPlaner.Quelle.Begleit]) -> MetadatenPlaner.Quelle {
+        var x = q; x.begleit = b; return x
+    }
+
+    @Test("5d/F6: Der Plan liest die vorhandene Begleitdatei für „alt → neu“ und Listen, nicht das RAW")
+    func planLiestDieBegleitdatei() {
+        var e = MetadatenEingabe(); e.titel = .setzen("Neu"); e.stichworte = .setzen(["N1"]); e.stichwortModus = .hinzufuegen
+        // Das RAW trägt eigene Stichworte, die Lightroom in der `.xmp` bewusst nicht hat.
+        let raw = quelle("/t/e.nef", typ: "NEF", felder: ["IPTC:IPTC:Keywords": ["nur-im-raw"], "XMP:XMP-dc:Title": "RAW-Titel"],
+                         merkmale: { $0.begleitdateiVorhanden = true; $0.begleitdateiAnzahl = 1 })
+        let b = begleit(felder: ["XMP:XMP-dc:Subject": ["lr1", "lr2"], "XMP:XMP-dc:Title": "Alter Titel"])
+        let d = plan(e, mitBegleit(raw, [b])).dateien[0]
+        #expect(d.uebersprungen == nil && d.wirdGeaendert && d.begleitVorhanden && !d.neueBegleitdatei && d.istBegleit)
+        #expect(d.ziel == .begleitdatei("/t/e.xmp") && d.erwarteterTyp == "XMP")
+        #expect(d.zielRoh == Commander.Pfad("/t/e.xmp"))
+        let titel = d.aenderungen.first { $0.tag == "XMP-dc:Title" }
+        #expect(titel?.alt == "Alter Titel" && titel?.neu == "Neu")
+        let l = d.aenderungen.first { $0.tag == "XMP-dc:Subject" }
+        #expect(l?.eintraege == ["lr1", "lr2", "N1"], "Hinzufügen setzt die Liste der Begleitdatei fort, nicht die des RAW")
+        #expect(d.argumentZeilen.first == "-sep")
+        // Ersetzen: die Liste der Begleitdatei wird ganz ersetzt (ein Argument mit -sep).
+        e.stichwortModus = .ersetzen; e.stichworte = .setzen(["A", "B"])
+        let r = plan(e, mitBegleit(raw, [b])).dateien[0]
+        #expect(r.aenderungen.first { $0.tag == "XMP-dc:Subject" }?.zeilen == ["-XMP-dc:Subject=A\u{1F}B"])
+    }
+
+    @Test("5d: Ziel, Identität und Größe sind die der Begleitdatei; das Bild bleibt unberührt")
+    func zielIdentitaetGehoertDerBegleitdatei() throws {
+        var e = MetadatenEingabe(); e.titel = .setzen("T")
+        let raw = quelle("/t/e.nef", typ: "NEF", merkmale: { $0.begleitdateiVorhanden = true; $0.begleitdateiAnzahl = 1; $0.groesse = 5_000_000_000 })
+        let b = begleit("/t/e.NEF.xmp", merkmale: { $0.groesse = 900 })
+        let d = plan(e, mitBegleit(raw, [b])).dateien[0]
+        #expect(d.pfad == "/t/e.nef" && d.zielRoh == Commander.Pfad("/t/e.NEF.xmp") && d.groesse == 900)
+        #expect(d.ziel == .begleitdatei("/t/e.NEF.xmp"))
+        #expect(d.spitzenBedarf < 10_000_000, "Platz für die Begleitdatei, nicht für das RAW")
+    }
+
+    @Test("5d: Mehrere verschiedene Namensformen sind mehrdeutig, nichts wird angefasst")
+    func begleitdateiMehrdeutig() {
+        var e = MetadatenEingabe(); e.titel = .setzen("T")
+        let raw = quelle("/t/e.nef", typ: "NEF", merkmale: { $0.begleitdateiVorhanden = true; $0.begleitdateiAnzahl = 2 })
+        let d = plan(e, mitBegleit(raw, [begleit("/t/e.xmp"), begleit("/t/e.nef.xmp")])).dateien[0]
+        #expect(d.uebersprungen == .begleitdateiMehrdeutig && !d.wirdGeaendert)
+        // Auch ohne gelesene Begleitdateien (nur die Merkmale kennen die Zahl).
+        #expect(plan(e, raw).dateien[0].uebersprungen == .begleitdateiMehrdeutig)
+        // „Nur Begleitdatei“ bei einem JPEG ebenso.
+        e.optionen.nurBegleitdatei = true
+        let jpg = quelle("/t/e.jpg", merkmale: { $0.begleitdateiVorhanden = true; $0.begleitdateiAnzahl = 2 })
+        #expect(plan(e, jpg).dateien[0].uebersprungen == .begleitdateiMehrdeutig)
+    }
+
+    @Test("5d: Die vorhandene Begleitdatei wird wie ein Ziel geprüft (Schreibschutz, Schutzflag, Besitzer, ACL, Typ, Verknüpfung)")
+    func begleitdateiWirdGeprueft() {
+        var e = MetadatenEingabe(); e.titel = .setzen("T")
+        let raw = quelle("/t/e.nef", typ: "NEF", merkmale: { $0.begleitdateiVorhanden = true; $0.begleitdateiAnzahl = 1 })
+        func grund(_ typ: String = "XMP", _ f: ((inout MetadatenDateiMerkmale) -> Void)? = nil) -> MetadatenUebersprungen? {
+            plan(e, mitBegleit(raw, [begleit(typ: typ, merkmale: f)])).dateien[0].uebersprungen
+        }
+        #expect(grund() == nil)
+        #expect(grund("XMP") { $0.dateiSchreibbar = false } == .schreibgeschuetzt)
+        #expect(grund("XMP") { $0.flags = UInt32(UF_IMMUTABLE) } == .schutzflag)
+        #expect(grund("XMP") { $0.gehoertBenutzer = false } == .fremderBesitzer)
+        #expect(grund("XMP") { $0.aclVerbietet = true } == .aclVerbietet)
+        #expect(grund("XMP") { $0.istSymlink = true } == .verknuepfung)
+        #expect(grund("XMP") { $0.linkAnzahl = 2 } == .mehrfachVerlinkt)
+        #expect(grund("XMP") { $0.ordnerSchreibbar = false } == .ordnerNichtBeschreibbar)
+        #expect(grund("EXV") == .begleitdateiKeinXMP)
+        #expect(grund("TXT") == .begleitdateiKeinXMP)
+    }
+
+    @Test("5d: Zwei RAW mit derselben Begleitdatei: das zweite wird übersprungen (Begleitdatei doppelt)")
+    func zweiRawEineBegleitdatei() {
+        var e = MetadatenEingabe(); e.titel = .setzen("T")
+        func q(_ p: String) -> MetadatenPlaner.Quelle {
+            var m = MetadatenDateiMerkmale(pfad: p); m.groesse = 10; m.begleitdateiVorhanden = true; m.begleitdateiAnzahl = 1
+            var x = MetadatenPlaner.Quelle(ansicht: MetadatenLesen.ansicht(pfad: p, objekt: ["File:File:FileType": "NEF"]), merkmale: m)
+            var bm = MetadatenDateiMerkmale(pfad: "/t/i.xmp"); bm.groesse = 700
+            x.begleit = [.init(ansicht: MetadatenLesen.ansicht(pfad: "/t/i.xmp", objekt: ["File:File:FileType": "XMP"]), merkmale: bm)]
+            return x
+        }
+        let p = plan(e, q("/t/i.nef"), q("/t/i.nrw"))
+        #expect(p.dateien[0].uebersprungen == nil && p.dateien[1].uebersprungen == .begleitdateiDoppelt)
+    }
+
+    @Test("5d: Die Vorschau führt den Fotos-Hinweis, sobald eine Begleitdatei geschrieben wird")
+    func fotosHinweisBeiBegleitdateien() {
+        var e = MetadatenEingabe(); e.titel = .setzen("T")
+        #expect(plan(e, quelle("/t/e.nef", typ: "NEF")).hatBegleitdateien)
+        #expect(!plan(e, quelle("/t/e.jpg")).hatBegleitdateien)
     }
 
     // MARK: Plan und Bestätigung
