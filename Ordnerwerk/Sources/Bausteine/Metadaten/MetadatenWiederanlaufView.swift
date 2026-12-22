@@ -163,7 +163,10 @@ struct MetadatenWiederanlaufBlatt: View {
                         Text(verbatim: d.ziel.text).font(.system(.callout, design: .monospaced)).lineLimit(1).truncationMode(.middle)
                         Text(verbatim: d.rueck.map(MetadatenWiederanlaufTexte.rueck) ?? MetadatenWiederanlaufTexte.status(d.status)).font(.callout)
                         if let h = MetadatenWiederanlaufTexte.hinweis(d.hinweis) { Text(verbatim: h).font(.callout).foregroundStyle(.secondary) }
-                        if d.hinweis == .originalNichtGefunden || d.hinweis == .laufwerkUnklar || (d.hinweis == .zielFehlt && d.originalLiegtUnter == nil && d.gesichert == nil) {
+                        if d.originalFehlt, d.hinweis != .originalNichtGefunden {
+                            Text("mwa.h.original").font(.callout).foregroundStyle(.orange)
+                        }
+                        if d.originalFehlt || d.hinweis == .originalNichtGefunden || d.hinweis == .laufwerkUnklar || (d.hinweis == .zielFehlt && d.originalLiegtUnter == nil && d.gesichert == nil) {
                             // Opus 5b/5c: sagen, wo Lutz suchen soll (Sicherungsordner und Arbeitsordner laut Protokoll).
                             let orte = [d.sicherungSoll?.eltern, d.arbeitsordner].compactMap { $0?.text }.joined(separator: "\n")
                             if !orte.isEmpty { Text(verbatim: tr("mwa.h.originalWo \(orte)")).font(.callout).foregroundStyle(.secondary).textSelection(.enabled) }

@@ -194,6 +194,36 @@ struct MetadatenGegenpruefungTests {
         #expect(!n.kannAbschliessen && n.kannMitBestaetigungAbschliessen)
         try WA.Werkzeug(fs: w.ds, volumes: w.vol).abschliessen(n, fremdeBestaetigt: true)
         #expect(w.inhalt(w.bildPfad) == "VON EINEM ANDEREN PROGRAMM ERSETZT")
+        #expect(w.journalInhalt.zeilen.last { $0.t == "ende" }?.grund == "originalBestaetigt")
+    }
+
+    @Test("Wiederanlauf: Ist der Sicherungsname belegt, geht das Original an einen freien Ausweichort; das Belegende bleibt")
+    func sicherungsnameBelegt() throws {
+        let w = try abgestuerztNachSwap()
+        ersetzeDatei(w.bildPfad, "ERSETZT")
+        let vorher = try #require(try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol).offene.first?.sicherungSoll)
+        try FileManager.default.createDirectory(atPath: vorher.eltern.text, withIntermediateDirectories: true)
+        try Data("BELEGT".utf8).write(to: URL(fileURLWithPath: vorher.text))
+        let b = try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol)
+        let d = try #require(b.offene.first)
+        let soll = try #require(d.sicherungSoll)
+        #expect(soll != vorher && d.angebote.contains(.originalInSicherung(nr: 1)), "\(soll.text) \(d.angebote)")
+        try WA.Werkzeug(fs: w.ds, volumes: w.vol).originalInSicherung(b, nr: 1)
+        #expect(w.inhalt(vorher.text) == "BELEGT")
+        #expect(w.inhalt(soll.text) == w.original)
+    }
+
+    @Test("Wiederanlauf: Datei ersetzt und Original nirgends: die Karte merkt es an, Abschließen nur nach Bestätigung")
+    func originalNirgends() throws {
+        let w = try abgestuerztNachSwap()
+        let unterW = try #require(try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol).offene.first?.originalLiegtUnter)
+        ersetzeDatei(w.bildPfad, "ERSETZT")
+        try FileManager.default.removeItem(atPath: unterW.text)
+        let b = try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol)
+        let d = try #require(b.offene.first)
+        #expect(d.originalFehlt && d.gesichert == nil, "\(d.status) \(d.hinweis)")
+        #expect(!b.kannAbschliessen && b.kannMitBestaetigungAbschliessen)
+        #expect(throws: (any Error).self) { try WA.Werkzeug(fs: w.ds, volumes: w.vol).abschliessen(b) }
     }
 
     @Test("Eine halbe letzte Journalzeile wird vor dem Anhängen abgeschnitten")

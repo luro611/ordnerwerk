@@ -139,7 +139,8 @@ enum MetadatenPruefung {
                 if planSchl.contains(k) { continue }
                 guard let f = nachFelder[k]?.first else { continue }
                 if freieGruppen.contains(f.gruppe0) { continue }
-                if f.name == "CurrentIPTCDigest" || f.name == "IPTCDigest" { continue }
+                // Die errechnete Prüfsumme folgt dem IPTC-Block; die gespeicherte darf sich nur ändern, wenn wir IPTC schreiben.
+                if f.name == "CurrentIPTCDigest" || (f.name == "IPTCDigest" && iimGeschrieben) { continue }
                 if f.gruppe0 == "IPTC", iimRahmen.contains(f.name), iimGeschrieben { continue }
                 // Gemessen (ExifTool 13.69): Wer XMP schreibt, legt den XMP-Rahmen mit `XMP-x:XMPToolkit` an (Erweiterung der Positivliste).
                 if f.gruppe0 == "XMP", f.gruppe1 == "XMP-x", f.name == "XMPToolkit", xmpGeschrieben { continue }

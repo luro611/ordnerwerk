@@ -96,6 +96,9 @@ enum MetadatenWiederanlauf {
         /// Ziel ersetzt oder weg, das Original liegt aber an seinem richtigen Platz in der Sicherung: keine harte Sperre,
         /// „Abschließen“ nur nach ausdrücklicher Bestätigung (die Karte nennt den Ort).
         var gesichert: Commander.Pfad?
+        /// Ziel ersetzt oder weg und das Original weder im Arbeitsordner noch in der Sicherung: die Karte sagt das,
+        /// „Abschließen“ nur nach ausdrücklicher Bestätigung.
+        var originalFehlt = false
         /// Block 5e: Einordnung eines **offenen Rückgängig** (Tabelle 10.4); `nil`, wenn kein Rückgängig-Schritt offen ist.
         var rueck: RueckStatus?
         /// Rückgängig: heutiger Ort des Ziels, unsere geschriebene Fassung (unter dem Namen der Sicherung bzw. im Papierkorb).
@@ -136,7 +139,7 @@ enum MetadatenWiederanlauf {
         var fremdeDateien: [Commander.Pfad] { dateien.flatMap(\.fremde) }
         /// „Abschließen“ (= `ende`) ohne weitere Bestätigung.
         var kannAbschliessen: Bool { !harteSperre && !brauchtBestaetigung }
-        private var brauchtBestaetigung: Bool { !fremdeDateien.isEmpty || dateien.contains { $0.gesichert != nil } }
+        private var brauchtBestaetigung: Bool { !fremdeDateien.isEmpty || dateien.contains { $0.gesichert != nil || $0.originalFehlt } }
         /// „Abschließen“ ist nur wegen fremder Dateien oder eines gesicherten Originals gesperrt und geht nach ausdrücklicher Bestätigung (mit Hinweis, wo sie liegen).
         var kannMitBestaetigungAbschliessen: Bool { !harteSperre && brauchtBestaetigung }
         var offene: [Datei] { dateien.filter(\.offen) }
@@ -321,6 +324,13 @@ enum MetadatenWiederanlauf {
             // Dasselbe prüft die Pipeline (9.2) vor dem Rück-Swap; nur der Zielname muss noch W sein (unten).
             else if !gleichesObjekt(k, wRef, dauerhaft: dauerhaft) { fremdUnterW = true }
         }
+        // Liegt schon etwas unter dem Sicherungsnamen, braucht das Original aus dem Arbeitsordner einen freien Ausweichort
+        // (`<Lauf>-2` …), sonst gäbe es keinen Weg aus der Sperre. Überschrieben wird nie (`RENAME_EXCL`).
+        if originalInA != nil, let s = sOrt, (try? fs.kennung(s)) != nil {
+            let lauf = nameText(s.eltern)
+            d.sicherungSoll = (2...20).lazy.map { s.eltern.eltern.anhaengen(lauf + "-\($0)").anhaengen(zielJ.name) }
+                .first { (try? fs.kennung($0)) == nil } ?? s
+        }
         var sicherungOrt: Commander.Pfad?
         if modus != "neu" {
             var kandidaten: [Commander.Pfad] = []
@@ -332,6 +342,9 @@ enum MetadatenWiederanlauf {
                 let lauf = nameText(sOrt.eltern)
                 kandidaten.append(sOrt.eltern.eltern.anhaengen(lauf + "-2").anhaengen(zielJ.name))
             }
+            // Ziel einer früheren „Original in die Sicherung“ (Absturz vor dem `ende`).
+            let nach = z.last(where: { $0.t == "absicht" && $0.s == "wiederanlauf.sicherung" })?.pfade?["nach"]
+            if let n = nach.flatMap({ ort($0) }) { kandidaten.append(n) }
             for p in kandidaten {
                 guard let k = try? fs.kennung(p), k.artWert == .datei else { continue }
                 if modus == "swap" { if gleichesObjekt(k, o, dauerhaft: dauerhaft) { sicherungOrt = p; break } }
@@ -398,8 +411,11 @@ enum MetadatenWiederanlauf {
             if letzte != "arbeit" && letzte != "sicherung" {
                 if let a = originalInA {
                     d.originalLiegtUnter = a
-                    if let s = sOrt, (try? fs.kennung(s)) == nil { d.angebote = [.originalInSicherung(nr: nr)] }
-                } else { d.gesichert = sicherungOrt }
+                    if let s = d.sicherungSoll, (try? fs.kennung(s)) == nil { d.angebote = [.originalInSicherung(nr: nr)] }
+                } else {
+                    d.gesichert = sicherungOrt
+                    d.originalFehlt = sicherungOrt == nil && modus != "neu"
+                }
             }
             d.reste = reste(mitW: true, mitSicherungskopie: false)
             if !d.reste.isEmpty { d.angebote.append(.resteInPapierkorb(nr: nr)) }
@@ -648,14 +664,16 @@ enum MetadatenWiederanlauf {
         func abschliessen(_ b: Befund, fremdeBestaetigt: Bool = false) throws {
             if b.unlesbar { try unlesbarAbschliessen(b); return }
             guard b.kannAbschliessen || (fremdeBestaetigt && b.kannMitBestaetigungAbschliessen) else {
-                throw Fehler.nichtMoeglich(b.kannMitBestaetigungAbschliessen
-                    ? "im Arbeitsordner liegen Dateien, die weder Rest noch Original sind; erst ausdrücklich bestätigen"
-                    : "ein Original liegt noch unter dem Arbeitsnamen, die Datei ist getauscht (erst „Eintrag nachtragen“) oder ein Laufwerk fehlt")
+                throw Fehler.nichtMoeglich(!b.kannMitBestaetigungAbschliessen
+                    ? "ein Original liegt noch unter dem Arbeitsnamen, die Datei ist getauscht (erst „Eintrag nachtragen“) oder ein Laufwerk fehlt"
+                    : b.fremdeDateien.isEmpty
+                    ? "die Datei wurde ersetzt oder fehlt; erst ausdrücklich bestätigen, dass du gesehen hast, wo das Original liegt"
+                    : "im Arbeitsordner liegen Dateien, die weder Rest noch Original sind; erst ausdrücklich bestätigen")
             }
             let w = try schreiber(b.url)
             var z = Commander.JournalZeile(t: "ende")
             z.ergebnis = "unterbrochen"
-            if b.kannMitBestaetigungAbschliessen { z.grund = "fremdeDateien" }
+            if b.kannMitBestaetigungAbschliessen { z.grund = b.fremdeDateien.isEmpty ? "originalBestaetigt" : "fremdeDateien" }
             try w.fest(z)
         }
 

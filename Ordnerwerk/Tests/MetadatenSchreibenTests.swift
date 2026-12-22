@@ -314,6 +314,16 @@ import Darwin
         #expect(pruefe(vorher: felder(), nachher: nachher, aenderungen: [titel]).isEmpty)
     }
 
+    @Test func gespeichertePruefsummeNurMitIPTC() {
+        let v = felder(["Photoshop:Photoshop:IPTCDigest": "aaa"])
+        let xmp = MAenderung("XMP-dc:Title", .xmp, neu: "Haus")
+        let n = felder(["Photoshop:Photoshop:IPTCDigest": "bbb", "XMP:XMP-dc:Title": "Haus"])
+        #expect(pruefe(vorher: v, nachher: n, aenderungen: [xmp]) == [.abweichung(["Photoshop:Photoshop:IPTCDigest"])])
+        let iim = MAenderung("IPTC:ObjectName", .iptc, neu: "Haus")
+        let m = felder(["Photoshop:Photoshop:IPTCDigest": "bbb", "IPTC:IPTC:ObjectName": "Haus"])
+        #expect(pruefe(vorher: v, nachher: m, aenderungen: [iim]).isEmpty)
+    }
+
     @Test func zusaetzlicherSchluesselIstFehler() {
         let titel = MAenderung("XMP-dc:Title", .xmp, neu: "Haus")
         let b = pruefe(vorher: felder(), nachher: felder(["XMP:XMP-dc:Title": "Haus", "EXIF:IFD0:Software": "Fremd", "EXIF:IFD0:Make": "Anders"]),

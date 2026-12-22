@@ -369,6 +369,8 @@ Je `absicht` ohne `fertig`/`fehler`; Pfade werden mit `CommanderIdentitaet.pruef
 | `tausch` (neu) | Ziel fehlt, W da | nicht getauscht | Reste in den Papierkorb |
 | alle | Kennungen von Ziel **und** W unter denselben Merkmalen (Volume ohne dauerhafte IDs, gleiche Größe und mtime) | **unklar**, kein Raten | Hinweis |
 
+**Ziel ersetzt oder weg (Nachtrag 22.12.2026):** Ist der Sicherungsname belegt, geht das Original an einen freien Ausweichort `<Lauf>-2` usw. (nie überschreiben). Liegt das Original weder im Arbeitsordner noch in der Sicherung, sagt die Karte das, und „Abschließen“ braucht eine Bestätigung (`ende` mit Grund `originalBestaetigt`).
+
 **Reste ohne `fertig s=arbeit`** (Kennung von W fehlt im Journal): `CommanderPapierkorb.weglegen(erwartet:)` braucht eine Kennung. Festlegung (Befund M-5.4): die **aktuelle** Kennung der Datei lesen und anzeigen; **nur** wenn die Datei in einem Ordner `.ordnerwerk-tmp` liegt, ihr Name Präfix + UUID (+ `.args`/`.quelle`/`_exiftool_tmp`) trägt und der Pfad im Journal steht, geht sie mit dieser frisch gelesenen Kennung in den Papierkorb; sonst bleibt sie liegen und wird nur gemeldet.
 
 ExifTool-Reste heißen `<W-Name>_exiftool_tmp`; der Wiederanlauf erkennt sie am Suffix und am Arbeitsordner (`istZwischenname` allein reicht nicht). Reste früherer Läufe: **nur Papierkorb**, nie `unlink`. Keine Einordnung führt zu automatischem Zurücktauschen.
