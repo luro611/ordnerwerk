@@ -75,3 +75,11 @@ Kleine Schönheitsfehler: „1 Dateien“; nach dem Aufräumen der Reste steht i
 | 3: Lightroom | nur automatisch geprüft (Bewertung, Entwicklung und Stichwörter bleiben in der `.xmp`); das Einlesen in Lightroom steht aus |
 
 Noch offen: Lightroom (3) mit echtem RAW, echter USB-Stick (8), echte Scans, mehrere Bilder in einem Lauf auf dem NAS.
+
+### Nachtest NAS (23.12.2026, Stand 4593de8)
+
+| Test | Ergebnis |
+|---|---|
+| 6: NAS (SMB), Schreiben und Rückgängig | bestanden: Original bytegleich zurück, die geschriebene Fassung liegt in `.ordnerwerk-sicherung/<Lauf>-zurueck/` |
+
+Nur automatisch geprüft: Wiederanlauf nach einem Absturz und nach neuem Einbinden der Freigabe auf Laufwerken ohne Papierkorb.
