@@ -48,6 +48,7 @@
 		1F6F689FD1BD58141E179CB2 /* EinstellungenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A198E74BB1AD5B1BD28339A /* EinstellungenTests.swift */; };
 		20B7563247B5A7E0ED4BEF39 /* UpdateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20A88781F6706300A3ADD19B /* UpdateTests.swift */; };
 		2154CCC1E7DB1189745DEC39 /* Wiederherstellen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16CC04EBCFBB2860A819009B /* Wiederherstellen.swift */; };
+		2287058AAA173E17D7148B15 /* MetadatenAblage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F69526D258E128A93B7A2F2 /* MetadatenAblage.swift */; };
 		2335B52651449F3846B33D1E /* exiftool-leer.config in Resources */ = {isa = PBXBuildFile; fileRef = 881DE9AD35D936248CFD225B /* exiftool-leer.config */; };
 		233D0582CA59ED62E03C5A35 /* Papierkorb.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FE0865C1684CCC403E682FD /* Papierkorb.swift */; };
 		258293871315A22052D6EE7B /* MetadatenSchalter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE0ABE357B2404575065249F /* MetadatenSchalter.swift */; };
@@ -396,6 +397,7 @@
 		5D4A092CF6DACC311E63C988 /* UmbenennenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UmbenennenTests.swift; sourceTree = "<group>"; };
 		5DC7E1B7B65195D5CC362C25 /* MetadatenSchreibBilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadatenSchreibBilderTests.swift; sourceTree = "<group>"; };
 		5EB9569AE7FF68286E0C5986 /* EintragsListe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EintragsListe.swift; sourceTree = "<group>"; };
+		5F69526D258E128A93B7A2F2 /* MetadatenAblage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadatenAblage.swift; sourceTree = "<group>"; };
 		6042A1CC50C31CAB2A465CDC /* InstrumentSerif-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InstrumentSerif-Regular.otf"; sourceTree = "<group>"; };
 		64909228A071352CB2A91A46 /* AufraeumenSteuerung.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AufraeumenSteuerung.swift; sourceTree = "<group>"; };
 		64C707F45C83B892B7393A19 /* CommanderPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderPanelView.swift; sourceTree = "<group>"; };
@@ -762,6 +764,7 @@
 				597DB6C78060092CEE40777C /* ExifToolLocator.swift */,
 				C7880A722D320BFCBFF1B48C /* ExifToolProzess.swift */,
 				BAFE87A69091C4255434FD55 /* MetadatenAbbildung.swift */,
+				5F69526D258E128A93B7A2F2 /* MetadatenAblage.swift */,
 				85F383A1A04D2A65D1E25B1D /* MetadatenBegleitQuellen.swift */,
 				BEC5E722C8251CBB72DC2FB9 /* MetadatenBestaetigung.swift */,
 				A28E0F3EA3D1A880579EA4FA /* MetadatenBlatt.swift */,
@@ -1253,6 +1256,7 @@
 				EE2528226A3D635C2D217C7E /* LinksView.swift in Sources */,
 				0317630095338766B35E6A97 /* MenueLeiste.swift in Sources */,
 				8E6CC4918116034CF07D3EEA /* MetadatenAbbildung.swift in Sources */,
+				2287058AAA173E17D7148B15 /* MetadatenAblage.swift in Sources */,
 				0AD3513D0FA073D332D1C930 /* MetadatenBegleitQuellen.swift in Sources */,
 				9996E784F3460F556548C400 /* MetadatenBestaetigung.swift in Sources */,
 				FD1D12DD43B911921C402273 /* MetadatenBlatt.swift in Sources */,

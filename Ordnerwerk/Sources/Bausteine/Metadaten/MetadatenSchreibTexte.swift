@@ -95,6 +95,7 @@ enum MetadatenSchreibTexte {
         case .zurueckgenommen(let i):
             var z = MetadatenRueckgaengigTexte.hinweise(i)
             if let p = i.dateiImPapierkorb { _ = p; z.append(tr("mbs.r.imPapierkorb")) }
+            if let p = i.dateiAbgelegt { z.append(tr("mbs.r.abgelegt \(p.text)")) }
             if i.sicherungAusPapierkorbGeholt { z.append(tr("mbs.r.geholt")) }
             if i.attributeNichtGesetzt > 0 { z.append(tr("mbs.z.attribute \(i.attributeNichtGesetzt)")) }
             return Ergebnis(art: .geaendert, text: tr("mbs.r.zurueck"), zusatz: z)

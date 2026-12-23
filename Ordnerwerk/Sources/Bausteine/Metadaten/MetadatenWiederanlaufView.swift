@@ -163,6 +163,10 @@ struct MetadatenWiederanlaufBlatt: View {
                         Text(verbatim: d.ziel.text).font(.system(.callout, design: .monospaced)).lineLimit(1).truncationMode(.middle)
                         Text(verbatim: d.rueck.map(MetadatenWiederanlaufTexte.rueck) ?? MetadatenWiederanlaufTexte.status(d.status)).font(.callout)
                         if let h = MetadatenWiederanlaufTexte.hinweis(d.hinweis) { Text(verbatim: h).font(.callout).foregroundStyle(.secondary) }
+                        if let r = d.rueckPapierkorb {
+                            // Wo die geschriebene Fassung liegt (Papierkorb oder Ablage).
+                            Text(verbatim: r.pfad.text).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                        }
                         if d.originalFehlt, d.hinweis != .originalNichtGefunden {
                             Text("mwa.h.original").font(.callout).foregroundStyle(.orange)
                         }

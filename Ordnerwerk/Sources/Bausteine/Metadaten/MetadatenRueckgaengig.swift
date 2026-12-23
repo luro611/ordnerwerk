@@ -51,6 +51,8 @@ enum MetadatenRueckgaengig {
         var sicherungBleibt = false
         /// Unsere geschriebene Fassung liegt jetzt hier im Papierkorb.
         var dateiImPapierkorb: Commander.Pfad?
+        /// Volume ohne Papierkorb: Unsere geschriebene Fassung liegt jetzt hier in der Ablage (Entwurf 10.6).
+        var dateiAbgelegt: Commander.Pfad?
         /// Swap-Weg auf einem Volume ohne Papierkorb: unsere Fassung liegt in der Sicherung (Pfad).
         var dateiBleibtInSicherung: Commander.Pfad?
         var sicherungAusPapierkorbGeholt = false
@@ -295,7 +297,7 @@ enum MetadatenRueckgaengig {
         let p = zielOrt.eltern
         let wurzel = p.anhaengen(".ordnerwerk-sicherung")
         if let laeufe = try? fs.eintraege(in: wurzel) {
-            for l in laeufe where l.kennung.istOrdner {
+            for l in laeufe where l.kennung.istOrdner && !MetadatenAblage.istAblageordner(l.name) {
                 let dir = wurzel.anhaengen(l.name)
                 guard let inhalt = try? fs.eintraege(in: dir) else { continue }
                 for e in inhalt where e.kennung.artWert == .datei && (inodeZaehlt ? true : e.name == name) { kandidaten.append(dir.anhaengen(e.name)) }
@@ -335,7 +337,7 @@ enum MetadatenRueckgaengig {
         let schwaecher = !ctimeVerlaesslich(v) || r.ctimeNachSwap == nil
         var a = Analyse(ref: r, zielOrt: zielOrt, v: v, dauerhaft: dauerhaft, zk: zk, weg: .kopie, schwaecher: schwaecher)
         if r.neu {
-            guard CommanderPapierkorb.moeglich(fuer: zielOrt, volumes: volumes) else { return .nein(.keinPapierkorb) }
+            guard !v.nurLesen else { return .nein(.keinPapierkorb) }
             a.weg = .begleitNeu
             return .ok(a)
         }
@@ -349,7 +351,7 @@ enum MetadatenRueckgaengig {
         if r.modus == "swap" && v.renameSwap && gleichesVolume { a.weg = .swap }
         else {
             a.weg = .kopie
-            guard CommanderPapierkorb.moeglich(fuer: zielOrt, volumes: volumes) else { return .nein(.keinPapierkorb) }
+            guard !v.nurLesen else { return .nein(.keinPapierkorb) }
         }
         if s.papierkorb != nil, s.ort == nil {
             // Sicherungsordner für „zurückholen“ muss sich anlegen lassen (Nachbarschaft des Ziels), sonst nicht möglich.
@@ -437,7 +439,7 @@ enum MetadatenRueckgaengig {
     }
 
     private static func mitVolume(_ k: Commander.Kennung, _ v: VolumeFaehigkeiten) -> Commander.Kennung {
-        var k = k; k.volumeUUID = v.volumeUUID; k.mountpunkt = v.mountpunkt; return k
+        var k = k; k.volumeUUID = v.volumeUUID; k.mountpunkt = v.mountpunkt; k.freigabe = v.freigabe; return k
     }
 
     /// Weiches Aufräumen/Sync: Fehler werden verschluckt, ein **simulierter Absturz** (Tests) nie.
@@ -559,24 +561,56 @@ enum MetadatenRueckgaengig {
             }
         }
 
+        // MARK: Beiseitelegen (Papierkorb, sonst Ablage)
+
+        /// `nil` = das Volume hat einen Papierkorb.
+        func ablageZiel(_ pf: Commander.Pfad) throws -> Commander.Pfad? {
+            guard MetadatenAblage.noetig(a.v) else { return nil }
+            return try ds("ablage.ziel") { try MetadatenAblage.ziel(fuer: pf, lauf: MetadatenAblage.lauf(sicherung: a.sSoll ?? a.sOrt), fs: fs) }
+        }
+
+        func beiseite(_ pf: Commander.Pfad, erwartet k: Commander.Kennung, ablage: Commander.Pfad?) throws -> Commander.Pfad {
+            guard let ablage else { return try CommanderPapierkorb.weglegen(pf, erwartet: k, fs: fs, volumes: volumes).ort }
+            try MetadatenAblage.verschieben(pf, nach: ablage, erwartet: k, fs: fs, volumes: volumes)
+            return ablage
+        }
+
+        /// Nach einem Fehler: Ist sicher nichts geschehen? Mit Ablage nur, wenn am Ziel unsere Datei liegt und die Ablage leer ist
+        /// (oder der Ablagename schon vorher fremd belegt war). Außerdem leere Ablageordner entfernen.
+        func nichtsGeschehen(_ k: Commander.Kennung, ablage: Commander.Pfad?, fehler: Error) throws -> Bool {
+            guard let ablage else { return zielKennung() != nil }
+            guard gleichesObjekt(zielKennung(), k, dauerhaft: a.dauerhaft) else { return false }
+            let belegt = MetadatenRueckgaengig.errnoVon(fehler) == EEXIST
+            guard belegt || ((try? fs.kennung(ablage)) ?? nil) == nil else { return false }
+            try MetadatenAblage.aufraeumen(ablage.eltern, fs: fs)
+            return true
+        }
+
+        func merken(_ info: inout Info, _ ort: Commander.Pfad, ablage: Commander.Pfad?) {
+            if ablage != nil { info.dateiAbgelegt = ort } else { info.dateiImPapierkorb = ort }
+        }
+
         // MARK: Neue Begleitdatei: Datei in den Papierkorb
 
         func begleitNeu() throws -> Ausgang {
             let k = try zielNochUnsere()
-            try absicht("rueck.weglegen", pfade: ["ziel": ziel], stats: ["ziel": k], extra: ["weg": "begleitNeu"])
+            let ablage = try ablageZiel(ziel)
+            var pfade = ["ziel": ziel]
+            pfade["ablage"] = ablage
+            try absicht("rueck.weglegen", pfade: pfade, stats: ["ziel": k], extra: ["weg": "begleitNeu"])
             var info = Info(weg: .begleitNeu)
             info.schwaechererPruefung = a.schwaecher
             do {
-                let g = try CommanderPapierkorb.weglegen(ziel, erwartet: k, fs: fs, volumes: volumes)
-                info.dateiImPapierkorb = g.ort
+                let ort = try beiseite(ziel, erwartet: k, ablage: ablage)
+                merken(&info, ort, ablage: ablage)
                 try MetadatenRueckgaengig.weich { try fs.sync(p, voll: true) }
-                try fertig("rueck.weglegen", ergebnis: "ok", papierkorb: g.ort)
+                try fertig("rueck.weglegen", ergebnis: "ok", papierkorb: ort)
             } catch let x as Commander.SimulierterAbsturz { throw x }
             catch let f as Fehler { throw f }
             catch {
                 // Nichts geschehen (oder Ergebnis unklar): Zustand lesen, nie raten.
-                if zielKennung() != nil { try MetadatenRueckgaengig.weich { try fertig("rueck.weglegen", ergebnis: "nichtBegonnen", grund: "papierkorb") }; throw Fehler(code: "papierkorb", errno: MetadatenRueckgaengig.errnoVon(error)) }
-                throw Fehler(code: "papierkorb.unklar", errno: nil, stoppt: true, hinweis: "Datei \(ziel.text)")
+                if try nichtsGeschehen(k, ablage: ablage, fehler: error) { try MetadatenRueckgaengig.weich { try fertig("rueck.weglegen", ergebnis: "nichtBegonnen", grund: "papierkorb") }; throw Fehler(code: "papierkorb", errno: MetadatenRueckgaengig.errnoVon(error)) }
+                throw Fehler(code: "papierkorb.unklar", errno: nil, stoppt: true, hinweis: "Datei \(ziel.text)" + (ablage.map { ", Ablage \($0.text)" } ?? ""))
             }
             return .zurueckgenommen(info)
         }
@@ -697,30 +731,39 @@ enum MetadatenRueckgaengig {
             }
 
             // (2) Ziel in den Papierkorb (nie überschreiben, nie löschen)
-            try absicht("rueck.weglegen", pfade: ["ziel": ziel, "neben": neben], stats: ["ziel": zielK])
-            let weg: CommanderPapierkorb.Weggelegt
-            do { weg = try CommanderPapierkorb.weglegen(ziel, erwartet: zielK, fs: fs, volumes: volumes) }
+            let ablage: Commander.Pfad?
+            do { ablage = try ablageZiel(ziel) } catch let f as Fehler {
+                try wegraeumen()
+                try MetadatenRueckgaengig.weich { try fertig("rueck.neben", ergebnis: "nichtBegonnen", grund: f.code) }
+                throw f
+            }
+            var pfade = ["ziel": ziel, "neben": neben]
+            pfade["ablage"] = ablage
+            try absicht("rueck.weglegen", pfade: pfade, stats: ["ziel": zielK])
+            let weg: Commander.Pfad
+            do { weg = try beiseite(ziel, erwartet: zielK, ablage: ablage) }
             catch let x as Commander.SimulierterAbsturz { throw x }
             catch {
-                if zielKennung() != nil {
+                if try nichtsGeschehen(zielK, ablage: ablage, fehler: error) {
                     // nichts geschehen: W′ aufräumen, Rückgängig kann wiederholt werden
                     try wegraeumen()
                     try MetadatenRueckgaengig.weich { try fertig("rueck.weglegen", ergebnis: "nichtBegonnen", grund: "papierkorb") }
                     try MetadatenRueckgaengig.weich { try fertig("rueck.neben", ergebnis: "nichtBegonnen", grund: "papierkorb") }
                     throw Fehler(code: "papierkorb", errno: MetadatenRueckgaengig.errnoVon(error))
                 }
-                throw Fehler(code: "papierkorb.unklar", errno: nil, stoppt: true, hinweis: "Datei \(ziel.text), Kopie \(neben.text)")
+                throw Fehler(code: "papierkorb.unklar", errno: nil, stoppt: true, hinweis: "Datei \(ziel.text), Kopie \(neben.text)" + (ablage.map { ", Ablage \($0.text)" } ?? ""))
             }
-            info.dateiImPapierkorb = weg.ort
+            merken(&info, weg, ablage: ablage)
+            let wo = ablage == nil ? "im Papierkorb" : "in \(weg.text)"
 
             // (3) W′ auf den Zielnamen, nie überschreibend. Die Absicht steht **vor** dem Abschluss von (2): solange der Zielname leer ist, ist
             // im Protokoll immer ein Schritt offen, sonst sähe der Wiederanlauf den Lauf nicht.
             do {
                 try absicht("rueck.einsetzen", pfade: ["neben": neben, "ziel": ziel])
-                try fertig("rueck.weglegen", ergebnis: "teil", papierkorb: weg.ort)
+                try fertig("rueck.weglegen", ergebnis: "teil", papierkorb: weg)
             } catch let f as Fehler {
                 throw Fehler(code: f.code, errno: f.errno, stoppt: true,
-                             hinweis: "Ihre geschriebene Fassung liegt im Papierkorb, die Originalfassung als \(neben.text)")
+                             hinweis: "Ihre geschriebene Fassung liegt \(wo), die Originalfassung als \(neben.text)")
             }
             do {
                 try fs.umbenennen(von: neben, nach: ziel, modus: CommanderPapierkorb.modus(a.v), elternVon: pK, elternNach: pK)
@@ -729,7 +772,7 @@ enum MetadatenRueckgaengig {
                 // Trotz Fehler geschehen? Der Zielname trägt W′.
                 if !gleichesObjekt(zielKennung(), nebenK, dauerhaft: a.dauerhaft) || (try? fs.kennung(neben)) != nil {
                     throw Fehler(code: "rueck.einsetzen", errno: MetadatenRueckgaengig.errnoVon(error), stoppt: true,
-                                 hinweis: "Ihre geschriebene Fassung liegt im Papierkorb, die Originalfassung als \(neben.text)")
+                                 hinweis: "Ihre geschriebene Fassung liegt \(wo), die Originalfassung als \(neben.text)")
                 }
             }
             try MetadatenRueckgaengig.weich { try fs.sync(p, voll: true) }
@@ -746,7 +789,7 @@ enum MetadatenRueckgaengig {
         /// Eine unfertige Kopie W′ (unsere eigene Zwischendatei) in den Papierkorb; nie `unlink`.
         private func weglegenWeich(_ pf: Commander.Pfad) throws {
             guard let k = try? fs.kennung(pf), k.artWert == .datei else { return }
-            try MetadatenRueckgaengig.weich { _ = try CommanderPapierkorb.weglegen(pf, erwartet: k, fs: fs, volumes: volumes) }
+            try MetadatenRueckgaengig.weich { _ = try beiseite(pf, erwartet: k, ablage: try ablageZiel(pf)) }
         }
     }
 
@@ -780,7 +823,6 @@ enum MetadatenRueckgaengig {
         let nebenOrt = ortVon(nebenJ)
         let nebenK = nebenOrt.flatMap { (try? fs.kennung($0)) ?? nil }
         let nebenFertig = z.last(where: { $0.t == "zurueckFertig" && $0.s == "rueck.neben" && $0.ergebnis == "teil" })?.stat
-        let istNeben = zk != nil && nebenFertig != nil && gleichesObjekt(zk, nebenFertig, dauerhaft: dauerhaft)
         // Unsere Datei: unter dem Namen der Sicherung (Swap-Weg) oder im Papierkorb.
         let sJ = z.last(where: { $0.t == "zurueckAbsicht" && $0.s == "tausch.zurueck" })?.pfade?["sicherung"]
         let sOrt = ortVon(sJ)
@@ -793,13 +835,21 @@ enum MetadatenRueckgaengig {
             }
         }
         var imPapierkorb = false
-        if let unsere {
+        // Volume ohne Papierkorb: der Ablageort steht in der Absicht.
+        let ablageJ = z.last(where: { $0.t == "zurueckAbsicht" && $0.s == "rueck.weglegen" })?.pfade?["ablage"]
+        if let unsere, let o = ortVon(ablageJ), let k = (try? fs.kennung(o)) ?? nil, gleichesObjekt(k, unsere, dauerhaft: dauerhaft) {
+            imPapierkorb = true; d.rueckPapierkorb = WA.Rest(pfad: o, kennung: k)
+        } else if let unsere {
             let gemerkt = z.last(where: { $0.t == "zurueckFertig" && $0.papierkorb != nil })?.papierkorb
             if case .gefunden(let pk) = CommanderPapierkorb.suchen(kennung: unsere, name: r.ziel.name, gemerkt: gemerkt, aufVolume: zielOrt,
                                                                   dauerhafteIDs: dauerhaft, fs: fs), let k = (try? fs.kennung(pk)) ?? nil {
                 imPapierkorb = true; d.rueckPapierkorb = WA.Rest(pfad: pk, kennung: k)
             }
         }
+        // Ohne dauerhafte IDs können W′ und unsere Datei gleich aussehen: „am Ziel“ nur, wenn W′ nicht mehr am Nebennamen liegt und,
+        // falls beides passt, unsere Fassung wirklich beiseitegelegt wurde (sonst gälte „nicht zurückgenommen“ als erledigt).
+        let istNeben = zk != nil && nebenK == nil && nebenFertig != nil && gleichesObjekt(zk, nebenFertig, dauerhaft: dauerhaft)
+            && (dauerhaft || !istUnsere || imPapierkorb)
         d.rueckZiel = zielOrt
         func rest() -> WA.Rest? {
             guard let nebenOrt, let k = nebenK, k.artWert == .datei, k.nlink == 1, Commander.istZwischenname(nebenOrt.name), nebenOrt.eltern == zielOrt.eltern
@@ -812,7 +862,9 @@ enum MetadatenRueckgaengig {
             if istOriginal {
                 // Zeile 1: zurückgetauscht, unsere Datei liegt noch unter S oder schon im Papierkorb
                 d.rueck = .zurueckgenommen
-                d.angebote = [.rueckNachtragen(nr: nr)] + (unsereUnterS ? [.rueckDateiInPapierkorb(nr: nr)] : [])
+                // Ohne Papierkorb bleibt unsere Datei in der Sicherung liegen (wie beim Rückgängig selbst).
+                let weglegbar = unsereUnterS && !MetadatenAblage.noetig(volumes.faehigkeiten(fuer: zielOrt.eltern.text))
+                d.angebote = [.rueckNachtragen(nr: nr)] + (weglegbar ? [.rueckDateiInPapierkorb(nr: nr)] : [])
             } else if istUnsere {
                 // Zeile 2: nicht begonnen
                 d.rueck = .nichtBegonnen

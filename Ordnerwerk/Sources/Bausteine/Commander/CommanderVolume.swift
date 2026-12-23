@@ -29,6 +29,8 @@ struct VolumeFaehigkeiten: Sendable, Equatable {
     var renameSwap = false
     /// `VOL_CAP_INT_CLONE`: `clonefile` geht. Block 5.
     var klonen = false
+    /// Quelle des Einhängens ohne Benutzername (`//server/freigabe`); nur ohne Volume-UUID gesetzt.
+    var freigabe: String? = nil
 
     /// Konservative Vorgabe, wenn nichts bekannt ist (verweigern statt raten).
     static func unbekannt(mountpunkt: String = "/") -> VolumeFaehigkeiten {
@@ -58,6 +60,11 @@ struct SystemVolumeAuskunft: VolumeAuskunft {
             r.insert(withUnsafePointer(to: liste[i].f_mntonname) { $0.withMemoryRebound(to: CChar.self, capacity: Int(MAXPATHLEN)) { String(cString: $0) } })
         }
         return r
+    }
+
+    /// `//name@server/freigabe` → `//server/freigabe`.
+    static func ohneBenutzer(_ quelle: String) -> String {
+        quelle.replacingOccurrences(of: "^//[^/@]*@", with: "//", options: .regularExpression)
     }
 
     func faehigkeiten(fuer pfad: String) -> VolumeFaehigkeiten {
@@ -92,11 +99,16 @@ struct SystemVolumeAuskunft: VolumeAuskunft {
         case "hfs": norm = .speichertNFD
         default: norm = .unbekannt
         }
-        return VolumeFaehigkeiten(mountpunkt: mount, dateisystem: typ, geraet: geraet, nurLesen: nurLesen, lokal: lokal,
+        var ergebnis = VolumeFaehigkeiten(mountpunkt: mount, dateisystem: typ, geraet: geraet, nurLesen: nurLesen, lokal: lokal,
                                   papierkorb: papierkorb, renameExcl: caps?.renameExcl ?? false,
                                   dauerhafteIDs: caps?.dauerhafteIDs ?? false, volumeUUID: werte?.volumeUUIDString,
                                   grossKleinUnterscheidend: cs, normalisierung: norm,
                                   renameSwap: erweitert?.renameSwap ?? false, klonen: erweitert?.klonen ?? false)
+        if ergebnis.volumeUUID == nil && !lokal {
+            let quelle = withUnsafePointer(to: fs.f_mntfromname) { $0.withMemoryRebound(to: CChar.self, capacity: Int(MAXPATHLEN)) { String(cString: $0) } }
+            ergebnis.freigabe = Self.ohneBenutzer(quelle)
+        }
+        return ergebnis
     }
 
     /// `ATTR_VOL_CAPABILITIES`: Swap und Klon (Block 5). Neben `volumeCaps`, dessen Rückgabe unverändert bleibt.

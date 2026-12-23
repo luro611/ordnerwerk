@@ -169,12 +169,89 @@ struct MetadatenRueckgaengigTests {
         kein(w, "exfat")
     }
 
-    @Test("rueckgaengigAndersVolume: ohne Papierkorb auf dem Volume → Kopie-Weg übersprungen (keinPapierkorb), Swap-Weg lässt die Datei in der Sicherung")
+    @Test("rueckgaengigAblage: ohne Papierkorb → unsere Fassung in „<Lauf>-zurueck“, Original zurück, nichts offen, nie unlink")
+    func ablage() throws {
+        for m in [PWelt.Modus.ersetzenKlon, .ersetzenKopie, .xmpErsetzen, .neu] {
+            let w = try geschrieben(m, papierkorb: false)
+            let ziel = w.zielPfad
+            let b = try rueck(w)
+            guard case .zurueckgenommen(let i) = ausgang(b) else { Issue.record("\(m): \(ausgang(b))"); continue }
+            let ort = try #require(i.dateiAbgelegt, "\(m)")
+            #expect(MetadatenAblage.istAblageordner(ort.eltern.name), "\(m): \(ort.text)")
+            #expect(m == .neu ? w.gibtEs(ort.text) : w.inhalt(ort.text) == w.neueFassung, "\(m): unsere Fassung in der Ablage")
+            #expect(i.dateiImPapierkorb == nil, "\(m)")
+            #expect(m == .neu ? !w.gibtEs(ziel) : w.inhalt(ziel) == w.original, "\(m)")
+            kein(w, "\(m)")
+            #expect(try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol).offene.isEmpty, "\(m)")
+            #expect(ausgang(try rueck(w)) == .uebersprungen(.schonZurueck), "\(m)")
+        }
+    }
+
+    @Test("rueckgaengigAblage: Verschieben schlägt fehl → nichts geändert, keine leeren Ordner, wiederholbar")
+    func ablageFehler() throws {
+        let w = try geschrieben(.ersetzenKopie, papierkorb: false)
+        w.ds.fehlerBei = ["umbenennen": Commander.DateiFehler.sys(EIO)]
+        let b = try rueck(w)
+        guard case .fehlgeschlagen = ausgang(b) else { Issue.record("\(ausgang(b))"); return }
+        #expect(w.inhalt(w.zielPfad) == w.neueFassung)
+        #expect(!w.alleDateien().contains { $0.pfad.contains("-zurueck") })
+        w.ds.zuruecksetzen()
+        #expect(ausgang(try rueck(w)).istErfolg)
+        #expect(w.inhalt(w.zielPfad) == w.original)
+    }
+
+    /// Wie das System: für einen fehlenden Pfad ist nichts bekannt.
+    private struct NurVorhandenes: VolumeAuskunft {
+        var geraet: Int32
+        var quelle = "//server/daten"
+        func mountpunkte() -> Set<String> { ["/"] }
+        func faehigkeiten(fuer pfad: String) -> VolumeFaehigkeiten {
+            guard FileManager.default.fileExists(atPath: pfad) else { return .unbekannt() }
+            var v = VolumeFaehigkeiten.unbekannt()
+            v.geraet = geraet; v.freigabe = quelle
+            return v
+        }
+    }
+
+    @Test("Freigabe: fehlende Zieldatei und neues Einbinden lösen auf, eine fremde Freigabe nicht")
+    func freigabeAufloesen() throws {
+        let w = try PWelt(.ersetzenKopie)
+        let fehlt = Commander.Pfad(w.b.pfad + "/gibt/es/nicht.jpg")
+        var k = Commander.Kennung(art: 0, groesse: 1, mtimeNs: 1, inode: 1, geraet: 1)
+        k.freigabe = "//server/daten"
+        func ort(_ v: NurVorhandenes) -> Bool { if case .ort = CommanderIdentitaet.aufloesen(fehlt, kennung: k, volumes: v) { true } else { false } }
+        #expect(ort(NurVorhandenes(geraet: 1)))
+        #expect(ort(NurVorhandenes(geraet: 2)), "nach neuem Einbinden")
+        #expect(!ort(NurVorhandenes(geraet: 2, quelle: "//anderer/daten")))
+    }
+
+    @Test("Freigabe: ohne Volume-UUID zählt nach neuem Einbinden dieselbe Quelle, eine andere nicht")
+    func freigabe() {
+        #expect(SystemVolumeAuskunft.ohneBenutzer("//wer@server/daten") == "//server/daten")
+        #expect(SystemVolumeAuskunft.ohneBenutzer("//server/daten") == "//server/daten")
+    }
+
+    @Test("rueckgaengigAblage: Absturz an jeder Stelle → Wiederanlauf ordnet ein, Original und unsere Fassung bleiben erhalten")
+    func ablageAbsturz() throws {
+        var n = 1
+        while n < 60 {
+            let w = try geschrieben(.ersetzenKopie, papierkorb: false)
+            w.ds.absturzNach = n
+            do { _ = try rueck(w); break } catch is Commander.SimulierterAbsturz {}
+            let dateien = w.alleDateien().map(\.inhalt)
+            #expect(dateien.contains(w.neueFassung), "nach Schritt \(n): unsere Fassung ist noch da")
+            #expect(dateien.contains(w.original), "nach Schritt \(n): Original ist noch da")
+            w.ds.zuruecksetzen()
+            for d in try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol).dateien where d.rueck != nil {
+                #expect(d.hinweis == .keiner && d.rueck != .unklar, "nach Schritt \(n): \(String(describing: d.rueck)) \(String(describing: d.hinweis))")
+            }
+            n += 1
+        }
+        #expect(n > 3, "es gab Abstürze")
+    }
+
+    @Test("rueckgaengigAndersVolume: ohne Papierkorb lässt der Swap-Weg die Datei in der Sicherung")
     func ohnePapierkorb() throws {
-        let k = try geschrieben(.ersetzenKopie, papierkorb: false)
-        let vorher = k.schnappschuss()
-        #expect(ausgang(try rueck(k)) == .uebersprungen(.keinPapierkorb))
-        #expect(k.schnappschuss() == vorher)
         let s = try geschrieben(.swapKlon, papierkorb: false)
         let b = try rueck(s)
         guard case .zurueckgenommen(let i) = ausgang(b) else { Issue.record("\(ausgang(b))"); return }

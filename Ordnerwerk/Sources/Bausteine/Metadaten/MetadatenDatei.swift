@@ -205,7 +205,7 @@ final class MetadatenDatei {
     }
 
     private func kennungMitVolume(_ k: Commander.Kennung) -> Commander.Kennung {
-        var k = k; k.volumeUUID = v.volumeUUID; k.mountpunkt = v.mountpunkt; return k
+        var k = k; k.volumeUUID = v.volumeUUID; k.mountpunkt = v.mountpunkt; k.freigabe = v.freigabe; return k
     }
 
     private func hex(_ d: Data) -> String { d.map { String(format: "%02x", $0) }.joined() }

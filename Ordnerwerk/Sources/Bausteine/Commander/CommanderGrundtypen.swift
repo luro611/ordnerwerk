@@ -69,6 +69,8 @@ extension Commander {
         /// `volumeUUIDStringKey` und Einhängepunkt des Volumes (zusätzlich zu `st_dev`, das nur innerhalb eines Laufs gilt).
         var volumeUUID: String? = nil
         var mountpunkt: String? = nil
+        /// Ohne Volume-UUID (SMB): Quelle des Einhängens, damit dieselbe Freigabe nach neuem Einbinden wiedererkannt wird.
+        var freigabe: String? = nil
 
         init(art: UInt8, groesse: Int64, mtimeNs: Int64, inode: UInt64, geraet: Int32, nlink: Int = 1) {
             self.art = art; self.groesse = groesse; self.mtimeNs = mtimeNs; self.inode = inode; self.geraet = geraet

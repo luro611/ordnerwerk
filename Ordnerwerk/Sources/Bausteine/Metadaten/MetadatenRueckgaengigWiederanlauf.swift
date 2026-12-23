@@ -27,6 +27,14 @@ extension MetadatenWiederanlauf.Werkzeug {
         try w.abschliessen()
     }
 
+    /// Leere Ablageordner, die ein Absturz vor dem Verschieben hinterlassen hat.
+    private func ablageAufraeumen(_ b: WA.Befund, nr: Int) throws {
+        guard let j = try? Commander.Journal.lesen(url: b.url) else { return }
+        for z in j.zeilen where z.nr == nr {
+            if let a = z.pfade?["ablage"] { try MetadatenAblage.aufraeumen(a.eltern, fs: fs) }
+        }
+    }
+
     private func angeboten(_ b: WA.Befund, _ a: WA.Aktion) throws -> WA.Datei {
         guard b.angebote.contains(a), let d = b.dateien.first(where: { $0.nr == a.nr }) else {
             throw WA.Fehler.nichtMoeglich("Dieser Schritt ist nicht mehr möglich")
@@ -52,17 +60,31 @@ extension MetadatenWiederanlauf.Werkzeug {
         _ = try angeboten(b, .rueckSchliessen(nr: nr))
         let w = try schreiber(b.url)
         try schliessen(b, nr: nr, ergebnis: "nichtBegonnen", w: w, stat: nil)
+        try ablageAufraeumen(b, nr: nr)
     }
 
     /// Eine Datei (frische Kennung aus der Einordnung) in den Papierkorb, mit `absicht`/`fertig` im Journal.
     private func inDenPapierkorb(_ r: WA.Rest, nr: Int, w: Commander.JournalSchreiber) throws {
+        var ablage: Commander.Pfad?
+        if MetadatenAblage.noetig(volumes.faehigkeiten(fuer: r.pfad.eltern.text)) {
+            do { ablage = try MetadatenAblage.ziel(fuer: r.pfad, lauf: UUID().uuidString, fs: fs) }
+            catch let x as Commander.SimulierterAbsturz { throw x }
+            catch { throw WA.Fehler.nichtMoeglich("ablage") }
+        }
         var a = zeile("absicht", nr: nr, "wiederanlauf.papierkorb")
         a.typ = "wiederanlauf"; a.pfade = ["objekt": r.pfad]; a.stats = ["objekt": mitVolume(r.kennung, r.pfad)]
+        a.pfade?["ablage"] = ablage
         try w.fest(a)
         do {
-            let gw = try CommanderPapierkorb.weglegen(r.pfad, erwartet: r.kennung, fs: fs, volumes: volumes)
+            let ort: Commander.Pfad
+            if let ablage {
+                try MetadatenAblage.verschieben(r.pfad, nach: ablage, erwartet: r.kennung, fs: fs, volumes: volumes)
+                ort = ablage
+            } else {
+                ort = try CommanderPapierkorb.weglegen(r.pfad, erwartet: r.kennung, fs: fs, volumes: volumes).ort
+            }
             var f = zeile("fertig", nr: nr, "wiederanlauf.papierkorb")
-            f.papierkorb = gw.ort
+            f.papierkorb = ort
             try w.lose(f)
         } catch let x as Commander.SimulierterAbsturz { throw x }
         catch { throw WA.Fehler.nichtMoeglich("papierkorb") }
@@ -86,6 +108,7 @@ extension MetadatenWiederanlauf.Werkzeug {
         let w = try schreiber(b.url)
         try inDenPapierkorb(r, nr: nr, w: w)
         try schliessen(b, nr: nr, ergebnis: "nichtBegonnen", w: w, stat: nil)
+        try ablageAufraeumen(b, nr: nr)
     }
 
     /// Zeile 3 (Fenster): W′ auf den Zielnamen setzen. `RENAME_EXCL`: ist der Name inzwischen belegt, geschieht nichts.
@@ -123,6 +146,7 @@ extension MetadatenWiederanlauf.Werkzeug {
         var f = zeile("fertig", nr: nr, "wiederanlauf.holen")
         f.pfade = ["ziel": ziel]
         try w.lose(f)
+        try MetadatenAblage.aufraeumen(pk.pfad.eltern, fs: fs)
         try w.abschliessen()
     }
 }

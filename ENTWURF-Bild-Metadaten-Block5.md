@@ -410,6 +410,22 @@ Rückgängig arbeitet streng rückwärts je Datei, schreibt `zurueckAbsicht`/`zu
 
 ---
 
+### 10.6 Nachtrag: Rückgängig auf Volumes ohne Papierkorb (SMB u. a.)
+
+Bisher: `.nein(.keinPapierkorb)`. Neu (Wunsch Lutz, 22.12.2026): Die geschriebene Fassung geht statt in den Papierkorb in einen **Ablageordner** neben der Datei. Nie gelöscht. Nach Opus-Prüfung (2 hoch, 4 mittel, 3 niedrig):
+
+- **Wann:** `papierkorb != .ja && !nurLesen`. Schreibgeschützte Volumes bleiben gesperrt. Gilt nur für Rückgängig und seinen Wiederanlauf.
+- **Ort:** `<Bildordner>/.ordnerwerk-sicherung/<Lauf>-zurueck/<Name>` (`<Lauf>` = Laufordner der Sicherung, bei neuer Begleitdatei eine UUID). „Belegt“ heißt: der **Dateiname** dort ist vergeben; dann `-zurueck-2` … `-20`. Alle belegt ⇒ Schritt scheitert. Ein vorhandener Ordner wird nur benutzt, wenn er ein echter Ordner und kein Link ist. Ordner mit 0700.
+- **Schritt:** exklusiv umbenennen (bzw. prüfen-dann), Identität unmittelbar davor geprüft. Nach einem Fehler **Ziel und Ablage** lesen: „nichts geschehen“ nur, wenn am Ziel unsere Datei liegt und die Ablage leer ist, sonst stoppen.
+- **Restrisiko:** Ohne `RENAME_EXCL` liegt zwischen Prüfung und Umbenennen ein winziges Fenster, in dem eine gleichzeitig von einem anderen Rechner angelegte Datei gleichen Namens ersetzt würde. Das Schreiben ersetzt auf solchen Volumes heute schon per einfachem Umbenennen; wird angenommen.
+- **Journal:** `pfade["ablage"]` steht vor dem Verschieben in der Absicht `rueck.weglegen`; maßgeblich für den Wiederanlauf ist die letzte solche Absicht (über `ortVon` aufgelöst). Ist der Ort im letzten Moment belegt (EEXIST), scheitert der Schritt und kann wiederholt werden. Die Zwischendatei `W′` ist eine Kopie der Sicherung und wird beim Wegräumen ohne eigene Protokollzeile abgelegt. `rueck.einsetzen` bleibt vor `fertig rueck.weglegen`.
+- **Sicherungssuche:** `sicherungSuchen` überspringt Ablageordner (`-zurueck`, `-zurueck-N`).
+- **Gleich aussehende Dateien** (ohne dauerhafte IDs): „`W′` liegt am Ziel“ gilt nur, wenn `W′` nicht mehr am Nebennamen liegt.
+- **Neu eingebundene Freigabe:** Ohne Volume-UUID speichert die Kennung zusätzlich die Quelle des Einhängens (`f_mntfromname` ohne Benutzername, Feld `freigabe`). Weicht `st_dev` ab, entscheidet diese Quelle am selben Pfad; sonst weiter „unklar“.
+- **Aufräumen:** Leere Ablageordner nach Fehlschlag und Zurückholen entfernen, danach die Wurzel.
+- **Swap-Weg** ohne Papierkorb: unverändert, unsere Fassung bleibt in der Sicherung; der Wiederanlauf lässt sie dort ebenfalls.
+- **Texte:** Vorschau, Bericht, Stopp-Hinweise und Wiederanlauf-Knöpfe sagen „in den Sicherungsordner“ mit Pfad statt „Papierkorb“. Die Ablage zählt nicht in die Summe der Sicherungen (bekannte Grenze).
+
 ## 11. Bestätigung und Oberfläche (Finder-Stil, native SwiftUI)
 
 1. **Token:** `MetadatenPlan.Bestaetigung` bekommt Inhalt (Umbau, Abschnitt 2: heute `struct Bestaetigung { fileprivate init() {} }` ohne Feld): **Plan-Hash** (Hash über je Datei Pfad-Rohbytes, Identität, Argumentzeilen, Betriebsart, Optionen) und `zuAendern`; entsteht nur über `bestaetigen(angezeigteAnzahl:)` (heute vorhanden). Die Ausführung rechnet den Hash neu und verweigert bei Abweichung; das Token ist **einmalig** (nach Beginn verbraucht). Ändert Lutz nach der Bestätigung Optionen, ist es ungültig.

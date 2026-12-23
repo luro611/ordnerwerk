@@ -56156,31 +56156,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Lauf, der Bild-Metadaten schreibt, wurde nicht beendet. Ihre Originale sind nicht verloren. Es geschieht nichts von selbst: Sehen Sie sich jede Datei an und wählen Sie, was passieren soll. Dateien werden nur in den Papierkorb gelegt, nie gelöscht."
+            "value": "Ein Lauf, der Bild-Metadaten schreibt, wurde nicht beendet. Ihre Originale sind nicht verloren. Es geschieht nichts von selbst: Sehen Sie sich jede Datei an und wählen Sie, was passieren soll. Nichts wird gelöscht."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A run that writes image metadata did not finish. Your originals are not lost. Nothing happens by itself: review each file and choose what should happen. Files are only moved to the Trash, never deleted."
+            "value": "A run writing photo metadata did not finish. Your originals are not lost. Nothing happens on its own: look at each file and choose what should happen. Nothing is deleted."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une exécution qui écrit des métadonnées d’image n’est pas terminée. Vos originaux ne sont pas perdus. Rien ne se fait automatiquement : examinez chaque fichier et choisissez la suite. Les fichiers sont seulement placés dans la Corbeille, jamais supprimés."
+            "value": "Une opération d’écriture de métadonnées ne s’est pas terminée. Vos originaux ne sont pas perdus. Rien ne se fait tout seul : examinez chaque fichier et choisissez. Rien n’est supprimé."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una ejecución que escribe metadatos de imagen no terminó. Sus originales no se han perdido. No ocurre nada automáticamente: revise cada archivo y elija qué hacer. Los archivos solo se mueven a la Papelera, nunca se eliminan."
+            "value": "Una operación de escritura de metadatos no terminó. Sus originales no se han perdido. Nada ocurre solo: revisa cada archivo y elige qué hacer. No se borra nada."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un’esecuzione che scrive metadati di immagini non è terminata. Gli originali non sono persi. Non succede nulla automaticamente: controlla ogni file e scegli cosa fare. I file vengono solo spostati nel Cestino, mai eliminati."
+            "value": "Un’operazione di scrittura dei metadati non è terminata. Gli originali non sono persi. Nulla avviene da solo: controlla ogni file e scegli cosa fare. Nulla viene eliminato."
           }
         }
       }
@@ -57766,31 +57766,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Laufwerk hat keinen Papierkorb; es wird nichts überschrieben"
+            "value": "Das Laufwerk ist schreibgeschützt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The drive has no Trash; nothing is overwritten"
+            "value": "The drive is read-only"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le volume n’a pas de Corbeille ; rien n’est écrasé"
+            "value": "Le disque est protégé en écriture"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La unidad no tiene Papelera; no se sobrescribe nada"
+            "value": "La unidad es de solo lectura"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’unità non ha un Cestino; non viene sovrascritto nulla"
+            "value": "L’unità è di sola lettura"
           }
         }
       }
@@ -58046,31 +58046,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rückgängig war mitten im Austausch unterbrochen: Am Dateinamen liegt nichts. Die geschriebene Fassung liegt im Papierkorb, das Original als Kopie neben der Datei. Wähle genau einen Weg."
+            "value": "Rückgängig war mitten im Austausch unterbrochen: Am Dateinamen liegt nichts. Die geschriebene Fassung ist beiseitegelegt, das Original liegt als Kopie neben der Datei. Wähle genau einen Weg."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The undo was interrupted mid-way: nothing is at the file name. The written version is in the Trash, the original is a copy next to the file. Choose exactly one way."
+            "value": "Undo was interrupted in the middle of the exchange: nothing is at the file name. The written version has been set aside and the original is a copy next to the file. Choose exactly one way."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’annulation a été interrompue en cours de route : rien n’est au nom du fichier. La version écrite est dans la Corbeille, l’original en copie à côté du fichier. Choisissez une seule voie."
+            "value": "L’annulation a été interrompue en plein échange : rien ne porte le nom du fichier. La version écrite est mise de côté, l’original est une copie à côté. Choisissez une seule solution."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La reversión se interrumpió a medias: no hay nada en el nombre del archivo. La versión escrita está en la Papelera y el original, como copia, junto al archivo. Elige solo un camino."
+            "value": "Deshacer se interrumpió en mitad del intercambio: no hay nada con el nombre del archivo. La versión escrita está apartada y el original es una copia al lado. Elige una sola opción."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’annullamento è stato interrotto a metà: al nome del file non c’è nulla. La versione scritta è nel Cestino, l’originale è una copia accanto al file. Scegli una sola via."
+            "value": "L’annullamento è stato interrotto durante lo scambio: al nome del file non c’è nulla. La versione scritta è stata messa da parte, l’originale è una copia accanto. Scegli una sola strada."
           }
         }
       }
@@ -58221,31 +58221,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kopie neben der Datei in den Papierkorb legen"
+            "value": "Kopie neben der Datei wegräumen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move the copy next to the file to the Trash"
+            "value": "Put away the copy next to the file"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Placer la copie à côté du fichier dans la Corbeille"
+            "value": "Écarter la copie à côté du fichier"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mover la copia junto al archivo a la Papelera"
+            "value": "Apartar la copia junto al archivo"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sposta la copia accanto al file nel Cestino"
+            "value": "Metti via la copia accanto al file"
           }
         }
       }
@@ -58291,31 +58291,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geschriebene Fassung aus dem Papierkorb zurückholen"
+            "value": "Geschriebene Fassung zurückholen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Put the written version back from the Trash"
+            "value": "Bring back the written version"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remettre la version écrite depuis la Corbeille"
+            "value": "Récupérer la version écrite"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recuperar la versión escrita de la Papelera"
+            "value": "Recuperar la versión escrita"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ripristina la versione scritta dal Cestino"
+            "value": "Recupera la versione scritta"
           }
         }
       }
@@ -60776,31 +60776,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Original kommt aus der Sicherung zurück, wenn die Datei noch genau so ist, wie sie geschrieben wurde. Wurde sie seitdem geändert, wird sie übersprungen. Die geschriebene Fassung geht in den Papierkorb."
+            "value": "Das Original kommt aus der Sicherung zurück, wenn die Datei noch genau so ist, wie sie geschrieben wurde. Wurde sie seitdem geändert, wird sie übersprungen. Die geschriebene Fassung geht in den Papierkorb; hat das Laufwerk keinen (Netzlaufwerk), in den Ordner „.ordnerwerk-sicherung“ neben der Datei."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The original comes back from the backup if the file is still exactly as it was written. If it has been changed since, it is skipped. The written version goes to the Trash."
+            "value": "The original is restored from the backup if the file is still exactly as it was written. If it has been changed since, it is skipped. The written version goes to the Trash; on drives without one (network drives) it goes to the “.ordnerwerk-sicherung” folder next to the file."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’original revient de la sauvegarde si le fichier est toujours exactement tel qu’il a été écrit. S’il a été modifié depuis, il est ignoré. La version écrite va dans la corbeille."
+            "value": "L’original est rétabli depuis la sauvegarde si le fichier est resté tel qu’il a été écrit. S’il a été modifié depuis, il est ignoré. La version écrite va dans la corbeille ; sur un disque sans corbeille (réseau), dans le dossier « .ordnerwerk-sicherung » à côté du fichier."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El original vuelve de la copia de seguridad si el archivo sigue exactamente como se escribió. Si se ha modificado desde entonces, se omite. La versión escrita va a la papelera."
+            "value": "El original se recupera de la copia de seguridad si el archivo sigue tal como se escribió. Si se ha modificado desde entonces, se omite. La versión escrita va a la Papelera; en unidades sin ella (red), a la carpeta «.ordnerwerk-sicherung» junto al archivo."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’originale torna dalla copia di sicurezza se il file è ancora esattamente come è stato scritto. Se da allora è stato modificato, viene saltato. La versione scritta va nel Cestino."
+            "value": "L’originale viene ripristinato dal backup se il file è ancora esattamente come è stato scritto. Se è stato modificato nel frattempo, viene saltato. La versione scritta va nel Cestino; sulle unità senza Cestino (di rete), nella cartella “.ordnerwerk-sicherung” accanto al file."
           }
         }
       }
@@ -62166,6 +62166,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld copie di sicurezza si trovano su un’unità senza Cestino e restano dove sono (mai eliminate definitivamente)."
+          }
+        }
+      }
+    },
+    "mbs.r.abgelegt %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die geschriebene Fassung liegt hier: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The written version is kept here: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La version écrite est conservée ici : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versión escrita está guardada aquí: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versione scritta è conservata qui: %@"
           }
         }
       }

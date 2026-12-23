@@ -519,7 +519,7 @@ enum MetadatenWiederanlauf {
         func mitVolume(_ k: Commander.Kennung, _ p: Commander.Pfad) -> Commander.Kennung {
             var k = k
             let v = volumes.faehigkeiten(fuer: p.eltern.text)
-            k.volumeUUID = v.volumeUUID; k.mountpunkt = v.mountpunkt
+            k.volumeUUID = v.volumeUUID; k.mountpunkt = v.mountpunkt; k.freigabe = v.freigabe
             return k
         }
 

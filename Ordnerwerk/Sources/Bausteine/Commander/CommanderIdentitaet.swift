@@ -62,8 +62,16 @@ enum CommanderIdentitaet {
             }
             return .ort(Ort(pfad: neu, dauerhafteIDs: v.dauerhafteIDs))
         }
-        let v = volumes.faehigkeiten(fuer: pfad.text)
-        if let g = v.geraet, g != k.geraet { return .unklar }
+        var v = volumes.faehigkeiten(fuer: pfad.text)
+        // `statfs` scheitert, wenn die Datei fehlt: mit Freigabe den nächsten vorhandenen Ordner darüber fragen.
+        if k.freigabe != nil {
+            var p = pfad
+            while v.geraet == nil && p.bytes.count > 1 { p = p.eltern; v = volumes.faehigkeiten(fuer: p.text) }
+        }
+        if let soll = k.freigabe {
+            // Dieselbe Freigabe am selben Pfad zählt; `st_dev` ändert sich bei jedem neuen Einbinden.
+            if v.freigabe != soll { return .unklar }
+        } else if let g = v.geraet, g != k.geraet { return .unklar }
         return .ort(Ort(pfad: pfad, dauerhafteIDs: v.dauerhafteIDs))
     }
 
