@@ -410,6 +410,13 @@ Rückgängig arbeitet streng rückwärts je Datei, schreibt `zurueckAbsicht`/`zu
 
 ---
 
+### 10.5 Nachtrag: Wiederanlauf, seltene Fälle (23.12.2026)
+
+- Unsere Datei liegt am Ziel und das Original ist nirgends: Abschließen nur nach Bestätigung.
+- Austausch nie geschehen und Datei fremd ersetzt: Die Karte nennt die bearbeitete Fassung. Fehlt die Datei ganz, wird diese Fassung nicht zum Weglegen angeboten.
+- Nicht lesbare Orte werden genannt statt „nicht gefunden“. Ist der Arbeitsordner nicht lesbar und kann das Original dort liegen, ist „Abschließen“ gesperrt.
+- Ausweichorte bis `<Lauf>-999`; ein nicht lesbarer Name gilt nicht als frei. Das Ziel einer früheren Verschiebung wird mit der damaligen Volume-Kennung aufgelöst.
+
 ### 10.6 Nachtrag: Rückgängig auf Volumes ohne Papierkorb (SMB u. a.)
 
 Bisher: `.nein(.keinPapierkorb)`. Neu (Wunsch Lutz, 22.12.2026): Die geschriebene Fassung geht statt in den Papierkorb in einen **Ablageordner** neben der Datei. Nie gelöscht. Nach Opus-Prüfung (2 hoch, 4 mittel, 3 niedrig):

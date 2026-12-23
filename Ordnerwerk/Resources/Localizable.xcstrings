@@ -62204,6 +62204,111 @@
           }
         }
       }
+    },
+    "mwa.h.unlesbar %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier konnte nicht nachgesehen werden, das Original kann dort liegen: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This location could not be read; the original may be there: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet emplacement n’a pas pu être lu ; l’original s’y trouve peut-être : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer esta ubicación; el original puede estar ahí: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile leggere questa posizione; l’originale potrebbe essere lì: %@"
+          }
+        }
+      }
+    },
+    "mwa.h.ersetzt %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein anderes Programm hat die Datei ersetzt; der Austausch fand nicht statt. Die bearbeitete Fassung liegt hier: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another app replaced the file; the exchange did not take place. The edited version is here: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une autre application a remplacé le fichier ; l’échange n’a pas eu lieu. La version modifiée se trouve ici : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra aplicación ha sustituido el archivo; el intercambio no llegó a hacerse. La versión editada está aquí: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’altra app ha sostituito il file; lo scambio non è avvenuto. La versione modificata si trova qui: %@"
+          }
+        }
+      }
+    },
+    "mwa.h.einzige %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am Dateinamen liegt nichts. Die bearbeitete Fassung ist womöglich die einzige, sie liegt hier: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing is at the file name. The edited version may be the only one left; it is here: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien ne porte le nom du fichier. La version modifiée est peut-être la seule restante ; elle se trouve ici : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay nada con el nombre del archivo. La versión editada quizá sea la única; está aquí: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al nome del file non c’è nulla. La versione modificata potrebbe essere l’unica rimasta; si trova qui: %@"
+          }
+        }
+      }
     }
   }
 }

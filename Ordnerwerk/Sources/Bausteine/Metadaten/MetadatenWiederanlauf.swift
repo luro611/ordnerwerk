@@ -99,6 +99,15 @@ enum MetadatenWiederanlauf {
         /// Ziel ersetzt oder weg und das Original weder im Arbeitsordner noch in der Sicherung: die Karte sagt das,
         /// „Abschließen“ nur nach ausdrücklicher Bestätigung.
         var originalFehlt = false
+        /// Zu `originalFehlt`: Unter dem Arbeitsnamen liegt noch unsere Fassung, der Austausch fand also nicht (mehr) statt; ein anderes
+        /// Programm hat die Datei ersetzt. Trägt den Ort der bearbeiteten Fassung.
+        var bearbeiteteFassung: Commander.Pfad?
+        /// Ein möglicher Ort des Originals ließ sich nicht lesen (Rechte, Laufwerk): „nicht gefunden“ ist dann nicht sicher.
+        var nichtLesbar: Commander.Pfad?
+        /// Der Arbeitsordner ließ sich nicht lesen: Dort kann das Original noch liegen, „Abschließen“ ist gesperrt.
+        var arbeitNichtLesbar = false
+        /// Am Dateinamen liegt nichts und das Original ist weg: Diese bearbeitete Fassung ist womöglich die einzige.
+        var einzigeFassung: Commander.Pfad?
         /// Block 5e: Einordnung eines **offenen Rückgängig** (Tabelle 10.4); `nil`, wenn kein Rückgängig-Schritt offen ist.
         var rueck: RueckStatus?
         /// Rückgängig: heutiger Ort des Ziels, unsere geschriebene Fassung (unter dem Namen der Sicherung bzw. im Papierkorb).
@@ -133,7 +142,7 @@ enum MetadatenWiederanlauf {
         /// Gründe, die „Abschließen“ **ganz** sperren: ein Original unter dem Arbeitsnamen, ein fehlendes Laufwerk oder der Zustand
         /// „getauscht“ (erst „Eintrag nachtragen“, sonst kennt Rückgängig den Austausch nicht).
         private var harteSperre: Bool {
-            dateien.contains { $0.status == .getauscht || $0.originalLiegtUnter != nil || $0.status == .nichtAngeschlossen || $0.rueck == .fenster }
+            dateien.contains { $0.status == .getauscht || $0.originalLiegtUnter != nil || $0.arbeitNichtLesbar || $0.status == .nichtAngeschlossen || $0.rueck == .fenster }
         }
         /// Fremde Dateien im Arbeitsordner (weder Rest noch Original): „Abschließen“ nur nach ausdrücklicher Bestätigung.
         var fremdeDateien: [Commander.Pfad] { dateien.flatMap(\.fremde) }
@@ -318,7 +327,15 @@ enum MetadatenWiederanlauf {
         // Wo liegt das Original (Swap) bzw. die Sicherung?
         var originalInA: Commander.Pfad?
         var fremdUnterW = false
-        if modus == "swap", let wOrt, let k = try? fs.kennung(wOrt), k.artWert == .datei {
+        var unterW: Commander.Kennung?
+        if modus == "swap", let wOrt {
+            do { unterW = try fs.kennung(wOrt) } catch {
+                d.nichtLesbar = wOrt
+                // Sperren nur, wenn das Original wirklich dort liegen kann (nicht bei fertiger oder unveränderter Datei).
+                d.arbeitNichtLesbar = !tauFertig && !zielIstO
+            }
+        }
+        if let wOrt, let k = unterW, k.artWert == .datei {
             if gleichesObjekt(k, o, dauerhaft: dauerhaft) { originalInA = wOrt }
             // Opus 5d: Ein Dritter hat das Ziel vor dem Swap ersetzt; nach dem Swap liegt dessen Datei unter W (reguläre Datei ungleich W und O).
             // Dasselbe prüft die Pipeline (9.2) vor dem Rück-Swap; nur der Zielname muss noch W sein (unten).
@@ -326,10 +343,12 @@ enum MetadatenWiederanlauf {
         }
         // Liegt schon etwas unter dem Sicherungsnamen, braucht das Original aus dem Arbeitsordner einen freien Ausweichort
         // (`<Lauf>-2` …), sonst gäbe es keinen Weg aus der Sperre. Überschrieben wird nie (`RENAME_EXCL`).
-        if originalInA != nil, let s = sOrt, (try? fs.kennung(s)) != nil {
+        // Ein nicht lesbarer Name gilt nie als frei.
+        func frei(_ p: Commander.Pfad) -> Bool { do { return try fs.kennung(p) == nil } catch { return false } }
+        if originalInA != nil, let s = sOrt, !frei(s) {
             let lauf = nameText(s.eltern)
-            d.sicherungSoll = (2...20).lazy.map { s.eltern.eltern.anhaengen(lauf + "-\($0)").anhaengen(zielJ.name) }
-                .first { (try? fs.kennung($0)) == nil } ?? s
+            d.sicherungSoll = (2...999).lazy.map { s.eltern.eltern.anhaengen(lauf + "-\($0)").anhaengen(zielJ.name) }
+                .first(where: frei) ?? s
         }
         var sicherungOrt: Commander.Pfad?
         if modus != "neu" {
@@ -343,10 +362,17 @@ enum MetadatenWiederanlauf {
                 kandidaten.append(sOrt.eltern.eltern.anhaengen(lauf + "-2").anhaengen(zielJ.name))
             }
             // Ziel einer früheren „Original in die Sicherung“ (Absturz vor dem `ende`).
-            let nach = z.last(where: { $0.t == "absicht" && $0.s == "wiederanlauf.sicherung" })?.pfade?["nach"]
-            if let n = nach.flatMap({ ort($0) }) { kandidaten.append(n) }
+            // Mit der Kennung **von damals** auflösen: Das Laufwerk kann inzwischen unter einem anderen Namen eingehängt sein.
+            let frueher = z.last(where: { $0.t == "absicht" && $0.s == "wiederanlauf.sicherung" })
+            if let n = frueher?.pfade?["nach"] {
+                if let k = frueher?.stats?["objekt"], case .ort(let o) = CommanderIdentitaet.aufloesen(n, kennung: k, volumes: volumes) {
+                    kandidaten.append(o.pfad)
+                } else if let o = ort(n) { kandidaten.append(o) }
+            }
             for p in kandidaten {
-                guard let k = try? fs.kennung(p), k.artWert == .datei else { continue }
+                let gelesen: Commander.Kennung?
+                do { gelesen = try fs.kennung(p) } catch { if d.nichtLesbar == nil { d.nichtLesbar = p }; continue }
+                guard let k = gelesen, k.artWert == .datei else { continue }
                 if modus == "swap" { if gleichesObjekt(k, o, dauerhaft: dauerhaft) { sicherungOrt = p; break } }
                 else {
                     // Sicherungskopie (Kopie-Betriebsart): die Kopie, die `absicht sicherung` benennt (vorhanden und nicht O).
@@ -404,6 +430,13 @@ enum MetadatenWiederanlauf {
             return d
         }
 
+        /// Liegt unter dem Arbeitsnamen noch unsere geschriebene Fassung?
+        func unsereUnterW() -> Commander.Pfad? {
+            guard modus == "swap", let wOrt, let k = try? fs.kennung(wOrt), k.artWert == .datei, gleichesObjekt(k, wRef, dauerhaft: dauerhaft),
+                  !gleichesObjekt(k, o, dauerhaft: dauerhaft) else { return nil }
+            return wOrt
+        }
+
         /// Ziel ersetzt oder weg, nachdem der Austausch begonnen haben kann: sagen, wo das Original liegt (Entwurf 9.3).
         /// Unter dem Arbeitsnamen sperrt es „Abschließen“ und lässt sich in die Sicherung verschieben; in der Sicherung genügt eine Bestätigung.
         func dritte(_ d: Datei) -> Datei {
@@ -417,7 +450,12 @@ enum MetadatenWiederanlauf {
                     d.originalFehlt = sicherungOrt == nil && modus != "neu"
                 }
             }
-            d.reste = reste(mitW: true, mitSicherungskopie: false)
+            let fassung = d.originalFehlt ? unsereUnterW() : nil
+            // Nach `tausch.rueck` fand der Austausch statt und wurde zurückgenommen: dann nichts behaupten.
+            if zk != nil, letzte != "tausch.rueck" { d.bearbeiteteFassung = fassung }
+            if zk == nil { d.einzigeFassung = fassung }
+            // Womöglich die einzige Fassung: nie als Rest zum Weglegen anbieten.
+            d.reste = d.einzigeFassung == nil ? reste(mitW: true, mitSicherungskopie: false) : []
             if !d.reste.isEmpty { d.angebote.append(.resteInPapierkorb(nr: nr)) }
             return abschluss(d)
         }
@@ -452,10 +490,10 @@ enum MetadatenWiederanlauf {
                         angebote = zielVeraendert ? [] : [.zurueckTauschen(nr: nr)]
                     }
                     else if sicherungOrt != nil { angebote = [.eintragNachtragen(nr: nr)] }
-                    else { d.status = .unklar; d.hinweis = .originalNichtGefunden }
+                    else { d.status = .unklar; d.hinweis = .originalNichtGefunden; d.originalFehlt = true }
                 case "ersetzen":
                     if sicherungOrt != nil { angebote = [.eintragNachtragen(nr: nr)] }
-                    else { d.status = .unklar; d.hinweis = .originalNichtGefunden }
+                    else { d.status = .unklar; d.hinweis = .originalNichtGefunden; d.originalFehlt = true }
                 default: angebote = [.eintragNachtragen(nr: nr)]
                 }
                 // „A aufräumen erst danach“: solange das Original (oder die Fremddatei) noch in A liegt, wird nichts weggelegt.
@@ -490,7 +528,7 @@ enum MetadatenWiederanlauf {
                 if originalInA != nil { d.angebote = [.originalInSicherung(nr: nr)] + (zielVeraendert ? [] : [.zurueckTauschen(nr: nr)]) }
                 else if fremdUnterW, let wOrt { d.originalLiegtUnter = wOrt; d.unterWIstFremd = true; d.angebote = zielVeraendert ? [] : [.zurueckTauschen(nr: nr)] }
                 else if sicherungOrt != nil { d.angebote = [.eintragNachtragen(nr: nr)] }
-                else { d.status = .unklar; d.hinweis = .originalNichtGefunden }
+                else { d.status = .unklar; d.hinweis = .originalNichtGefunden; d.originalFehlt = true }
                 return abschluss(d)
             }
             d.status = .unklar

@@ -167,7 +167,14 @@ struct MetadatenWiederanlaufBlatt: View {
                             // Wo die geschriebene Fassung liegt (Papierkorb oder Ablage).
                             Text(verbatim: r.pfad.text).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
                         }
-                        if d.originalFehlt, d.hinweis != .originalNichtGefunden {
+                        if let n = d.nichtLesbar, d.originalFehlt || d.arbeitNichtLesbar {
+                            Text(verbatim: tr("mwa.h.unlesbar \(n.text)")).font(.callout).foregroundStyle(.orange).textSelection(.enabled)
+                        }
+                        if let f = d.bearbeiteteFassung {
+                            Text(verbatim: tr("mwa.h.ersetzt \(f.text)")).font(.callout).foregroundStyle(.orange).textSelection(.enabled)
+                        } else if let f = d.einzigeFassung {
+                            Text(verbatim: tr("mwa.h.einzige \(f.text)")).font(.callout).foregroundStyle(.orange).textSelection(.enabled)
+                        } else if d.originalFehlt, d.nichtLesbar == nil, d.hinweis != .originalNichtGefunden {
                             Text("mwa.h.original").font(.callout).foregroundStyle(.orange)
                         }
                         if d.originalFehlt || d.hinweis == .originalNichtGefunden || d.hinweis == .laufwerkUnklar || (d.hinweis == .zielFehlt && d.originalLiegtUnter == nil && d.gesichert == nil) {

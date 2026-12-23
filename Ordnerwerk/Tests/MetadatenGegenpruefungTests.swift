@@ -226,6 +226,99 @@ struct MetadatenGegenpruefungTests {
         #expect(throws: (any Error).self) { try WA.Werkzeug(fs: w.ds, volumes: w.vol).abschliessen(b) }
     }
 
+    @Test("Wiederanlauf: Ziel ist unsere Fassung, Original nirgends → Abschließen nur nach Bestätigung")
+    func unsereAmZielOriginalWeg() throws {
+        let w = try abgestuerztNachSwap()
+        let unterW = try #require(try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol).offene.first?.originalLiegtUnter)
+        try FileManager.default.removeItem(atPath: unterW.text)
+        let b = try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol)
+        let d = try #require(b.offene.first)
+        #expect(d.originalFehlt && d.hinweis == .originalNichtGefunden, "\(d.status) \(d.hinweis)")
+        #expect(!b.kannAbschliessen && b.kannMitBestaetigungAbschliessen)
+    }
+
+    @Test("Wiederanlauf: Austausch nie geschehen und Datei ersetzt → nennt die bearbeitete Fassung statt nur „Original weg“")
+    func nieGetauschtUndErsetzt() throws {
+        let basis = try PWelt(.swapKlon); _ = try basis.lauf()
+        let i = try #require(basis.ds.namen.firstIndex(of: "tauschen")) + 1
+        let w = try PWelt(.swapKlon)
+        w.ds.absturzVor = i      // die Absicht steht im Protokoll, getauscht wurde nicht
+        do { _ = try w.lauf(); Issue.record("kein Absturz") } catch is Commander.SimulierterAbsturz {}
+        w.ds.zuruecksetzen()
+        ersetzeDatei(w.bildPfad, "ERSETZT")
+        let d = try #require(try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol).offene.first)
+        let f = try #require(d.bearbeiteteFassung, "\(d.status) \(d.hinweis) \(d.originalFehlt)")
+        #expect(w.inhalt(f.text) == w.neueFassung)
+    }
+
+    @Test("Wiederanlauf: Sicherungsordner nicht lesbar → das steht da, statt nur „nicht gefunden“")
+    func sicherungUnlesbar() throws {
+        let w = try abgestuerztNachSwap()
+        let a = try #require(try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol).offene.first)
+        let unterW = try #require(a.originalLiegtUnter), soll = try #require(a.sicherungSoll)
+        try FileManager.default.removeItem(atPath: unterW.text)
+        try FileManager.default.createDirectory(atPath: soll.eltern.text, withIntermediateDirectories: true)
+        #expect(chmod(soll.eltern.text, 0) == 0)
+        defer { chmod(soll.eltern.text, 0o700) }
+        let d = try #require(try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol).offene.first)
+        #expect(d.originalFehlt && d.nichtLesbar == soll, "\(d.status) \(String(describing: d.nichtLesbar))")
+    }
+
+    @Test("Wiederanlauf: Sind die ersten Ausweichorte alle belegt, gibt es trotzdem einen freien")
+    func vieleBelegt() throws {
+        let w = try abgestuerztNachSwap()
+        ersetzeDatei(w.bildPfad, "ERSETZT")
+        let soll = try #require(try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol).offene.first?.sicherungSoll)
+        let wurzel = soll.eltern.eltern.text, lauf = String(decoding: soll.eltern.name, as: UTF8.self)
+        for n in [""] + (2...25).map({ "-\($0)" }) {
+            try FileManager.default.createDirectory(atPath: wurzel + "/" + lauf + n, withIntermediateDirectories: true)
+            try Data("BELEGT".utf8).write(to: URL(fileURLWithPath: wurzel + "/" + lauf + n + "/" + String(decoding: soll.name, as: UTF8.self)))
+        }
+        let b = try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol)
+        #expect(b.offene.first?.angebote.contains(.originalInSicherung(nr: 1)) == true)
+        try WA.Werkzeug(fs: w.ds, volumes: w.vol).originalInSicherung(b, nr: 1)
+        #expect(w.alleDateien().contains { $0.pfad.hasSuffix("-26/" + String(decoding: soll.name, as: UTF8.self)) && $0.inhalt == w.original })
+    }
+
+    @Test("Wiederanlauf: Arbeitsordner nicht lesbar → Abschließen gesperrt, auch mit Bestätigung")
+    func arbeitUnlesbar() throws {
+        let w = try abgestuerztNachSwap()
+        let unterW = try #require(try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol).offene.first?.originalLiegtUnter)
+        #expect(chmod(unterW.eltern.text, 0) == 0)
+        defer { chmod(unterW.eltern.text, 0o700) }
+        let b = try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol)
+        let d = try #require(b.offene.first)
+        #expect(d.arbeitNichtLesbar && d.nichtLesbar == unterW, "\(d.status) \(d.hinweis)")
+        #expect(!b.kannAbschliessen && !b.kannMitBestaetigungAbschliessen)
+    }
+
+    @Test("Wiederanlauf: Datei fehlt und Original weg → unsere Fassung wird genannt, nicht zum Weglegen angeboten")
+    func zielFehltEinzigeFassung() throws {
+        let basis = try PWelt(.swapKlon); _ = try basis.lauf()
+        let i = try #require(basis.ds.namen.firstIndex(of: "tauschen")) + 1
+        let w = try PWelt(.swapKlon)
+        w.ds.absturzVor = i
+        do { _ = try w.lauf(); Issue.record("kein Absturz") } catch is Commander.SimulierterAbsturz {}
+        w.ds.zuruecksetzen()
+        try FileManager.default.removeItem(atPath: w.bildPfad)
+        let d = try #require(try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol).offene.first)
+        let f = try #require(d.einzigeFassung, "\(d.status) \(d.hinweis)")
+        #expect(w.inhalt(f.text) == w.neueFassung)
+        #expect(d.bearbeiteteFassung == nil && !d.angebote.contains(.resteInPapierkorb(nr: 1)))
+    }
+
+    @Test("Wiederanlauf: fertige Datei, Arbeitsordner nicht lesbar → Abschließen bleibt möglich")
+    func fertigTrotzUnlesbar() throws {
+        let w = try PWelt(.swapKlon); _ = try w.lauf()
+        let a = w.b.p("bilder/.ordnerwerk-tmp")
+        try FileManager.default.createDirectory(atPath: a, withIntermediateDirectories: true)
+        #expect(chmod(a, 0) == 0)
+        defer { chmod(a, 0o700) }
+        let b = try WA.analysiere(w.journalURL, fs: w.ds, volumes: w.vol)
+        #expect(!b.dateien.contains { $0.arbeitNichtLesbar })
+        #expect(b.kannAbschliessen, "\(b.dateien.map { "\($0.status)" })")
+    }
+
     @Test("Eine halbe letzte Journalzeile wird vor dem Anhängen abgeschnitten")
     func halbeZeile() throws {
         let b = try TestBaum()
