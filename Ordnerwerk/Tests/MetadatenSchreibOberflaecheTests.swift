@@ -139,39 +139,6 @@ struct MetadatenSchreibOberflaecheTests {
         #expect(s.phase == .bericht)
     }
 
-    // MARK: Sperre bei schreibenFreigegeben == false
-
-    @Test("schreibenFreigegeben ist aus, und die Oberfläche zeigt einen ehrlichen Hinweis, statt zu schreiben")
-    func sperreOhneFreigabe() async throws {
-        #expect(MetadatenSchalter.schreibenFreigegeben == false)
-        let w = try PWelt(.swapKlon)
-        let plan = w.planMehrere([w.bildPfad])
-        var basis = MetadatenLauf.Optionen()
-        basis.umgebung = w.umgebung
-        // Der echte Weg, **ohne** die Test-Ausnahme: nichts darf geschrieben werden.
-        let s = MetadatenSchreibSteuerung(plan: plan, anbindung: .echt, einstellungen: einstellungen(), basisOptionen: basis,
-                                          register: CommanderLaufRegister())
-        s.schreiben()
-        await s.warten()
-        #expect(s.hinweis == .nichtFreigeschaltet)
-        #expect(s.phase == .bestaetigung)
-        #expect(s.tokenVorhanden, "nichts begann, das Token bleibt gültig")
-        #expect(try String(contentsOfFile: w.bildPfad, encoding: .utf8) == w.original)
-        #expect(w.werkzeug.auftraege.isEmpty)
-        let t = MetadatenSchreibTexte.hinweis(.nichtFreigeschaltet)
-        #expect(t.localizedCaseInsensitiveContains("freigeschaltet") || t.localizedCaseInsensitiveContains("enabled"))
-    }
-
-    @Test("Auch ein Lauf, der direkt gestartet wird, bleibt ohne Freigabe gesperrt (die Sperre sitzt unten, nicht in der Oberfläche)")
-    func untereSchichtSperrt() throws {
-        let w = try PWelt(.swapKlon)
-        let plan = w.planMehrere([w.bildPfad])
-        let tok = try #require(plan.bestaetigen(angezeigteAnzahl: plan.zuAendern))
-        let r = try MetadatenLauf(plan: plan, bestaetigung: tok, fs: w.ds, volumes: w.vol, werkzeug: w.werkzeug).start()
-        #expect(r.isFailure(.gesperrt))
-        #expect(MetadatenSchreibSteuerung.hinweis(.gesperrt) == .nichtFreigeschaltet)
-    }
-
     // MARK: Fortschritt, Abbruch, ⌘Q
 
     @Test("Der Lauf meldet sich beim Register an (⌘Q-Rückfrage) und danach wieder ab; Fortschritt zählt die zu schreibenden Dateien")
@@ -253,19 +220,6 @@ struct MetadatenSchreibOberflaecheTests {
         #expect(s.rueckAbgeschlossen)
         s.rueckgaengigVerwerfen()
         #expect(!s.rueckgaengigMoeglich, "ein zweites Rückgängig desselben Laufs wird nicht angeboten")
-    }
-
-    @Test("Rückgängig ohne Freigabe: ehrlicher Hinweis, nichts wird verändert")
-    func rueckgaengigGesperrt() async throws {
-        let w = try PWelt(.swapKlon)
-        let (s, _) = try steuerung(w)
-        s.schreiben(); await s.warten()
-        let geschrieben = try String(contentsOfFile: w.bildPfad, encoding: .utf8)
-        // Ohne Test-Ausnahme (wie im Release): gesperrt.
-        let r = try MetadatenRueckgaengig.ausfuehren(journal: try #require(s.bericht?.journal), auftraege: [.init(nr: 1)], fs: w.ds, volumes: w.vol)
-        #expect(r.isFailure(.gesperrt))
-        #expect(try String(contentsOfFile: w.bildPfad, encoding: .utf8) == geschrieben)
-        #expect(MetadatenSchreibTexte.hinweis(.nichtFreigeschaltet).isEmpty == false)
     }
 
     @Test("Bericht-Texte je Ausgang: Grund, ExifTool-Meldung (höchstens 300 Zeichen, Steuerzeichen weg), keine Aussage „auf Platte geprüft“")
@@ -376,15 +330,6 @@ struct MetadatenSchreibOberflaecheTests {
         #expect(!MetadatenBlattSteuerung(urls: [], einstellungen: e).eingabe.optionen.nurBegleitdatei)
         e.immerNurBegleitdatei = true
         #expect(MetadatenBlattSteuerung(urls: [], einstellungen: e).eingabe.optionen.nurBegleitdatei)
-    }
-
-    @Test("Die Einstellungen schalten das Schreiben nicht frei")
-    func einstellungenGebenNichtFrei() throws {
-        let w = try PWelt(.swapKlon)
-        let plan = w.planMehrere([w.bildPfad])
-        let e = einstellungen()
-        e.aenderungsdatumBeibehalten = true; e.immerNurBegleitdatei = true
-        #expect(!MetadatenLauf.istFreigegeben(plan: plan, optionen: e.optionen(fuer: plan)))
     }
 
     // MARK: Sicherungen

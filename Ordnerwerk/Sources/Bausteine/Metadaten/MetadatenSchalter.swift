@@ -1,10 +1,10 @@
 import Foundation
 
-/// Freigabe des Schreibens (Block 5, Entwurf 15): eine Konstante im Quelltext, **aus**, bis die Opus-Zwischenprüfung über 5b und 5c
-/// abgeschlossen ist. Sie wird erst mit einem eigenen, geprüften Commit auf `true` gesetzt. Die Sperre sitzt in der untersten Schicht
+/// Freigabe des Schreibens (Block 5, Entwurf 15): eine Konstante im Quelltext. Freigegeben am 23.12.2026, nach den Opus-Prüfungen
+/// und den bestandenen Handtests (HANDTESTS-Bild-Metadaten.md). Die Sperre sitzt in der untersten Schicht
 /// des Laufs (`MetadatenLauf.start`), nie nur in der Oberfläche.
 enum MetadatenSchalter {
-    static let schreibenFreigegeben = false
+    static let schreibenFreigegeben = true
 
     #if DEBUG
     /// Nur für Tests (nur in Debug-Bauten, im Release gibt es diesen Weg nicht): Ein Lauf darf auch bei `schreibenFreigegeben == false`

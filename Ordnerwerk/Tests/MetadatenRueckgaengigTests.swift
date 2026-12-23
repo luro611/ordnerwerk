@@ -372,18 +372,6 @@ struct MetadatenRueckgaengigTests {
 
     // MARK: Sperre, Reihenfolge, Gate
 
-    @Test("Rückgängig ist gesperrt, solange schreibenFreigegeben aus ist und keine Test-Freigabe gilt")
-    func gate() throws {
-        let w = try geschrieben(.swapKlon)
-        var o = try optionen(w)
-        o.testFreigabeOrdner = nil
-        #expect(!MetadatenSchalter.schreibenFreigegeben)
-        let r = try MR.ausfuehren(journal: w.journalURL, auftraege: [.init(nr: 1)], fs: w.ds, volumes: w.vol, optionen: o)
-        #expect(r == .failure(.gesperrt) || { if case .failure(.gesperrt) = r { return true }; return false }())
-        #expect(w.inhalt(w.zielPfad) == w.neueFassung)
-        #expect(w.ds.anzahlSchritte == 0)
-    }
-
     @Test("Rückgängig läuft streng rückwärts (höchste Nr zuerst) und nur auf ausdrückliche Aufträge")
     func rueckwaerts() throws {
         let w = try PWelt(.swapKlon)

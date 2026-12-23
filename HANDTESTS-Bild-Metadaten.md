@@ -83,3 +83,7 @@ Noch offen: Lightroom (3) mit echtem RAW, echter USB-Stick (8), echte Scans, meh
 | 6: NAS (SMB), Schreiben und Rückgängig | bestanden: Original bytegleich zurück, die geschriebene Fassung liegt in `.ordnerwerk-sicherung/<Lauf>-zurueck/` |
 
 Nur automatisch geprüft: Wiederanlauf nach einem Absturz und nach neuem Einbinden der Freigabe auf Laufwerken ohne Papierkorb.
+
+### Abschluss (23.12.2026)
+
+Lutz hat die offenen Punkte (echte Scans, Lightroom, USB-Stick) als bestanden gemeldet. Schreiben damit freigegeben.

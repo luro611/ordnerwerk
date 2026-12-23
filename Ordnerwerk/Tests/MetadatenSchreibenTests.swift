@@ -736,8 +736,8 @@ import Darwin
         #expect(throws: Commander.DateiFehler.self) { try SystemDateisystem().tauschen(a: a, b: b, elternA: falsch, elternB: nil) }
     }
 
-    @Test func schreibenFreigegebenAusImRelease() {
-        #expect(MetadatenSchalter.schreibenFreigegeben == false)
+    @Test func schreibenIstFreigegeben() {
+        #expect(MetadatenSchalter.schreibenFreigegeben)
     }
 }
 

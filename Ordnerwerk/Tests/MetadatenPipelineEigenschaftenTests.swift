@@ -231,17 +231,6 @@ struct MetadatenPipelineEigenschaftenTests {
         #expect(j.zeilen.contains { $0.t == "ende" })
     }
 
-    @Test("schreibenFreigegeben ist im Release aus: ohne Test-Freigabe gesperrt, Ziel außerhalb gesperrt")
-    func schreibenFreigegebenAusImRelease() throws {
-        #expect(MetadatenSchalter.schreibenFreigegeben == false)
-        let w = try PWelt(.swapKlon)
-        let (l, pfade) = try lauf(w, anzahl: 1) { $0.testFreigabeOrdner = nil }
-        #expect(try l.start() == .failure(.gesperrt))
-        #expect(w.inhalt(pfade[0]) == w.original)
-        let (l2, _) = try lauf(w, anzahl: 1) { $0.testFreigabeOrdner = "/private/var/nirgends" }
-        #expect(try l2.start() == .failure(.gesperrt))
-    }
-
     @Test("Sperre ist die des Commanders; gehaltene Sperre → läuft schon")
     func sperreIstDieDesCommanders() throws {
         #expect(MetadatenLauf.Optionen().sperreOrdner == Commander.Journal.standardOrdner)
