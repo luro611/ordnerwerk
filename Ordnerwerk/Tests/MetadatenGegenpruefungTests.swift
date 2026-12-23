@@ -431,6 +431,21 @@ struct MetadatenGegenpruefungTests {
         }
     }
 
+    @Test("Schreiben „Schnell“: TIFF und JPEG mit Vorschaubild gelingen, der Bild-Hash wird nachgeholt")
+    func schnellMitOffsets() throws {
+        for art in [MBaum.Art.tiff, .jpeg] {
+            let m = try MBaum()
+            let vorschau = try m.bild("v.jpg", breite: 16, hoehe: 12)
+            let tags = art == .tiff ? ["-XMP-dc:Creator=Test"] : ["-XMP-dc:Creator=Test", "-ThumbnailImage<=\(vorschau.path)"]
+            let u = try m.bild(art == .tiff ? "a.tif" : "a.jpg", art: art, tags: tags)
+            let w = try PWelt(.swapKlon, name: u.lastPathComponent, daten: Data(contentsOf: u))
+            w.echt = ExifToolWerkzeug()
+            let d = try w.planDateiEcht { $0.urheber = .setzen("Jemand mit langem erfundenen Namen") }
+            let r = try w.pipeline(d, gruendlich: false).ausfuehren()
+            #expect(r.istGeaendert, "\(art): \(r)")
+        }
+    }
+
     // MARK: Rechte mit wirklich fremder Gruppe
 
     @Test("Rechte übernehmen: Eine Gruppe, die sich nicht setzen lässt, öffnet die Datei nie weiter; 0644 wird übernommen")

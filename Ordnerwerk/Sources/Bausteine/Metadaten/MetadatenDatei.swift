@@ -360,13 +360,22 @@ final class MetadatenDatei {
     /// Typen, die die Pipeline schreibt (Entwurf 4 Schritt 3).
     static let erlaubteTypen: Set<String> = ["JPEG", "TIFF", "PNG", "XMP"]
 
-    private var hashen: Bool { ctx.gruendlich && !xmp }
+    /// Auch bei „Schnell“ nötig: Trägt die Datei Offset-Tags (jedes TIFF, JPEG mit Vorschaubild), verschieben sie sich beim
+    /// Schreiben, und nur der Bild-Hash belegt, dass das Bild dasselbe blieb (Entwurf 5.2, F5).
+    private var hashWegenOffsets = false
+    private var hashen: Bool { (ctx.gruendlich || hashWegenOffsets) && !xmp }
 
     private func vorherLesen() throws {
-        let r = try ctx.werkzeug.lesen(ordner: a.text, name: wName, mitHash: hashen, abbruch: ctx.abbruch)
-        switch r {
-        case .failure: throw Fehler("lesen.vorher")
-        case .success(let l): vorher = l
+        func lesen() throws -> MetadatenPruefung.Lesung {
+            switch try ctx.werkzeug.lesen(ordner: a.text, name: wName, mitHash: hashen, abbruch: ctx.abbruch) {
+            case .failure: throw Fehler("lesen.vorher")
+            case .success(let l): return l
+            }
+        }
+        vorher = try lesen()
+        if !hashen, !xmp, vorher?.ansicht.felder.contains(where: MetadatenPruefung.istOffsetTag) == true {
+            hashWegenOffsets = true
+            vorher = try lesen()
         }
         let typ = vorher?.ansicht.felder.first { $0.gruppe0 == "File" && $0.name == "FileType" }?.wert ?? ""
         // Opus 5b/5c: harte Positivliste; ein leerer erwarteter Typ ist ein Fehler (nie „was gelesen wurde, wird erwartet“).
