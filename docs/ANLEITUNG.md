@@ -480,8 +480,35 @@ Die linke Spalte kannst du am Trenner breiter oder schmaler ziehen; die App merk
 
 - Angezeigt wird, was macOS selbst kann, auch **RAW-Fotos**. Videos laufen direkt im Fenster (Leertaste: Pause). Manche Videoformate (zum Beispiel MKV) kann macOS nicht abspielen.
 - Dateien, die **nur in iCloud** liegen, lädt der Betrachter nicht herunter (Wolken-Zeichen). Lade sie zuerst im Finder.
-- Der Betrachter **liest nur**: Es wird nichts gelöscht, verschoben oder geändert.
+- Der Betrachter löscht und verschiebt nichts. Geändert werden Dateien nur, wenn du ihre Metadaten bearbeitest und das Schreiben bestätigst (Abschnitt 10b).
 - Das eigene Fenster öffnest du auch über das Symbol in der Menüleiste. Dort schaltet die **Stecknadel** „Immer im Vordergrund“ ein.
+
+## 10b. Bild-Metadaten: ansehen und bearbeiten
+
+Metadaten sind die Angaben, die in einem Foto mitgespeichert sind: Aufnahmedatum, Kamera, Titel, Stichwörter, Ort, Urheber und mehr. Du findest sie im **Betrachter**.
+
+### Ansehen
+
+Der Knopf **Metadaten** (ⓘ, **⌥⌘I**) blendet rechts die Angaben zur gezeigten Datei ein: die Felder, eine Suche darin und unter **Unstimmigkeiten** Werte, die sich widersprechen. Ein Hinweis erscheint, wenn die Datei **Standort** oder **Seriennummern** enthält. Ansehen verändert nichts.
+
+### Bearbeiten
+
+1. Markiere die Bilder (**⌘-Klick** für mehrere, **⌘A** für alle) und klicke auf **Metadaten bearbeiten** (**⌥⌘E**).
+2. Trage ein, was sich ändern soll. Für jedes Feld wählst du zum Beispiel „Setzen“, „Leeren“ oder bei Stichwörtern „Hinzufügen“. Alles andere bleibt, wie es ist.
+3. **Vorschau** zeigt je Datei, was sich ändert und was übersprungen wird (mit Grund).
+4. **Schreiben** fragt noch einmal nach. Danach siehst du einen Bericht.
+
+Wiederkehrende Angaben (Kameras, Objektive, Filme, Entwicklungen und ganze **Sätze**, praktisch für eingescannte Filme) legst du unter **Einstellungen → Metadaten** an. Dort kannst du sie auch exportieren und importieren.
+
+Manche Formate werden nur gelesen. Dort legt Ordnerwerk, wo möglich, eine **Begleitdatei (.xmp)** neben das Bild; Programme wie Lightroom lesen sie, die Mac-App „Fotos“ nicht.
+
+### Sicherung und Rückgängig
+
+- Vor jeder Änderung bleibt das **Original als Sicherung** im Ordner `.ordnerwerk-sicherung` neben der Datei. Er ist im Finder unsichtbar (**⌘⇧.** zeigt ihn). Sicherungen belegen Platz und werden **nie von allein gelöscht**. Unter **Einstellungen → Metadaten schreiben** siehst du, wie viel es ist, und kannst sie in den Papierkorb legen; danach gibt es dafür kein Rückgängig mehr.
+- **Rückgängig …** im Bericht holt die Originale zurück, solange die Datei seitdem nicht geändert wurde. Die geschriebene Fassung geht in den Papierkorb; hat das Laufwerk keinen (NAS), bleibt sie im Ordner `.ordnerwerk-sicherung`.
+- Wird ein Lauf unterbrochen (Absturz, Stromausfall, Netzlaufwerk weg), zeigt Ordnerwerk beim nächsten Mal den **unterbrochenen Lauf** an und sagt, was mit jeder Datei ist. Es entscheidet nichts von allein.
+
+Probiere es beim ersten Mal mit **Kopien** einiger Bilder aus.
 
 ## 11. Wie sicher ist das?
 

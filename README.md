@@ -6,7 +6,7 @@ Mac-App für Backups mit rsync (Oberfläche auf Deutsch, Englisch, Französisch,
 
 <img src="Ordnerwerk/Resources/Assets.xcassets/Siegel.imageset/siegel-hell.svg" width="96" alt="Ordnerwerk · powered by luro HOMELAB">
 
-**Status:** Version 2.0.1 (1.0.0 war die erste öffentliche Fassung). Backup und Restore (Aufträge, Vergleichen, Kopieren, Exakte Kopie, mehrere Stände, Wiederherstellen, Backup prüfen), Zeitplan und Verlauf, Ziele auf dem Mac, auf Platten und Netzlaufwerken sowie **auf Servern per SSH** (nur Vergleichen und Kopieren, Anmeldung nur mit eigenem Schlüssel), einzelne Einträge vor dem Kopieren abwählen, mehrere Aufträge nacheinander. Dazu Ordneraktionen (Aufräumen, Umbenennen mit Muster, Serien und Vorlagen, Duplikate mit „Nur bei gleichem Namen“, Zusammenführen, Platzbelegung, Suche, Prüfsummen), Komprimieren (die Originale bleiben immer), Archive ansehen und entpacken (ZIP, TAR, 7z, RAR) und ein Dateimanager mit Commander und Betrachter (Ordnerbaum und Bilder als „Wasserfall“, nach dem Vorbild [FlowVision](https://github.com/netdcy/FlowVision); eigener Code). Updates über Sparkle (siehe [PROJEKTPLAN.md](PROJEKTPLAN.md)).
+**Status:** Version 2.1.0 (1.0.0 war die erste öffentliche Fassung). Backup und Restore (Aufträge, Vergleichen, Kopieren, Exakte Kopie, mehrere Stände, Wiederherstellen, Backup prüfen), Zeitplan und Verlauf, Ziele auf dem Mac, auf Platten und Netzlaufwerken sowie **auf Servern per SSH** (nur Vergleichen und Kopieren, Anmeldung nur mit eigenem Schlüssel), einzelne Einträge vor dem Kopieren abwählen, mehrere Aufträge nacheinander. Dazu Ordneraktionen (Aufräumen, Umbenennen mit Muster, Serien und Vorlagen, Duplikate mit „Nur bei gleichem Namen“, Zusammenführen, Platzbelegung, Suche, Prüfsummen), Komprimieren (die Originale bleiben immer), Archive ansehen und entpacken (ZIP, TAR, 7z, RAR) und ein Dateimanager mit Commander und Betrachter (Ordnerbaum und Bilder als „Wasserfall“, nach dem Vorbild [FlowVision](https://github.com/netdcy/FlowVision); eigener Code). Im Betrachter lassen sich **Bild-Metadaten** ansehen und für viele Bilder auf einmal bearbeiten, mit Vorschau, Sicherung der Originale und Rückgängig. Updates über Sparkle (siehe [PROJEKTPLAN.md](PROJEKTPLAN.md)).
 
 ## Commander (zwei Ordner nebeneinander)
 
@@ -14,7 +14,7 @@ Der Baustein **Commander** zeigt zwei Ordner nebeneinander und arbeitet vor alle
 
 ## Anleitung
 
-Schritt für Schritt für Einsteiger (Installieren, erster Auftrag, Vergleichen, Kopieren, Exakte Kopie, Papierkorb, Duplikate, Ordner zusammenführen, Commander): [docs/ANLEITUNG.md](docs/ANLEITUNG.md).
+Schritt für Schritt für Einsteiger (Installieren, erster Auftrag, Vergleichen, Kopieren, Exakte Kopie, Papierkorb, Duplikate, Ordner zusammenführen, Commander, Betrachter, Bild-Metadaten): [docs/ANLEITUNG.md](docs/ANLEITUNG.md).
 
 ## Download
 
@@ -38,7 +38,7 @@ Die App bringt **rsync 3.5.2** mit (`Contents/Resources/rsync`, universell für 
 
 Für **ZIP mit Passwort** bringt die App außerdem **7-Zip 26.06** von Igor Pavlov mit (`Contents/Resources/7zz`, nur Apple Silicon; sie ruft es nur als eigenes Programm auf). 7-Zip steht unter der **GNU LGPL** (teils mit der unRAR-Einschränkung: Der RAR-Teil darf nicht zum Bau eines RAR-kompatiblen Packers verwendet werden, Teile unter BSD). Lizenztext, Herkunft und Prüfsumme liegen in [`Vendor/7zip/`](Vendor/7zip/QUELLE.md); der Lizenztext steckt auch im Programmpaket (`7zip-License.txt`). Quelle und Quelltext: <https://7-zip.org> und <https://github.com/ip7z/7zip>.
 
-Für die **Bild-Metadaten** (Lesen, später Bearbeiten) bringt die App **ExifTool 13.69** von Phil Harvey mit (`Contents/Resources/exiftool/`, unverändert, reines Perl; sie ruft es mit dem Perl des Macs als eigenes Programm auf). ExifTool steht unter „den Bedingungen von Perl“ (Artistic License oder GPL); Ordnerwerk wählt die **GPL**. Archiv, Prüfsumme, Lizenzhinweis und Quelltext-Angebot liegen in [`Vendor/exiftool/`](Vendor/exiftool/QUELLE.md); der Lizenzhinweis steckt auch im Programmpaket (`exiftool-LICENSE.txt`). Quelle: <https://exiftool.org>.
+Für die **Bild-Metadaten** (Lesen und Bearbeiten) bringt die App **ExifTool 13.69** von Phil Harvey mit (`Contents/Resources/exiftool/`, unverändert, reines Perl; sie ruft es mit dem Perl des Macs als eigenes Programm auf). ExifTool steht unter „den Bedingungen von Perl“ (Artistic License oder GPL); Ordnerwerk wählt die **GPL**. Archiv, Prüfsumme, Lizenzhinweis und Quelltext-Angebot liegen in [`Vendor/exiftool/`](Vendor/exiftool/QUELLE.md); der Lizenzhinweis steckt auch im Programmpaket (`exiftool-LICENSE.txt`). Quelle: <https://exiftool.org>.
 
 Für Updates ist **Sparkle 2.10.1** enthalten (MIT-Lizenz), siehe [`Vendor/Sparkle/`](Vendor/Sparkle/QUELLE.md). Wie Updates funktionieren und veröffentlicht werden: [docs/UPDATES.md](docs/UPDATES.md).
 
