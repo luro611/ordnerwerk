@@ -3,6 +3,29 @@ import Foundation
 @testable import Ordnerwerk
 
 @Suite struct KomprimierenTests {
+    @Test("Netzlaufwerk ohne RENAME_EXCL (SMB): umbenennen gelingt trotzdem und überschreibt nie")
+    func umbenennenOhneExklusiv() throws {
+        let o = FileManager.default.temporaryDirectory.appendingPathComponent("ow-smb-\(UUID().uuidString)").path
+        try FileManager.default.createDirectory(atPath: o, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(atPath: o) }
+        let ohne: (String, String) -> Int32 = { _, _ in errno = ENOTSUP; return -1 }
+        FileManager.default.createFile(atPath: o + "/a", contents: Data("neu".utf8))
+        FileManager.default.createFile(atPath: o + "/belegt", contents: Data("alt".utf8))
+        let gesperrt = Archive.umbenennen(o + "/a", nach: o + "/belegt", exklusiv: ohne)
+        let grund = errno
+        #expect(!gesperrt && grund == EEXIST)
+        #expect(FileManager.default.contents(atPath: o + "/belegt") == Data("alt".utf8))
+        #expect(Archive.umbenennen(o + "/a", nach: o + "/frei", exklusiv: ohne))
+        #expect(FileManager.default.contents(atPath: o + "/frei") == Data("neu".utf8))
+        // Lässt sich nicht nachsehen (hier: Ordner ohne Suchrecht), wird nicht umbenannt.
+        try FileManager.default.createDirectory(atPath: o + "/zu", withIntermediateDirectories: true)
+        chmod(o + "/zu", 0o600)
+        defer { chmod(o + "/zu", 0o700) }
+        #expect(!Archive.umbenennen(o + "/frei", nach: o + "/zu/x", exklusiv: ohne))
+        let fehler = errno
+        #expect(fehler == EACCES && FileManager.default.fileExists(atPath: o + "/frei"))
+    }
+
     typealias K = Komprimieren
 
     final class Ort {

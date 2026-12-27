@@ -13,6 +13,17 @@ struct DateiStat: Sendable, Equatable {
     var geraet: Int32
     var verknuepfungen: Int
 
+    /// Wie `lese`, öffnet eine Datei aber vorher einmal: Netzlaufwerke (SMB) rücken die Änderungszeit einer gerade
+    /// geschriebenen Datei beim nächsten Öffnen noch um Millisekunden nach, danach steht sie. Nur-iCloud-Dateien bleiben zu.
+    static func leseBeruhigt(_ pfad: String) -> DateiStat? {
+        var s = stat()
+        if lstat(pfad, &s) == 0, s.st_mode & S_IFMT == S_IFREG, s.st_flags & 0x4000_0000 == 0 {   // SF_DATALESS
+            let fd = open(pfad, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+            if fd >= 0 { close(fd) }
+        }
+        return lese(pfad)
+    }
+
     static func lese(_ pfad: String) -> DateiStat? {
         var s = stat()
         guard lstat(pfad, &s) == 0 else { return nil }

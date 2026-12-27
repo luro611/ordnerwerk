@@ -574,7 +574,7 @@ enum Umbenennen {
             offen.append((s, s.von))
         }
         var fertig: [Schritt] = []
-        func exklusiv(_ von: String, _ nach: String) -> Int32 { renamex_np(von, nach, UInt32(RENAME_EXCL)) == 0 ? 0 : errno }
+        func exklusiv(_ von: String, _ nach: String) -> Int32 { Archive.umbenennen(von, nach: nach) ? 0 : errno }
         while !offen.isEmpty, !abbruch() {
             var vorangekommen = false
             var rest: [(s: Schritt, quelle: String)] = []

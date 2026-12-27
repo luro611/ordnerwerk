@@ -493,11 +493,16 @@ enum Archive {
         }
     }
 
-    /// Gibt dem Zwischenordner den endgültigen Namen, ohne etwas zu überschreiben.
-    static func umbenennen(_ von: String, nach: String) -> Bool {
-        if renamex_np(von, nach, UInt32(RENAME_EXCL)) == 0 { return true }
+    /// Benennt um, ohne etwas zu überschreiben. Netzlaufwerke (SMB) können `RENAME_EXCL` nicht („Operation not supported“):
+    /// Dort wird erst nachgesehen, ob der Name frei ist, dann gewöhnlich umbenannt. Bei `false` steht der Grund in `errno`.
+    static func umbenennen(_ von: String, nach: String,
+                           exklusiv: (String, String) -> Int32 = { renamex_np($0, $1, UInt32(RENAME_EXCL)) }) -> Bool {
+        if exklusiv(von, nach) == 0 { return true }
         guard errno == ENOTSUP || errno == EINVAL else { return false }
-        guard DateiStat.lese(nach) == nil else { errno = EEXIST; return false }
+        // Frei ist der Name nur bei ENOENT. Ein Zeitüberlauf oder Lesefehler im Netz darf nie zum Überschreiben führen.
+        var s = stat()
+        if lstat(nach, &s) == 0 { errno = EEXIST; return false }
+        guard errno == ENOENT else { return false }
         return rename(von, nach) == 0
     }
 

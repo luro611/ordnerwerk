@@ -118,7 +118,7 @@ enum Teilen {
 
     static func teilenVorschau(quelle: String, teilGroesse: Int64, zielBasis: String,
                                freierPlatz: (String) -> Int64? = Archive.freierPlatz) -> TeilenVorschau {
-        let st = DateiStat.lese(quelle)
+        let st = DateiStat.leseBeruhigt(quelle)
         let groesse = st?.groesse ?? 0
         let name = (quelle as NSString).lastPathComponent
         let belegt = Set(((try? FileManager.default.contentsOfDirectory(atPath: zielBasis)) ?? []).map(Zusammenfuehren.namensSchluessel))
@@ -194,6 +194,7 @@ enum Teilen {
         let mfd = open(ziel + "/" + name + manifestEndung, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0o644)
         guard mfd >= 0, daten.withUnsafeBytes({ schreibe(mfd, $0) }) else { if mfd >= 0 { close(mfd) }; return weg(.fehler) }
         close(mfd)
+        for n in teile.map(\.datei) + [name + manifestEndung] { _ = DateiStat.leseBeruhigt(ziel + "/" + n) }
         guard let fp = Archive.fingerabdruck(ziel) else { return weg(.abgebrochen) }
         let p = Protokoll(id: UUID(), datum: Date(), art: .teilen, quelle: v.quelle, ziel: ziel, anzahl: v.anzahl, fingerabdruck: fp, rueckgaengigAm: nil)
         try? speicher.speichern(p)
@@ -340,12 +341,12 @@ enum Teilen {
         if let m = v.satz.manifest, hex(gesamt.finalize()) != m.sha256 || gelesen != m.groesse, falsch.isEmpty { falsch.append(m.name) }
         guard falsch.isEmpty else { return weg(.pruefsummeFalsch, falsch) }
         close(out); offen = false
-        guard renamex_np(hilfe, ziel, UInt32(RENAME_EXCL)) == 0 else {
+        guard Archive.umbenennen(hilfe, nach: ziel) else {
             let h = String(cString: strerror(errno))
             _ = try? papierkorb(URL(fileURLWithPath: hilfe))
             return Bericht(ausgang: .fehler, protokoll: nil, hinweise: [h], zielPfad: ziel)
         }
-        guard let st = DateiStat.lese(ziel) else { return Bericht(ausgang: .fehler, protokoll: nil, zielPfad: ziel) }
+        guard let st = DateiStat.leseBeruhigt(ziel) else { return Bericht(ausgang: .fehler, protokoll: nil, zielPfad: ziel) }
         let p = Protokoll(id: UUID(), datum: Date(), art: .zusammenfuegen, quelle: v.satz.teile.first?.pfad ?? "", ziel: ziel, anzahl: v.anzahl,
                           fingerabdruck: "\(st.inode)|\(st.groesse)|\(st.geaendertNs)", rueckgaengigAm: nil)
         try? speicher.speichern(p)
@@ -359,7 +360,7 @@ enum Teilen {
     /// Legt den neuen Ordner (Teilen) oder die neue Datei (Zusammenfügen) in den Papierkorb, aber nur, wenn alles noch unverändert ist.
     static func rueckgaengig(_ p: Protokoll, speicher: ProtokollSpeicher, papierkorb: Papierkorb = Zusammenfuehren.systemPapierkorb) -> RueckgaengigErgebnis {
         guard p.rueckgaengigAm == nil else { return .schonErledigt }
-        guard let st = DateiStat.lese(p.ziel) else { return .fehlt }
+        guard let st = DateiStat.leseBeruhigt(p.ziel) else { return .fehlt }
         switch p.art {
         case .teilen:
             guard st.art == .ordner else { return .geaendert }

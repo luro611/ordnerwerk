@@ -214,7 +214,7 @@ enum Komprimieren {
     }
 
     static func dateiAbdruck(_ pfad: String) -> String? {
-        DateiStat.lese(pfad).map { "\($0.groesse)|\($0.geaendertNs)" }
+        DateiStat.leseBeruhigt(pfad).map { "\($0.groesse)|\($0.geaendertNs)" }
     }
 
     struct Bericht: Sendable, Equatable {
@@ -357,7 +357,7 @@ enum Komprimieren {
         // ZIP an den freien Namen verschieben, nie überschreiben.
         var ziel = v.zielPfad
         var n = 2
-        while renamex_np(zipTmp, ziel, UInt32(RENAME_EXCL)) != 0 {
+        while !Archive.umbenennen(zipTmp, nach: ziel) {
             if errno == EEXIST && n < 1000 { ziel = v.zielBasis + "/" + basisName + " \(n).zip"; n += 1; continue }
             return weg(.fehler, [String(cString: strerror(errno))])
         }
