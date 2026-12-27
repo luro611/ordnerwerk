@@ -124,7 +124,7 @@ struct ArchiveView: View {
 
     private func liste(_ i: Archive.Inhalt) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(i.abgeschnitten ? "arc.count.cut \(Archive.maxEintraege)" : "arc.count \(i.eintraege.count) \(Anzeige.bytes(i.gesamtGroesse))")
+            Text(i.abgeschnitten ? "arc.count.cut \(Archive.maxEintraege)" : "arc.count \(i.eintraege.count) \(Anzeige.bytes(s.gesamtGroesse))")
                 .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink).padding(.horizontal, 28).padding(.vertical, 12)
             Divider()
             List(selection: Bindable(s).auswahl) {

@@ -33168,31 +33168,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zu viele Einträge (mehr als 200.000). Packe in mehreren Schritten."
+            "value": "Zu viele Einträge (mehr als 2.000.000). Packe in mehreren Schritten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Too many entries (more than 200,000). Pack in several steps."
+            "value": "Too many entries (more than 2,000,000). Pack in several steps."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trop d'éléments (plus de 200 000). Compressez en plusieurs étapes."
+            "value": "Trop d'éléments (plus de 2 000 000). Compressez en plusieurs étapes."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demasiados elementos (más de 200.000). Comprime en varios pasos."
+            "value": "Demasiados elementos (más de 2.000.000). Comprime en varios pasos."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Troppi elementi (più di 200.000). Comprimi in più passaggi."
+            "value": "Troppi elementi (più di 2.000.000). Comprimi in più passaggi."
           }
         }
       }

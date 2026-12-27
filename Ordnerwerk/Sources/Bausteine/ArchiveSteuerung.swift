@@ -8,6 +8,9 @@ final class ArchiveSteuerung {
     private(set) var archiv: URL?
     private(set) var inhalt: Archive.Inhalt?
     private(set) var pfad = ""                 // aktuelle Ebene im Archiv
+    /// Gespeichert statt bei jedem Zeichnen neu berechnet: Bei großen Archiven dauert das Sekunden.
+    private(set) var ebene: [Archive.Kind] = []
+    private(set) var gesamtGroesse: Int64 = 0
     var auswahl: Set<String> = []              // Pfade im Archiv (aktuelle Ebene)
     private(set) var liest = false
     private(set) var meldung: String?
@@ -38,18 +41,22 @@ final class ArchiveSteuerung {
         letztesLaden()
     }
 
-    var ebene: [Archive.Kind] { inhalt.map { Archive.ebene($0, pfad: pfad) } ?? [] }
     var anzahlFuerBestaetigung: Int { vorschau?.anzahl ?? 0 }
     var kannStarten: Bool { !arbeitet && vorschau.map { $0.konflikt == nil && $0.anzahl > 0 } == true }
     var pfadTeile: [String] { pfad.split(separator: "/").map(String.init) }
 
     private func letztesLaden() { letztes = speicher.alle().first { $0.rueckgaengigAm == nil } }
 
+    private func ebeneZeigen(_ neu: String) {
+        pfad = neu; auswahl = []; vorschau = nil
+        ebene = inhalt.map { Archive.ebene($0, pfad: neu) } ?? []
+    }
+
     // MARK: Betreten (nur lesen)
 
     func waehleArchiv(_ u: URL) {
         task?.cancel()
-        archiv = u; inhalt = nil; pfad = ""; auswahl = []; meldung = nil; vorschau = nil; bericht = nil; rueckgaengigMeldung = nil
+        archiv = u; inhalt = nil; ebene = []; gesamtGroesse = 0; pfad = ""; auswahl = []; meldung = nil; vorschau = nil; bericht = nil; rueckgaengigMeldung = nil
         lesePasswort = nil; fragtLesePasswort = false
         guard Archive.istArchiv(u.lastPathComponent) else { meldung = tr("arc.err.type"); return }
         lies(u, passwort: nil)
@@ -73,13 +80,20 @@ final class ArchiveSteuerung {
         liest = true
         task = Task { [weak self] in
             _ = await Zugriff.bereitMachen(u.path)
-            let lesen = Task.detached(priority: .userInitiated) { Result { try Archive.lesen(archiv: u.path, passwort: passwort) } }
+            let lesen = Task.detached(priority: .userInitiated) {
+                Result {
+                    let i = try Archive.lesen(archiv: u.path, passwort: passwort)
+                    return (i, Archive.ebene(i, pfad: ""), i.gesamtGroesse)
+                }
+            }
             let r = await withTaskCancellationHandler { await lesen.value } onCancel: { lesen.cancel() }
             guard let self, gen == self.erzeugung else { return }
             self.liest = false
             switch r {
-            case .success(let i):
+            case .success(let (i, oberste, groesse)):
                 self.inhalt = i
+                self.ebene = oberste
+                self.gesamtGroesse = groesse
                 self.lesePasswort = passwort
                 if i.eintraege.isEmpty { self.meldung = tr("arc.err.empty") }
             case .failure(is CancellationError): break
@@ -95,14 +109,14 @@ final class ArchiveSteuerung {
 
     func betrete(_ k: Archive.Kind) {
         guard k.istOrdner else { return }
-        pfad = k.pfad; auswahl = []; vorschau = nil
+        ebeneZeigen(k.pfad)
     }
     func hoch() {
         guard !pfad.isEmpty else { return }
-        pfad = (pfad as NSString).deletingLastPathComponent; auswahl = []; vorschau = nil
+        ebeneZeigen((pfad as NSString).deletingLastPathComponent)
     }
     func geheZu(teile n: Int) {
-        pfad = pfadTeile.prefix(n).joined(separator: "/"); auswahl = []; vorschau = nil
+        ebeneZeigen(pfadTeile.prefix(n).joined(separator: "/"))
     }
 
     // MARK: Entpacken (nur nach Bestätigung)
@@ -128,7 +142,7 @@ final class ArchiveSteuerung {
             _ = await Zugriff.bereitMachen(v.zielBasis)
             let b = await Task.detached(priority: .userInitiated) {
                 Archive.entpacken(v, bestaetigung: ok, speicher: speicher, papierkorb: korb, abbruch: { z.gesetzt }, passwort: passwort,
-                                  fortschritt: { p in Task { @MainActor [weak self] in if self?.arbeitet == true { self?.phase = p } } })
+                                  fortschritt: { p in Task { @MainActor [weak self] in if self?.arbeitet == true, self?.phase != p { self?.phase = p } } })
             }.value
             sperre.freigeben()
             guard let self else { return }

@@ -8,7 +8,7 @@ import Darwin
 enum Komprimieren {
     struct Bestaetigung: Sendable { fileprivate init() {} }
 
-    static let maxEintraege = 200_000
+    static let maxEintraege = 2_000_000
     static let bsdtar = Archive.bsdtar
 
     typealias Papierkorb = Zusammenfuehren.Papierkorb

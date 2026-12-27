@@ -9,7 +9,7 @@ enum Archive {
     struct Bestaetigung: Sendable { fileprivate init() {} }
 
     static let bsdtar = "/usr/bin/bsdtar"
-    static let maxEintraege = 200_000
+    static let maxEintraege = 2_000_000
     static let endungen = ["zip", "7z", "rar", "tar", "tgz", "tar.gz", "tbz", "tbz2", "tar.bz2", "txz", "tar.xz"]
 
     static func istArchiv(_ name: String) -> Bool {
@@ -163,10 +163,11 @@ enum Archive {
             let d = aus.fileHandleForReading.availableData
             if d.isEmpty { break }
             rest.append(d)
-            var teile = String(decoding: rest, as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: false)
-            let letzte = teile.removeLast()
-            rest = Data(letzte.utf8)
-            verarbeite(teile)
+            // Erst am Zeilenende trennen, dann lesen: Ein Block kann mitten in einem Umlaut enden.
+            guard let ende = rest.lastIndex(of: 10) else { continue }
+            let ganz = String(decoding: rest[rest.startIndex..<ende], as: UTF8.self)
+            rest = Data(rest[rest.index(after: ende)...])
+            verarbeite(ganz.split(separator: "\n"))
             if inh.abgeschnitten, inh.eintraege.count >= maxEintraege { p.terminate(); break }
         }
         verarbeite([Substring(String(decoding: rest, as: UTF8.self))])
@@ -351,7 +352,16 @@ enum Archive {
     /// Was gehört zur Auswahl? Ein gewählter Ordner bringt alles darunter mit.
     static func gewaehlt(_ inh: Inhalt, auswahl: [String]?) -> [Eintrag] {
         guard let a = auswahl else { return inh.eintraege }
-        return inh.eintraege.filter { e in a.contains { e.pfad == $0 || e.pfad.hasPrefix($0 + "/") } }
+        // Je Eintrag nur ihn selbst und seine Ordner nachschlagen: Auswahl × Einträge wäre bei großen Archiven zu langsam.
+        let gewaehlte = Set(a)
+        return inh.eintraege.filter { e in
+            var p = Substring(e.pfad)
+            while true {
+                if gewaehlte.contains(String(p)) { return true }
+                guard let i = p.lastIndex(of: "/") else { return false }
+                p = p[..<i]
+            }
+        }
     }
 
     static func vorschau(inhalt: Inhalt, archiv: String, zielBasis: String, auswahl: [String]?,
