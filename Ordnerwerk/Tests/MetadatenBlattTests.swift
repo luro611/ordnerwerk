@@ -5,7 +5,7 @@ import Foundation
 /// Block 4: Mehrfachauswahl im Betrachter und Vorschau des Blatts mit echtem ExifTool (es wird nichts geschrieben).
 @MainActor @Suite struct MetadatenBlattTests {
     private func vorgaben() -> UserDefaults {
-        let n = "ow-blatt-\(UUID().uuidString)"
+        let n = TestVorgaben.name("ow-blatt")
         let v = UserDefaults(suiteName: n)!
         v.removePersistentDomain(forName: n)
         return v

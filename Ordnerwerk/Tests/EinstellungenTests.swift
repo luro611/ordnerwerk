@@ -5,7 +5,7 @@ import Foundation
 /// Sprachwahl: Setzen und Entfernen von `AppleLanguages`, nur in einer eigenen Test-Suite.
 @Suite struct EinstellungenTests {
     private func neueSuite() -> (UserDefaults, String) {
-        let name = "ordnerwerk.test.\(UUID().uuidString)"
+        let name = TestVorgaben.name("ordnerwerk.test")
         return (UserDefaults(suiteName: name)!, name)
     }
 

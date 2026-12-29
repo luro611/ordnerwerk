@@ -259,7 +259,7 @@ private let gueltigerSchluessel = Data(repeating: 7, count: 32).base64EncodedStr
 
 @MainActor @Suite struct UpdateErsteFrageTests {
     @Test func ersteFrageNurOhneAntwort() throws {
-        let name = "ordnerwerk-test-\(UUID().uuidString)"
+        let name = TestVorgaben.name("ordnerwerk-test")
         let d = try #require(UserDefaults(suiteName: name))
         defer { d.removePersistentDomain(forName: name) }
         #expect(UpdateSteuerung.ersteFrageNoetig(d))

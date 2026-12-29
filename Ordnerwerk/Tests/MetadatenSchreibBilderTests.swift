@@ -32,7 +32,7 @@ struct MetadatenSchreibBilderTests {
         let pfade = [w.bildPfad] + (1...4).map { try! w.zusaetzlich("Scan_\($0).jpg") }
         let plan = w.planMehrere(pfade) { $0.beschreibung = .setzen("Zeile 1\nZeile 2"); $0.stichworte = .setzen(["Müller", "Łódź"]) }
         let register = CommanderLaufRegister()
-        let e = MetadatenSchreibEinstellungen(vorgaben: UserDefaults(suiteName: "ordnerwerk-bilder-\(UUID().uuidString)")!)
+        let e = MetadatenSchreibEinstellungen(vorgaben: TestVorgaben.neu("ordnerwerk-bilder"))
         let schranke = DispatchSemaphore(value: 0)
         let bericht = Box<MetadatenBericht?>(nil)
         var b = MetadatenBericht()

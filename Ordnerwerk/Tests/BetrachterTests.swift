@@ -111,7 +111,7 @@ private func lies(_ t: URL, unter: Bool, limit: Int = Betrachter.hoechstens) -> 
 }
 
 @MainActor @Suite struct BetrachterModellTests {
-    private func vorgaben() -> UserDefaults { UserDefaults(suiteName: "btr-\(UUID())")! }
+    private func vorgaben() -> UserDefaults { TestVorgaben.neu("btr") }
 
     /// Wartet, bis eine Bedingung gilt (das Lesen läuft im Hintergrund).
     private func warte(_ b: () -> Bool) async {

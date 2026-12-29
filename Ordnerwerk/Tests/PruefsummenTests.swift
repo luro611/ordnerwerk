@@ -73,7 +73,7 @@ import CryptoKit
 
     @Test func sammeltNurDateienUndZaehltDenRest() async throws {
         let w = try SWelt(); try w.datei("src/a.txt", "A"); try w.datei("src/b.txt", "B"); try w.datei("src/unter/c.txt", "C")
-        let d = UserDefaults(suiteName: "cmd-test-\(UUID().uuidString)")!
+        let d = TestVorgaben.neu("cmd-test")
         let s = CommanderSteuerung(defaults: d, volumes: w.vol, umgebung: { w.umgebung }, dateisystem: w.ds, journalOrdner: w.journal, oeffner: TestOeffner())
         s.links.gehe(zu: w.src); s.rechts.gehe(zu: w.dst)
         let ende = Date().addingTimeInterval(8)
@@ -88,7 +88,7 @@ import CryptoKit
 
     @Test func schliessenDesBlattsBrichtDieBerechnungAb() {
         let ds = CommanderPruefsummenSteuerung(dateien: [.init(pfad: "/nichts", name: "x", groesse: 1)], uebersprungen: 0)
-        let st = CommanderSteuerung(defaults: UserDefaults(suiteName: "pf-\(UUID().uuidString)")!)
+        let st = CommanderSteuerung(defaults: TestVorgaben.neu("pf"))
         st.pruefsummen = ds
         ds.berechnen()
         #expect(ds.laeuft)

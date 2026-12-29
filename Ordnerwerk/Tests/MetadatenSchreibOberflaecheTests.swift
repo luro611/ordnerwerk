@@ -13,7 +13,7 @@ struct MetadatenSchreibOberflaecheTests {
     // MARK: Hilfen
 
     private func einstellungen() -> MetadatenSchreibEinstellungen {
-        MetadatenSchreibEinstellungen(vorgaben: UserDefaults(suiteName: "ordnerwerk-test-\(UUID().uuidString)")!)
+        MetadatenSchreibEinstellungen(vorgaben: TestVorgaben.neu("ordnerwerk-test"))
     }
 
     /// Ein Weg in die Testwelt: Lauf und Rückgängig mit dem Test-Dateisystem und dem Fake-Werkzeug, nur unter dem Wegwerf-Ordner freigegeben.
@@ -293,7 +293,7 @@ struct MetadatenSchreibOberflaecheTests {
 
     @Test("Standardwerte: Datum aktualisieren, lokal gründlich, Netz schnell, Begleitdatei aus; Änderungen bleiben gespeichert")
     func einstellungenStandard() {
-        let name = "ordnerwerk-test-\(UUID().uuidString)"
+        let name = TestVorgaben.name("ordnerwerk-test")
         let d = UserDefaults(suiteName: name)!
         defer { d.removePersistentDomain(forName: name) }
         let e = MetadatenSchreibEinstellungen(vorgaben: d)

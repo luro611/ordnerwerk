@@ -9,7 +9,7 @@ import AppKit
 /// Alles auf temporären Ordnern mit simuliertem Papierkorb; der Papierkorb des Nutzers bleibt unberührt.
 @MainActor @Suite struct CommanderPapierkorbTests {
     func steuerung(_ w: SWelt) -> CommanderSteuerung {
-        let d = UserDefaults(suiteName: "cmd-test-\(UUID().uuidString)")!
+        let d = TestVorgaben.neu("cmd-test")
         return CommanderSteuerung(defaults: d, volumes: w.vol, umgebung: { w.umgebung }, dateisystem: w.ds, journalOrdner: w.journal)
     }
 

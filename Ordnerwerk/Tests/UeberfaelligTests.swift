@@ -108,7 +108,7 @@ import Foundation
     }
 
     @MainActor @Test func standardIstAus() {
-        let name = "ow-mb-\(UUID())"
+        let name = TestVorgaben.name("ow-mb")
         let v = UserDefaults(suiteName: name)!
         defer { v.removePersistentDomain(forName: name) }
         let e = MenueLeisteEinstellung(vorgaben: v)

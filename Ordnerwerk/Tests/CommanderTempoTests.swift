@@ -58,7 +58,7 @@ import Darwin
         while panel.zustand != .fertig { try await Task.sleep(for: .milliseconds(10)) }
         let ladenUndSortieren = start.duration(to: .now)
 
-        let steuerung = CommanderSteuerung(defaults: UserDefaults(suiteName: "cmd-test-\(UUID().uuidString)")!)
+        let steuerung = CommanderSteuerung(defaults: TestVorgaben.neu("cmd-test"))
         let k = CommanderPanelTabelle.Koordinator(panel: panel, steuerung: steuerung)
         let tabelle = CommanderTabelle()
         let spalte = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("zeile"))

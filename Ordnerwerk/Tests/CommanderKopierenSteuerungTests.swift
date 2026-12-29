@@ -7,7 +7,7 @@ import AppKit
 /// Kopieren über die Steuerung (F5, Drop): Bestätigung, Lauf, Bericht, Rückgängig. Mit simuliertem Papierkorb und temporären Ordnern.
 @MainActor @Suite struct CommanderKopierenSteuerungTests {
     func steuerung(_ w: SWelt) -> CommanderSteuerung {
-        let d = UserDefaults(suiteName: "cmd-test-\(UUID().uuidString)")!
+        let d = TestVorgaben.neu("cmd-test")
         return CommanderSteuerung(defaults: d, volumes: w.vol, umgebung: { w.umgebung }, dateisystem: w.ds, journalOrdner: w.journal)
     }
 

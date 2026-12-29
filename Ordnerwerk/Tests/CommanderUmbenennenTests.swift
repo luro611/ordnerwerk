@@ -277,7 +277,7 @@ import AppKit
     // MARK: Oberfläche (Steuerung, Tasten)
 
     func steuerung(_ w: SWelt) -> CommanderSteuerung {
-        let d = UserDefaults(suiteName: "cmd-test-\(UUID().uuidString)")!
+        let d = TestVorgaben.neu("cmd-test")
         return CommanderSteuerung(defaults: d, volumes: w.vol, umgebung: { w.umgebung }, dateisystem: w.ds, journalOrdner: w.journal)
     }
     func warte(_ bedingung: () -> Bool, _ sek: Double = 8) async throws {

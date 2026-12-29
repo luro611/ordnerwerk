@@ -312,7 +312,7 @@ import AppKit
 
 @MainActor @Suite struct CommanderAnsehenSteuerungTests {
     func steuerung(_ w: SWelt, _ o: TestOeffner) -> CommanderSteuerung {
-        let d = UserDefaults(suiteName: "cmd-test-\(UUID().uuidString)")!
+        let d = TestVorgaben.neu("cmd-test")
         return CommanderSteuerung(defaults: d, volumes: w.vol, umgebung: { w.umgebung }, dateisystem: w.ds, journalOrdner: w.journal, oeffner: o)
     }
     func warte(_ bedingung: () -> Bool, _ sek: Double = 8) async throws {
@@ -471,7 +471,7 @@ import AppKit
         let w = try SWelt(); try w.datei("src/a.txt", "A"); try w.datei("src/b.png", "B")
         let s = steuerung(w, TestOeffner())
         try await bereit(s, w); try setzeCursor(s, "a.txt")
-        let m = BetrachterModell(vorgaben: UserDefaults(suiteName: "btr-\(UUID())")!)
+        let m = BetrachterModell(vorgaben: TestVorgaben.neu("btr"))
         m.oeffnen(s)
         #expect(m.folgtCommander && m.gross && m.aktuell?.path == w.b.p("src/a.txt") && m.ordner?.path == w.b.p("src"))
         #expect(m.position! == (1, 2))
@@ -490,7 +490,7 @@ import AppKit
         let w = try SWelt(); try w.ordner("src/unter"); try w.datei("src/b.png", "B")
         let s = steuerung(w, TestOeffner())
         try await bereit(s, w); try setzeCursor(s, "unter")
-        let m = BetrachterModell(vorgaben: UserDefaults(suiteName: "btr-\(UUID())")!)
+        let m = BetrachterModell(vorgaben: TestVorgaben.neu("btr"))
         m.oeffnen(s)
         #expect(m.folgtCommander && !m.gross)
         try setzeCursor(s, "b.png")
@@ -502,7 +502,7 @@ import AppKit
         let w = try SWelt(); try w.ordner("src/unter"); try w.datei("src/b.png", "B")
         let s = steuerung(w, TestOeffner())
         try await bereit(s, w); try setzeCursor(s, "unter")
-        let v = UserDefaults(suiteName: "btr-\(UUID())")!
+        let v = TestVorgaben.neu("btr")
         v.set(w.b.p("src"), forKey: BetrachterModell.merkSchluessel)
         let m = BetrachterModell(vorgaben: v)
         m.oeffnen(s)

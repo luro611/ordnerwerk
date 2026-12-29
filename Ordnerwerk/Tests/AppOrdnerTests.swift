@@ -47,7 +47,7 @@ import Foundation
     }
 
     @Test func einstellungenWerdenEinmaligUebernommen() throws {
-        let name = "sw-test-\(UUID().uuidString)"
+        let name = TestVorgaben.name("sw-test")
         let d = try #require(UserDefaults(suiteName: name)); defer { d.removePersistentDomain(forName: name) }
         d.set("/neu", forKey: "vorhanden")
         let alt: [String: Any] = ["rsyncPfad": "/usr/bin/rsync", "vorhanden": "/alt", "NSWindow Frame": "x"]
