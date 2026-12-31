@@ -147,7 +147,7 @@ Funktionen, die Linux-Dateimanager (Nautilus, Dolphin, Midnight Commander) und W
 6. Nicht sinnvoll: sicheres Löschen (`shred`), auf SSDs wirkungslos.
 
 **Duplikate finden ist schon gebaut** (Baustein „Duplikate“, `DuplikateView`). Der Abschnitt „Idee: Duplikate auf einer Platte finden“ oben ist überholt (Name Ordnerwerk, Baustein umgesetzt).
-**Offen (Lutz, 06.12.2026): Darstellung der Duplikate ist unübersichtlich.** Überarbeiten: Gruppenkopf mit Dateiname statt nur Größe, gemeinsamen Pfadanfang abkürzen und nur den unterscheidenden Teil zeigen, Gruppen nach Ersparnis sortieren, einklappbar, „Im Finder zeigen“ und Vorschau je Kopie, Filter (Mindestgröße, Dateityp), evtl. Ordneransicht („Ordner A und B teilen 45 Dateien“).
+**Erledigt mit 0.5.4 bis 1.6.0 (Wunsch vom 06.12.2026): Darstellung der Duplikate.** Überarbeitet wurde: Gruppenkopf mit Dateiname statt nur Größe, gemeinsamen Pfadanfang abkürzen und nur den unterscheidenden Teil zeigen, Gruppen nach Ersparnis sortieren, einklappbar, „Im Finder zeigen“ und Vorschau je Kopie, Filter (Mindestgröße, Dateityp), evtl. Ordneransicht („Ordner A und B teilen 45 Dateien“).
 
 ### Entwürfe der neuen Ordner-Bausteine (09.12.2026, Reihenfolge mit Lutz festgelegt)
 
@@ -305,13 +305,9 @@ Bisher: Platzhalter in der Seitenleiste; ein Lauf schreibt nur eine `.log`-Datei
 
 **Umsetzung:** `Rsync/Staende.swift` (Liste, Hardlink-Test, Abschließen per `renamex_np` mit `RENAME_EXCL`, Entfernen mit Schutz der neuesten 3, `kopierArgumente` für beide Modi), `RsyncArguments` (`--link-dest`, kein `--delete`/`--backup` im Stände-Modus, `--filter=P /Staende/` schützt den Ordner im Spiegel-Modus vor dem Löschen), `Wiederherstellen*.swift` (rsync mit `--files-from … --from0`, also ohne Wildcards, und `-r`). Abweichungen vom Entwurf: kein Verweis `Staende/neuester` (der neueste Stand wird nach dem Namen bestimmt, ein Link wäre eine Fehlerquelle); der Stand-Ordner heißt beim Lauf `laufend.unfertig` (feste Namen, damit ein abgebrochener Lauf weitermachen kann) und bekommt den Stempel des **Abschlusses**; „Suche“ beim Wiederherstellen nur als Namensfilter im geöffneten Ordner; Überschriebenes beim Wiederherstellen an den alten Ort geht nach `.Ordnerwerk-Ueberschrieben/<Stempel>` in der Quelle (immer ausgeschlossen, nie gesichert); Stände entfernen endgültig (kein Papierkorb, wegen Größe und Netzlaufwerken), mit Wort ENTFERNEN. Version 0.10.0.
 
-## Offene Fragen
+## Offene Ideen (noch nicht beschlossen)
 
-- Xcode einrichten: Auf dem Mac zeigt `xcode-select` noch auf die
-  Command Line Tools (geprüft 03.12.2026). Einmalig nötig (Lutz, mit Passwort):
-  `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
-  Nötig erst zum Bauen, nicht für den Entwurf.
-- **Duplikate-Finder:** Name und Ort klären (siehe Abschnitt „Idee: Duplikate auf einer Platte finden“).
+Mail bei Fehlern, Netzlaufwerke vor dem Lauf verbinden, automatische Aufbewahrung der Stände, SSH für Stände, Wiederherstellen und „Backup prüfen“. Jeder Punkt braucht vor dem Bau einen Entwurf, den Lutz freigibt.
 
 ## Entscheidungen Commander (Lutz, 05.12.2026)
 
