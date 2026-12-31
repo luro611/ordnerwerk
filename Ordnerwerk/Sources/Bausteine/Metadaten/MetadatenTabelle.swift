@@ -6,6 +6,16 @@ struct MetadatenTabellenAnsicht: View {
     @Bindable var steuerung: MetadatenBlattSteuerung
 
     var body: some View {
+        // Über der Obergrenze gibt es ohnehin keine Vorschau: dann auch keine Tabelle aufbauen.
+        if steuerung.zuViele {
+            Text("mbl.zuViele \(MetadatenPlan.obergrenze)").foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity).padding(12)
+        } else {
+            inhalt
+        }
+    }
+
+    @ViewBuilder private var inhalt: some View {
         let pfade = steuerung.tabellenPfade
         let fehler = steuerung.fehler.filter { $0.datei != nil }
         VStack(alignment: .leading, spacing: 8) {
@@ -15,7 +25,8 @@ struct MetadatenTabellenAnsicht: View {
                              fehlerZellen: Set(fehler.map { MetadatenTabelle.schluessel($0.datei ?? "", $0.feld) })) { pfad, spalte, text in
                 var w = steuerung.eingabe.einzelwerte[pfad] ?? MetadatenEinzelwerte()
                 w[keyPath: spalte.pfad] = text
-                steuerung.eingabe.einzelwerte[pfad] = w.istLeer ? nil : w
+                // Erst ganz ohne Text weg: sonst verschwände ein gerade getipptes Leerzeichen aus der Zelle.
+                steuerung.eingabe.einzelwerte[pfad] = w == MetadatenEinzelwerte() ? nil : w
             }
             // Fehler immer auch als Text, nicht nur als rote Zelle.
             ForEach(Array(fehler.prefix(3).enumerated()), id: \.offset) { _, f in
@@ -59,13 +70,12 @@ struct MetadatenTabellenAnsicht: View {
         }
     }
 
-    /// Je Zeile, was eine leere Zelle übernimmt (als Platzhalter): Feld oder Titelmuster.
+    /// `pfade` sind schon nach Dateiname sortiert (die Nummer ist der Platz in der Liste). Je Zeile, was eine leere Zelle übernimmt (als Platzhalter): Feld oder Titelmuster.
     static func zeilen(_ pfade: [String], _ e: MetadatenEingabe) -> [MetadatenTabelle.Zeile] {
-        let nummern = e.titelmuster.nummern(pfade)
         var ohne = e
         ohne.einzelwerte = [:]
-        return pfade.map { p in
-            let f = ohne.fuer(pfad: p, nummer: nummern[p] ?? 0)
+        return pfade.enumerated().map { i, p in
+            let f = ohne.fuer(pfad: p, nummer: e.titelmuster.start + i)
             func text<T>(_ a: MetadatenAktion<T>, _ zeige: (T) -> String) -> String {
                 switch a {
                 case .nichtAendern: ""

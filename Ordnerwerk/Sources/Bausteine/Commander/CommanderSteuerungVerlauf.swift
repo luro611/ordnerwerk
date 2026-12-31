@@ -8,6 +8,7 @@ extension CommanderSteuerung {
     // MARK: Verlauf (Aufbewahrung 50 Journale / 30 Tage, ältere Aktionen zurücknehmen)
 
     func verlaufOeffnen() {
+        guard metadatenAuftrag == nil else { return }
         verlaufOffen = true
         ladeVerlauf()
     }
@@ -32,7 +33,7 @@ extension CommanderSteuerung {
 
     /// Eine ältere Aktion aus dem Verlauf zurücknehmen (die Rückfrage stellt die Oberfläche).
     func verlaufZuruecknehmen(_ e: CommanderVerlauf.Eintrag) {
-        guard !lauf.aktiv, anfrage == nil else { return }
+        guard !lauf.aktiv, anfrage == nil, metadatenAuftrag == nil else { return }
         nimmZurueck(e.url) { [weak self] r in
             guard let self else { return }
             self.verlaufErgebnis[e.url] = tr("cmd.rep.zurueck \(r.zurueck.count) \(r.nichtZurueck.count)")

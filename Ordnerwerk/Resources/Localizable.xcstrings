@@ -63324,6 +63324,76 @@
           }
         }
       }
+    },
+    "mbl.skip.zielWerte": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehrere gewählte Dateien haben dasselbe Ziel, aber verschiedene Werte. Keine davon wird geschrieben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Several selected files share the same target but have different values. None of them is written."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plusieurs fichiers sélectionnés ont la même cible mais des valeurs différentes. Aucun n’est écrit."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varios archivos seleccionados tienen el mismo destino pero valores distintos. No se escribe ninguno."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più file selezionati hanno la stessa destinazione ma valori diversi. Nessuno viene scritto."
+          }
+        }
+      }
+    },
+    "mbl.satz.objektivBrennweite": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Übernehmen dieses Satzes wird die Brennweite des Objektivs eingesetzt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applying this set fills in the lens’s focal length."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À l’application de ce jeu, la focale de l’objectif est renseignée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al aplicar este conjunto se rellena la distancia focal del objetivo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applicando questo set viene inserita la lunghezza focale dell’obiettivo."
+          }
+        }
+      }
     }
   }
 }

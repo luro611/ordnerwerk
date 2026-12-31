@@ -152,8 +152,12 @@ struct MetadatenBlatt: View {
         switch steuerung.satzGesichert {
         case .ja(let name, let luecken):
             Text("mbl.satz.gesichert \(name)").font(.callout).foregroundStyle(.secondary)
-            if !luecken.isEmpty {
-                Text("mbl.satz.luecken \(luecken.map(Self.text).joined(separator: ", "))").font(.caption).foregroundStyle(.orange)
+            let fehlend = luecken.filter { $0 != .objektivBrennweite }
+            if !fehlend.isEmpty {
+                Text("mbl.satz.luecken \(fehlend.map(Self.text).joined(separator: ", "))").font(.caption).foregroundStyle(.orange)
+            }
+            if luecken.contains(.objektivBrennweite) {
+                Text("mbl.satz.objektivBrennweite").font(.caption).foregroundStyle(.orange)
             }
         case .nein: Text("mbl.satz.nichtGesichert").font(.callout).foregroundStyle(.red)
         case nil: EmptyView()
@@ -169,6 +173,7 @@ struct MetadatenBlatt: View {
         case .entfernen: String(localized: "mbl.luecke.entfernen")
         case .tabelle: String(localized: "mbl.luecke.tabelle")
         case .titelmuster: String(localized: "mbl.titelmuster")
+        case .objektivBrennweite: String(localized: "mbl.satz.objektivBrennweite")
         }
     }
 

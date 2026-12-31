@@ -25,6 +25,7 @@ enum MetadatenUebersprungenTexte {
         case .begleitdateiKeinXMP: tr("mbl.skip.begleitKeinXMP")
         case .begleitdateiDoppelt: tr("mbl.skip.begleitDoppelt")
         case .dateiDoppelt: tr("mbl.skip.dateiDoppelt")
+        case .zielWerteVerschieden: tr("mbl.skip.zielWerte")
         case .aclVerbietet: tr("mbl.skip.acl")
         case .hatSichGeaendert: tr("mbl.skip.geaendert")
         case .bigTIFF: tr("mbl.skip.bigtiff")

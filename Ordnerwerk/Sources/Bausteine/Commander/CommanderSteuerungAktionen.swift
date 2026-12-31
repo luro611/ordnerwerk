@@ -375,7 +375,7 @@ extension CommanderSteuerung {
 
     /// Gemeinsamer Weg für Karte, ⌘Z/F10 und Verlauf: Rückgängig-Motor im Hintergrund, Sperre und Aktivität inklusive.
     func nimmZurueck(_ url: URL, fertig: @escaping @MainActor (CommanderRueckgaengig.Ergebnis) -> Void) {
-        guard !rueckgaengigLaeuft, !lauf.aktiv else { return }
+        guard !rueckgaengigLaeuft, !lauf.aktiv, metadatenAuftrag == nil else { return }
         rueckgaengigLaeuft = true
         let fs = self.fs, vol = volumen, jo = journalOrdner
         Task { [weak self] in

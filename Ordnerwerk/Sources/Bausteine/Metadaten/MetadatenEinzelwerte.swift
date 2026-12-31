@@ -34,7 +34,8 @@ struct MetadatenEinzelwerte: Sendable, Equatable {
     var beschreibung = ""
 
     var istLeer: Bool { MetadatenSpalte.allCases.allSatisfy { leer($0) } }
-    func leer(_ s: MetadatenSpalte) -> Bool { self[keyPath: s.pfad].trimmingCharacters(in: .whitespaces).isEmpty }
+    /// Leer ist auch eine Zelle, von der nach der Bereinigung nichts bleibt (Steuerzeichen, Zeilenumbruch): sie leert nie ein Feld.
+    func leer(_ s: MetadatenSpalte) -> Bool { MetadatenSchreibText.bereinigen(self[keyPath: s.pfad]).text.isEmpty }
 
     /// Zahl mit Komma oder Punkt, höchstens zwei Nachkommastellen. Tausenderzeichen gelten als Fehler
     /// („1.000“ würde sonst still zu 1).
@@ -54,7 +55,7 @@ struct MetadatenTitelmuster: Sendable, Equatable {
     var start = 1
     var stellen = 1
 
-    var aktiv: Bool { !muster.trimmingCharacters(in: .whitespaces).isEmpty }
+    var aktiv: Bool { !MetadatenSchreibText.bereinigen(muster).text.isEmpty }
     var gueltig: Bool { !aktiv || (Self.startBereich.contains(start) && Self.stellenBereich.contains(stellen)) }
 
     /// Sortierung für die Nummern und für die Tabelle: Dateiname wie im Finder, bei Gleichstand der Pfad.
@@ -94,7 +95,10 @@ extension MetadatenEingabe {
     /// Die Eingabe für genau eine Datei. Vorrang: Zelle der Tabelle, dann Titelmuster, dann das Feld.
     func fuer(pfad: String, nummer: Int) -> MetadatenEingabe {
         var e = self
-        if titelmuster.aktiv { e.titel = .setzen(titelmuster.titel(pfad: pfad, nummer: nummer)) }
+        if titelmuster.aktiv {
+            let t = titelmuster.titel(pfad: pfad, nummer: nummer)
+            if !MetadatenSchreibText.bereinigen(t).text.isEmpty { e.titel = .setzen(t) }
+        }
         if let w = einzelwerte[pfad] {
             if let z = MetadatenEinzelwerte.zahl(w.blende) { e.blende = .setzen(z) }
             if let z = MetadatenEinzelwerte.zahl(w.brennweite) { e.brennweite = .setzen(z) }
@@ -108,18 +112,20 @@ extension MetadatenEingabe {
     func einzelwertFehler() -> [MetadatenEingabeFehler] {
         var f: [MetadatenEingabeFehler] = []
         if !titelmuster.gueltig { f.append(.init(feld: "titelmuster", grund: .muster)) }
-        for pfad in MetadatenTitelmuster.sortiert(Array(einzelwerte.keys)) {
-            let w = einzelwerte[pfad]!
+        var jeDatei: [String: [MetadatenEingabeFehler]] = [:]
+        for (pfad, w) in einzelwerte {
             for (spalte, bereich) in [(MetadatenSpalte.blende, Self.blendeBereich), (.brennweite, Self.brennweiteBereich)] where !w.leer(spalte) {
                 if let z = MetadatenEinzelwerte.zahl(w[keyPath: spalte.pfad]) {
                     if !bereich.contains(z) {
-                        f.append(.init(feld: spalte.rawValue, grund: .ausserhalb(von: bereich.lowerBound, bis: bereich.upperBound), datei: pfad))
+                        jeDatei[pfad, default: []].append(.init(feld: spalte.rawValue, grund: .ausserhalb(von: bereich.lowerBound, bis: bereich.upperBound), datei: pfad))
                     }
                 } else {
-                    f.append(.init(feld: spalte.rawValue, grund: .keineZahl, datei: pfad))
+                    jeDatei[pfad, default: []].append(.init(feld: spalte.rawValue, grund: .keineZahl, datei: pfad))
                 }
             }
         }
+        // Sortiert werden nur die Dateien mit Fehler, nicht bei jedem Tastendruck alle.
+        for pfad in MetadatenTitelmuster.sortiert(Array(jeDatei.keys)) { f += jeDatei[pfad]! }
         return f
     }
 }
@@ -129,6 +135,8 @@ extension MetadatenEingabe {
 /// Was ein Satz nicht speichern kann (Entwurf 11): es wird gesagt, nicht still weggelassen.
 enum MetadatenSatzLuecke: String, Sendable, CaseIterable {
     case leeren, brennweite, blende, monatTag, entfernen, tabelle, titelmuster
+    /// Kein fehlendes Feld, sondern ein zusätzliches: ein Festbrennweiten-Objektiv bringt beim Übernehmen seine Brennweite mit.
+    case objektivBrennweite
 }
 
 extension MetadatenEingabe {
@@ -171,6 +179,7 @@ extension MetadatenEingabe {
         // Die Brennweite eines Festbrennweiten-Objektivs kommt beim Übernehmen aus dem Objektiv wieder.
         if let b = brennweite.wert, !(objektiv.wert.map { !$0.istZoom && $0.brennweiteVon == b } ?? false) { luecken.append(.brennweite) }
         if blende.wert != nil { luecken.append(.blende) }
+        if let o = objektiv.wert, !o.istZoom, let v = o.brennweiteVon, brennweite.wert != v { luecken.append(.objektivBrennweite) }
         if einzelwerte.values.contains(where: { !$0.istLeer }) { luecken.append(.tabelle) }
         if titelmuster.aktiv { luecken.append(.titelmuster) }
         return (s, luecken)

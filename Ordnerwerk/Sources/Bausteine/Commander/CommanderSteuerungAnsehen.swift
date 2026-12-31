@@ -176,8 +176,10 @@ extension CommanderSteuerung {
     /// Gibt die markierten Dateien (sonst die unter dem Cursor) an das Blatt „Metadaten bearbeiten“. Geschrieben wird erst
     /// dort, nach Vorschau und Bestätigung. Ordner und Pakete werden nicht mitgenommen (kein Durchsuchen).
     func metadatenOeffnen(von seite: CommanderPanel.Seite? = nil) {
-        guard !beschaeftigt, !verlaufOffen, !wiederanlaufOffen else { return }   // nie zwei Blätter zugleich
-        let q = quellenFuerAktion(in: panel(seite ?? aktiv))
+        guard !beschaeftigt, !verlaufOffen, !wiederanlaufOffen, !detailsOffen else { return }   // nie zwei Blätter zugleich
+        let von = panel(seite ?? aktiv)
+        guard von.zustand == .fertig, !von.pfad.isEmpty else { return }
+        let q = quellenFuerAktion(in: von)
         guard !q.isEmpty else { return }
         guard q.allSatisfy({ String(bytes: $0.pfad.bytes, encoding: .utf8) != nil }) else { hinweisText = tr("cmd.metadaten.name"); return }
         let urls = q.map { URL(fileURLWithPath: $0.pfad.text) }.filter {

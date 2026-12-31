@@ -162,6 +162,8 @@ enum MetadatenUebersprungen: Sendable, Equatable {
     case begleitdateiKeinXMP
     case begleitdateiDoppelt
     case dateiDoppelt
+    /// Mehrere gewählte Dateien haben dasselbe Ziel, aber verschiedene Werte: keine wird geschrieben.
+    case zielWerteVerschieden
     case aclVerbietet
     case hatSichGeaendert
     case bigTIFF
@@ -342,8 +344,9 @@ enum MetadatenPlaner {
         if !eingabe.pruefen(aktuellesJahr: aktuellesJahr).isEmpty { return MetadatenPlan(eingabe: eingabe, dateien: [], fehler: .eingabeFehlerhaft) }
         // Block 6: Zellen der Tabelle und Titelmuster je Datei einrechnen; ab hier sieht die Datei eine gewöhnliche Eingabe.
         let nummern = eingabe.titelmuster.nummern(quellen.map(\.merkmale.pfad))
-        let dateien = quellen.map { datei(eingabe.fuer(pfad: $0.merkmale.pfad, nummer: nummern[$0.merkmale.pfad] ?? 0), $0) }
-        return MetadatenPlan(eingabe: eingabe, dateien: doppelteZiele(dateien), fehler: nil)
+        let jeDatei = quellen.map { eingabe.fuer(pfad: $0.merkmale.pfad, nummer: nummern[$0.merkmale.pfad] ?? 0) }
+        let dateien = zip(jeDatei, quellen).map { datei($0, $1) }
+        return MetadatenPlan(eingabe: eingabe, dateien: doppelteZiele(zielKonflikte(dateien, jeDatei)), fehler: nil)
     }
 
     /// Zwei Dateien mit demselben Ziel (z. B. `IMG_1.NEF` und `IMG_1.JPG`, beide „nur Begleitdatei“ ⇒ beide `IMG_1.xmp`) oder dieselbe
@@ -353,14 +356,40 @@ enum MetadatenPlaner {
         var aus = liste
         for i in aus.indices where aus[i].wirdGeaendert {
             let d = aus[i]
-            if let k = d.identitaet?.kennung {
-                let schluessel = "\(d.volumeSchluessel):\(k.geraet):\(k.inode)"
-                if !inodes.insert(schluessel).inserted { aus[i].uebersprungen = d.istBegleit ? .begleitdateiDoppelt : .dateiDoppelt; continue }
+            if let k = inodeSchluessel(d), !inodes.insert(k).inserted {
+                aus[i].uebersprungen = d.istBegleit ? .begleitdateiDoppelt : .dateiDoppelt; continue
             }
-            let ziel = d.zielRoh?.text ?? d.pfad
-            // Konservativ wie `Commander.namensSchluessel`: NFC und ohne Groß-/Kleinschreibung.
-            let schluessel = d.volumeSchluessel + "|" + ziel.precomposedStringWithCanonicalMapping.lowercased()
-            if !ziele.insert(schluessel).inserted { aus[i].uebersprungen = d.istBegleit ? .begleitdateiDoppelt : .dateiDoppelt }
+            if !ziele.insert(zielSchluessel(d)).inserted { aus[i].uebersprungen = d.istBegleit ? .begleitdateiDoppelt : .dateiDoppelt }
+        }
+        return aus
+    }
+
+    private static func inodeSchluessel(_ d: MetadatenPlanDatei) -> String? {
+        d.identitaet.map { "\(d.volumeSchluessel):\($0.kennung.geraet):\($0.kennung.inode)" }
+    }
+
+    /// Konservativ wie `Commander.namensSchluessel`: NFC und ohne Groß-/Kleinschreibung.
+    private static func zielSchluessel(_ d: MetadatenPlanDatei) -> String {
+        d.volumeSchluessel + "|" + (d.zielRoh?.text ?? d.pfad).precomposedStringWithCanonicalMapping.lowercased()
+    }
+
+    /// Haben Dateien mit demselben Ziel (RAW + JPEG mit derselben `.xmp`) verschiedene Werte (Tabelle, Titelmuster), wird
+    /// **keine** davon geschrieben: sonst entschiede still die Reihenfolge, welche Werte verloren gehen.
+    /// Eine Datei, für die gar nichts eingetragen ist, verliert nichts und zählt nicht mit.
+    static func zielKonflikte(_ liste: [MetadatenPlanDatei], _ eingaben: [MetadatenEingabe]) -> [MetadatenPlanDatei] {
+        let werte = eingaben.map { e -> MetadatenEingabe in
+            var w = e
+            w.einzelwerte = [:]; w.titelmuster = MetadatenTitelmuster()
+            return w
+        }
+        var gruppen: [String: [Int]] = [:]
+        for i in liste.indices where liste[i].uebersprungen == nil && !werte[i].istLeer {
+            gruppen["z" + zielSchluessel(liste[i]), default: []].append(i)
+            if let k = inodeSchluessel(liste[i]) { gruppen["i" + k, default: []].append(i) }
+        }
+        var aus = liste
+        for g in gruppen.values where g.count > 1 && g.contains(where: { liste[$0].wirdGeaendert }) && g.contains(where: { werte[$0] != werte[g[0]] }) {
+            for i in g { aus[i].uebersprungen = .zielWerteVerschieden }
         }
         return aus
     }

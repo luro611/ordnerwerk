@@ -225,4 +225,92 @@ import AppKit
         s.metadatenOeffnen()
         #expect(s.metadatenAuftrag?.id == erster)
     }
+
+    @Test func gleichesZielMitVerschiedenenWertenSchreibtKeine() {
+        var e = MetadatenEingabe()
+        e.optionen.nurBegleitdatei = true
+        e.titel = .setzen("T")
+        let pfade = ["/t/a.jpg", "/t/a.jpeg", "/t/b.jpg"]
+        // Gleiche Werte: wie bisher wird die zweite übersprungen.
+        #expect(plan(e, pfade).dateien.map(\.uebersprungen) == [nil, .begleitdateiDoppelt, nil])
+        e.einzelwerte["/t/a.jpeg"] = .init(blende: "4")
+        #expect(plan(e, pfade).dateien.map(\.uebersprungen) == [.zielWerteVerschieden, .zielWerteVerschieden, nil])
+        #expect(plan(e, ["/t/a.jpeg", "/t/a.jpg"]).zuAendern == 0)          // unabhängig von der Reihenfolge
+        // Verschiedene Schreibweise derselben Zahl ist derselbe Wert.
+        e.einzelwerte["/t/a.jpg"] = .init(blende: "4,0")
+        #expect(plan(e, pfade).dateien.map(\.uebersprungen) == [nil, .begleitdateiDoppelt, nil])
+        // Titelmuster mit {Nr}: verschiedene Nummern, also verschiedene Werte.
+        e.einzelwerte = [:]; e.titelmuster.muster = "Bild {Nr}"
+        #expect(plan(e, pfade).dateien.filter { $0.uebersprungen == .zielWerteVerschieden }.count == 2)
+        // Steht nur für eine Datei etwas da, geht nichts verloren: sie wird geschrieben.
+        var n = MetadatenEingabe(); n.optionen.nurBegleitdatei = true
+        n.einzelwerte["/t/a.jpeg"] = .init(blende: "4")
+        #expect(plan(n, pfade).dateien.map(\.uebersprungen) == [nil, nil, nil])
+        #expect(plan(n, pfade).zuAendern == 1)
+    }
+
+    @Test func zellenOhneSichtbarenInhaltLeerenNichts() {
+        var e = MetadatenEingabe()
+        e.titel = .setzen("Feld")
+        e.einzelwerte["/t/a.jpg"] = .init(blende: "\u{200E}", titel: "\n", beschreibung: " \u{07} ")
+        #expect(e.einzelwerte["/t/a.jpg"]!.istLeer && e.pruefen(aktuellesJahr: 2026).isEmpty)
+        let p = plan(e, ["/t/a.jpg"]).dateien[0]
+        #expect(neu(p, "XMP-dc:Title") == "Feld" && !p.aenderungen.contains { $0.feld == "beschreibung" || $0.feld == "blende" })
+        e.titelmuster.muster = "\n\u{200F}"
+        #expect(!e.titelmuster.aktiv && neu(plan(e, ["/t/a.jpg"]).dateien[0], "XMP-dc:Title") == "Feld")
+    }
+
+    @Test func festbrennweiteImSatzWirdGemeldet() {
+        var e = MetadatenEingabe()
+        e.objektiv = .setzen(.init(id: "o", name: "50", brennweiteVon: 50, brennweiteBis: 50))
+        #expect(e.alsSatz(name: "S").luecken == [.objektivBrennweite])
+        e.brennweite = .setzen(35)
+        #expect(e.alsSatz(name: "S").luecken == [.brennweite, .objektivBrennweite])
+        e.brennweite = .setzen(50)
+        #expect(e.alsSatz(name: "S").luecken.isEmpty)
+        e.brennweite = .nichtAendern
+        e.objektiv = .setzen(.init(id: "z", name: "Zoom", brennweiteVon: 24, brennweiteBis: 70))
+        #expect(e.alsSatz(name: "S").luecken.isEmpty)
+    }
+
+    @Test func nichtGespeicherterSatzBleibtNichtInDerListe() throws {
+        let t = try MetadatenTestBilder.ordner(); defer { try? FileManager.default.removeItem(at: t) }
+        let datei = t.appendingPathComponent("keinOrdner"); try Data("x".utf8).write(to: datei)
+        let vorrat = MetadatenVoreinstellungenSteuerung(ordner: datei)
+        let s = MetadatenBlattSteuerung(urls: [], einstellungen: MetadatenSchreibEinstellungen(vorgaben: TestVorgaben.neu("ow-satz-fehler")))
+        s.eingabe.titel = .setzen("T")
+        s.satzSichern(name: "Rom", in: vorrat)
+        #expect(s.satzGesichert == .nein && vorrat.daten.saetze.isEmpty && vorrat.meldung == .speichernFehlt)
+    }
+
+    @Test func fehlerFolgenJederAenderung() {
+        let s = MetadatenBlattSteuerung(urls: [URL(fileURLWithPath: "/t/a.jpg")],
+                                        einstellungen: MetadatenSchreibEinstellungen(vorgaben: TestVorgaben.neu("ow-fehler")))
+        #expect(s.fehler.isEmpty)
+        s.eingabe.einzelwerte["/t/a.jpg"] = .init(blende: "abc")
+        #expect(s.fehler.map(\.grund) == [.keineZahl] && !s.vorschauMoeglich)
+        s.eingabe.einzelwerte["/t/a.jpg"]?.blende = "4"
+        #expect(s.fehler.isEmpty && s.vorschauMoeglich)
+    }
+
+    @Test func commanderOeffnetNichtsNebenAnderenBlaettern() async throws {
+        let w = try SWelt(); try w.datei("src/notiz.txt", "x")
+        let s = CommanderSteuerung(defaults: TestVorgaben.neu("ow-cmd-sperre"), volumes: w.vol, umgebung: { w.umgebung }, dateisystem: w.ds,
+                                   journalOrdner: w.journal, oeffner: TestOeffner())
+        s.metadatenOeffnen()                                             // noch nichts geladen
+        #expect(s.metadatenAuftrag == nil)
+        s.links.gehe(zu: w.src); s.rechts.gehe(zu: w.dst)
+        for _ in 0..<500 where s.links.zustand != .fertig || s.links.pfad != w.src { try await Task.sleep(for: .milliseconds(10)) }
+        s.aktiviere(.links)
+        s.links.markiereAlle()
+        s.detailsOffen = true
+        s.metadatenOeffnen()
+        #expect(s.metadatenAuftrag == nil)
+        s.detailsOffen = false
+        s.metadatenOeffnen()
+        #expect(s.metadatenAuftrag != nil)
+        s.verlaufOeffnen()
+        s.nimmZurueck(w.journal.appendingPathComponent("x.jsonl")) { _ in }
+        #expect(!s.verlaufOffen && !s.rueckgaengigLaeuft)
+    }
 }

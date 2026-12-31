@@ -7,7 +7,10 @@ final class MetadatenBlattSteuerung {
     enum Schritt: Equatable { case eingabe, liest, vorschau }
 
     let urls: [URL]
-    var eingabe = MetadatenEingabe()
+    var eingabe = MetadatenEingabe() { didSet { fehler = eingabe.pruefen() } }
+    /// Einmal je Änderung der Eingabe ermittelt, nicht bei jedem Zugriff der Oberfläche.
+    private(set) var fehler: [MetadatenEingabeFehler] = []
+    @ObservationIgnored private var sortierteUrls: [String]?
     private(set) var schritt = Schritt.eingabe
     private(set) var plan: MetadatenPlan?
     private(set) var lesefehler: String?
@@ -25,15 +28,20 @@ final class MetadatenBlattSteuerung {
         self.urls = Array(urls)
         // Einstellungen → Metadaten: „Immer nur Begleitdatei“ belegt die Option im Blatt vor (änderbar).
         eingabe.optionen.nurBegleitdatei = einstellungen.immerNurBegleitdatei
+        fehler = eingabe.pruefen()
     }
 
-    var fehler: [MetadatenEingabeFehler] { eingabe.pruefen() }
     /// „Vorschau“ bleibt gesperrt, bis alle Felder gültig sind und mindestens eines geändert wird.
     var vorschauMoeglich: Bool { !eingabe.istLeer && fehler.isEmpty && schritt != .liest }
     var zuViele: Bool { urls.count > MetadatenPlan.obergrenze }
 
     /// Die Zeilen der Tabelle: nach Dateiname sortiert, wie die Nummern des Titelmusters.
-    var tabellenPfade: [String] { MetadatenTitelmuster.sortiert(urls.map(\.path)) }
+    var tabellenPfade: [String] {
+        if let s = sortierteUrls { return s }
+        let s = MetadatenTitelmuster.sortiert(urls.map(\.path))
+        sortierteUrls = s
+        return s
+    }
 
     /// Sichert die Felder als neuen Satz. Ein vorhandener Name bekommt eine Zahl, nichts wird überschrieben.
     func satzSichern(name: String, in vorrat: MetadatenVoreinstellungenSteuerung) {
@@ -44,7 +52,13 @@ final class MetadatenBlattSteuerung {
         while vorrat.daten.saetze.contains(where: { $0.name == frei }) { frei = "\(basis) \(n)"; n += 1 }
         let (satz, luecken) = eingabe.alsSatz(name: frei)
         vorrat.aendern { $0.saetze.append(satz) }
-        satzGesichert = vorrat.meldung == .speichernFehlt ? .nein : .ja(name: frei, luecken: luecken)
+        if vorrat.meldung == .speichernFehlt {
+            // Nicht gespeichert: der Satz darf nicht in der Liste stehen, als gäbe es ihn.
+            vorrat.daten.saetze.removeAll { $0.id == satz.id }
+            satzGesichert = .nein
+        } else {
+            satzGesichert = .ja(name: frei, luecken: luecken)
+        }
     }
 
     /// Übernimmt einen Satz; die Optionen des Blatts, die Tabelle und das Titelmuster bleiben.

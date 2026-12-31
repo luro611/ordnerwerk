@@ -43,7 +43,7 @@ struct MetadatenBestaetigungsSumme: Equatable {
         uebersprungen = plan.uebersprungen
         uebersprungenBegleit = plan.dateien.filter {
             switch $0.uebersprungen {
-            case .begleitdateiVorhanden?, .begleitdateiMehrdeutig?, .begleitdateiKeinXMP?, .begleitdateiDoppelt?: true
+            case .begleitdateiVorhanden?, .begleitdateiMehrdeutig?, .begleitdateiKeinXMP?, .begleitdateiDoppelt?, .zielWerteVerschieden?: true
             default: false
             }
         }.count
