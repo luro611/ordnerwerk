@@ -67,11 +67,25 @@ struct MetadatenTitelmuster: Sendable, Equatable {
         }
     }
 
-    /// Nummer je Pfad. Jede gewählte Datei zählt, auch eine, die später übersprungen wird oder einen eigenen Titel hat.
-    func nummern(_ pfade: [String]) -> [String: Int] {
-        var aus: [String: Int] = [:]
-        for p in Self.sortiert(pfade) where aus[p] == nil { aus[p] = start + aus.count }
+    /// Nummer je Pfad. Dateien derselben Aufnahme (gleicher Ordner und Dateistamm, etwa RAW + JPEG) teilen sich eine Nummer.
+    /// Jede gewählte Aufnahme zählt, auch eine, die später übersprungen wird oder einen eigenen Titel hat.
+    func nummern(_ pfade: [String]) -> [String: Int] { nummern(sortiert: Self.sortiert(pfade)) }
+
+    /// Wie `nummern`, für schon sortierte Pfade.
+    func nummern(sortiert pfade: [String]) -> [String: Int] {
+        var aus: [String: Int] = [:], aufnahmen: [String: Int] = [:]
+        for p in pfade {
+            let k = Self.aufnahme(p)
+            let n = aufnahmen[k] ?? start + aufnahmen.count
+            aufnahmen[k] = n
+            aus[p] = n
+        }
         return aus
+    }
+
+    /// Verglichen wie das Begleitdatei-Ziel (`MetadatenPlaner`): Ordner und Stamm, NFC, ohne Groß-/Kleinschreibung.
+    private static func aufnahme(_ pfad: String) -> String {
+        MetadatenPlaner.begleitPfad(Commander.Pfad(pfad)).text.precomposedStringWithCanonicalMapping.lowercased()
     }
 
     func titel(pfad: String, nummer: Int) -> String {

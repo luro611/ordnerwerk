@@ -239,9 +239,9 @@ import AppKit
         // Verschiedene Schreibweise derselben Zahl ist derselbe Wert.
         e.einzelwerte["/t/a.jpg"] = .init(blende: "4,0")
         #expect(plan(e, pfade).dateien.map(\.uebersprungen) == [nil, .begleitdateiDoppelt, nil])
-        // Titelmuster mit {Nr}: verschiedene Nummern, also verschiedene Werte.
-        e.einzelwerte = [:]; e.titelmuster.muster = "Bild {Nr}"
-        #expect(plan(e, pfade).dateien.filter { $0.uebersprungen == .zielWerteVerschieden }.count == 2)
+        // Titelmuster: dieselbe Aufnahme hat dieselbe {Nr} und denselben {Dateiname}, also dieselben Werte.
+        e.einzelwerte = [:]; e.titelmuster.muster = "Bild {Nr} {Dateiname}"
+        #expect(plan(e, pfade).dateien.map(\.uebersprungen) == [nil, .begleitdateiDoppelt, nil])
         // Steht nur für eine Datei etwas da, geht nichts verloren: sie wird geschrieben.
         var n = MetadatenEingabe(); n.optionen.nurBegleitdatei = true
         n.einzelwerte["/t/a.jpeg"] = .init(blende: "4")
@@ -312,5 +312,25 @@ import AppKit
         s.verlaufOeffnen()
         s.nimmZurueck(w.journal.appendingPathComponent("x.jsonl")) { _ in }
         #expect(!s.verlaufOffen && !s.rueckgaengigLaeuft)
+    }
+
+    @Test func rawUndJpegDerselbenAufnahmeTeilenDieNummer() {
+        let m = MetadatenTitelmuster(muster: "{Nr}", start: 5, stellen: 1)
+        let pfade = ["/t/x/img_2.jpg", "/t/x/IMG_1.NEF", "/t/y/IMG_1.jpg", "/t/x/img_1.jpg", "/t/x/IMG_2.NEF", "/t/x/img_3.jpg"]
+        let n = m.nummern(pfade)
+        #expect(n["/t/x/IMG_1.NEF"] == n["/t/x/img_1.jpg"] && n["/t/x/IMG_2.NEF"] == n["/t/x/img_2.jpg"])
+        #expect(n["/t/y/IMG_1.jpg"] != n["/t/x/img_1.jpg"])             // anderer Ordner: andere Aufnahme
+        #expect(Set(n.values) == [5, 6, 7, 8])                           // vier Aufnahmen, ohne Lücke
+        #expect(n["/t/x/img_3.jpg"] == 8)
+
+        var e = MetadatenEingabe()
+        e.optionen.nurBegleitdatei = true
+        e.titelmuster = .init(muster: "Rom {Nr} {Dateiname}", start: 1, stellen: 2)
+        let paare = ["/t/a.jpg", "/t/a.tif", "/t/b.jpg", "/t/b.tif"]
+        let p = plan(e, paare)
+        #expect(p.zuAendern == 2 && !p.dateien.contains { $0.uebersprungen == .zielWerteVerschieden })
+        #expect(p.dateien.filter(\.wirdGeaendert).map { neu($0, "XMP-dc:Title") } == ["Rom 01 a", "Rom 02 b"])
+        let z = MetadatenTabellenAnsicht.zeilen(MetadatenTitelmuster.sortiert(paare), e)
+        #expect(z.map { $0.vorgaben[.titel] } == ["Rom 01 a", "Rom 01 a", "Rom 02 b", "Rom 02 b"])
     }
 }

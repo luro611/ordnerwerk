@@ -518,7 +518,8 @@ Voreinstellungen als fünf JSON-Dateien (`kameras`, `objektive`, `filme`, `entwi
 
 - **Einzelwerte:** `MetadatenEingabe.einzelwerte` (Pfad → Text je Spalte) und `titelmuster`. `MetadatenEingabe.fuer(pfad:nummer:)` rechnet sie **vor** dem Planen in eine Eingabe je Datei um; Plan, Vorschau, Bestätigungsobjekt, Plan-Hash und Schreiben laufen unverändert. Der Schreib-, Journal- und Rückgängig-Weg wurde nicht angefasst. Vorrang: Zelle, dann Muster, dann Feld. Eine Zelle kann nur setzen, nicht leeren (Leeren gibt es unter „Felder“ für alle).
 - **Grenzen:** wie 7.4; Zahlen mit Komma oder Punkt, höchstens zwei Nachkommastellen, Tausenderzeichen gelten als Fehler. Startwert 0 bis 999999, Stellen 1 bis 6.
-- **Titelmuster:** Nummern nach Dateiname (Finder-Sortierung) über **alle** gewählten Dateien, auch übersprungene und solche mit eigenem Titel. `{Dateiname}` ohne Endung.
+- **Titelmuster:** Nummern nach Dateiname (Finder-Sortierung) über **alle** gewählten Aufnahmen, auch übersprungene und solche mit eigenem Titel. `{Dateiname}` ohne Endung. **Entschieden vom Nutzer (31.12.2026):** gleicher Ordner und Dateistamm (RAW + JPEG, verglichen wie das Begleitdatei-Ziel) = eine Nummer, ohne Lücke zur nächsten.
+- **Gleiches Ziel:** Haben Dateien mit demselben Ziel verschiedene Werte, wird keine geschrieben (Opus-Prüfung M1).
 - **Tabelle:** `NSTableView` (Tab, ⇧Tab, Eingabetaste laufen auch über den sichtbaren Ausschnitt hinaus). Sie zeigt nicht die vorhandenen Werte der Dateien; die stehen wie bisher in der Vorschau.
 - **Satz sichern:** ein gleicher Name bekommt eine Zahl. Nicht speicherbar (wird gemeldet): „Leeren“, abweichende Brennweite, Blende, Monat und Tag, „Stichwörter entfernen“, Tabelle, Titelmuster. „Jahr als Stichwort“ ist kein Teil eines Satzes.
 - **Commander:** „Metadaten bearbeiten …“ (Kontextmenü, Menü „Commander“) öffnet das Blatt **im Commander**, ohne Seitenwechsel; Ordner und Pakete werden nicht durchsucht.

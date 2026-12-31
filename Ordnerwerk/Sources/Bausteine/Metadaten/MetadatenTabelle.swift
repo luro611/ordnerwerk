@@ -70,12 +70,13 @@ struct MetadatenTabellenAnsicht: View {
         }
     }
 
-    /// `pfade` sind schon nach Dateiname sortiert (die Nummer ist der Platz in der Liste). Je Zeile, was eine leere Zelle übernimmt (als Platzhalter): Feld oder Titelmuster.
+    /// `pfade` sind schon nach Dateiname sortiert. Je Zeile, was eine leere Zelle übernimmt (als Platzhalter): Feld oder Titelmuster.
     static func zeilen(_ pfade: [String], _ e: MetadatenEingabe) -> [MetadatenTabelle.Zeile] {
+        let nummern = e.titelmuster.aktiv ? e.titelmuster.nummern(sortiert: pfade) : [:]
         var ohne = e
         ohne.einzelwerte = [:]
-        return pfade.enumerated().map { i, p in
-            let f = ohne.fuer(pfad: p, nummer: e.titelmuster.start + i)
+        return pfade.map { p in
+            let f = ohne.fuer(pfad: p, nummer: nummern[p] ?? 0)
             func text<T>(_ a: MetadatenAktion<T>, _ zeige: (T) -> String) -> String {
                 switch a {
                 case .nichtAendern: ""
