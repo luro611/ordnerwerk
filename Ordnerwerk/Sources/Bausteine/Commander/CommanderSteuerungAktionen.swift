@@ -34,7 +34,7 @@ extension CommanderSteuerung {
     /// F2 / ⇧F6: den Eintrag unter dem Cursor umbenennen (immer nur einen; „..“ nie). Das Blatt fragt nach dem neuen Namen.
     func umbenennenVorbereiten(von seite: CommanderPanel.Seite? = nil) {
         let von = panel(seite ?? aktiv)
-        guard anfrage == nil, !lauf.aktiv, von.zustand == .fertig, !von.pfad.isEmpty, let e = von.eintrag(zeile: von.cursor) else { return }
+        guard anfrage == nil, metadatenAuftrag == nil, !lauf.aktiv, von.zustand == .fertig, !von.pfad.isEmpty, let e = von.eintrag(zeile: von.cursor) else { return }
         let q = CommanderQuelle(pfad: Commander.Pfad(von.pfad).anhaengen(e.bytes), inode: e.inode, geraet: e.geraet, name: e.name)
         starteAnfrage(.umbenennen, quellen: [q], ziel: "", basis: von.pfad, quellSeite: von.seite, neuerName: e.name)
     }
@@ -42,14 +42,14 @@ extension CommanderSteuerung {
     /// F7: einen Ordner im Ordner des aktiven Panels anlegen. Das Blatt fragt nach dem Namen.
     func ordnerAnlegenVorbereiten(von seite: CommanderPanel.Seite? = nil) {
         let von = panel(seite ?? aktiv)
-        guard anfrage == nil, !lauf.aktiv, von.zustand == .fertig, !von.pfad.isEmpty else { return }
+        guard anfrage == nil, metadatenAuftrag == nil, !lauf.aktiv, von.zustand == .fertig, !von.pfad.isEmpty else { return }
         starteAnfrage(.ordnerAnlegen, quellen: [], ziel: von.pfad, basis: von.pfad, quellSeite: von.seite, neuerName: "")
     }
 
     private func vorbereiten(_ aktion: Commander.Aktion, von seite: CommanderPanel.Seite?) {
         let von = panel(seite ?? aktiv)
         if aktion == .papierkorb {
-            guard anfrage == nil, !lauf.aktiv, von.zustand == .fertig, !von.pfad.isEmpty else { return }
+            guard anfrage == nil, metadatenAuftrag == nil, !lauf.aktiv, von.zustand == .fertig, !von.pfad.isEmpty else { return }
             let quellen = quellenFuerAktion(in: von)
             guard !quellen.isEmpty else { return }
             if imPapierkorb(quellen) { hinweisText = tr("cmd.trash.gesperrt"); return }
@@ -57,7 +57,7 @@ extension CommanderSteuerung {
             return
         }
         let nach = (von.seite == .links) ? rechts : links
-        guard anfrage == nil, !lauf.aktiv, von.zustand == .fertig, !nach.pfad.isEmpty else { return }
+        guard anfrage == nil, metadatenAuftrag == nil, !lauf.aktiv, von.zustand == .fertig, !nach.pfad.isEmpty else { return }
         let quellen = quellenFuerAktion(in: von)
         guard !quellen.isEmpty else { return }
         starteAnfrage(aktion, quellen: quellen, ziel: nach.pfad, basis: nach.pfad, quellSeite: von.seite)
@@ -66,7 +66,7 @@ extension CommanderSteuerung {
     /// Drop (aus dem anderen Panel oder von außen): immer Kopieren, immer mit Bestätigungsblatt, nie sofort.
     /// `ordner` ist der Zielordner (eine Ordnerzeile oder der Ordner des Panels).
     func ablegen(quellen urls: [Commander.Pfad], nach ordner: String, quellSeite: CommanderPanel.Seite? = nil) {
-        guard anfrage == nil, !lauf.aktiv, !urls.isEmpty else { return }
+        guard anfrage == nil, metadatenAuftrag == nil, !lauf.aktiv, !urls.isEmpty else { return }
         let quellen = urls.map { CommanderQuelle(pfad: $0, inode: nil, geraet: nil, name: String(decoding: $0.name, as: UTF8.self)) }
         starteAnfrage(.kopieren, quellen: quellen, ziel: ordner, basis: ordner, quellSeite: quellSeite)
     }
@@ -76,7 +76,7 @@ extension CommanderSteuerung {
     func ablegenAusPanel(nach ordner: String, quellSeite: CommanderPanel.Seite?, aktion: Commander.Aktion = .kopieren) {
         let q = ziehQuellen
         ziehQuellen = []
-        guard anfrage == nil, !lauf.aktiv, !q.isEmpty else { return }
+        guard anfrage == nil, metadatenAuftrag == nil, !lauf.aktiv, !q.isEmpty else { return }
         starteAnfrage(aktion == .verschieben ? .verschieben : .kopieren, quellen: q, ziel: ordner, basis: ordner, quellSeite: quellSeite)
     }
 
@@ -359,7 +359,7 @@ extension CommanderSteuerung {
     /// Nimmt die letzte Aktion seit dem Start der App zurück (E5, 10.9). Ältere Aktionen nur über den Verlauf.
     /// Kopien, Verschobenes, Weggelegtes: unverändert → zurück, geändert oder belegt → bleibt stehen, mit Grund.
     func rueckgaengig() {
-        guard !lauf.aktiv, anfrage == nil, !rueckgaengigLaeuft else { return }
+        guard !lauf.aktiv, anfrage == nil, metadatenAuftrag == nil, !rueckgaengigLaeuft else { return }
         guard let url = letzteAktion else { hinweisText = tr("cmd.undo.keine"); return }
         nimmZurueck(url) { [weak self] e in
             guard let self else { return }

@@ -49,6 +49,9 @@ struct CommanderView: View {
         .sheet(item: $s.oeffnenFrage, onDismiss: { s.fokusZurueck() }) { f in CommanderOeffnenFrageBlatt(steuerung: s, frage: f) }
         .sheet(item: $s.info, onDismiss: { s.fokusZurueck() }) { i in CommanderInfoBlatt(steuerung: s, info: i) }
         .sheet(isPresented: $s.detailsOffen) { if let b = s.bericht { CommanderDetailsBlatt(steuerung: s, bericht: b) } }
+        .sheet(item: $s.metadatenAuftrag, onDismiss: { s.aktualisiereAlle(); s.fokusZurueck() }) { a in
+            MetadatenBlatt(steuerung: MetadatenBlattSteuerung(urls: a.urls)) { s.metadatenAuftrag = nil }
+        }
         .focusedSceneValue(\.commanderSteuerung, s)
     }
 

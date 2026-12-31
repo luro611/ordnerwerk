@@ -12,6 +12,13 @@ final class MetadatenBlattSteuerung {
     private(set) var plan: MetadatenPlan?
     private(set) var lesefehler: String?
     private(set) var satzHinweis: [MetadatenSatzAufloesung.Bereich] = []
+    /// Ergebnis von „Als neuen Satz sichern“.
+    private(set) var satzGesichert: SatzGesichert?
+
+    enum SatzGesichert: Equatable {
+        case ja(name: String, luecken: [MetadatenSatzLuecke])
+        case nein
+    }
     @ObservationIgnored private var aufgabe: Task<Void, Never>?
 
     init(urls: [URL], einstellungen: MetadatenSchreibEinstellungen = .shared) {
@@ -25,12 +32,30 @@ final class MetadatenBlattSteuerung {
     var vorschauMoeglich: Bool { !eingabe.istLeer && fehler.isEmpty && schritt != .liest }
     var zuViele: Bool { urls.count > MetadatenPlan.obergrenze }
 
-    /// Übernimmt einen Satz; die Optionen des Blatts bleiben.
+    /// Die Zeilen der Tabelle: nach Dateiname sortiert, wie die Nummern des Titelmusters.
+    var tabellenPfade: [String] { MetadatenTitelmuster.sortiert(urls.map(\.path)) }
+
+    /// Sichert die Felder als neuen Satz. Ein vorhandener Name bekommt eine Zahl, nichts wird überschrieben.
+    func satzSichern(name: String, in vorrat: MetadatenVoreinstellungenSteuerung) {
+        let basis = MetadatenSchreibText.bereinigen(name).text
+        guard !basis.isEmpty else { return }
+        guard vorrat.darfSpeichern else { satzGesichert = .nein; return }
+        var frei = basis, n = 2
+        while vorrat.daten.saetze.contains(where: { $0.name == frei }) { frei = "\(basis) \(n)"; n += 1 }
+        let (satz, luecken) = eingabe.alsSatz(name: frei)
+        vorrat.aendern { $0.saetze.append(satz) }
+        satzGesichert = vorrat.meldung == .speichernFehlt ? .nein : .ja(name: frei, luecken: luecken)
+    }
+
+    /// Übernimmt einen Satz; die Optionen des Blatts, die Tabelle und das Titelmuster bleiben.
     func satzUebernehmen(_ satz: MetadatenSatz, vorrat: MetadatenVoreinstellungen) {
-        let optionen = eingabe.optionen
+        let alt = eingabe
         let (e, fehlend) = MetadatenEingabe.aus(satz: satz, vorrat: vorrat)
         eingabe = e
-        eingabe.optionen = optionen
+        eingabe.optionen = alt.optionen
+        eingabe.einzelwerte = alt.einzelwerte
+        eingabe.titelmuster = alt.titelmuster
+        satzGesichert = nil
         satzHinweis = fehlend
     }
 

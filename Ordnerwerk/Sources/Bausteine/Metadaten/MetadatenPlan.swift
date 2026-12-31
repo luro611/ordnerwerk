@@ -340,7 +340,10 @@ enum MetadatenPlaner {
         if quellen.isEmpty { return MetadatenPlan(eingabe: eingabe, dateien: [], fehler: .nichtsGewaehlt) }
         if quellen.count > MetadatenPlan.obergrenze { return MetadatenPlan(eingabe: eingabe, dateien: [], fehler: .zuViele(quellen.count)) }
         if !eingabe.pruefen(aktuellesJahr: aktuellesJahr).isEmpty { return MetadatenPlan(eingabe: eingabe, dateien: [], fehler: .eingabeFehlerhaft) }
-        return MetadatenPlan(eingabe: eingabe, dateien: doppelteZiele(quellen.map { datei(eingabe, $0) }), fehler: nil)
+        // Block 6: Zellen der Tabelle und Titelmuster je Datei einrechnen; ab hier sieht die Datei eine gewöhnliche Eingabe.
+        let nummern = eingabe.titelmuster.nummern(quellen.map(\.merkmale.pfad))
+        let dateien = quellen.map { datei(eingabe.fuer(pfad: $0.merkmale.pfad, nummer: nummern[$0.merkmale.pfad] ?? 0), $0) }
+        return MetadatenPlan(eingabe: eingabe, dateien: doppelteZiele(dateien), fehler: nil)
     }
 
     /// Zwei Dateien mit demselben Ziel (z. B. `IMG_1.NEF` und `IMG_1.JPG`, beide „nur Begleitdatei“ ⇒ beide `IMG_1.xmp`) oder dieselbe

@@ -65,6 +65,8 @@ struct OrdnerwerkApp: App {
                     .disabled(commander == nil || commander?.blattOffen == true)
                 Button("cmd.menu.komprimieren") { commander?.komprimierenOeffnen() }
                     .disabled(commander == nil || commander?.blattOffen == true)
+                Button("cmd.menu.metadaten") { commander?.metadatenOeffnen() }
+                    .disabled(commander == nil || commander?.blattOffen == true)
                 Button("cmd.menu.finder") { commander?.imFinderZeigen() }
                     .disabled(commander == nil)
                 Button("cmd.menu.pfadkopieren") { commander?.pfadKopieren() }

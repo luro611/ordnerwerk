@@ -6,9 +6,14 @@ struct MetadatenBlatt: View {
     @State var steuerung: MetadatenBlattSteuerung
     @State private var vorrat = MetadatenVoreinstellungenSteuerung.gemeinsam
     @State private var satz: String?
+    @State private var ansicht = Ansicht.felder
+    @State private var satzName = ""
+    @State private var satzNameFragen = false
     /// Nach „Schreiben …“: Bestätigung, Fortschritt, Bericht (Block 5f). Ersetzt die Vorschau im Blatt.
     @State private var schreib: MetadatenSchreibSteuerung?
     let schliessen: () -> Void
+
+    private enum Ansicht: Hashable { case felder, tabelle }
 
     var body: some View {
         Group {
@@ -17,7 +22,7 @@ struct MetadatenBlatt: View {
                     .interactiveDismissDisabled(schreib.phase == .laeuft || schreib.rueck == .laeuft)
             } else { blattInhalt }
         }
-        .frame(minWidth: 620, idealWidth: 680, minHeight: 520, idealHeight: 640)
+        .frame(minWidth: 620, idealWidth: 780, minHeight: 520, idealHeight: 640)
     }
 
     private var blattInhalt: some View {
@@ -25,7 +30,8 @@ struct MetadatenBlatt: View {
             kopf
             Divider()
             switch steuerung.schritt {
-            case .eingabe: formular
+            case .eingabe:
+                if ansicht == .felder { formular } else { MetadatenTabellenAnsicht(steuerung: steuerung) }
             case .liest: ProgressView("mbl.liest").frame(maxWidth: .infinity, maxHeight: .infinity)
             case .vorschau: if let p = steuerung.plan { MetadatenVorschauListe(plan: p) }
             }
@@ -45,6 +51,13 @@ struct MetadatenBlatt: View {
                 Text("mbl.kopf.eingabe \(steuerung.urls.count) \(steuerung.eingabe.feldAnzahl)")
             }
             if steuerung.zuViele { Text("mbl.zuViele \(MetadatenPlan.obergrenze)").foregroundStyle(.red) }
+            if steuerung.schritt == .eingabe {
+                Picker("mbl.ansicht", selection: $ansicht) {
+                    Text("mbl.ansicht.felder").tag(Ansicht.felder)
+                    Text("mbl.ansicht.tabelle").tag(Ansicht.tabelle)
+                }
+                .pickerStyle(.segmented).labelsHidden().fixedSize().frame(maxWidth: .infinity)
+            }
         }
         .font(.callout).foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, alignment: .leading).padding(12)
@@ -53,6 +66,10 @@ struct MetadatenBlatt: View {
     private var fuss: some View {
         HStack {
             if let f = steuerung.lesefehler { Text(verbatim: f).font(.caption).foregroundStyle(.red) }
+            // Fehler in der gerade nicht sichtbaren Ansicht: sonst bliebe „Vorschau“ ohne sichtbaren Grund gesperrt.
+            if steuerung.schritt == .eingabe && steuerung.fehler.contains(where: { istTabellenFehler($0) != (ansicht == .tabelle) }) {
+                Text(ansicht == .tabelle ? "mbl.fehler.inFeldern" : "mbl.fehler.inTabelle").font(.caption).foregroundStyle(.red)
+            }
             Spacer()
             Button("mbl.abbrechen") { steuerung.abbrechen(); schliessen() }.knopf().keyboardShortcut(.cancelAction)
             switch steuerung.schritt {
@@ -85,6 +102,9 @@ struct MetadatenBlatt: View {
                 }
                 if !steuerung.satzHinweis.isEmpty { Hinweistext("mbl.satz.fehlend") }
                 Hinweistext("mbl.satz.hinweis")
+                Button("mbl.satz.sichern") { satzName = ""; satzNameFragen = true }
+                    .disabled(!steuerung.eingabe.hatSatzInhalt || !steuerung.fehler.isEmpty)
+                satzErgebnis
             }
             Section("mbl.abschnitt.aufnahme") {
                 EintragZeile("mbl.feld.kamera", aktion: $steuerung.eingabe.kamera, liste: vorrat.daten.kameras)
@@ -121,16 +141,52 @@ struct MetadatenBlatt: View {
             }
         }
         .formStyle(.grouped)
+        .alert("mbl.satz.name", isPresented: $satzNameFragen) {
+            TextField("mbl.satz.name", text: $satzName)
+            Button("mbl.satz.sichernOK") { steuerung.satzSichern(name: satzName, in: vorrat) }
+            Button("mbl.abbrechen", role: .cancel) {}
+        }
     }
 
-    private func fehler(_ feld: String) -> LocalizedStringKey? {
-        guard let f = steuerung.fehler.first(where: { $0.feld == feld }) else { return nil }
-        switch f.grund {
-        case .ausserhalb(let von, let bis): return "mbl.fehler.bereich \(MetadatenSchreibText.zahl(von)) \(MetadatenSchreibText.zahl(bis))"
-        case .ungueltigesDatum: return "mbl.fehler.datum"
-        case .laenderCode: return "mbl.fehler.laenderCode"
-        case .leer: return "mbl.fehler.leer"
+    @ViewBuilder private var satzErgebnis: some View {
+        switch steuerung.satzGesichert {
+        case .ja(let name, let luecken):
+            Text("mbl.satz.gesichert \(name)").font(.callout).foregroundStyle(.secondary)
+            if !luecken.isEmpty {
+                Text("mbl.satz.luecken \(luecken.map(Self.text).joined(separator: ", "))").font(.caption).foregroundStyle(.orange)
+            }
+        case .nein: Text("mbl.satz.nichtGesichert").font(.callout).foregroundStyle(.red)
+        case nil: EmptyView()
         }
+    }
+
+    private static func text(_ l: MetadatenSatzLuecke) -> String {
+        switch l {
+        case .leeren: String(localized: "mbl.luecke.leeren")
+        case .brennweite: String(localized: "mbl.feld.brennweite")
+        case .blende: String(localized: "mbl.feld.blende")
+        case .monatTag: String(localized: "mbl.luecke.monatTag")
+        case .entfernen: String(localized: "mbl.luecke.entfernen")
+        case .tabelle: String(localized: "mbl.luecke.tabelle")
+        case .titelmuster: String(localized: "mbl.titelmuster")
+        }
+    }
+
+    private func istTabellenFehler(_ f: MetadatenEingabeFehler) -> Bool { f.datei != nil || f.feld == "titelmuster" }
+
+    private func fehler(_ feld: String) -> LocalizedStringKey? {
+        steuerung.fehler.first(where: { $0.feld == feld && $0.datei == nil }).map { metadatenFehlerText($0.grund) }
+    }
+}
+
+func metadatenFehlerText(_ g: MetadatenEingabeFehler.Grund) -> LocalizedStringKey {
+    switch g {
+    case .ausserhalb(let von, let bis): "mbl.fehler.bereich \(von.formatted(.number.grouping(.never))) \(bis.formatted(.number.grouping(.never)))"
+    case .ungueltigesDatum: "mbl.fehler.datum"
+    case .laenderCode: "mbl.fehler.laenderCode"
+    case .leer: "mbl.fehler.leer"
+    case .keineZahl: "mbl.fehler.keineZahl"
+    case .muster: "mbl.fehler.muster \(MetadatenTitelmuster.startBereich.upperBound) \(MetadatenTitelmuster.stellenBereich.upperBound)"
     }
 }
 

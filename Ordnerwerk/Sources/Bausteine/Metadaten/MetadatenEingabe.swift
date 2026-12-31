@@ -11,6 +11,7 @@ enum MetadatenAktion<T: Sendable & Equatable>: Sendable, Equatable {
 
     var aktiv: Bool { if case .nichtAendern = self { return false } else { return true } }
     var wert: T? { if case .setzen(let w) = self { return w } else { return nil } }
+    var istLeeren: Bool { if case .leeren = self { return true } else { return false } }
 }
 
 enum MetadatenListenModus: String, Sendable, CaseIterable {
@@ -59,19 +60,24 @@ struct MetadatenEingabe: Sendable, Equatable {
     var entwicklungInBeschreibung = false
     var jahrAlsStichwort = true
     var optionen = MetadatenSchreibOptionen()
+    /// Block 6: Werte je Datei aus der Tabelle (Schlüssel: Pfad) und das Titelmuster, siehe `MetadatenEinzelwerte`.
+    var einzelwerte: [String: MetadatenEinzelwerte] = [:]
+    var titelmuster = MetadatenTitelmuster()
 
     /// Wie viele Felder (im Sinn der Oberfläche) geändert werden sollen.
     var feldAnzahl: Int {
         var n = 0
         if kamera.aktiv { n += 1 }
         if objektiv.aktiv { n += 1 }
-        if brennweite.aktiv { n += 1 }
-        if blende.aktiv { n += 1 }
+        let zellen = Array(einzelwerte.values)
+        func inTabelle(_ s: MetadatenSpalte) -> Bool { zellen.contains { !$0.leer(s) } }
+        if brennweite.aktiv || inTabelle(.brennweite) { n += 1 }
+        if blende.aktiv || inTabelle(.blende) { n += 1 }
         if film.aktiv { n += 1 }
         if entwicklung.aktiv { n += 1 }
         if datum.aktiv { n += 1 }
-        if titel.aktiv { n += 1 }
-        if beschreibung.aktiv { n += 1 }
+        if titel.aktiv || titelmuster.aktiv || inTabelle(.titel) { n += 1 }
+        if beschreibung.aktiv || inTabelle(.beschreibung) { n += 1 }
         if stichworte.aktiv { n += 1 }
         for a in [ort, stadt, bundesland, land, laenderCode, urheber, copyright] where a.aktiv { n += 1 }
         return n
@@ -86,9 +92,14 @@ struct MetadatenEingabeFehler: Sendable, Equatable {
         case ungueltigesDatum
         case laenderCode
         case leer
+        case keineZahl
+        /// Titelmuster: Startwert oder Stellen außerhalb.
+        case muster
     }
     let feld: String
     let grund: Grund
+    /// Block 6: Pfad der Datei bei einem Fehler in der Tabelle, sonst `nil`.
+    var datei: String? = nil
 }
 
 extension MetadatenEingabe {
@@ -118,7 +129,7 @@ extension MetadatenEingabe {
             }
         }
         if let k = objektiv.wert, k.name.trimmingCharacters(in: .whitespaces).isEmpty { f.append(.init(feld: "objektiv", grund: .leer)) }
-        return f
+        return f + einzelwertFehler()
     }
 
     static func datumGueltig(_ d: MetadatenDatumAngabe) -> Bool {

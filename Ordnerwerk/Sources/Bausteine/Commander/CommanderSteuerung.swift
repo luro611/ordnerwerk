@@ -149,6 +149,10 @@ final class CommanderSteuerung {
     /// Übergibt Pfade an „Komprimieren“ und zeigt die Seite; `false`, solange dort noch etwas läuft. Setzt die Ansicht,
     /// damit nur ihr eigenes Fenster die Seite wechselt.
     @ObservationIgnored var anKomprimieren: ([URL]) -> Bool = { _ in false }
+    /// Offenes Blatt „Metadaten bearbeiten“ für die Übergabe aus dem Commander.
+    var metadatenAuftrag: MetadatenAuftrag?
+
+    struct MetadatenAuftrag: Identifiable { let id = UUID(); let urls: [URL] }
     /// Öffnet das Betrachter-Fenster; setzt die Ansicht (sie kennt `openWindow`).
     @ObservationIgnored var betrachterFenster: (() -> Void)?
 
@@ -208,6 +212,7 @@ final class CommanderSteuerung {
         case .pruefsummen: pruefsummenOeffnen(von: seite)
         case .terminalHier: terminalHierOeffnen(von: seite)
         case .komprimieren: komprimierenOeffnen(von: seite)
+        case .metadaten: metadatenOeffnen(von: seite)
         }
     }
 

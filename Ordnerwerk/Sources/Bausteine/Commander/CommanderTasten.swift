@@ -184,6 +184,7 @@ enum CommanderKontextmenue {
         }
         p.append(.trenner)
         p.append(Punkt(titel: "cmd.ctx.komprimieren", befehl: .komprimieren, symbol: "doc.zipper"))
+        if e.art == .datei && !e.istPaket { p.append(Punkt(titel: "cmd.ctx.metadaten", befehl: .metadaten, symbol: "square.and.pencil")) }
         p.append(Punkt(titel: "cmd.ctx.finder", befehl: .imFinder, symbol: "folder"))
         p.append(Punkt(titel: "cmd.ctx.pfad", befehl: .pfadKopieren, symbol: "link"))
         if e.art == .datei && !e.istPaket { p.append(Punkt(titel: "cmd.ctx.pruefsummen", befehl: .pruefsummen, symbol: "number")) }

@@ -493,10 +493,20 @@ Der Knopf **Metadaten** (ⓘ, **⌥⌘I**) blendet rechts die Angaben zur gezeig
 
 ### Bearbeiten
 
-1. Markiere die Bilder (**⌘-Klick** für mehrere, **⌘A** für alle) und klicke auf **Metadaten bearbeiten** (**⌥⌘E**).
+1. Markiere die Bilder (**⌘-Klick** für mehrere, **⌘A** für alle) und klicke auf **Metadaten bearbeiten** (**⌥⌘E**). Aus dem **Commander** geht es genauso: Dateien markieren, dann **Metadaten bearbeiten …** im Kontextmenü (Rechtsklick) oder im Menü **Commander**. Ordner werden dabei nicht mitgenommen.
 2. Trage ein, was sich ändern soll. Für jedes Feld wählst du zum Beispiel „Setzen“, „Leeren“ oder bei Stichwörtern „Hinzufügen“. Alles andere bleibt, wie es ist.
 3. **Vorschau** zeigt je Datei, was sich ändert und was übersprungen wird (mit Grund).
 4. **Schreiben** fragt noch einmal nach. Danach siehst du einen Bericht.
+
+#### Werte je Bild: die Tabelle
+
+Oben im Blatt wechselst du zwischen **Felder** (gilt für alle Bilder) und **Tabelle** (eine Zeile je Bild, nach Dateiname sortiert). In der Tabelle trägst du **Blende, Brennweite, Titel und Beschreibung** einzeln ein. **Tab** springt zur nächsten Zelle (**⇧Tab** zurück), die **Eingabetaste** eine Zeile tiefer. Eine leere Zelle übernimmt, was unter „Felder“ steht; das siehst du grau in der Zelle. Zahlen gibst du mit Komma oder Punkt ein. Ungültige Werte sind rot, unter der Tabelle steht warum, und **Vorschau** bleibt gesperrt.
+
+Das **Titelmuster** über der Tabelle benennt viele Bilder auf einmal, zum Beispiel „Italien 1978 – Bild {Nr}“. `{Nr}` ist eine laufende Nummer (mit **Startwert** und **Stellen**, etwa 01, 02 …), `{Dateiname}` der Name ohne Endung. Das Muster gilt vor dem Feld „Titel“, eine ausgefüllte Titel-Zelle vor dem Muster.
+
+#### Sätze
+
+Mit **Als neuen Satz sichern …** speicherst du, was gerade unter „Felder“ steht. Ein Satz merkt sich keine Blende, keine Werte aus der Tabelle, kein Titelmuster, kein „Leeren“ und beim Datum nur das Jahr; Ordnerwerk sagt nach dem Sichern, was nicht enthalten ist.
 
 Wiederkehrende Angaben (Kameras, Objektive, Filme, Entwicklungen und ganze **Sätze**, praktisch für eingescannte Filme) legst du unter **Einstellungen → Metadaten** an. Dort kannst du sie auch exportieren und importieren.
 

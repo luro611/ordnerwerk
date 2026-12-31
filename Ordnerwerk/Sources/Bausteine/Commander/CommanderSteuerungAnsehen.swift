@@ -36,7 +36,7 @@ extension CommanderSteuerung {
     }
 
     /// Eine Aktion, die ein Blatt braucht, läuft nur, wenn keines offen ist und kein Lauf arbeitet.
-    var blattOffen: Bool { anfrage != nil || lauf.aktiv || oeffnenFrage != nil || info != nil || musterDialog != nil || suche != nil || pruefsummen != nil }
+    var blattOffen: Bool { anfrage != nil || lauf.aktiv || oeffnenFrage != nil || info != nil || musterDialog != nil || suche != nil || pruefsummen != nil || metadatenAuftrag != nil }
 
     /// Enter auf dieser Zeile öffnet statt zu betreten: Dateien, Pakete, Sonderdateien, Links auf Dateien.
     func oeffnetAlsDatei(_ p: CommanderPanel, zeile: Int) -> Bool {
@@ -171,6 +171,23 @@ extension CommanderSteuerung {
         // „Komprimieren“ arbeitet mit Textpfaden: Ein Name, der kein gültiges UTF-8 ist, käme verfälscht an.
         guard q.allSatisfy({ String(bytes: $0.pfad.bytes, encoding: .utf8) != nil }) else { hinweisText = tr("cmd.komprimieren.name"); return }
         if !anKomprimieren(q.map { URL(fileURLWithPath: $0.pfad.text) }) { hinweisText = tr("cmd.komprimieren.busy") }
+    }
+
+    /// Gibt die markierten Dateien (sonst die unter dem Cursor) an das Blatt „Metadaten bearbeiten“. Geschrieben wird erst
+    /// dort, nach Vorschau und Bestätigung. Ordner und Pakete werden nicht mitgenommen (kein Durchsuchen).
+    func metadatenOeffnen(von seite: CommanderPanel.Seite? = nil) {
+        guard !beschaeftigt, !verlaufOffen, !wiederanlaufOffen else { return }   // nie zwei Blätter zugleich
+        let q = quellenFuerAktion(in: panel(seite ?? aktiv))
+        guard !q.isEmpty else { return }
+        guard q.allSatisfy({ String(bytes: $0.pfad.bytes, encoding: .utf8) != nil }) else { hinweisText = tr("cmd.metadaten.name"); return }
+        let urls = q.map { URL(fileURLWithPath: $0.pfad.text) }.filter {
+            var ordner: ObjCBool = false
+            // Eine Verknüpfung, die ins Leere zeigt, bleibt dabei: die Vorschau sagt, warum sie übersprungen wird.
+            return !(FileManager.default.fileExists(atPath: $0.path, isDirectory: &ordner) && ordner.boolValue)
+        }
+        guard !urls.isEmpty else { hinweisText = tr("cmd.metadaten.nurOrdner"); return }
+        hinweisText = urls.count < q.count ? tr("cmd.metadaten.ohneOrdner") : nil
+        metadatenAuftrag = MetadatenAuftrag(urls: urls)
     }
 
     private var beschaeftigt: Bool { blattOffen || rueckgaengigLaeuft || vergleichLaeuft }
