@@ -34,6 +34,35 @@ import Foundation
         #expect((try fm.contentsOfDirectory(atPath: t.path)).isEmpty)
     }
 
+    @Test func standWirdAuchFertigWennDasLaufwerkKeinRenameExclKennt() throws {
+        let t = try temp(); defer { try? fm.removeItem(at: t) }
+        try fm.createDirectory(at: Staende.unfertigURL(ziel: t.path), withIntermediateDirectories: true)
+        let name = Staende.abschliessen(ziel: t.path, exklusiv: { _, _ in errno = ENOTSUP; return -1 })
+        #expect(name != nil && Staende.neuester(ziel: t.path)?.name == name)
+        #expect(!fm.fileExists(atPath: Staende.unfertigURL(ziel: t.path).path))
+    }
+
+    @Test func exakteKopieLaesstStaendeStehenAuchWennDieQuelleEinenOrdnerStaendeHat() async throws {
+        let t = try temp(); defer { try? fm.removeItem(at: t) }
+        let q = t.appendingPathComponent("q"), z = t.appendingPathComponent("z")
+        try fm.createDirectory(at: q.appendingPathComponent("Staende"), withIntermediateDirectories: true)
+        try Data("e".utf8).write(to: q.appendingPathComponent("Staende/eigene.txt"))
+        let stand = z.appendingPathComponent("Staende/2026-01-01_000000Z/unter")
+        try fm.createDirectory(at: stand, withIntermediateDirectories: true)
+        try Data("s".utf8).write(to: stand.appendingPathComponent("a.txt"))
+        let pfad = try #require(RsyncLocator.bevorzugterPfad())
+        let rsync = try #require(try? await RsyncLocator.pruefen(pfad: pfad).get())
+        let args = try RsyncArguments.bauen(.exakteKopie(maxLoeschungen: 100), RsyncArguments.Eingabe(
+            quelle: q.path, ziel: z.path, ausnahmen: [], gesamtfortschritt: false, art: rsync.art, papierkorbStempel: "s"))
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: rsync.pfad); p.arguments = args
+        p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
+        try p.run(); p.waitUntilExit()
+        #expect(p.terminationStatus == 0)
+        #expect(fm.fileExists(atPath: stand.appendingPathComponent("a.txt").path))
+        #expect(fm.fileExists(atPath: z.appendingPathComponent("Staende/eigene.txt").path), "der eigene Ordner wird trotzdem gesichert")
+    }
+
     @Test func abschliessenBenenntUmUndUeberschreibtNie() throws {
         let t = try temp(); defer { try? fm.removeItem(at: t) }
         #expect(Staende.abschliessen(ziel: t.path) == nil)   // nichts Unfertiges

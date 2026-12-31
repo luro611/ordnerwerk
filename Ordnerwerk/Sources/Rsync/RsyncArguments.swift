@@ -77,7 +77,10 @@ enum RsyncArguments {
         if e.staende, let l = e.linkDest, !l.isEmpty { a.append("--link-dest=\(l)") }
 
         // Stände (und der Ordner dafür) sind im Spiegel-Modus tabu fürs Löschen (nur Löschschutz, kein Ausschluss).
-        if !e.staende, e.art == .rsync, modus != .kopie { a.append("--filter=P /\(Staende.ordnerName)/") }
+        if !e.staende, e.art == .rsync, modus != .kopie {
+            // Nicht nur den Ordner, auch die Stände darin schützen: Sonst räumt eine Quelle mit eigenem Ordner `Staende` sie weg.
+            a += ["", "20*/***", "laufend*/***"].map { "--filter=P /\(Staende.ordnerName)/\($0)" }
+        }
 
         // Überschriebenes und Gelöschtes wandert in den Papierkorb im Ziel.
         // openrsync: nur bei „Kopieren“; mit --delete zusammen würde es das Löschen (und die Anzeige) verschlucken.

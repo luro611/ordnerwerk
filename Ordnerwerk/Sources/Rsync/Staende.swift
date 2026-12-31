@@ -65,14 +65,16 @@ enum Staende {
 
     /// Benennt `laufend.unfertig` in den Stempel des Abschlusses um. Gibt den Namen des neuen Stands zurück.
     /// Nie überschreiben: `rename` wird nur ausgeführt, wenn der Name frei ist (sonst `-2`, `-3` …).
-    static func abschliessen(ziel: String, jetzt: Date = Date(), fm: FileManager = .default) -> String? {
+    /// Netzlaufwerke (SMB) kennen `RENAME_EXCL` nicht; `Archive.umbenennen` weicht dort sicher aus.
+    static func abschliessen(ziel: String, jetzt: Date = Date(), fm: FileManager = .default,
+                             exklusiv: (String, String) -> Int32 = { renamex_np($0, $1, UInt32(RENAME_EXCL)) }) -> String? {
         let von = unfertigURL(ziel: ziel)
         guard fm.fileExists(atPath: von.path) else { return nil }
         // Name frei? Sonst die nächste Sekunde nehmen (Namen bleiben reine Stempel, die `liste` lesen kann).
         for i in 0..<50 {
             let name = Papierkorb.stempel(jetzt.addingTimeInterval(Double(i)))
             let nach = staendeOrdner(ziel: ziel).appendingPathComponent(name, isDirectory: true)
-            if renamex_np(von.path, nach.path, UInt32(RENAME_EXCL)) == 0 { return name }
+            if Archive.umbenennen(von.path, nach: nach.path, exklusiv: exklusiv) { return name }
             if errno != EEXIST { return nil }
         }
         return nil
