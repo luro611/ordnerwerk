@@ -334,3 +334,14 @@ import AppKit
         #expect(z.map { $0.vorgaben[.titel] } == ["Rom 01 a", "Rom 01 a", "Rom 02 b", "Rom 02 b"])
     }
 }
+
+@Suite struct MetadatenTitelmusterGrenzenTests {
+    @Test func unsinnigeZahlenStuerzenNichtAb() {
+        var m = MetadatenTitelmuster()
+        m.muster = "Bild {Nr}"; m.start = Int.max; m.stellen = Int.max
+        let pfade = ["/t/a.jpg", "/t/b.jpg"]
+        let n = m.nummern(pfade)
+        #expect(!m.gueltig && n.count == 2)
+        #expect(m.titel(pfad: pfade[0], nummer: n[pfade[0]] ?? 0).count < 20)
+    }
+}

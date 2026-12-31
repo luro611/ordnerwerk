@@ -74,9 +74,11 @@ struct MetadatenTitelmuster: Sendable, Equatable {
     /// Wie `nummern`, für schon sortierte Pfade.
     func nummern(sortiert pfade: [String]) -> [String: Int] {
         var aus: [String: Int] = [:], aufnahmen: [String: Int] = [:]
+        // Auch ungültige Eingaben (Tippfehler) werden für die Platzhalter gerechnet: nie überlaufen.
+        let erste = min(max(start, Self.startBereich.lowerBound), Self.startBereich.upperBound)
         for p in pfade {
             let k = Self.aufnahme(p)
-            let n = aufnahmen[k] ?? start + aufnahmen.count
+            let n = aufnahmen[k] ?? erste + aufnahmen.count
             aufnahmen[k] = n
             aus[p] = n
         }
@@ -91,7 +93,7 @@ struct MetadatenTitelmuster: Sendable, Equatable {
     func titel(pfad: String, nummer: Int) -> String {
         let name = ((pfad as NSString).lastPathComponent as NSString).deletingPathExtension
         let roh = String(nummer)
-        let nr = String(repeating: "0", count: max(0, stellen - roh.count)) + roh
+        let nr = String(repeating: "0", count: max(0, min(stellen, Self.stellenBereich.upperBound) - roh.count)) + roh
         // In einem Durchgang: Ein Dateiname, der selbst „{Nr}“ enthält, wird nicht noch einmal ersetzt.
         var aus = "", rest = muster[...]
         while let i = rest.firstIndex(of: "{") {
