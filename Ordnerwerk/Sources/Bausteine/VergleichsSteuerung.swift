@@ -289,10 +289,12 @@ final class VergleichsSteuerung {
             else if zielWeg { meldung = tr(String.LocalizationValue(laufAuftrag?.ssh != nil ? SSHDateien.meldungsSchluessel(code: code, protokoll: runner.protokoll) : "err.zielweg")) }
             else if !abgebrochen, code == 23 || code == 24, runner.fehlerZeilen.contains(where: { $0.contains("Device not configured") || $0.contains("Input/output error") || $0.contains("Socket is not connected") }) { meldung = tr("err.quellweg") }
             else if code != 0 && !abgebrochen { meldung = tr("err.run") + " (rsync \(code))" }
+            // Ein Stand, der sich nicht abschließen ließ, ist trotz rsync-Code 0 kein Erfolg.
+            let standFehlt = art == .kopie && laufAuftrag?.modus == .staende && letzterStand == nil
             bericht = LaufBericht(
                 eintraege: runner.eintraege, exakt: art == .exakteKopie,
-                ergebnis: zielWeg ? .zielFehlt : (abgebrochen ? .abgebrochen : (code == 0 ? .ok : .fehler)),
-                dauer: Date().timeIntervalSince(laufStart))
+                ergebnis: zielWeg ? .zielFehlt : (abgebrochen ? .abgebrochen : (code == 0 && !standFehlt ? .ok : .fehler)),
+                dauer: Date().timeIntervalSince(laufStart), ssh: laufAuftrag?.ssh != nil)
             speichereVerlauf(art: art, code: code, abgebrochen: abgebrochen)
         }
     }
@@ -305,8 +307,8 @@ final class VergleichsSteuerung {
             auftragID: a.id, auftragName: a.name, art: art == .exakteKopie ? .exakteKopie : .kopie, ausloeser: .hand,
             start: laufStart, ende: Date(), exitCode: code,
             ergebnis: zielWeg ? .zielFehlt : (abgebrochen ? .abgebrochen : (code == 0 ? .ok : .fehler)),
-            neu: runner.zaehler[.neu] ?? 0, geaendert: runner.zaehler[.geaendert] ?? 0,
-            geloescht: runner.zaehler[.nurImZiel] ?? 0, bytes: runner.uebertragungsBytes, protokoll: datei, stand: letzterStand)
+            neu: bericht?.neu ?? 0, geaendert: bericht?.geaendert ?? 0,
+            geloescht: bericht?.geloescht ?? 0, bytes: bericht?.bytes ?? 0, protokoll: datei, stand: letzterStand)
         try? verlauf.schreibe(e)
         verlauf.bereinige(tage: VerlaufSpeicher.gewaehlteTage)
     }

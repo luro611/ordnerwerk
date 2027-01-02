@@ -325,11 +325,14 @@ struct AuftraegeView: View {
                 berichtZeile("report.new", b.neu.formatted())
                 berichtZeile("report.changed", b.geaendert.formatted())
                 if b.exakt { berichtZeile("report.removed", b.geloescht.formatted()) }
-                berichtZeile("vl.groesse", ByteCountFormatter.string(fromByteCount: b.bytes, countStyle: .file))
+                berichtZeile(b.ssh ? "report.size" : "vl.groesse", ByteCountFormatter.string(fromByteCount: b.bytes, countStyle: .file))
                 berichtZeile("vl.dauer", Duration.seconds(b.dauer).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated)))
                 if let t = b.tempo { berichtZeile("report.speed", ByteCountFormatter.string(fromByteCount: t, countStyle: .file) + "/s") }
             }
             .font(.system(size: 12))
+            if b.ergebnis != .ok {
+                Text("report.attempted").font(.system(size: 12)).foregroundStyle(Theme.warnung)
+            }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)

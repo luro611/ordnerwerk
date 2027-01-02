@@ -18,6 +18,12 @@ import Testing
         #expect(LaufBericht(eintraege: [e(0, .neu, .datei, 5)], exakt: false, ergebnis: .ok, dauer: 0.2).tempo == nil)
     }
 
+    @Test func keinTempoBeiFehlernOderServern() {
+        let l = [e(0, .neu, .datei, 500)]
+        #expect(LaufBericht(eintraege: l, exakt: false, ergebnis: .fehler, dauer: 5).tempo == nil)
+        #expect(LaufBericht(eintraege: l, exakt: false, ergebnis: .ok, dauer: 5, ssh: true).tempo == nil)
+    }
+
     @Test func markeZaehltNurFuerDenEigenenAuftrag() throws {
         let t = FileManager.default.temporaryDirectory.appendingPathComponent("bericht-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: t) }

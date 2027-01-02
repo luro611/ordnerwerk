@@ -59,11 +59,12 @@ enum GeplanterLauf {
             // Stille Wiederholung (Nachholen): derselbe Fehlschlag steht schon im Verlauf, nichts Neues eintragen.
             if bekannt.contains(ergebnis) { return (0, ergebnis) }
             let datei = protokoll.flatMap { verlauf.schreibeProtokoll($0, auftragID: a.id, stempel: Papierkorb.stempel()) }
+            let zahlen = LaufBericht(eintraege: runner?.eintraege ?? [], exakt: false, ergebnis: .ok, dauer: 0)
             let e = LaufEintrag(
                 auftragID: a.id, auftragName: a.name, art: .kopie, ausloeser: ausloeser, start: start, ende: Date(),
                 exitCode: code, ergebnis: ergebnis,
-                neu: runner?.zaehler[.neu] ?? 0, geaendert: runner?.zaehler[.geaendert] ?? 0,
-                bytes: runner?.uebertragungsBytes ?? 0, protokoll: datei, stand: stand)
+                neu: zahlen.neu, geaendert: zahlen.geaendert,
+                bytes: zahlen.bytes, protokoll: datei, stand: stand)
             try? verlauf.schreibe(e)
             verlauf.bereinige(tage: VerlaufSpeicher.gewaehlteTage)
             if meldungen { await Mitteilungen.sende(fuer: e, modus: a.zeitplan.mitteilung) }

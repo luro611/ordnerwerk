@@ -63779,6 +63779,76 @@
           }
         }
       }
+    },
+    "report.attempted": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Zahlen nennen auch Dateien, die vielleicht nicht vollständig angekommen sind. Siehe Meldung und Protokoll."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The figures also include files that may not have arrived completely. See the message and the log."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les chiffres incluent aussi des fichiers qui ne sont peut-être pas arrivés en entier. Voir le message et le journal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las cifras incluyen también archivos que quizá no hayan llegado completos. Consulta el mensaje y el registro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I numeri includono anche file che forse non sono arrivati per intero. Vedi il messaggio e il registro."
+          }
+        }
+      }
+    },
+    "report.size": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dateigröße"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File size"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille des fichiers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamaño de los archivos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensione dei file"
+          }
+        }
+      }
     }
   }
 }
