@@ -67,10 +67,14 @@ enum Notbremse {
             v.append(.quelleNichtLesbar)
         }
 
-        let marke = (try? String(contentsOfFile: ziel + "/" + Ausnahmen.markierung, encoding: .utf8))?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        if marke != auftragsID.uuidString { v.append(.markierungFehlt) }
+        if !hatMarke(ziel: ziel, auftragsID: auftragsID) { v.append(.markierungFehlt) }
         return v
+    }
+
+    /// Steht im Ziel die Markierung genau dieses Auftrags?
+    static func hatMarke(ziel: String, auftragsID: UUID) -> Bool {
+        let marke = try? String(contentsOfFile: ziel + "/" + Ausnahmen.markierung, encoding: .utf8)
+        return marke?.trimmingCharacters(in: .whitespacesAndNewlines) == auftragsID.uuidString
     }
 
     /// Vor „Kopieren“: gleicher Ordner oder ineinander würde das Ziel bei jedem Lauf wachsen lassen.

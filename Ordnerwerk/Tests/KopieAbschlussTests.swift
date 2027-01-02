@@ -21,14 +21,17 @@ import Foundation
         s.vergleichen(auftrag, rsync: rsync)
         for _ in 0..<200 where s.laeuft { try await Task.sleep(for: .milliseconds(50)) }
         #expect(!s.kopieAbgeschlossen)   // Vergleich ist kein Kopieren
+        #expect(s.markierungFehlt && s.bericht == nil)   // neues Ziel: Exakte Kopie noch gesperrt
 
         s.kopieren(auftrag, rsync: rsync)
         for _ in 0..<200 where s.laeuft { try await Task.sleep(for: .milliseconds(50)) }
         #expect(s.kopieAbgeschlossen)
+        #expect(s.bericht?.neu == 1 && s.bericht?.bytes == 1 && s.bericht?.ergebnis == .ok)
         #expect(fm.fileExists(atPath: z.appendingPathComponent("a.txt").path))
 
         s.vergleichen(auftrag, rsync: rsync)   // neuer Vergleich: wieder Liste statt Abschlusshinweis
-        #expect(!s.kopieAbgeschlossen)
+        #expect(!s.kopieAbgeschlossen && s.bericht == nil)
         for _ in 0..<200 where s.laeuft { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(!s.markierungFehlt)   // nach dem Kopieren freigeschaltet
     }
 }

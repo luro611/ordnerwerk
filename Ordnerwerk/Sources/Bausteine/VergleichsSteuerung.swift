@@ -23,6 +23,11 @@ final class VergleichsSteuerung {
     /// In der Vorschau abgewählte Pfade (nur Modus „Spiegel“): Sie werden beim Kopieren ausgelassen.
     private(set) var abgewaehlt: Set<String> = []
 
+    /// Zahlen des letzten echten Laufs, bis neu verglichen oder der Auftrag gewechselt wird.
+    private(set) var bericht: LaufBericht?
+    /// Im Ziel fehlt die Markierung dieses Auftrags: Die Exakte Kopie geht erst nach einem „Kopieren“.
+    private(set) var markierungFehlt = false
+
     private var startSchluessel: VergleichsSchluessel?
     private var startZeit = Date()
     /// Exakte Kopie wartet auf den Prüflauf direkt vor dem Start.
@@ -89,6 +94,8 @@ final class VergleichsSteuerung {
     func vergleichen(_ a: Auftrag, rsync: RsyncInfo) {
         meldung = nil
         abgewaehlt = []
+        bericht = nil
+        markierungFehlt = false
         guard let ausnahmen = lese(a) else { return }
         var eingabe = eingabeFuer(a, ausnahmen: ausnahmen, rsync: rsync)
         if a.ssh != nil {
@@ -201,6 +208,7 @@ final class VergleichsSteuerung {
         runner.zuruecksetzen()
         stand = nil
         abgewaehlt = []
+        bericht = nil
         meldung = nil
         laufArt = nil
         wartende = nil
@@ -219,6 +227,7 @@ final class VergleichsSteuerung {
         laufArt = art
         laufAuftrag = a
         startSchluessel = nil
+        bericht = nil
         laufStart = Date()
         zielWeg = false
         runner.starte(rsync: rsync, argumente: args, halten: sperre)
@@ -247,6 +256,9 @@ final class VergleichsSteuerung {
                 let pfade = Set(runner.eintraege.filter { $0.zustand == .nurImZiel }.map(\.pfad))
                 // Alter zählt ab dem Ende des Vergleichs; vor dem Löschen läuft ohnehin ein Prüflauf.
                 stand = VergleichsStand(schluessel: schluessel, zeitpunkt: Date(), exitCode: code, loeschPfade: pfade)
+                if code == 0, let a = laufAuftrag, a.ssh == nil {
+                    markierungFehlt = !Notbremse.hatMarke(ziel: a.ziel, auftragsID: a.id)
+                }
                 if code != 0 { meldung = (laufAuftrag?.ssh != nil && SSHDateien.verbindungsCodes.contains(code) ? tr(String.LocalizationValue(SSHDateien.meldungsSchluessel(code: code, protokoll: runner.protokoll))) : tr("err.compare")) + " (rsync \(code))" }
             }
         case .vorpruefung:
@@ -277,6 +289,10 @@ final class VergleichsSteuerung {
             else if zielWeg { meldung = tr(String.LocalizationValue(laufAuftrag?.ssh != nil ? SSHDateien.meldungsSchluessel(code: code, protokoll: runner.protokoll) : "err.zielweg")) }
             else if !abgebrochen, code == 23 || code == 24, runner.fehlerZeilen.contains(where: { $0.contains("Device not configured") || $0.contains("Input/output error") || $0.contains("Socket is not connected") }) { meldung = tr("err.quellweg") }
             else if code != 0 && !abgebrochen { meldung = tr("err.run") + " (rsync \(code))" }
+            bericht = LaufBericht(
+                eintraege: runner.eintraege, exakt: art == .exakteKopie,
+                ergebnis: zielWeg ? .zielFehlt : (abgebrochen ? .abgebrochen : (code == 0 ? .ok : .fehler)),
+                dauer: Date().timeIntervalSince(laufStart))
             speichereVerlauf(art: art, code: code, abgebrochen: abgebrochen)
         }
     }

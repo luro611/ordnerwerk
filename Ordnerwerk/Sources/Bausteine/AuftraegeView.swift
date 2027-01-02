@@ -242,6 +242,8 @@ struct AuftraegeView: View {
                     
                 }
 
+                if let b = steuerung.bericht, !steuerung.laeuft { berichtKarte(b) }
+
                 ergebnis
             }
             .padding(24)
@@ -281,7 +283,7 @@ struct AuftraegeView: View {
                     if a.modus == .spiegel, a.ssh == nil {
                         Button("run.exact") { exaktPruefen(a) }
                             .knopf()
-                            .disabled(!frei || !gueltig || !steuerung.abgewaehlt.isEmpty)
+                            .disabled(!frei || !gueltig || !steuerung.abgewaehlt.isEmpty || steuerung.markierungFehlt)
                     }
                     if steuerung.laeuft {
                         Button("run.cancel") { steuerung.abbrechen() }.knopf()
@@ -294,12 +296,51 @@ struct AuftraegeView: View {
                             .disabled(!frei || !a.hatZiel)
                     }
                 }
-                Hinweistext("run.hint")
+                if gueltig, steuerung.markierungFehlt, a.modus == .spiegel, a.ssh == nil {
+                    Label("run.exact.locked", systemImage: "lock")
+                        .font(.system(size: 12)).foregroundStyle(Theme.warnung)
+                } else {
+                    Hinweistext("run.hint")
+                }
             }
             .padding(.horizontal, 24).padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(.bar)
             .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 0.5) }
+        }
+    }
+
+    // MARK: Bericht
+
+    private func berichtKarte(_ b: LaufBericht) -> some View {
+        let titel: LocalizedStringKey = switch b.ergebnis {
+        case .ok: b.exakt ? "report.done.exact" : "report.done.copy"
+        case .abgebrochen: "report.cancelled"
+        default: "report.failed"
+        }
+        return VStack(alignment: .leading, spacing: 8) {
+            Label(titel, systemImage: b.ergebnis == .ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .font(.headline)
+            Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 4) {
+                berichtZeile("report.new", b.neu.formatted())
+                berichtZeile("report.changed", b.geaendert.formatted())
+                if b.exakt { berichtZeile("report.removed", b.geloescht.formatted()) }
+                berichtZeile("vl.groesse", ByteCountFormatter.string(fromByteCount: b.bytes, countStyle: .file))
+                berichtZeile("vl.dauer", Duration.seconds(b.dauer).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated)))
+                if let t = b.tempo { berichtZeile("report.speed", ByteCountFormatter.string(fromByteCount: t, countStyle: .file) + "/s") }
+            }
+            .font(.system(size: 12))
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))
+        .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
+    }
+
+    private func berichtZeile(_ titel: LocalizedStringKey, _ wert: String) -> some View {
+        GridRow {
+            Text(titel).foregroundStyle(Theme.muted)
+            Text(verbatim: wert).monospacedDigit().textSelection(.enabled)
         }
     }
 
@@ -330,7 +371,7 @@ struct AuftraegeView: View {
             }
 
             if steuerung.kopieAbgeschlossen && reiter != .protokoll {
-                Text("result.synced \(alle.count)")
+                Text("result.synced.short")
                     .font(.system(size: 12)).foregroundStyle(Theme.ink).padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: Theme.radius).fill(Theme.surface))

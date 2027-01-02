@@ -80,7 +80,9 @@ Nach dem Vergleichen steht vor jedem Eintrag in **Neu** und **Geändert** ein Ha
 - Im Ziel wird **nichts gelöscht**. Was nur im Ziel liegt, bleibt liegen.
 - Eine Datei, die im Ziel überschrieben wird, landet vorher im **Papierkorb im Ziel** (siehe Abschnitt 7).
 
-Beim ersten Kopieren legt Ordnerwerk im Ziel die Markierungsdatei `.rbm-ziel` an. Sie gehört zum Auftrag und schaltet die Exakte Kopie frei.
+Beim ersten Kopieren legt Ordnerwerk im Ziel die Markierungsdatei `.rbm-ziel` an. Sie gehört zum Auftrag und schaltet die Exakte Kopie frei. Bis dahin ist der Knopf bei einem neuen Ziel gesperrt, darunter steht der Grund.
+
+Nach jedem Kopieren zeigt die Seite eine Übersicht: neue und geänderte Dateien, bei der Exakten Kopie auch die in den Papierkorb verschobenen, dazu Menge, Dauer und Tempo im Schnitt.
 
 Verschwindet das Ziel mitten im Lauf (Platte abgezogen, Netzlaufwerk getrennt), hält Ordnerwerk den Lauf an und sagt es dir. Schließe das Laufwerk wieder an und starte neu; was schon kopiert war, bleibt erhalten. Im Verlauf steht dann „Ziel fehlt“.
 
